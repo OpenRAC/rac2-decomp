@@ -28,6 +28,14 @@ extern unsigned int g_energy_sheet_colors __attribute__((sda));
 extern unsigned int g_energy_sheet_tints[] __attribute__((sda));
 extern Cuboid *g_cuboids_l02;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x88];
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ f32 unk_94;
+} GfxDrawEnergySheetVertex;
+
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */
 void gfx_draw_energy_sheet(Moby *actor) {
@@ -70,10 +78,10 @@ void gfx_draw_energy_sheet(Moby *actor) {
         }
         qcopy(vertex, normal);
         if (i >= 2) *(float *)vertex = -1.0f; else *(float *)vertex = 1.0f;
-        *(float *)(vertex + 4) = (i & 1) ? -1.0f : step + -1.0f;
+        ((GfxDrawEnergySheetVertex *)vertex)->unk_04 = (i & 1) ? -1.0f : step + -1.0f;
         qcopy(packet[1].corners[i], normal);
-        if (i >= 2) *(float *)(vertex + 0x90) = -1.0f; else *(float *)(vertex + 0x90) = 1.0f;
-        *(float *)(vertex + 0x94) = (i & 1) ? -1.0f : step + -1.0f;
+        if (i >= 2) ((GfxDrawEnergySheetVertex *)vertex)->unk_90 = -1.0f; else ((GfxDrawEnergySheetVertex *)vertex)->unk_90 = 1.0f;
+        ((GfxDrawEnergySheetVertex *)vertex)->unk_94 = (i & 1) ? -1.0f : step + -1.0f;
     }
     copy_matrix_rotation(matrix, &g_cuboids_l02[state->unk_08]);
     qcopy(matrix + 12, g_cuboids_l02[state->unk_08].position);

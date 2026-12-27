@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 
@@ -13,7 +14,7 @@ int menu_draw_centered_prompt_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_tab_screen_l00_us2();
-    text_draw_right_aligned_small(g_right_text_extra_x, g_right_text_extra_y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x2BE5), -1);
+    text_draw_right_aligned_small(g_right_text_extra_x, g_right_text_extra_y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

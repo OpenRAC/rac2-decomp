@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "enums/item_id.h"
 #include "kill_counts.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
@@ -12,7 +14,7 @@ extern CheckpointState g_level_checkpoint_l12;
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void gfx_draw_sparkle_trail_to_hero_pal(void *);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern float g_collectible_angle_offset __attribute__((sda));
 extern float g_collectible_spin_speed __attribute__((sda));
 extern float g_collectible_tilt_x __attribute__((sda));
@@ -65,10 +67,10 @@ kill:
 update:
     gfx_draw_sparkle_trail_to_hero_pal(object);
     if (vec_distance_xy(object->position, g_hero.motion.pos) < 1.5f) {
-        value_set_entry_by_index_pal(0x1246, 0x1A1);
-        give_item(0x10);
+        msg_box_show_short_text_id_pal(TEXT_YOU_GOT_THE_SHEEPINATOR, 0x1A1);
+        give_item(ITEM_SHEEPINATOR);
         moby_switch(&g_moby_pool_start_l12[vars->linked_moby], 1);
-        hero_equip_item(0x10);
+        hero_equip_item(ITEM_SHEEPINATOR);
         INCREMENT_OBJECT_COUNTER(((u8 *)object));
         DeleteMoby(object);
     }

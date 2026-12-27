@@ -13,7 +13,7 @@ extern int g_wall_arc_flag_bit __attribute__((sda));
 extern float g_wall_arc_piece_lifetimes[8] SDATA(D_L03_001B1AF0) __attribute__((sda)), g_wall_arc_piece_spin[2] SDATA(D_L03_001B1AE8) __attribute__((sda)), g_wall_arc_piece_speeds[2] SDATA(D_L03_001B1AE0) __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,u8,void *);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void part_spawn_particle_burst_l03_pal(void *,void *,void *,void *,void *,int,int);
+extern void SpawnParticleBurst_pal(void *,void *,void *,void *,void *,int,int);
 extern u8 *moby_create_configured(void *,void *,int,void *,int,int);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,float,float,void *,int,int);
 
@@ -57,9 +57,9 @@ void wall_arc_effect_update_pal(Moby *moby) {
         burst_offset_max.f[0]=12; burst_offset_max.f[1]=-12; burst_offset_max.f[2]=20;
         burst_velocity_min.f[0]=-1.5f; burst_velocity_min.f[1]=-5; burst_velocity_min.f[2]=-1.5f;
         burst_velocity_max.f[0]=1.5f; burst_velocity_max.f[1]=-15; burst_velocity_max.f[2]=1.5f;
-        part_spawn_particle_burst_l03_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0); burst_offset_min.f[0]=-12;
+        SpawnParticleBurst_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0); burst_offset_min.f[0]=-12;
         burst_offset_max.f[0]=-12;
-        part_spawn_particle_burst_l03_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0);
+        SpawnParticleBurst_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0);
         if(g_wall_arc_flag_bit>=0) {
             moby->parts_left=(1<<g_wall_arc_flag_bit)|0x8000;
             moby_set_state(moby,3,-1);

@@ -107,7 +107,7 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 | 3886 | [`breakable_object_update_burst`](../../../src/levels/01_oozla/breakable_object_update_burst.c) | Update for a breakable object: counts itself, waits to be hit, bursts with a sound and retires after a timer. | 22 |
 | 3890 | [`breakable_debris_update_2_l01`](../../../src/levels/01_oozla/breakable_debris_update_2.c) | Update for a breakable object that throws debris with a sound when hit, then retires after a timer. | 4 |
 | 3891 | [`breakable_object_update_2_l01`](../../../src/levels/01_oozla/breakable_object_update_2.c) | Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. | 28 |
-| 3950 | [`message_trigger_update_l01`](../../../src/levels/01_oozla/message_trigger_update.c) | Trigger that waits for the hero, then shows a message, gives an item or opens its group, and removes itself. | 1 |
+| 3950 | [`item_trigger_update_l01`](../../../src/levels/01_oozla/item_trigger_update.c) | Trigger that waits for the hero, then shows a message, gives an item or opens its group, and removes itself. | 1 |
 | 4335 | [`triggered_flash_update`](../../../src/levels/01_oozla/triggered_flash_update.c) | Counts itself, waits for the player to trigger it and then flashes an effect. | 2 |
 | 4346 | [`spark_burst_update_l01`](../../../src/levels/01_oozla/spark_burst_update.c) | Waits for a hit, then bursts into sparks and sound and removes itself or stays in a final state. | 18 |
 | 4688 | [`GoldBoltUpdate`](../../../src/levels/01_oozla/gold_bolt_update.c) | Gold bolt update: idle spin, hero pickup check, pickup animation and camera, removal. Adapted from RAC1's gold_bolt_update (GPL-3.0). | made by code |
@@ -158,15 +158,15 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 | [`gfx_finish_wave_grid_packet.c`](../../../src/levels/01_oozla/gfx_finish_wave_grid_packet.c) | Finishes the water wave drawing: appends the tail quadword, puts back the four render settings saved before the water was drawn, and appends a packet that sets the GS fog color |
 | [`gold_bolt_cam_update.c`](../../../src/levels/01_oozla/gold_bolt_cam_update.c) | Blend the configured cameras, or orbit the player when either endpoint is absent |
 | [`gold_bolt_glow_init.c`](../../../src/levels/01_oozla/gold_bolt_glow_init.c) | Sets up the gold bolt glow values and brightness steps |
-| [`hero_find_aim_target.c`](../../../src/levels/01_oozla/hero_find_aim_target.c) | Picks the target the player is aiming at: the closest visible object in front of him inside the aiming cone |
-| [`hero_lock_on_tether_update.c`](../../../src/levels/01_oozla/hero_lock_on_tether_update.c) | Runs the lock-on beam from the player to the targets they have locked |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/01_oozla/sheepinator_find_aim_target.c) | Picks the target the player is aiming at: the closest visible object in front of him inside the aiming cone |
+| [`lock_on_tether_update.c`](../../../src/levels/01_oozla/lock_on_tether_update.c) | Runs the lock-on beam from the player to the targets they have locked |
 | [`hero_read_input_command_flags.c`](../../../src/levels/01_oozla/hero_read_input_command_flags.c) | Reads the latest player input and turns it into button flags |
 | [`hero_update_state_machine.c`](../../../src/levels/01_oozla/hero_update_state_machine.c) | Runs the hero's per-frame logic for whichever action the hero is in (idle, run, jump, swing and so on) |
 | [`hero_update_state_transitions.c`](../../../src/levels/01_oozla/hero_update_state_transitions.c) | Decides what the player does next each frame |
 | [`math_step_damped_spring.c`](../../../src/levels/01_oozla/math_step_damped_spring.c) | Moves a value toward a target with a springy pull that slows over time |
 | [`moby_follow_attached_target.c`](../../../src/levels/01_oozla/moby_follow_attached_target.c) | Keeps the object near the thing it is attached to, easing it toward a spot beside that target each frame |
 | [`moby_pick_random_home_target.c`](../../../src/levels/01_oozla/moby_pick_random_home_target.c) | Picks a random spot near the moby's home position as its next move target; Spawns five small splash particles near the water surface under the moby; Switches on the linked trigger groups of the moby and flags it as triggered; and 5 more functions |
-| [`moby_spawn_linked_helper.c`](../../../src/levels/01_oozla/hit_relay_create.c) | Spawns a helper object linked to a parent object and puts it at the given position |
+| [`hit_relay_create.c`](../../../src/levels/01_oozla/hit_relay_create.c) | Spawns a helper object linked to a parent object and puts it at the given position |
 | [`moby_spawn_thrown_object.c`](../../../src/levels/01_oozla/moby_spawn_thrown_object.c) | Creates a thrown object, sets up its state and copies the start position and target into it |
 | [`moby_steer_toward_target.c`](../../../src/levels/01_oozla/moby_steer_toward_target.c) | Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own; Steers a flying moby towards the target point kept in its pvars, speeding up and braking with distance, turning with a damped spring and following the ground height |
 | [`moby_update_floor_and_ceiling_heights.c`](../../../src/levels/01_oozla/moby_update_floor_and_ceiling_heights.c) | Works out the floor height under the moby and the ceiling height used to keep it above the player |

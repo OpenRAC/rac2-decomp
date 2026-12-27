@@ -10,7 +10,7 @@ extern float gravity_get_center_distance(void *position);
 /* coll_move_resolve_collisions in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 #include "structs/vector.h"
 
-extern int coll_check_sphere_hit(void *, void *);
+extern int coll_check_sphere_hit_l02(void *, void *);
 /* Canonical pointer inputs and float return are explicit. */
 extern void vec_transform_and_scale(char *, char *, char *, float, char *);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
@@ -27,7 +27,7 @@ void coll_move_resolve_collisions(Moby *object, MoveController *data, void *orig
     {
         int changed = 0;
         for (i = 0; i < 8; i++) {
-            hit = coll_check_sphere_hit(object, data);
+            hit = coll_check_sphere_hit_l02(object, data);
             changed |= hit;
             if (!hit)
                 break;

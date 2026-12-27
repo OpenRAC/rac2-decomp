@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -34,12 +35,12 @@ void hero_set_turn_rates(void)
         third = PER_SEC(DEG(670));
     }
     switch (hero_slot_item_id(0)) {
-    case 16:
-    case 28:
-    case 29:
-    case 30:
-    case 39:
-    case 46:
+    case ITEM_SHEEPINATOR:
+    case ITEM_PLASMA_COIL:
+    case ITEM_LAVA_GUN:
+    case ITEM_LANCER:
+    case ITEM_THERMANATOR:
+    case ITEM_TRACTOR_BEAM:
         if (g_hero.item_anim_active && !g_hero.run_quick_turn) {
             if (speed > 0.95f) {
                 first = 0.017f;

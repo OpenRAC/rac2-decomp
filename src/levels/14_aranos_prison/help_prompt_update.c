@@ -37,20 +37,12 @@
 #include "structs/hero.h"
 #include "game/collision.h"
 #include "structs/moby_blocks.h"
+#include "pvars/help_prompt.h"
+#include "structs/aranos_actor_vars.h"
+#include "structs/prison_gate_state.h"
+#include "pvars/aranos_prison_guard.h"
 
 /* The private data of the object, as far as this file uses it. */
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosActorRestartVars {
-    /* 0x000 */ u8 pad_000[0x50];
-    /* 0x050 */ ColorFade fade;
-    /* 0x060 */ u8 pad_060[0x5A0];
-    /* 0x600 */ JointTurn turn_a;
-    /* 0x680 */ JointTurn turn_b;
-    /* 0x700 */ u8 pad_700[0x76];
-    /* 0x776 */ u16 unk_776;
-    /* 0x778 */ u16 unk_778;
-    /* 0x77A */ u16 unk_77A;
-} AranosActorRestartVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorAimVars {
@@ -85,16 +77,6 @@ extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 
 extern CollisionHit g_collision_hit_l14;
 
-typedef struct {
-    int zone[4];
-    int row;
-    int hintZone;
-    int count;
-    int pad1C;
-    int target;
-    char *moby;
-    int active;
-} PrisonHelpState;
 
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
@@ -139,7 +121,7 @@ static inline void prisonHelp(int msg, int idx)
    and records which help messages were already shown. */
 void help_prompt_update(Moby *obj)
 {
-    PrisonHelpState *st = obj->pvars;
+    HelpPromptVars *st = obj->pvars;
     float vel[4] __attribute__((aligned(16)));
 
     switch (obj->state) {
@@ -182,9 +164,9 @@ void help_prompt_update(Moby *obj)
             st->count = 0;
         if (g_current_game_mode_l14 != 2 && st->count >= 6) {
             if (is_challenge_mode())
-                weapon_set_level(10, 5);
+                weapon_set_level(ITEM_WRENCH, 5);
             else
-                weapon_set_level(10, 2);
+                weapon_set_level(ITEM_WRENCH, 2);
             gfx_run_screen_update_steps(2);
             if (st->moby) {
                 ((Moby *)st->moby)->flags |= MOBY_HIDDEN;
@@ -204,7 +186,7 @@ void help_prompt_update(Moby *obj)
     }
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(TEXT_HAMMER_HELP, 97);
-    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !MISSION_IS_DONE(st->row) &&
+    if (IsPointInCuboid(g_hero.motion.pos, st->hint_zone) && !MISSION_IS_DONE(st->row) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(TEXT_FORCEFIELD_HELP, 94);
     st->count++;
@@ -217,14 +199,14 @@ unsigned int moby_get_owner_vars_word(Moby *moby)
     unsigned int value;
 
     pvars = (unsigned int)moby->pvars;
-    value = *(unsigned int *)(pvars + 0x18);
+    value = ((HelpPromptVars *)pvars)->count;
     return value;
 }
 
 /* Casts a line along the object's axis at +0xE0, from 0.1 ahead of its position to 3 behind.
    Writes the probe direction global (probably the surface normal) on a hit, otherwise the
    reversed axis; the result is negated when keep_direction is 0. */
-void path_compute_probe_direction(char *self, char *out_dir, int keep_direction)
+void coll_compute_surface_direction_l14(char *self, char *out_dir, int keep_direction)
 {
     float line_start[4];
     float line_end[4];
@@ -597,7 +579,7 @@ void group_marker_alert_guards(Moby *self)
         member = (char *)(moby_pool + ((*id_cursor & 0x7FFF) << 8));
         if ((signed char)(s8)member->state >= 0) {
             if (member->oclass == MOBY_CLASS_GUARD_2) {
-                *(unsigned short *)((unsigned int)member->pvars + 0x316) = 1;
+                ((AranosPrisonGuardVars *)member->pvars)->was_hit = 1;
             }
         }
         if ((signed short)*id_cursor < 0)
@@ -647,14 +629,6 @@ void hud_init_display_width_value(Moby *self)
     moby_set_state(self, 1, -1);
 }
 
-/* Per-object state of the sliding gate (sliding_gate_update_l14). */
-typedef struct {
-    int linked[4];
-    int f10;
-    int f14;
-    int f18;
-    int group;
-} PrisonGateState;
 
 /* A 0x100-byte entity record. */
 typedef struct {

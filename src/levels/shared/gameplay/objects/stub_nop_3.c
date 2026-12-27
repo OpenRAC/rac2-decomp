@@ -28,6 +28,7 @@
 #include "globals/big_explosion_table_a.h"
 #include "globals/extra_reset_entry.h"
 #include "globals/moby_pool_entries.h"
+#include "structs/pulse_kind.h"
 
 extern LightTemplate g_particle_packet_template;
 extern BigExplosionTableA g_big_explosion_table_a, g_big_explosion_table_b;
@@ -501,19 +502,7 @@ int wrench_hit_is_ignored(void)
 
 extern unsigned char g_has_box_breaker __attribute__((sda));
 
-/* Measured partial layouts; the original types and game roles are unknown. */
-typedef struct Kind {
-    unsigned char pad00[0x46];
-    short type;
-} Kind;
 
-typedef struct MobyTriggerNearbyNode {
-    unsigned char pad00[0x20];
-    unsigned char mode;
-    unsigned char pad21[3];
-    Kind *kind;
-    struct MobyTriggerNearbyNode *next;
-} MobyTriggerNearbyNode;
 
 extern int moby_is_ammo(char *object);
 
@@ -526,28 +515,28 @@ extern int pickup_check_stock_increase(char *value);
 /* Looks for a nearby object to act on and stops after the first one that responds. */
 void moby_trigger_nearby_response(Moby *object)
 {
-    MobyTriggerNearbyNode *node;
+    Moby *node;
     float limit;
     float step;
     float value;
     int mode;
     int result;
-    Kind *kind;
+    PulseColorClass *kind;
 
     limit = 2.7f;
     if (g_has_box_breaker != 0)
         limit = 10.0f;
-    node = (MobyTriggerNearbyNode *)g_moby_list_head_l00;
+    node = (Moby *)g_moby_list_head_l00;
     if (node == 0)
         return;
     step = DEG(1);
     while (1) {
-        mode = node->mode;
+        mode = node->state;
         if (mode == 0xFE)
             return;
         if (mode == 0xFD)
             return;
-        if (node != 0 && (kind = node->kind) != 0 && kind->type == 0x13) {
+        if (node != 0 && (kind = node->pclass) != 0 && kind->type == 0x13) {
             value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 value = math_random_float_range(-30.0f, 30.0f);
@@ -586,7 +575,7 @@ next:
 void vec_scale_by_angle_limit(char *object)
 {
     float limit = DEG_PER_SEC(6300);
-    float base = fast_arc_tan(*(float *)object, *(float *)(object + 4));
+    float base = fast_arc_tan(*(float *)object, ((Moby *)object)->bsphere[1]);
     float scaled = FastDiffRots(g_hero.motion.rot[2], base);
     float angle;
 

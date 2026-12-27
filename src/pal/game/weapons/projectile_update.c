@@ -18,24 +18,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "pvars/decoy.h"
+#include "structs/weapons/projectile_update.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 destination[4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x14];
-    /* 0x38 */ void *unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-} ProjectileVars;
 
 extern int g_hollow_world MACRO_ADDR;
 extern CollisionHit g_collision_hit;
 extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *);
+extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_pal(char *);
 /* Retail returns a boolean, despite a legacy caller declaring this helper void. */
 /* Steers a moving projectile, resolves its collision, then follows a struck moby. */
 void projectile_update_pal(Moby *moby) {
@@ -133,7 +124,7 @@ response_done:
             if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 8);
             moby->anim_speed = math_random_float_range(0.7f, 1.05f);
         }
-        moby_spring_away_from_player_game_pal(moby); moby_apply_hit_damage_game_pal(moby);
+        moby_spring_away_from_player_game_pal(moby); moby_apply_hit_damage_pal(moby);
         break;
     case DECOY_STARTS_TO_SHRINK: moby->state = DECOY_SHRINKS; break;
     case DECOY_SHRINKS:

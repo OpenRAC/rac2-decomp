@@ -8,16 +8,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
+#include "structs/particle_flash.h"
 extern void part_spawn_explosion_l13_pal(char *, char *);
 extern CameraSystem g_camera_l00;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the
  * camera if it is close (PAL). */
@@ -25,7 +18,7 @@ char *part_spawn_flash_l13_pal(float size, char *position, int trigger, int kind
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION);
-    SpawnState *state;
+    FlashSpawnState *state;
     Moby *m;
     char *camera;
     float angle;

@@ -6,25 +6,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "pvars/spark_trail.h"
+#include "structs/quad_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SparkTrailVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x10];
-    /* 0x50 */ f32 unk_50[4];
-} SparkTrailVars;
 
-typedef struct {
-    u8 pad[0x70];
-    long f70;
-    long f78;
-    long f80;
-    long f88;
-} QuadPacket;
 typedef union {
     QuadPacket header;
     struct {
@@ -56,7 +42,7 @@ void spark_trail_draw_ribbon(Moby *object) {
 
     /* Frames left times pvars +0x3C, probably the fraction of life remaining; it fades the
        ribbon. */
-    life = IntToFloat(state->unk_38) * state->unk_3C;
+    life = IntToFloat(state->life) * state->life_step;
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = life * 64.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =
@@ -79,7 +65,7 @@ void spark_trail_draw_ribbon(Moby *object) {
     if (state->unk_30 >= 4.0f) state->unk_30 -= 4.0f;
     position = object->position;
     FastVecSub(&camera_delta, position, g_camera_l00.pos);
-    FastVecSub(&segment, state->unk_50, position);
+    FastVecSub(&segment, state->position, position);
     FastVecScale(&segment, &segment, 0.5f);
     FastVecAdd(&midpoint, position, &segment);
     FastVecCross(&normal, &camera_delta, &segment);

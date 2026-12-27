@@ -19,8 +19,8 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "structs/space_mission.h"
+#include "structs/path_route.h"
 
-typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 extern SpaceMissionState g_space_mission_state_l15 NOT_SDA;
 extern LevelPath *g_paths_l15[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;

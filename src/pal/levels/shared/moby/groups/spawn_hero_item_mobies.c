@@ -8,6 +8,7 @@
 #include "game/particles.h"
 #include "globals/hero_item_ease_entry.h"
 #include "enums/cheat.h"
+#include "structs/hero_item_definition.h"
 
 #define ITEM_DEF(id) (&D_L00_00262570[g_item_slot_to_record[id]])
 #define HERO_ITEMS (&D_00189E20_items)
@@ -16,15 +17,6 @@ typedef struct {
     unsigned char flag;
 } HeroItemMobyClass;
 
-typedef struct {
-    char pad0[0x14];
-    int object;
-    int other;
-    unsigned char flag;
-    char pad1[0x71];
-    unsigned short ammo;
-    char pad2[0x50];
-} HeroItemDefinition;
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u8 g_item_slot_to_record[];
@@ -70,7 +62,7 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[0].out_of_ammo = 0;
             if ((&g_weapon_table_l00[g_item_slot_to_record[id]])->ammo && !g_item_ammo_counts[id])
                 g_hero.items[0].out_of_ammo = 255;
-            if (id == 10) {
+            if (id == ITEM_WRENCH) {
                 g_hero.items[0].button_mask = 128;
                 g_hero.items[0].state = HERO_ITEM_READY;
                 anim_start_blended_pal(moby, 1, 0, 1);
@@ -84,7 +76,7 @@ void SpawnHeroItemMobies_pal(void)
         int id = g_hero.selected_item[3];
         if (!id) {
             id = g_chosen_items[3];
-            if (!id || id == 8 || id == 4) {
+            if (!id || id == ITEM_LEVITATOR || id == ITEM_HYDRO_PACK) {
                 id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
                     g_chosen_items[3] = id;

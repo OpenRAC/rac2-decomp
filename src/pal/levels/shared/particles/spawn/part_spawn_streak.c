@@ -10,7 +10,7 @@
 extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 typedef struct {
     VecQuad v;
-} L04Vector;
+} Vector;
 extern u32 g_part_tex_streak;
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
@@ -36,8 +36,8 @@ extern u16 g_particle_life_reload;
 
 /* Spawns a streak particle (record kind 0x5F) that trails back from a position along a direction (PAL). */
 void *part_spawn_streak_pal(void *position, void *spawn_vel, u32 life_time, f32 effect_size) {
-    Particle *new_effect = (u32)part_alloc(0x5F);
-    L04Vector *vel_block;
+    Particle *new_effect = (u32)part_alloc(PARTICLE_STRETCHED_STREAK);
+    Vector *vel_block;
     f32 half_velocity[4];
 
     if ((u32)new_effect != 0) {
@@ -46,7 +46,7 @@ void *part_spawn_streak_pal(void *position, void *spawn_vel, u32 life_time, f32 
         new_effect->draw_range = (u8)(FloatToInt(2.0f) + 0x20);
         new_effect->blend = 0x48;
         new_effect->shape = 3;
-        vel_block = (L04Vector *)&new_effect->data[16];
+        vel_block = (Vector *)&new_effect->data[16];
         new_effect->texture = *(u8 *)g_part_tex_streak;
         vel_block->v = *(VecQuad *)spawn_vel;
         *(f32 *)((u8 *)vel_block + 0xC) = effect_size;

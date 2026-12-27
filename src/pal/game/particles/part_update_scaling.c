@@ -63,7 +63,7 @@ void part_update_growing_fade_out_pal(Particle *part)
         part_kill(part);
         return;
     }
-    part->size = part->size + *(float *)(data + 4);
+    part->size = part->size + ((ScalingData *)data)->velocity[1];
     if (*(int *)(part->data) < 5)
         part->color = (part->color & 0xFFFFFF)
                          | ((*(int *)(part->data) * 127 / 5) << 24);

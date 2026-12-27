@@ -192,7 +192,7 @@ void UpdateHoverbikeRace(Moby *self)
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
-            give_item(0x36);
+            give_item(ITEM_CHARGE_BOOTS);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             level_set_visited(5);
         }
@@ -213,11 +213,11 @@ void UpdateHoverbikeRace(Moby *self)
                 Moby *m = &g_moby_pool_start_l04[pvars->broken_bike];
 
                 m->collision = 0;
-                m->flags |= 0x43;
+                m->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 if (pvars->broken_bike_part != -1) {
                     m = &g_moby_pool_start_l04[pvars->broken_bike_part];
                     m->collision = 0;
-                    m->flags |= 0x43;
+                    m->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 }
             }
         }
@@ -479,7 +479,7 @@ void UpdateHoverbikeRace(Moby *self)
                 bike_moby->update_dist = 0;
                 MobyAnimAdvance(bike_moby);
                 refresh_moby_spatial_bounds(bike_moby);
-                bike_moby->flags |= 6;
+                bike_moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
             }
             if (--self->state_time != 0) {
                 return;

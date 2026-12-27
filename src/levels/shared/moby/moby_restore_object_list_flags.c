@@ -14,10 +14,10 @@ void moby_restore_object_list_flags(void)
 
     if (g_object_list_head != 0) {
         *(u16 *)(g_object_list_head + 0x34) &= 0xFFFC;
-        *(s32 *)(g_object_list_head + 0x98) = ((Moby *)g_object_list_head)->pclass->collision;
+        ((Moby *)g_object_list_head)->collision = ((Moby *)g_object_list_head)->pclass->collision;
         for (i = 0; g_ship_parts_l08[i] != 0; i++) {
-            *(u16 *)(g_ship_parts_l08[i] + 0x34) &= 0xFFFC;
-            *(s32 *)(g_ship_parts_l08[i] + 0x98) = ((Moby *)g_ship_parts_l08[i])->pclass->collision;
+            ((Moby *)g_ship_parts_l08[i])->flags &= 0xFFFC;
+            ((Moby *)g_ship_parts_l08[i])->collision = ((Moby *)g_ship_parts_l08[i])->pclass->collision;
         }
     }
 }

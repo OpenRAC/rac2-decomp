@@ -41,13 +41,11 @@ extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
 
 /* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
-typedef unsigned char BatchA_A04_u8;
 
-typedef unsigned int BatchA_A04_u32;
 
-extern BatchA_A04_u32 g_current_map_index[] __attribute__((sda));
+extern u32 g_current_map_index[] __attribute__((sda));
 
-extern BatchA_A04_u8 g_game_flag_table[];
+extern u8 g_game_flag_table[];
 
 extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3, int t0, int t1, float f12, float f13, float f14);
 
@@ -202,22 +200,22 @@ void debris_piece_update_l04(Moby *moby)
 
 /* A04-table-select-76 freshly exact-verified under family reservation */
 /* Gets how many times the player has won the current course (the table depends on the level). */
-BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *course_index) {
-    BatchA_A04_u32 level = g_current_map_index[0];
-    BatchA_A04_u32 count = 0;
-    if (level == LEVEL_BARLOW) count = g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_WON];
-    else if (level == LEVEL_JOBA) count = g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_WON];
+u32 race_get_course_win_count(u8 *course_index) {
+    u32 level = g_current_map_index[0];
+    u32 count = 0;
+    if (level == LEVEL_BARLOW) count = g_game_flag_table[(u32)course_index + PROGRESS_BARLOW_RACES_WON];
+    else if (level == LEVEL_JOBA) count = g_game_flag_table[(u32)course_index + PROGRESS_JOBA_RACES_WON];
     return count;
 }
 
 /* A04-table-select family, incrementing form: bumps the state-selected byte */
 /* Adds one to the number of wins stored for this course. */
-void race_increment_course_win_count(BatchA_A04_u8 *course_index)
+void race_increment_course_win_count(u8 *course_index)
 {
-    BatchA_A04_u32 level = g_current_map_index[0];
+    u32 level = g_current_map_index[0];
 
-    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_WON]++;
-    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_WON]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(u32)course_index + PROGRESS_BARLOW_RACES_WON]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(u32)course_index + PROGRESS_JOBA_RACES_WON]++;
 }
 
 /* shared native body of family A04-table-select: reads the state-selected byte */
@@ -234,15 +232,15 @@ unsigned int race_get_course_finish_count(unsigned char *course_index)
 
 /* A04-table-select family, incrementing form (second slot pair) */
 /* Adds one to the number of non-winning finishes stored for this course. */
-void race_increment_course_finish_count(BatchA_A04_u8 *course_index)
+void race_increment_course_finish_count(u8 *course_index)
 {
-    BatchA_A04_u32 level = g_current_map_index[0];
+    u32 level = g_current_map_index[0];
 
-    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_RIDDEN]++;
-    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_RIDDEN]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(u32)course_index + PROGRESS_BARLOW_RACES_RIDDEN]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(u32)course_index + PROGRESS_JOBA_RACES_RIDDEN]++;
 }
 
-extern BatchA_A04_u8 *g_particle_pool_alt __attribute__((sda));
+extern u8 *g_particle_pool_alt __attribute__((sda));
 
 extern void part_kill(void *);
 
@@ -253,7 +251,7 @@ void part_refresh_active_records(void)
     int i;
 
     for (i = 0; i < 0x800; i++) {
-        BatchA_A04_u8 kind = *(BatchA_A04_u8 *)((i << 6) + (BatchA_A04_u32)g_particle_pool_alt);
+        u8 kind = *(u8 *)((i << 6) + (u32)g_particle_pool_alt);
 
         if (kind == 0x4A || kind == 8 || kind == 0xB || kind == 0xF) {
             part_kill(g_particle_pool_alt + (i << 6));
@@ -520,7 +518,7 @@ void racer_emit_exhaust_particles(Moby *moby)
    names a record of the callback table, and the one that belongs to this moby is
    handed to the release helper. Each slot is cleared afterwards. */
 /* Stops the sounds this racer has started and clears the handles it kept for them. */
-void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
+void racer_release_sound_handles(int moby_address, u8 *vars_arg)
 {
     int id = moby_address;
     HoverbikeRacerVars *vars = (HoverbikeRacerVars *)vars_arg;

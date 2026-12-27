@@ -10,8 +10,8 @@
 #include "game/save.h"
 #include "structs/pad.h"
 #include "globals/page_save_question.h"
+#include "structs/save_menu.h"
 
-typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;

@@ -18,7 +18,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 extern unsigned char g_bouncing_weapon_index;
-extern int g_model_compare_value __attribute__((sda));
+extern int g_shot_model_id_l06 __attribute__((sda));
 extern CollisionHit g_collision_hit_l06;
 extern WeaponRow g_weapon_table_l06[];
 
@@ -43,6 +43,13 @@ typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
 /* Implemented in moby_find_nearest_target.c. */
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+} FallingObjectVars2;
+
 /* Updates a falling object: it moves, checks what it touches, and bounces or breaks when it hits something. */
 void falling_object_update_l06(Moby *obj) {
     struct {
@@ -57,7 +64,7 @@ void falling_object_update_l06(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    FallingObjectVars2 *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
 
@@ -72,7 +79,7 @@ void falling_object_update_l06(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->unk_18 < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (&g_weapon_table_l06[g_bouncing_weapon_index])->damage;
@@ -83,14 +90,14 @@ void falling_object_update_l06(Moby *obj) {
     frame.packet.class_id = obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_hit_l06.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->unk_18 < 0x122) {
                 model = g_collision_hit_l06.moby;
-                if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l06 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l06.point;
@@ -111,13 +118,13 @@ void falling_object_update_l06(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l06.normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->unk_18)) {
         obj->command = 1;
         FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
-        effect_slot_free(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 20)
+        effect_slot_free(ctx->unk_1C);
+        if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);

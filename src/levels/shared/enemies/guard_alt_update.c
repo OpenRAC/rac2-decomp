@@ -78,7 +78,7 @@ void guard_alt_update(Moby *guard)
                 if (pvars->on_vehicle != 0) {
                     Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                     other_moby->state = 3;
-                    *(u8 **)((other_moby->pvars) + 0xC) = guard;
+                    ((GuardAltVars *)other_moby->pvars)->blocks.aim = guard;
                 }
             }
         } else if (*(s64 *)&pvars->target_in_patrol_area == 1 && fast_dec_word_timer(&pvars->start_delay) != 0) {
@@ -111,7 +111,7 @@ void guard_alt_update(Moby *guard)
                 if (pvars->on_vehicle != 0) {
                     Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                     other_moby->state = 3;
-                    *(u8 **)((other_moby->pvars) + 0xC) = guard;
+                    ((GuardAltVars *)other_moby->pvars)->blocks.aim = guard;
                 }
             }
             pvars->alarmed = 0;
@@ -259,7 +259,7 @@ void guard_alt_update(Moby *guard)
             if (pvars->on_vehicle != 0) {
                 Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                 other_moby->state = 3;
-                *(u8 **)((other_moby->pvars) + 0xC) = guard;
+                ((GuardAltVars *)other_moby->pvars)->blocks.aim = guard;
             }
         } else if (pvars->alert_timer == 0) {
             moby_set_state(guard, GUARD_ALT_STANDS, GUARD_ALT_IS_CALM);
@@ -287,7 +287,7 @@ void guard_alt_update(Moby *guard)
         r = moby_update_hit_reaction(guard, &pvars->reaction);
         if (r & 1) {
             Moby *attached_moby = pvars->weapon;
-            if (attached_moby != 0 && attached_moby->oclass == 0xEA9) {
+            if (attached_moby != 0 && attached_moby->oclass == MOBY_CLASS_GUARD_WEAPON) {
                 DeleteMoby(attached_moby);
             }
             SetDeathBits(guard, 0, 3);

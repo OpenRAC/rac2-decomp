@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "pal_units.h"
@@ -27,12 +28,21 @@ extern CameraSystem g_camera_l03;
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern void moby_start_drop_pal(u8 *,int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} SlimCognitoButtonUpdateCameraBlock;
+
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door (PAL version). */
 void slim_cognito_button_update_pal(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];
  SlimCognitoVars *vars=moby->pvars;
  Moby *other;
- u8 *camera_block, *camera_record;
+ SlimCognitoButtonUpdateCameraBlock *camera_block;
+    u8 *camera_record;
  int number;
  switch(moby->state) {
  case 0:
@@ -47,7 +57,7 @@ void slim_cognito_button_update_pal(Moby *moby) {
   level_set_bit_in_flag_table(g_current_map_index[0],1);
   if (g_hero.state.current!=HERO_STATE_RIDE) {
    if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
-    TryClaimNotice(1,0x12EB,1);
+    TryClaimNotice(1,TEXT_ACTIVATE_VENDOR,1);
     if(hero_is_allowed_for_mode(1) && (g_pad_state.pressed&PAD_TRIANGLE)) moby_set_state(moby,SLIM_BUTTON_IS_PRESSED,-1);
    }
    if(!g_game_flag_table[PROGRESS_SLIM_COGNITO_MET] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
@@ -64,11 +74,11 @@ void slim_cognito_button_update_pal(Moby *moby) {
    angle=FastAddRotations(moby->rot[2],PI);hero_start_target_state(vec,0,angle);
   }
   camera_record=g_camera_l03.current->state_buf;camera_block=camera_record+0x1c0;
-  *(int *)(camera_block+0x10)|=3;
+  camera_block->unk_10|=3;
   angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,PAL_ACCEL(DEG_PER_SEC_SQ(200)),PAL_ACCEL(DEG_PER_SEC_SQ(200)),0.06981318f);
-  *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->camera_turn;
+  camera_block->unk_1C=1.0f;camera_block->unk_14=-vars->camera_turn;
   delta=FastDiffRots(g_camera_l03.rot[2],moby->rot[2]);
   other=&g_moby_pool_start_l03[0][vars->linked_moby];
   if(delta>(PI / 2))moby_start_drop_pal(other,0);

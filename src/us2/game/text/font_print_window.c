@@ -5,7 +5,7 @@
 
 extern int g_screen_flag_enabled __attribute__((nosda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
+extern void FontPrintScaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern int g_current_game_mode __attribute__((section(".sdata")));
 extern int g_text_flag_enabled __attribute__((sda));
 extern int g_screen_width __attribute__((nosda));
@@ -133,13 +133,13 @@ void FontPrintWindow_us2(unsigned short *window_arg, u64 color, u8 *text_arg, in
                         fx = (dw->x_anchor - (w >> 1)) + dw->x_sub * 0.0625f;
                     else
                         fx = dw->x_anchor + dw->x_sub * 0.0625f;
-                    text_draw_scaled_us2(fx, y + dw->y_sub * 0.0625f, (long)g_text_color_table[line_color[k]],
+                    FontPrintScaled_us2(fx, y + dw->y_sub * 0.0625f, (long)g_text_color_table[line_color[k]],
                                       text + line_start[k], line_length, scale, shadow, glyphs);
                 } else if (dw->flags & 1) {
-                    text_draw_scaled_us2(dw->x_anchor - (w >> 1), y, (long)g_text_color_table[line_color[k]],
+                    FontPrintScaled_us2(dw->x_anchor - (w >> 1), y, (long)g_text_color_table[line_color[k]],
                                       text + line_start[k], line_length, scale, shadow, glyphs);
                 } else {
-                    text_draw_scaled_us2(dw->x_anchor, y, (long)g_text_color_table[line_color[k]],
+                    FontPrintScaled_us2(dw->x_anchor, y, (long)g_text_color_table[line_color[k]],
                                       text + line_start[k], line_length, scale, shadow, glyphs);
                 }
             }

@@ -1,6 +1,7 @@
 /* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where ship_update_parts
-   becomes update_equipment_pieces_pal; 0x2798 becomes 0x12ea. */
+   becomes ship_update_parts_pal; 0x2798 becomes 0x12ea. */
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "globals/hero_moby_default.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
@@ -10,17 +11,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/gameplay/pickup_update_interactive.h"
 
-typedef struct PickupVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-} PickupVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct PickupUpdateInteractiveVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-} PickupUpdateInteractiveVars;
 
 typedef void (*DrawCallback)(void *);
 extern int g_current_game_mode_l00 __attribute__((sda));
@@ -32,7 +25,7 @@ extern char g_hero_position[];
 
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void gfx_draw_ground_shadow(void *);
 extern int level_release_matching_resource(int);
 
@@ -53,7 +46,7 @@ void pickup_update_interactive_pal(Moby *object) {
     char *spawn;
     unsigned int shade;
     int available;
-    if (!g_current_game_mode_l00) update_equipment_pieces_pal(object);
+    if (!g_current_game_mode_l00) ship_update_parts_pal(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
         key = g_robot_part_ids_c_l00[(g_ship_parts_shown >> 4) & 1];
@@ -81,7 +74,7 @@ void pickup_update_interactive_pal(Moby *object) {
     }
     if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
     if (private->unk_0C) {
-        available = TryClaimNotice(2, 0x12ea, 1) != 0;
+        available = TryClaimNotice(2, TEXT_ENTER_SHIP, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {
             offset.q = 0;
             angles.q = 0;

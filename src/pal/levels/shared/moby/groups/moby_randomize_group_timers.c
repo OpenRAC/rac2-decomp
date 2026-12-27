@@ -6,8 +6,7 @@
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern char *g_moby_group_lists_l02[];
 extern int g_moby_group_count_l02 __attribute__((sda));
-typedef int L02Word;
-extern L02Word g_moby_group_count_l02 __attribute__((sda));
+extern s32 g_moby_group_count_l02 __attribute__((sda));
 struct L02GroupObject {
     char pad[0x21];
     unsigned char group;

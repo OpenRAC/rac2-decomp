@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* moby_probe_surface_and_move_us2, the level copy of SweepMobyArcProbe_us2: the same C. Like
+/* moby_probe_surface_and_move_l00_us2, the level copy of SweepMobyArcProbe_us2: the same C. Like
    that copy of SweepMobyArcProbe it has no 24-byte copy of g_vehicle_sweep_settings, and it reads
    two small-data constants $gp-relative, so it needs -G8. */
 
@@ -33,7 +33,7 @@ extern CollisionHit g_collision_hit;
    collapses them. moby's number follows the declarations before it, so the
    function's named scalars are what bring it to that pseudo; type and surface
    add no insn at gcse, which keeps the 87 buckets. */
-void moby_probe_surface_and_move_us2(Moby *object)
+void moby_probe_surface_and_move_l00_us2(Moby *object)
 {
     float origin[4], sum[4], offset[4], first[4], rotated[4], temp[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];

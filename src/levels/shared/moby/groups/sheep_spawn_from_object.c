@@ -6,28 +6,9 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/sheep_object.h"
 
-typedef struct {
-    u8 pad00[0x54];
-    s16 delay;
-    s16 f56;
-    u8 pad58[4];
-    s32 f5C;
-    s32 f60;
-    u8 pad64[4];
-    f32 rate;
-    u8 pad6C[4];
-    s32 f70;
-    s32 f74;
-    s32 f78;
-} SheepObjectVars;
 
-typedef struct {
-    u8 pad00[0xE];
-    u8 mode;
-    u8 pad0F[0x17 - 0xF];
-    u8 f17;
-} SheepObjectLink;
 
 extern s32 g_hollow_world_alt[] __attribute__((sda));
 extern s32 g_spherical_world_alt[] __attribute__((sda));

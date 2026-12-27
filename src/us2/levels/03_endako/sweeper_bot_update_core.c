@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
@@ -27,7 +28,7 @@ extern Vec4 g_zero_vector_l03 MACRO_ADDR;
 extern int g_bot_hit_count, g_bot_unused_word, g_scene_trigger_flag_l03;
 extern u8 g_skill_points[] MACRO_ADDR;
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 extern void sweeper_bot_mark_stream(void *);
 extern void SetDeathBits_us2(void *,int,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
@@ -101,7 +102,7 @@ void sweeper_bot_update_core_us2(Moby *moby) {
             if(g_bot_hit_count>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
                 g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_us2(0x1233,-1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l03=1;
             }
         }

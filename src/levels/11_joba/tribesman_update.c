@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "structs/level_chunks.h"
@@ -22,6 +23,7 @@
 #include "structs/moby.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/hero.h"
+#include "pvars/barlow_tribesman.h"
 
 typedef union { VecQuad word; float v[4]; } Vector;
 
@@ -426,7 +428,7 @@ void tribesman_update_l11(Moby *moby)
             DeleteMoby(((char *)pvars->child_278));
             ((char *)pvars->child_278) = 0;
             DeleteMoby(((char *)pvars->child_280));
-            (*(int *)((char *)((pvars->mount->pvars)) + 0x27c)) = 0;
+            (((BarlowTribesmanVars *)pvars->mount->pvars)->can_attack) = 0;
             moby_set_state(moby, JOBA_TRIBESMAN_JUMPS_OFF, JOBA_TRIBESMAN_FALLS_OFF);
         } else {
             if (joba_enemy_apply_source_damage(moby) == 0) break;
@@ -434,7 +436,7 @@ void tribesman_update_l11(Moby *moby)
             DeleteMoby(((char *)pvars->child_278));
             ((char *)pvars->child_278) = 0;
             DeleteMoby(((char *)pvars->child_280));
-            (*(int *)((char *)((pvars->mount->pvars)) + 0x27c)) = 0;
+            (((BarlowTribesmanVars *)pvars->mount->pvars)->can_attack) = 0;
             if (moby->next_seq != 9) anim_start_blended(moby, 9, 0, 0);
             moby_set_state(moby, JOBA_TRIBESMAN_IS_THROWN_OFF, JOBA_TRIBESMAN_FALLS_OFF);
         }
@@ -442,12 +444,12 @@ void tribesman_update_l11(Moby *moby)
     }
     case JOBA_TRIBESMAN_FALLS_OFF:
         if (moby_enters_behavior(moby) != 0 && ((char *)pvars->child_29C) == 0) {
-            ((char *)pvars->child_29C) = CreateMoby(0x9ac /* moby class 2476 */);
+            ((char *)pvars->child_29C) = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if (((char *)pvars->child_29C) != 0) {
                 pvars->child_29C->update_dist = moby->update_dist;
                 pvars->child_29C->draw_dist = ((unsigned short)moby->draw_dist);
                 pvars->child_29C->in_view = 1;
-                *(long *)(((char *)pvars->child_29C) + 0x38) = moby->light;
+                ((Moby *)pvars->child_29C)->light = moby->light;
                 refresh_moby_spatial_bounds(((char *)pvars->child_29C));
                 pvars->child_29C->collision = 0;
                 moby_copy_joint_transform_to_object(moby, ((char *)pvars->child_29C), 3, 0);
@@ -560,7 +562,7 @@ void tribesman_update_l11(Moby *moby)
         if ((unsigned int)((moby->seq) - 0x1a) < 2 && (moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (moby->next_seq != 0x1d) anim_start_blended(moby, 0x1d, 0, 30);
             if (pvars->target->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
-                (*(int *)((char *)((pvars->target->pvars)) + 0x540)) = 1;
+                (((BarlowTribesmanVars *)pvars->target->pvars)->collision) = 1;
                 pvars->seat = 2;
             }
         }
@@ -983,7 +985,7 @@ void tribesman_update_l11(Moby *moby)
                 (*(char **)((char *)dock_state + 0x27c)) = moby;
                 (*(int *)((char *)dock_state + 0x2c8)) = 0;
             }
-            ((char *)pvars->child_280) = CreateMoby(0x911 /* moby class 2321 */);
+            ((char *)pvars->child_280) = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
             if (((char *)pvars->child_280) != 0) {
                 pvars->child_280->update_dist = moby->update_dist;
                 pvars->child_280->in_view = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
@@ -112,7 +113,7 @@ s32 menu_draw_mission_reward_pal(void) {
         sprite = image_table_find(g_ui_l10->images, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
-        sprintf(text_buf, GetLocalizedString(0xE97), g_feltzin_selected_entry_l10 + 1);
+        sprintf(text_buf, GetLocalizedString(TEXT_CHALLENGE), g_feltzin_selected_entry_l10 + 1);
         {
             s32 len;
 
@@ -127,7 +128,7 @@ s32 menu_draw_mission_reward_pal(void) {
             s32 index;
 
             {
-                char *title = GetLocalizedString(0xF06);
+                char *title = GetLocalizedString(TEXT_DISABLE_DISPOSAL_FACILITYS_DEFENSES);
 
                 if (g_pal_region_mode == 3 || g_pal_region_mode == 4) {
                     f32 scale = 0.85f;
@@ -141,7 +142,7 @@ s32 menu_draw_mission_reward_pal(void) {
                     text_draw_centered_medium(x, y, 0x80F0F0F0, title, strlen(title));
                 }
             }
-            text = GetLocalizedString(0xF0B);
+            text = GetLocalizedString(TEXT_PASSWORD_DID_NOT_WORK);
             {
                 s32 row = hud_label_y(text, 131.0f);
                 text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text, strlen(text));
@@ -155,20 +156,20 @@ s32 menu_draw_mission_reward_pal(void) {
             if (color != 0) {
                 s32 len, row;
                 do {
-                    sprintf(text_buf, GetLocalizedString(0xF04), color);
+                    sprintf(text_buf, GetLocalizedString(TEXT_REWARD), color);
                     row = hud_label_y(text_buf, 242.0f);
                 } while (0);
                 len = strlen(text_buf);
                 text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, text_buf, len);
             }
             if (g_language_settings[4] == 5) {
-                text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
             } else if (g_language_settings[4] == 4) {
-                text_draw_medium(164, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                text_draw_medium(164, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
             } else if (g_language_settings[4] == 2) {
-                text_draw_medium(160, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                text_draw_medium(160, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
             } else {
-                text_draw_medium(181, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                text_draw_medium(181, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
             }
         }
             break;
@@ -176,10 +177,10 @@ s32 menu_draw_mission_reward_pal(void) {
             if (g_mission_completion_counts_gp[0] != 0) {
                 s32 index;
     
-                text = GetLocalizedString(0xF07);
+                text = GetLocalizedString(TEXT_TAKE_OUT_THE_SABOTEURS);
                 y = screen_coord(g_hud_mode_l10, 101.0f, -2.0f);
                 text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
-                text = GetLocalizedString(0xF0C);
+                text = GetLocalizedString(TEXT_PROTECT_THE_POWER_GENERATORS);
                 {
                     s32 len, row, desc_len, desc_row;
                     desc_row = hud_label_y(text, 131.0f);
@@ -192,23 +193,23 @@ s32 menu_draw_mission_reward_pal(void) {
                         color = g_reward_table_first[1][index];
                         if (g_challenge_mode_count != 0)
                             color *= 10;
-                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        sprintf(text_buf, GetLocalizedString(TEXT_REWARD), color);
                         row = hud_label_y(text_buf, 242.0f);
                     } while (0);
                     len = strlen(text_buf);
                     text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
-                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 4) {
-                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else {
-                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 }
             } else {
-                text = GetLocalizedString(0xE98);
+                text = GetLocalizedString(TEXT_LOCKED);
                 text_draw_centered_large(x, hud_label_y(text, 170.0f), 0x80F0F0F0, text, strlen(text));
             }
             break;
@@ -217,7 +218,7 @@ s32 menu_draw_mission_reward_pal(void) {
                 s32 index;
     
                 {
-                    char *title = GetLocalizedString(0xF09);
+                    char *title = GetLocalizedString(TEXT_DESTROY_THE_BERSERK_REPAIR_DRONES);
 
                     if (g_pal_region_mode == 3 || g_pal_region_mode == 4) {
                         f32 scale = 0.8f;
@@ -231,7 +232,7 @@ s32 menu_draw_mission_reward_pal(void) {
                         text_draw_centered_medium(x, y, 0x80F0F0F0, title, strlen(title));
                     }
                 }
-                text = GetLocalizedString(0xF0D);
+                text = GetLocalizedString(TEXT_REPAIR_DRONES_ARE_INFECTED);
                 {
                     s32 len, row, desc_len, desc_row;
                     desc_row = hud_label_y(text, 131.0f);
@@ -244,23 +245,23 @@ s32 menu_draw_mission_reward_pal(void) {
                         color = g_reward_table_first[2][index];
                         if (g_challenge_mode_count != 0)
                             color *= 10;
-                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        sprintf(text_buf, GetLocalizedString(TEXT_REWARD), color);
                         row = hud_label_y(text_buf, 242.0f);
                     } while (0);
                     len = strlen(text_buf);
                     text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
-                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 4) {
-                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else {
-                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 }
             } else {
-                text = GetLocalizedString(0xE98);
+                text = GetLocalizedString(TEXT_LOCKED);
                 text_draw_centered_large(x, hud_label_y(text, 170.0f), 0x80F0F0F0, text, strlen(text));
             }
             break;
@@ -269,7 +270,7 @@ s32 menu_draw_mission_reward_pal(void) {
                 s32 index;
     
                 {
-                    char *title = GetLocalizedString(0xF0A);
+                    char *title = GetLocalizedString(TEXT_RACE_THROUGH_THE_DISPOSAL_FACILITY);
 
                     if (g_pal_region_mode == 4) {
                         y = screen_coord(g_hud_mode_l10, 101.0f, -1.0f);
@@ -279,7 +280,7 @@ s32 menu_draw_mission_reward_pal(void) {
                         text_draw_centered_medium(x, y, 0x80F0F0F0, title, strlen(title));
                     }
                 }
-                text = GetLocalizedString(0xF0F);
+                text = GetLocalizedString(TEXT_ACE_BUNYON_DISPOSAL_FACILITY_RACE);
                 {
                     s32 len, row, desc_len, desc_row;
                     desc_row = hud_label_y(text, 131.0f);
@@ -292,33 +293,33 @@ s32 menu_draw_mission_reward_pal(void) {
                         color = g_reward_table_first[3][index];
                         if (g_challenge_mode_count != 0)
                             color *= 10;
-                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        sprintf(text_buf, GetLocalizedString(TEXT_REWARD), color);
                         row = hud_label_y(text_buf, 242.0f);
                     } while (0);
                     len = strlen(text_buf);
                     text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
-                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 4) {
-                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(164, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(160, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 } else {
-                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(181, screen_coord_gp(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_SELECT_2F3F), -1);
                 }
             } else {
-                text = GetLocalizedString(0xE98);
+                text = GetLocalizedString(TEXT_LOCKED);
                 text_draw_centered_large(x, hud_label_y(text, 170.0f), 0x80F0F0F0, text, strlen(text));
             }
             break;
         }
-        text_draw_medium(119, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE65), -1);
-        text_draw_medium(356, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE66), -1);
+        text_draw_medium(119, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_PREV), -1);
+        text_draw_medium(356, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_NEXT), -1);
         if (g_language_settings[4] == 5)
-            text_draw_medium(285, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE67), -1);
+            text_draw_medium(285, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_EXIT_2F42), -1);
         else
-            text_draw_medium(279, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE67), -1);
+            text_draw_medium(279, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(TEXT_EXIT_2F42), -1);
     }
     return 1;
 }

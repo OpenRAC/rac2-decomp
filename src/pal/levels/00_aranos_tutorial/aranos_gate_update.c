@@ -7,7 +7,7 @@
 
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
+#include "structs/gate_context.h"
 extern short *g_moby_group_lists_l00[];
 extern Moby *g_moby_pool_start_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
@@ -33,7 +33,7 @@ void aranos_gate_update_pal(Moby *moby)
             short *ids=g_moby_group_lists_l00[ctx->group];
             do {
                 Moby *other=base+(*ids&0x7fff);
-                other->flags|=0x43;
+                other->flags|=MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 other->collision=0;
             } while(*ids++>=0);
         }
@@ -48,7 +48,7 @@ void aranos_gate_update_pal(Moby *moby)
                 short *ids=g_moby_group_lists_l00[ctx->group];
                 do {
                     Moby *other=base+(*ids&0x7fff);
-                    other->flags&=0xffbc;
+                    other->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
                     other->collision=((MobyClass *)other->pclass)->collision;
                 } while(*ids++>=0);
             }

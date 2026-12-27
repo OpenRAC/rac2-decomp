@@ -33,6 +33,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/moby/rideable_moby_update.h"
 
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
@@ -45,8 +46,6 @@ typedef struct {
     s32 enabled;
     f32 opaque;
 } RideQuery;
-typedef struct { u8 b[0x400]; } RideableMobyBlock;
-typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 
 typedef struct {
     f32 vel_x;
@@ -251,7 +250,7 @@ void RideableMobyUpdate(RideMoby *moby)
         vars->base_z = moby->pos.f[2];
     }
     gfx_update_color_fade(moby, (u8 *)vars + 0x90);
-    moby->scale = *(f32 *)(moby->class_data + 0x24) * g_hover_height_scale;
+    moby->scale = ((MobyClass *)moby->class_data)->scale * g_hover_height_scale;
     if (g_hero.ship_moby == moby) {
         g_hero.ship_hp_percent = g_hero.ship_hp / g_hover_max_health * 200.0f;
     }
@@ -515,7 +514,7 @@ void RideableMobyUpdate(RideMoby *moby)
             if (found == 0) {
                 found = coll_test_point(work.query.position.f, 2, moby, g_hover_probe_depth);
             }
-            moby->collision = *(s32 *)(moby->class_data + 0x10);
+            moby->collision = ((MobyClass *)moby->class_data)->collision;
             if (found != 0) {
                 CollisionHit *contact;
                 if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 0xB) {
@@ -577,7 +576,7 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     /* Dismount. */
     case 4:
-        moby->collision = *(s32 *)(moby->class_data + 0x10);
+        moby->collision = ((MobyClass *)moby->class_data)->collision;
         g_hero.moby->ray_collision = 0;
         hero_set_move_state_l08(HERO_STATE_IDLE, 1);
         g_hero.ship_class = -1;
@@ -594,7 +593,7 @@ void RideableMobyUpdate(RideMoby *moby)
         break;
     /* Destroyed: eject the player, explode and return to the spawn position. */
     case 5:
-        moby->collision = *(s32 *)(moby->class_data + 0x10);
+        moby->collision = ((MobyClass *)moby->class_data)->collision;
         g_hero.moby->ray_collision = 0;
         hero_set_move_state_l08(HERO_STATE_IDLE, 1);
         moby_transform_joint_to_world(moby, 0, dir);
@@ -688,7 +687,7 @@ void RideableMobyUpdate(RideMoby *moby)
         *(VecQuad *)g_hero.motion.rot = moby->rot.q;
         gfx_add_draw_callback_third(hud_draw_health_gauge, moby);
     }
-    moby->collision = *(s32 *)(moby->class_data + 0x10);
+    moby->collision = ((MobyClass *)moby->class_data)->collision;
     if (moby->x31 != 0 && fast_vec_dist(&moby->pos, g_camera_l08.pos) < 64.0f) {
         moby_update_ground_check(moby);
         moby->x6F = 0x3C;

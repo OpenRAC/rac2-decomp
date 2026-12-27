@@ -65,7 +65,7 @@ void hero_play_footstep_effect_pal(void);
 void hero_play_footstep_sound_dust_pal(s32 kind, s32 side, s32 play_sound, s32 duration);
 void hero_stop_slot_sounds(void);
 float AdjustHeroAnimationSpeedForTargetFrame(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void part_emit_hero_dust_and_debris_pal(s32 dust, s32 debris, s32 model);
+void part_emit_hero_splash_pal(s32 dust, s32 debris, s32 model);
 s32 hero_test_reach_blend(f32 *out, f32 scale, f32 amount);
 s32 ProbeLedgeGrab_pal(s8 *, s8 *, s8 *);
 s32 hero_slot_item_id(s32 index);
@@ -1218,7 +1218,7 @@ void hero_update_state_transitions_l01_pal(void) {
         }
         if (g_hero.in_water_frames == 1) {
             hero_play_sound(0xC, 0);
-            part_emit_hero_dust_and_debris_pal(3, 0x18, 1);
+            part_emit_hero_splash_pal(3, 0x18, 1);
         }
         {
             u8 c = g_hero.frames_since_landing;

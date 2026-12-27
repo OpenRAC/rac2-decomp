@@ -10,15 +10,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/vehicles/vehicle_end_ride.h"
 
-typedef union L08Scratch {
-    VecQuad ti;
-    struct {
-        u8 pad[8];
-        f32 scale;
-        u8 pad2[4];
-    } s;
-} L08Scratch;
 
 extern CameraSystem g_camera_l08;
 extern CollisionHit g_collision_hit_l08;
@@ -34,7 +27,7 @@ extern s32 ref_US2_L08_00420068_00(s32, s32);
 void vehicle_end_ride_us2(Moby *vehicle)
 {
     MiningVehicleVars *vars;
-    L08Scratch spot;
+    Scratch spot;
 
     vars = vehicle->pvars;
     script_queue_keyed_request(vars->request_key, vars->request);

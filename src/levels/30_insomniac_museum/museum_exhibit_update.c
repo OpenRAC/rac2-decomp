@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/museum_effect.h"
 #include "enums/text_id.h"
 #include "kill_counts.h"
@@ -240,7 +241,7 @@ void museum_exhibit_update(Moby *moby) {
             exhibit->completed=0;
         }
         ForceClaimNotice(1,0,1);
-        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=0x118A || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(moby,INFILTRATOR_LOCK_WAITS,-1);
+        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=MOBY_CLASS_MUSEUM_TWEAK_MENU || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(moby,INFILTRATOR_LOCK_WAITS,-1);
         break;
     }
 }

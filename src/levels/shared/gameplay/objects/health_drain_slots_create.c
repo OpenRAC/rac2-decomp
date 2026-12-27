@@ -18,6 +18,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "pvars/hero_lightning_burst.h"
+#include "structs/chain_joint.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -232,15 +233,6 @@ extern float g_vaporizer_joint_length __attribute__((sda));
 extern float g_vaporizer_joint_spin_min __attribute__((sda));
 extern float g_vaporizer_joint_spin_max __attribute__((sda));
 
-/* One 0x30-byte joint of the chain vaporizer_set_chain_joint_offset lays out. */
-typedef struct {
-    float offset[4];
-    float position[4];
-    float angle;
-    float length;
-    float f28;
-    float f2c;
-} L00Joint;
 
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
    rates come from level tuning values, then vaporizer_set_chain_joint_offset lays out its offset and
@@ -255,11 +247,11 @@ void vaporizer_add_chain_joint(Moby *object, char *position)
     char **entry;
     int offset = index * 0x30;
     entry = (char **)((state->point_index << 2) + (int)table);
-    qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
-    ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * DEG(1) * g_vaporizer_joint_angle_step);
-    ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * DEG(1);
-    ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
-    ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * PER_SEC(1);
+    qcopy(((ChainJoint *)(offset + (int)*entry))->position, position);
+    ((ChainJoint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * DEG(1) * g_vaporizer_joint_angle_step);
+    ((ChainJoint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * DEG(1);
+    ((ChainJoint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
+    ((ChainJoint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * PER_SEC(1);
     vaporizer_set_chain_joint_offset(*entry, index);
     ((unsigned short)state->length)++;
 }

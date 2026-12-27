@@ -10,10 +10,10 @@
 #include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileL05UpdateRedVars {
+typedef struct ProjectileUpdateRedVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ void *unk_20;
-} ProjectileL05UpdateRedVars;
+} ProjectileUpdateRedVars;
 
 extern CollisionHit g_collision_hit_l05;
 extern unsigned char g_particle_texture_table_l05[];
@@ -24,7 +24,7 @@ extern void moby_explode_damage_nearby_pal(char *);
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void projectile_update_red_l05_pal(Moby *object) {
     struct { VecQuad previous, point, step, velocity; } local;
-    ProjectileL05UpdateRedVars *state = object->pvars;
+    ProjectileUpdateRedVars *state = object->pvars;
     Particle *particle;
     unsigned char *textures;
     float size, limit, first, second;

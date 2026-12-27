@@ -25,10 +25,10 @@ typedef struct {
     short vertex;
     short uv;
     short pad;
-} L12Corner;
+} Corner;
 
 /* 223 quads. */
-extern L12Corner g_barrier_corner_table[][4];
+extern Corner g_barrier_corner_table[][4];
 
 /* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 /* Draws the water-like mesh twice with scrolling texture. */

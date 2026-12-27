@@ -26,9 +26,28 @@ extern char g_str_tweak_shake_camera[];
 /* Spawns an explosion object at a position, aims it at the player, shakes the screen if close, then starts the particle burst (PAL version). */
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ void *menu;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 cuboid;
+} MuseumExplosionTweakVars;
+
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
 void museum_explosion_tweak_update_pal(Moby *moby) {
-    char *state = moby->pvars;
+    MuseumExplosionTweakVars *state = moby->pvars;
     Moby *menu;
     long buttons;
     switch (moby->state) {
@@ -37,7 +56,7 @@ void museum_explosion_tweak_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(int *)(state + 0x3C) != -1 && IsPointInCuboid((char *)g_hero.motion.pos, *(int *)(state + 0x3C))) {
+        if (state->cuboid != -1 && IsPointInCuboid((char *)g_hero.motion.pos, state->cuboid)) {
             ForceClaimNotice(1, 0x1338, 1);
             buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
@@ -46,23 +65,23 @@ void museum_explosion_tweak_update_pal(Moby *moby) {
         break;
     case 2:
         if (moby_enters_state(moby)) {
-            *(char **)(state + 0x2C) = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 4, g_str_tweak_scale, 1, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 12, g_str_tweak_moon_rocks, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 16, g_str_tweak_silvers, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 20, g_str_tweak_molten_rocks, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 24, g_str_tweak_clouds, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 28, g_str_tweak_lines, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 32, g_str_tweak_red, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 36, g_str_tweak_green, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 40, g_str_tweak_blue, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 48, g_str_tweak_distortion, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 52, g_str_tweak_shell, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 8, g_str_tweak_shake_camera, 0, 0, 1);
+            state->menu = museum_tweak_menu_spawn(moby);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_04, g_str_tweak_scale, 1, 0, 1);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_0C, g_str_tweak_moon_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_10, g_str_tweak_silvers, 0, 0, 50);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_14, g_str_tweak_molten_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_18, g_str_tweak_clouds, 0, 0, 50);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_1C, g_str_tweak_lines, 0, 0, 50);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_20, g_str_tweak_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_24, g_str_tweak_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_28, g_str_tweak_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_30, g_str_tweak_distortion, 0, 0, 1);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_34, g_str_tweak_shell, 0, 0, 1);
+            MuseumTweakMenuAddItem(state->menu, &state->unk_08, g_str_tweak_shake_camera, 0, 0, 1);
 
         }
         ForceClaimNotice(1, 0, 1);
-        menu = *(char **)(state + 0x2C);
+        menu = state->menu;
         if (!menu || menu->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(moby, 1, -1);
         }
@@ -71,8 +90,8 @@ void museum_explosion_tweak_update_pal(Moby *moby) {
     if (moby->position[3] >= 45.0f) {
         int color;
         *(int *)&moby->position[3] = 0;
-        color = (*(int *)(state + 0x28) << 16) | (*(int *)(state + 0x24) << 8) | *(int *)(state + 0x20);
-        *(char **)state = museum_explosion_spawn_pal(moby->position, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
+        color = (state->unk_28 << 16) | (state->unk_24 << 8) | state->unk_20;
+        *(char **)state = museum_explosion_spawn_pal(moby->position, state->unk_04, state->unk_08, state->unk_0C, state->unk_10, state->unk_14, state->unk_18, state->unk_1C, state->unk_30, state->unk_34, state->unk_38, color);
     }
     moby->position[3] += 1.0f;
 }

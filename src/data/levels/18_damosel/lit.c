@@ -149,7 +149,7 @@ s32 g_camera_mode_table DATA_SECTION(D_L18_001B04E0) = {
 #include "data_inc/D_L18_001B04E0.inc"
 };
 
-s32 g_reset_sequence_stage DATA_SECTION(D_L18_001B04F0) = 0;
+s32 D_L18_001B04F0 DATA_SECTION(D_L18_001B04F0) = 0;
 
 u8 g_hero_reset_position_l18[16] DATA_SECTION(D_L18_001B0500) = {
 #include "data_inc/D_L18_001B0500.inc"

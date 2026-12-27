@@ -3,9 +3,9 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "structs/hero/clank_zapper_spawn.h"
 
 
-typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } ClankZapperLink;
 
 typedef struct {
     f32 dir[3];

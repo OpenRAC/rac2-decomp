@@ -109,7 +109,7 @@ The code is in [`src/levels/06_notak/`](../../../src/levels/06_notak) (50 files)
 | [`actor_find_path_area_point.c`](../../../src/levels/06_notak/actor_find_path_area_point.c) | Finds a spot near the actor that lies inside its current path area; returns 1 if it found one |
 | [`actor_move_local_axes.c`](../../../src/levels/06_notak/actor_move_local_axes.c) | Moves the actor toward its goal using the given side-to-side and forward limits, and turns it to face the yaw; returns 1 when both directions have slowed to a stop |
 | [`actor_move_toward_goal.c`](../../../src/levels/06_notak/actor_move_toward_goal.c) | Steps the follower's weight toward its goal and blends the state vectors; returns 1 on arrival |
-| [`aim_find_best_target.c`](../../../src/levels/06_notak/aim_find_best_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/06_notak/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`draw_notak_ribbon_with_halo.c`](../../../src/levels/06_notak/draw_notak_ribbon_with_halo.c) | Draws the narrow ribbon and its camera-facing halo along the point chain |
 | [`flock_create_member.c`](../../../src/levels/06_notak/flock_create_member.c) | Creates a flock member (moby class 1886) at the given position with the given starting motion vector, a random orientation and 30% of its class scale. field1a and field1c are stored as bytes at +0x1A and +0x1C of its pvars |
 | [`gfx_draw_facing_glow_sprite.c`](../../../src/levels/06_notak/gfx_draw_facing_glow_sprite.c) | Draws a small glowing sprite that always faces the camera at the object's position |

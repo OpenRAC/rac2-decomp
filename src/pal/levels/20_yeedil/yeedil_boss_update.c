@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "enums/message_mode.h"
 #include "structs/cuboid.h"
 #include "structs/vector.h"
@@ -549,8 +549,8 @@ void yeedil_boss_update_pal(Moby *self) {
             if (g_current_game_mode_l20[0] == 0 && g_requested_game_mode_l20 <= 0) {
                 int first_text, second_text;
                 moby_set_state(self, YEEDIL_BOSS_WAITS_FOR_MENU, -1);
-                first_text = GetLocalizedString(0x1B2C);
-                second_text = GetLocalizedString(0x1122);
+                first_text = GetLocalizedString(TEXT_CHALLENGE_MODE);
+                second_text = GetLocalizedString(TEXT_TIMEWARP_TO_BEFORE_THE_LAST_BOSS);
                 settings_store_four(first_text, second_text, GetLocalizedString(TEXT_CHALLENGE_MODE_HELP), 1);
                 menu_set_size_limits(0x40, 0x20);
                 game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_QUESTION, 0, 0);

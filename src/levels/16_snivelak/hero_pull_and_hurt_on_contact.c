@@ -51,18 +51,18 @@ void hero_pull_and_hurt_on_contact(Moby *moby) {
     hero = &g_hero.motion;
     if (IsPointInCuboid(hero, vars->cuboid) != 0) {
         hero_base = hero - 0x80;
-        if ((*(s32 *)((s8 *)hero_base + 0x229C)) != 0xF) {
+        if ((((Hero *)(s8 *)hero_base)->state.control_mode) != 0xF) {
             hero_pos = hero + 0x270;
             FastVecSub(hero_pos, g_snivelak_cuboid_table + (vars->cuboid << 7) + 0x30, hero);
             vec_set_length_xy(hero_pos, hero_pos, 1.0f);
-            (*(f32 *)((s8 *)hero_base + 0x2FC)) = 2.0f;
-            (*(s16 *)((s8 *)hero_base + 0x218)) = 5;
+            (((Hero *)(s8 *)hero_base)->gravity_override[3]) = 2.0f;
+            (((Hero *)(s8 *)hero_base)->ground_tilt_timer) = 5;
             (*(s32 *)((s8 *)hero_base + 0x2F8)) = 0;
-            if ((*(s32 *)((s8 *)hero_base + 0x340)) != 0 && (*(s32 *)((s8 *)hero_base + 0x2294)) != 0x38) {
+            if ((((Hero *)(s8 *)hero_base)->grounded_frames) != 0 && (((Hero *)(s8 *)hero_base)->state.current) != 0x38) {
                 FastVecAdd(offset, hero, hero_pos);
                 if (CollLine(hero + 0x60, offset, 0, (*(s32 *)((s8 *)hero_base + 0x2290)), 0) != 0 && GetCollHitMaterial() != 2 && g_snivelak_coll_line_hit_moby.w0 == 0) {
                     math_step_int_toward_target(hero + 0x244C, 0, (s32)((f32)g_player_stats * 0.333f));
-                    if ((*(s32 *)((s8 *)hero_base + 0x24CC)) != 0) {
+                    if ((((Hero *)(s8 *)hero_base)->health.hp) != 0) {
                         SetHeroMoveState(0x38, 1);
                     }
                 }

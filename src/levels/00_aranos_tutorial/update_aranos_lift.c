@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "structs/hero.h"
@@ -95,7 +96,7 @@ void UpdateAranosLift(LiftObject *obj) {
         }
         ctx->frames = 0;
         ctx->sound = -1;
-        ctx->child = CreateMoby(0xC16 /* moby class 3094 */);
+        ctx->child = CreateMoby(MOBY_CLASS_ARANOS_LIFT_TOP);
         if (!ctx->child) {
             DeleteMoby(obj);
             return;

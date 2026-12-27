@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "pvars/rotating_transform_groups.h"
 
 
 extern LevelChunks g_level_chunks_l07 __attribute__((nosda));
@@ -13,15 +14,11 @@ extern unsigned short **g_instance_groups_l07;
 extern unsigned char *g_tie_matrix_table_l07;
 extern float g_group_rotation_speeds[] SDATA(D_L07_001AEBF8);
 
-typedef struct {
-    int groups[3];
-    float angles[3];
-} RotState;
 
 /* Slowly spins the linked groups of level pieces around their own centers. */
 void UpdateRotatingTransformGroups(Moby *moby)
 {
-    RotState *group_state = moby->pvars;
+    RotatingTransformGroupsVars *group_state = moby->pvars;
     int i;
     unsigned short *matrix_index_ptr;
     unsigned char *matrix_entry;

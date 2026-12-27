@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
@@ -55,7 +55,7 @@ void shop_draw_price_and_description_pal(void) {
     } else {
         y = (int)(g_pal_aspect_scale_l00 * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
-        text_draw_centered_medium(256, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x109C), -1);
+        text_draw_centered_medium(256, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_CANT_BUY_ANY_ARMOR), -1);
     }
 }
 
@@ -81,7 +81,7 @@ void draw_selected_item_info_panel_pal(void) {
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
                   -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x10a0), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_COST_RARITANIUM), -1);
     text_format_number_with_separators_pal(text, ((ShopModel *)&g_vendor_menu_state_l00)->items[index].price);
     text_draw_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
@@ -125,12 +125,12 @@ void draw_selected_item_purchase_panel_pal(void) {
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0xB60), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_EXIT), -1, 82, 0.7f);
     } else {
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0xB60), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_EXIT), -1, 82, 0.7f);
     }
     {
         int icon = GetIconFrame(0xEAA8, 1);
@@ -139,7 +139,7 @@ void draw_selected_item_purchase_panel_pal(void) {
         hud_draw_sprite(icon, 402, mode ? y - 3 : y, 89, (int)(g_pal_aspect_scale_l00 * 115.0f + 0.5f), 64);
     }
     text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 130.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x13DB), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_ROTATE), -1);
     text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 148.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x13DC), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_SHIP), -1);
 }

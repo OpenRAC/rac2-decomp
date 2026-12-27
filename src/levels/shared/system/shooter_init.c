@@ -64,7 +64,7 @@ int shooter_init(Moby *object)
     state->move.walk_anim=0; state->move.run_anim=0;
     state->move.walk_angle=randomAngle*DEG(1);
     state->move.gravity=turn_speed*PER_SEC_SQ(1); }
-    if(object->oclass==0xed4 /* moby class 3796 */) state->move.radius=1.0f;
+    if(object->oclass==MOBY_CLASS_RECEIVER_BOT_3) state->move.radius=1.0f;
     if(object->oclass==MOBY_CLASS_RECEIVER_BOT) state->move.radius=1.1f;
     if(state->accel==0.0f && state->speed==0.0f && state->attack_accel==0.0f && state->attack_speed==0.0f) {
         float walk_speed=g_shooter_motion_defaults.walk_speed,run_speed=g_shooter_motion_defaults.run_speed;
@@ -114,7 +114,7 @@ int shooter_init(Moby *object)
         object->anim_speed=0;
     } else if(state->is_linked!=0) {
         object->in_view=0;
-        object->flags|=1;
+        object->flags|=MOBY_HIDDEN;
         moby_set_state(object,0,RECEIVER_BOT_SLEEPS);
     } else moby_set_state(object,RECEIVER_BOT_STANDS,RECEIVER_BOT_SLEEPS);
     return 0;

@@ -1,0 +1,49 @@
+#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "globals/screen_width.h"
+
+typedef struct DrawTiledScreenOverlayVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} DrawTiledScreenOverlayVars;
+
+/* The private data of the object, as far as this file uses it. */
+
+extern ScreenWidth g_screen_width MACRO_ADDR;
+extern int g_tile_int_table[];
+/* Tiles an alpha-blended texture over the current viewport. */
+void gfx_draw_tiled_screen_overlay_pal(Moby *actor) {
+    DrawTiledScreenOverlayVars *state = actor->pvars;
+    u64 texture;
+    int color;
+    int columns, rows, row, column, nextRow;
+    int tex_u, tex_v, x, y;
+    float tick, limit, phase, opacity;
+    float scale[2];
+    float pos[2];
+
+    scale[0] = IntToFloat(g_screen_width.half_width);
+    scale[1] = IntToFloat(g_screen_width.half_height);
+    texture = GetEffectTextureDescriptor(30);
+    rows = g_screen_width.width / 32 + 1;
+    columns = g_screen_width.height / 32 + 1;
+    for (row = 0; row < rows; row++) {
+        int *offset_ptr = g_tile_int_table;
+        for (column = 0; column < columns; column++) {
+            pos[0] = (float)(row << 5);
+            pos[1] = (float)(column << 5);
+            phase = (float)*offset_ptr;
+            tick = IntToFloat(state->unk_140);
+            limit = IntToFloat(75);
+            opacity = (tick * 127.5f) / limit;
+            color = (FloatToInt(opacity) << 24) + 0x00FF7F7F;
+            tex_u = math_random_int_below(32);
+            tex_v = math_random_int_below(32);
+            x = FloatToInt(pos[0] - phase);
+            y = FloatToInt(pos[1] - phase);
+            DrawTexturedQuad(x, y, 32, 32, tex_u, tex_v, 32, 32, color, texture);
+        }
+    }
+}

@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/moby.h"
+#include "structs/moby/moby_spawn_bolt_pickup.h"
 
 extern float g_bolt_pickup_scale_1 SDATA(D_001AE8B0);
 extern float g_bolt_pickup_scale_5 SDATA(D_001AE8B4);
@@ -21,19 +22,6 @@ extern int g_missed_experience[] MACRO_ADDR;
 extern void moby_set_light_color(void *, int);
 extern void refresh_moby_spatial_bounds(void *);
 
-typedef struct BoltVars {
-    u8 pad00[0x20];
-    Vec4 velocity, spin;
-    u8 kind;
-    u8 pad41[0xF];
-    float angle;
-    u8 pad54;
-    u8 flags;
-    u8 pad56[2];
-    float phase;
-    u8 pad5c[0xC];
-    float startZ;
-} BoltVars;
 /* Allocate the denomination near the camera and initialize its pickup motion. */
 Moby *moby_spawn_bolt_pickup(Moby *source, void *position, void *velocity, u32 flags, int value, int kind)
 {
@@ -66,7 +54,7 @@ Moby *moby_spawn_bolt_pickup(Moby *source, void *position, void *velocity, u32 f
     if (parent) while (parent->parent) parent=parent->parent;
     object->parent=parent;
     object->metal_dist=0x14;
-    object->flags|=0x100;
+    object->flags|=MOBY_OWN_MATRIX;
     object->update_dist=0x40;
     object->draw_dist=0x40;
     object->in_view=1;

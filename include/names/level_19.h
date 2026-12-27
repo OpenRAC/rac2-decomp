@@ -53,7 +53,7 @@
 #define g_path_puzzle_duration_l19          D_L19_001B06F4
 #define g_path_puzzle_limit_l19             D_L19_001B06F8
 #define g_ball_decay_rate                   D_L19_001B070C
-#define g_random_range_limit                D_L19_001B09C4
+#define g_state_random_range_l19            D_L19_001B09C4
 #define g_warp_sequence_state               D_L19_001B0A60
 #define g_hero_reset_position_l19           D_L19_001B0A70
 #define g_hero_reset_direction_l19          D_L19_001B0A80
@@ -255,15 +255,15 @@
 #define bomb_glove_shot_update_l19          func_L19_0038B580
 #define bomb_glove_shot_update_plain_l19    func_L19_0038B998
 #define lock_on_tether_update_l19           func_L19_00390F78
-#define hero_find_aim_target_l19            func_L19_003C7618
+#define sheepinator_find_aim_target_l19     func_L19_003C7618
 #define infiltrator_ball_update             func_L19_003D2E38
-#define flying_enemy_update_state           func_L19_003DCCC8
+#define flying_enemy_update_state_l19       func_L19_003DCCC8
 #define UpdateGroupEncounterController      func_L19_003DD9D8
 #define train_update_l19                    func_L19_003DFD68
 #define linked_object_mover_update          func_L19_003E9400
 #define triggered_move_to_target_update     func_L19_00411890
 #define warp_pad_update                     func_L19_00411EF0
-#define DrawGrelbinStatusHud                func_L19_00412140
+#define draw_level_status_hud_l19           func_L19_00412140
 #define UpdateTriggeredTiltingPlatform      func_L19_00415598
 #define leviathan_update                    func_L19_004160A0
 #define leviathan_update_helper             func_L19_004170D8

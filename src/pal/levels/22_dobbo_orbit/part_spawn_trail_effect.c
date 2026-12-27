@@ -10,14 +10,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "structs/bouncing_trail.h"
 
-typedef struct {
-    float vel[4];
-    int life;
-    int f14;
-    int f18;
-    float scale;
-} TrailVars;
 
 /* Spawns a short-lived trail particle at a position, moving along a velocity and facing the camera. (PAL) */
 Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
@@ -25,7 +19,7 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     float ref[4];
     float scaled[4];
     Moby *moby;
-    TrailVars *vars;
+    BouncingTrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(MOBY_CLASS_TIMED_RECORD);

@@ -26,6 +26,7 @@
 #include "globals/big_effect_template.h"
 #include "structs/voice.h"
 #include "globals/part_tex_by_type.h"
+#include "structs/enemies/update_held_bot.h"
 
 /* One frame at 50 Hz (and at 60 Hz, which the turn rate keeps), and degrees to radians,
    as the retail constants fold. */
@@ -34,77 +35,14 @@
 #define DEG_AE900 0.017453294f
 #define PI_AE900 3.1415927f
 
-struct VarsAE900;
+struct UpdateHeldBotVars;
 
-typedef struct MobyAE900 {
-    char pad00[0x10];
-    Vec4 pos;                 /* 0x10 */
-    unsigned char state;          /* 0x20 */
-    char pad21[3];
-    char *pClass;                 /* 0x24 */
-    char pad28[0xC];
-    unsigned short flags;         /* 0x34 */
-    char pad36[0xC];
-    unsigned char b42;            /* 0x42 */
-    unsigned char b43;            /* 0x43 */
-    char pad44[0x1C];
-    unsigned char b60;            /* 0x60 */
-    char pad61[7];
-    struct VarsAE900 *vars;       /* 0x68 */
-    char pad6C[0x2C];
-    int collData;                 /* 0x98 */
-    char pad9C[0xC];
-    unsigned char bA8;            /* 0xA8 */
-    char padA9;
-    short oClass;                 /* 0xAA */
-    char padAC[0x10];
-    unsigned char bBC;            /* 0xBC */
-    char padBD[3];
-    char matrix[0x30];            /* 0xC0 */
-    float rot[4];                 /* 0xF0 */
-} MobyAE900;
 
-typedef struct VarsAE900 {
-    Vec4 vel;                 /* 0x00: vel.f[2] is the vertical speed */
-    char pad10[0x20];
-    MobyAE900 *owner;             /* 0x30 */
-    short timer34;                /* 0x34 */
-    short s36;                    /* 0x36 */
-    char pad38[8];
-    float pull;                   /* 0x40 */
-    char pad44[4];
-    short timer48;                /* 0x48 */
-    char pad4A[2];
-    MobyAE900 *ground;            /* 0x4C */
-    short inWater;                /* 0x50 */
-    short bob;                    /* 0x52 */
-    MobyAE900 *target;            /* 0x54 */
-    int timer58;                  /* 0x58 */
-    int i5C;                      /* 0x5C */
-    float f60;                    /* 0x60 */
-    float f64;                    /* 0x64 */
-    int sound;                    /* 0x68 */
-    float amp;                    /* 0x6C */
-    float phase;                  /* 0x70 */
-    int frame;                    /* 0x74 */
-    int i78;                      /* 0x78 */
-} VarsAE900;
 
 /* The record handed to the collision test (its fifth argument). */
 
-/* Sound state has a 0x70-byte header followed by 52 0x70-byte voices. */
-typedef struct {
-    unsigned int handle;
-    unsigned char active;
-    char unknown05[0x13];
-    MobyAE900 *owner;
-    char unknown1C[0x54];
-} SlotAE900 __attribute__((aligned(16)));
-typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
 #define SLOT_AE900(i) (((SoundVoiceTable *)&g_sound_state)->slots[(i)])
 
-/* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
-typedef struct { float v[4]; } RatesAE900;
 
 /* Camera shake record: +0x160 amount, +0x168 frames, +0x16C counter. */
 
@@ -120,12 +58,12 @@ extern int g_ripple_surfaces_l00 __attribute__((sda));
 extern int g_ripple_surface_count_l00 __attribute__((sda));
 extern CameraSystem g_camera_l00;
 extern char g_nearby_mobys_l00[];
-extern MobyAE900 *g_target_list_l00[];
+extern MobyData *g_target_list_l00[];
 extern char g_moby_index_list_head[];
 extern PartTexByType g_particle_texture_table_l00;
 
 extern void UpdateMobyLinks_pal(void);
-extern int PredictMineImpact_pal(VarsAE900 *, MobyAE900 *, int);
+extern int PredictMineImpact_pal(UpdateHeldBotVars *, MobyData *, int);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void * part_spawn_bubble_pal(void *, void *, float, float);
 extern void * part_spawn_water_drop_pal(void *, void *, int, int);
@@ -161,13 +99,13 @@ static __inline__ void HalfTurnAE900(Vec4 *m)
 }
 
 /* Copies the owner's matrix into dst. */
-static __inline__ void OwnerMatrixAE900(Vec4 *dst, MobyAE900 *owner)
+static __inline__ void OwnerMatrixAE900(Vec4 *dst, MobyData *owner)
 {
     copy_matrix_rotation(dst, owner->matrix);
 }
 
 /* While held (state 1): the bot's matrix is its owner's, turned half a turn about X. */
-static __inline__ void AlignToOwnerAE900(MobyAE900 *moby, VarsAE900 *vars)
+static __inline__ void AlignToOwnerAE900(MobyData *moby, UpdateHeldBotVars *vars)
 {
     Vec4 m1[4];
     Vec4 m2[4];
@@ -182,16 +120,16 @@ static __inline__ void AlignToOwnerAE900(MobyAE900 *moby, VarsAE900 *vars)
 }
 
 /* Per-frame update of the hero-steered bot: flight, collision, attachment, idle effects and self-destruct burst (PAL: 50 Hz timings). */
-void UpdateHeldBot_pal(MobyAE900 *moby)
+void UpdateHeldBot_pal(MobyData *moby)
 {
     BigEffectTemplate explosion_small;
     BigEffectTemplate explosion_large;
     Vec4 impulse;
     Vec4 prev;
     Vec4 up;
-    VarsAE900 *vars;
+    UpdateHeldBotVars *vars;
     MobyRide *landed;
-    MobyAE900 *owner;
+    MobyData *owner;
 
     explosion_small = g_small_effect_template;
     explosion_large = g_big_effect_template;
@@ -208,7 +146,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
     else
         moby->flags &= ~0x41;
 
-    if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
+    if (g_hero.items[0].moby == 0 || ((MobyData *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -235,7 +173,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 }
 
     if (moby->state == 1) {
-        if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
+        if (g_hero.items[0].moby == 0 || ((MobyData *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
             DeleteMoby(moby);
             return;
         }
@@ -255,7 +193,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         float bob_ramp;
         float dist;
         float water;
-        MobyAE900 *target;
+        MobyData *target;
 
         moby->flags &= ~0x100;
         qcopy_nc(&prev, &moby->pos);
@@ -320,8 +258,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             } else if (vars->inWater != 0 || GetCollHitMaterial() != 0) {
                 if (g_collision_hit_l00.moby) {
                     if (moby_is_in_special_class_range(g_collision_hit_l00.moby) || (g_collision_hit_l00.moby->flags & 0x1000)) {
-                        if (g_collision_hit_l00.moby->oclass != moby->oClass && (MobyAE900 *)g_collision_hit_l00.moby != g_hero.moby
-                            && (MobyAE900 *)g_collision_hit_l00.moby != vars->owner) {
+                        if (g_collision_hit_l00.moby->oclass != moby->oClass && (MobyData *)g_collision_hit_l00.moby != g_hero.moby
+                            && (MobyData *)g_collision_hit_l00.moby != vars->owner) {
                             moby->bBC = 1;
                             if (moby->state != 1) {
                                 qcopy(&moby->pos, g_collision_hit_l00.point.i);
@@ -331,7 +269,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         }
                     }
                 }
-                if ((MobyAE900 *)g_collision_hit_l00.moby && g_collision_hit_l00.moby->oclass == moby->oClass) {
+                if ((MobyData *)g_collision_hit_l00.moby && g_collision_hit_l00.moby->oclass == moby->oClass) {
                     FastVecSub(g_collision_hit_l00.normal.i, &moby->pos, g_collision_hit_l00.moby->position);
                     if (vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
@@ -350,7 +288,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         qcopy(&t130, g_collision_hit_l00.normal.i);
                         goto align;
                     }
-                } else if (((MobyAE900 *)g_collision_hit_l00.moby && (MobyAE900 *)g_collision_hit_l00.moby != g_hero.moby && (MobyAE900 *)g_collision_hit_l00.moby != vars->owner) || g_collision_hit_l00.surface > 0) {
+                } else if (((MobyData *)g_collision_hit_l00.moby && (MobyData *)g_collision_hit_l00.moby != g_hero.moby && (MobyData *)g_collision_hit_l00.moby != vars->owner) || g_collision_hit_l00.surface > 0) {
                     if (vars->inWater != 0 || GetCollHitMaterial() == 0 || vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, g_collision_hit_l00.point.i);
@@ -392,7 +330,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                                     vec_clear_128(vars);
                                     moby->state |= 4;
                                     moby->collData = ((MobyClass *)moby->pClass)->collision;
-                                    if ((MobyAE900 *)g_collision_hit_l00.moby && landed)
+                                    if ((MobyData *)g_collision_hit_l00.moby && landed)
                                         vars->ground = g_collision_hit_l00.moby;
                                 }
                             }
@@ -434,7 +372,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 if (moby->pos.f[2] - floor < 0.016f) {
                     moby->pos.f[2] = floor;
                     vars->timer34 = 0;
-                    if ((MobyAE900 *)g_collision_hit_l00.moby && moby_get_ride(g_collision_hit_l00.moby))
+                    if ((MobyData *)g_collision_hit_l00.moby && moby_get_ride(g_collision_hit_l00.moby))
                         vars->ground = g_collision_hit_l00.moby;
                 } else {
                     DETACH_AE900();
@@ -486,7 +424,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     Moby *blocker = g_collision_hit_l00.moby;
 
                     if (blocker && blocker->oclass != 0x363 && blocker->oclass != MOBY_CLASS_HELD_BOT && blocker->oclass != 0x458
-                        && blocker->oclass != 0x365 && blocker->oclass != 0x367)
+                        && blocker->oclass != 0x365 && blocker->oclass != MOBY_CLASS_MINE_GROUP)
                         moby->bBC = 1;
                 }
                 qcopy(&probe_position, &moby->pos);
@@ -515,7 +453,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         {
             Impact *link = moby_get_hit(moby, 0x830000, 0);
 
-            if (link && *(MobyAE900 **)(&link->source) && (*(MobyAE900 **)(&link->source))->oClass != moby->oClass)
+            if (link && *(MobyData **)(&link->source) && (*(MobyData **)(&link->source))->oClass != moby->oClass)
                 moby->bBC = 1;
         }
         moby->bA8 = 0xFF;
@@ -533,7 +471,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 moby_move_over_ground(moby, &moby->pos, &t130, 0.4f, 0.25f, 0.25f, 30.0f * DEG_AE900, 0);
             } else {
                 int i = 0;
-                MobyAE900 *other = g_target_list_l00[0];
+                MobyData *other = g_target_list_l00[0];
 
                 while (other) {
                     if (!(fast_vec_dist(&moby->pos, &other->pos) > 30.0f)) {

@@ -7,12 +7,14 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* hero_lift_update_l06_pal, the PAL copy of hero_lift_update: the same C at 50 Hz, with its frame
+/* hero_lift_update_pal, the PAL copy of hero_lift_update: the same C at 50 Hz, with its frame
    counts, turn rates and speeds rescaled and the two waits passed through the PAL scale, one
    written out in each arm. */
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/hero_lift.h"
+#include "pal_units.h"
 
 extern LevelPath *g_paths_l06[];
 extern s32 g_current_map_index;
@@ -23,46 +25,26 @@ extern float math_approach_target_with_direction_mode(float *, float, float, flo
 extern void part_spawn_splash_burst_pal(void *,void *);
 extern void hero_reset_position_and_direction_pal(void *,void *,s32,s32);
 extern void hero_record_death_pal(void);
-typedef struct {
-    char p0[0x48];
-    u8 timerA;
-    u8 p49;
-    u8 timerB;
-    char p4B[5];
-    s32 path;
-    s32 active;
-    s32 point;
-    s32 timeout;
-    float turn;
-    float homeZ;
-    float speed;
-    s32 wait;
-    float pathZ;
-    s32 p74;
-    s32 range;
-    s32 outsideWait;
-    s32 insideWait;
-} LaunchData;
 
-void hero_lift_update_l06_pal(Moby *obj)
+void hero_lift_update_pal(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    LaunchData *data = obj->pvars;
+    HeroLiftVars *data = obj->pvars;
     s32 state = obj->state;
     switch (state) {
     case 0:
         if (data->active) {
-            data->timerA = FloatToInt(15.0f);
-            data->timerB = FloatToInt(12.0f);
+            data->timer_a = FloatToInt(15.0f);
+            data->timer_b = FloatToInt(12.0f);
             obj->state = 2;
             {
                 float height = obj->position[2];
                 obj->update_dist = 255;
                 obj->flags |= MOBY_HIDDEN;
-                data->homeZ = height;
-                data->wait = 25;
+                data->home_z = height;
+                data->wait = PAL_FRAMES(30);
             }
         } else {
             if (data->path == -1) {
@@ -73,7 +55,7 @@ void hero_lift_update_l06_pal(Moby *obj)
             data->timeout = 500;
             if (obj->next_seq != 1) anim_start_blended_pal(obj,1,0,8);
             obj->position[2] = g_paths_l06[data->path]->points[0].z - g_lift_path_offset;
-            data->pathZ = obj->position[2];
+            data->path_z = obj->position[2];
             obj->state = 1;
         }
         break;
@@ -84,20 +66,20 @@ void hero_lift_update_l06_pal(Moby *obj)
         FastVecAdd(obj->position,obj->position,step);
         if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
             data->point = (data->point+math_random_int_below(g_paths_l06[data->path]->count)) % g_paths_l06[data->path]->count;
-            data->timeout = 500;
+            data->timeout = PAL_FRAMES(600);
         }
         break;
     case 2:
         fast_dec_word_timer(&data->wait);
-        if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
+        if (math_fabs(g_hero.water_surface_z-data->home_z)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
                 obj->rot[1] = -1.5533432f;
-                obj->rot[2] = FastAddRotations(g_camera_l06.rot[2],1.5707965f);
+                obj->rot[2] = FastAddRotations(g_camera_l06.rot[2],DEG(90));
                 euler_rotation_basis(obj->rot_rows,obj->rot);
                 qcopy(obj->position,g_hero.motion.pos);
                 vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
                 FastVecSub(obj->position,obj->position,pos);
-                data->speed = 0.16000001f;
+                data->speed = PAL_SPEED(PER_SEC(8));
                 obj->flags &= ~MOBY_HIDDEN;
                 PlayMobySound(1,0,obj);
                 if (obj->next_seq != 2) anim_start_blended_pal(obj,2,10,4);
@@ -109,8 +91,8 @@ void hero_lift_update_l06_pal(Moby *obj)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=PAL_FRAMES(data->insideWait);
-            else data->wait=PAL_FRAMES(data->outsideWait);
+            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=PAL_FRAMES(data->inside_wait);
+            else data->wait=PAL_FRAMES(data->outside_wait);
         }
         break;
     case 3:
@@ -125,11 +107,11 @@ void hero_lift_update_l06_pal(Moby *obj)
             s32 level = g_current_map_index;
             obj->position[2] += data->speed;
             if (level != LEVEL_DOBBO)
-                data->speed -= 0.004f;
+                data->speed -= PAL_ACCEL(PER_SEC_SQ(10));
             else
-                data->speed -= 0.008f;
+                data->speed -= PAL_ACCEL(PER_SEC_SQ(20));
         }
-        if (data->speed<0.040000003f) {
+        if (data->speed<PAL_SPEED(PER_SEC(2))) {
             vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
             math_approach_target_with_direction_mode(&obj->rot[1],1.5533432f,0.005026549f,0.005026549f,0.5026549f,&data->turn,0);
             euler_rotation_basis(obj->rot_rows,obj->rot);
@@ -142,7 +124,7 @@ void hero_lift_update_l06_pal(Moby *obj)
             pos[2]=g_hero.water_surface_z;
             part_spawn_splash_burst_pal(obj,pos);
         }
-        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_death_pal();
+        if (data->speed<0.0f && obj->position[2]<data->home_z) hero_record_death_pal();
         if ((obj->anim_flags&2) && obj->next_seq!=1) anim_start_blended_pal(obj,1,0,8);
         break;
     }

@@ -109,7 +109,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 hud_show_bolts_for_l00(180);
-                give_item(8);
+                give_item(ITEM_LEVITATOR);
             }
             index = vars->linked_moby;
             if (index != -1) {

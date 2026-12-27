@@ -30,7 +30,7 @@ int hero_try_start_ledge_move(void)
     if (g_hero.dive_lockout != 0)
         return 0;
     object = g_hero.moby;
-    if (*(int *)((u8 *)object->pclass + 0x134) == 0)
+    if ((int)object->pclass->seqs[59] == 0)
         return 0;
     if (g_hero.state.control_mode != HERO_MODE_WATER_SURFACE)
         return 0;

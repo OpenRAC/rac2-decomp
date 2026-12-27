@@ -19,7 +19,7 @@ extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
 extern int stub_empty_22(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
-extern int menu_choice_list_update_widgets_us2(char *, int);
+extern int choice_list_update_us2(char *, int);
 /* Sets up the choices shown in the menu list, depending on what the game is doing (USA v2.00). */
 void ConfigureMenuChoiceList_us2(void)
 {
@@ -104,5 +104,5 @@ void ConfigureMenuChoiceList_us2(void)
         if (g_hero.vehicle_mode == HERO_AS_CLANK) { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list)); menu->selected = 3; }
         else { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list)); menu->selected = 0; }
     }
-    menu_choice_list_update_widgets_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
+    choice_list_update_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
 }

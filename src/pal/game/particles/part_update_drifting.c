@@ -5,18 +5,9 @@
 #include "game/particles.h"
 #include "structs/particle.h"
 #include "pal_frames.h"
+#include "structs/particles/part_update_drifting.h"
 
 #define DRIFTING_SMALL 1 /* DriftingMotion.flags: it uses the second pair of sizes (small: assumed) */
-typedef struct {
-    f32 velocity[4];
-    f32 distance_left; /* how far it still flies */
-    s32 color_start;
-    s32 color_end;
-    u8 unk_1C;
-    u8 life; /* what the timer started with */
-    u8 spin_speed;
-    u8 flags;
-} DriftingMotion;
 
 extern float g_drift_decel_param __attribute__((sda));
 extern float g_drift_rise_param __attribute__((sda));

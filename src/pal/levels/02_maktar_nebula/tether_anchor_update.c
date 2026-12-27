@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/tether_anchor.h"
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
 typedef struct { unsigned short value; } FlagA180;
 extern FlagA180 g_tether_flag_state NOT_SDA;
@@ -16,11 +17,10 @@ extern float g_tether_anchor_max_position __attribute__((sda));
 extern float g_tether_anchor_force __attribute__((sda));
 extern float g_tether_anchor_spring __attribute__((sda));
 extern float g_tether_anchor_damping __attribute__((sda));
-typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 
 /* Updates a tether anchor. It pulses its colour, spawns a glow while its class 0xA61 partner is active, and springs out along its facing when the anchor is pulled (PAL). */
 void tether_anchor_update_pal(Moby *actor) {
-    StateA180 *vars = actor->pvars;
+    TetherAnchorVars *vars = actor->pvars;
     VecQuad offset;
     int brightness;
     float direction;

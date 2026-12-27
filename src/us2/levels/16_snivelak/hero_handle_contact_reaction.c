@@ -1,5 +1,5 @@
 #include "names.h"
-/* hero_handle_contact_reaction_us2, the USA v2.00 copy of hero_handle_contact_reaction: the same C, where rename hero_set_move_state_l16 becomes hero_set_move_state_l16_us2; rename AdjustPlayerHealth becomes AdjustPlayerHealth_us2. */
+/* hero_handle_contact_reaction_us2, the USA v2.00 copy of hero_handle_contact_reaction: the same C, where rename hero_set_move_state_l16 becomes SetHeroMoveState_l16_us2; rename AdjustPlayerHealth becomes AdjustPlayerHealth_us2. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "units.h"
@@ -20,7 +20,7 @@ extern s32 g_current_game_mode_l16 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_multiplier_kills __attribute__((sda));
 
-extern s32 hero_set_move_state_l16_us2(unsigned long, unsigned long);
+extern s32 SetHeroMoveState_l16_us2(unsigned long, unsigned long);
 extern void AdjustPlayerHealth_us2(s32);
 
 /* Handles a contact between the hero and a moby (USA v2.00): finds the moby's reaction entry,
@@ -91,7 +91,7 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
     case HERO_AS_RATCHET:
         contact_moby = g_hero.damage_source_moby;
         if (contact_moby != 0 && (contact_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || contact_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_set_move_state_l16_us2(HERO_STATE_ELECTRIC_DEATH, 1);
+            SetHeroMoveState_l16_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
@@ -102,7 +102,7 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
                 AdjustPlayerHealth_us2(FloatToInt(hit_info->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_set_move_state_l16_us2(HERO_STATE_HURT, 1);
+                SetHeroMoveState_l16_us2(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x4D;
             if (g_hero.glow_quads_timer == 0) {
@@ -112,9 +112,9 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
             return 0;
         }
         if (entry->flags & 8) {
-            hero_set_move_state_l16_us2(HERO_STATE_SURFACE_HURT, 1);
+            SetHeroMoveState_l16_us2(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_set_move_state_l16_us2(HERO_STATE_HURT, 1);
+            SetHeroMoveState_l16_us2(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&impulse);

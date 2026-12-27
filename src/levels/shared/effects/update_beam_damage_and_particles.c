@@ -16,6 +16,8 @@
 #include "game/audio.h"
 #include "structs/moby.h"
 #include "game/weapons.h"
+#include "pvars/beam_damage_and_particles.h"
+#include "structs/effects/update_beam_damage_and_particles.h"
 
 extern CollisionHit g_collision_hit_l00;
 extern u8 *g_particle_texture_table_l00[]; /* the pictures of each PARTICLE_* type */
@@ -30,31 +32,7 @@ extern int g_clank_zapper_particle_kind __attribute__((sda));
 extern int g_clank_zapper_particle_color __attribute__((sda));
 extern int g_level_frame_count_l00 __attribute__((sda));
 
-typedef struct {
-    float v[4];
-    char *owner;
-    int flags;
-    signed char b18;
-    signed char b19;
-    unsigned short h1A;
-    float f1C;
-    int f20;
-} BeamDamageParticlesHit;
 
-typedef struct BeamVars {
-    char pad00[0xC];
-    Moby *target;
-    int timer;
-    int pad14;
-    int effect;
-    int enabled;
-    char pad20[0x10];
-    float end[4];
-    float aim[4];
-    float dir[4];
-    float left[4];
-    float right[4];
-} BeamVars;
 
 /* Per-frame update for the Clank Zapper beam (moby class 3800, Clank Zapper). It fires the beam from the hero, hurts what it hits, shows sparks and a light, then removes itself when the timer ends. */
 void UpdateBeamDamageAndParticles(Moby *self)
@@ -66,7 +44,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
     float point_a[4];
     float point_b[4];
     BeamDamageParticlesHit hit;
-    BeamVars *vars = self->pvars;
+    BeamDamageAndParticlesVars *vars = self->pvars;
     float angle;
     float tilt;
     int i;

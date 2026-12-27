@@ -31,7 +31,7 @@ enum HoverEnemyState {
     HOVER_ENEMY_SHOOTS_IN_AIR = 16
 };
 
-/* The hovering enemy of class 2484, which attacks in groups: hover_enemy_update, and its copy for the levels, shooting_enemy_update. */
+/* The hovering enemy of class 2484, which attacks in groups: hover_enemy_update, and its copy for the levels, hover_enemy_update_l00. */
 
 typedef struct HoverEnemyVars {
     /* 0x000 */ MobyBlocks blocks;

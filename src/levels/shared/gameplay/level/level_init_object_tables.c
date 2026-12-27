@@ -57,7 +57,7 @@ void level_init_object_tables(void)
     new_object = moby_place_fixed_id_object(&spawn_position);
     g_object_table_ptrs[0] = new_object;
     new_object->collision = 0;
-    new_object->flags |= 2;
+    new_object->flags |= MOBY_NO_UPDATE;
     g_fade_level[0] = 0;
     g_fade_timer = 0;
     CollectClass135FObjects();

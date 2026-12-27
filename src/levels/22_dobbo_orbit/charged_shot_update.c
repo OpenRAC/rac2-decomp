@@ -14,6 +14,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "globals/charged_shot_screen_effect.h"
+#include "structs/levels/charged_shot_update.h"
 
 /* Retail state update, reconstructed from USA v1.01 level 22. */
 extern char *g_player_slot_flag_hero __attribute__((sda)), *g_player_slot_flag_other __attribute__((sda));
@@ -36,7 +37,6 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void *SpawnJointFollowParticle(void *,int,int,int,float);
 /* Same registers as its definition: integers a0-t3 then one stack word, the float in $f12. */
 extern void *part_spawn_spark(void *,void *,int,int,float,int,int,int,int,int);
-typedef struct { char prefix[0x10]; float inverse; char gap[2]; short kind; int color; } ParticleTail;
 /* Per-frame update of a charged energy shot. While the trigger is held it draws in sparks and
    grows a light; on release it flies, hits whatever it touches and leaves particles, and what is
    probably the upgraded version also homes on its target. It is removed after 50 frames, on

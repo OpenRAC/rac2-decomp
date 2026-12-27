@@ -753,7 +753,7 @@ f32 g_hero_puff_scale_max DATA_SECTION(D_L02_001B0534) = {
 #include "data_inc/D_L02_001B0534.inc"
 };
 
-f32 g_aim_target_cone_degrees_l02 DATA_SECTION(D_L02_001B0610) = {
+f32 D_L02_001B0610 DATA_SECTION(D_L02_001B0610) = {
 #include "data_inc/D_L02_001B0610.inc"
 };
 
@@ -997,17 +997,17 @@ f32 g_tether_height_noise_min DATA_SECTION(D_L02_001B0C60) = 0;
 
 f32 g_tether_height_noise_max DATA_SECTION(D_L02_001B0C64) = 0;
 
-f32 g_tether_ribbon_uv_scroll DATA_SECTION(D_L02_001B0C68) = 0;
+f32 D_L02_001B0C68 DATA_SECTION(D_L02_001B0C68) = 0;
 
 f32 g_tether_ribbon_scroll_speed DATA_SECTION(D_L02_001B0C6C) = {
 #include "data_inc/D_L02_001B0C6C.inc"
 };
 
-u32 g_tether_ribbon_core_end_color DATA_SECTION(D_L02_001B0C70) = {
+u32 D_L02_001B0C70 DATA_SECTION(D_L02_001B0C70) = {
 #include "data_inc/D_L02_001B0C70.inc"
 };
 
-s32 g_tether_ribbon_halo_color DATA_SECTION(D_L02_001B0C74) = {
+s32 D_L02_001B0C74 DATA_SECTION(D_L02_001B0C74) = {
 #include "data_inc/D_L02_001B0C74.inc"
 };
 
@@ -1019,7 +1019,7 @@ s32 g_tether_ground_effect_color_l02 DATA_SECTION(D_L02_001B0C7C) = {
 #include "data_inc/D_L02_001B0C7C.inc"
 };
 
-f32 g_tether_ribbon_width_scale DATA_SECTION(D_L02_001B0C80) = {
+f32 D_L02_001B0C80 DATA_SECTION(D_L02_001B0C80) = {
 #include "data_inc/D_L02_001B0C80.inc"
 };
 
@@ -1051,11 +1051,11 @@ f32 g_tether_ribbon_end_param_b DATA_SECTION(D_L02_001B0CB8) = {
 #include "data_inc/D_L02_001B0CB8.inc"
 };
 
-s32 g_tether_core_texture_id DATA_SECTION(D_L02_001B0CBC) = {
+s32 D_L02_001B0CBC DATA_SECTION(D_L02_001B0CBC) = {
 #include "data_inc/D_L02_001B0CBC.inc"
 };
 
-s32 g_tether_halo_texture_id DATA_SECTION(D_L02_001B0CC0) = {
+s32 D_L02_001B0CC0 DATA_SECTION(D_L02_001B0CC0) = {
 #include "data_inc/D_L02_001B0CC0.inc"
 };
 
@@ -2197,7 +2197,7 @@ f32 g_path_quad_vectors[16] DATA_SECTION(D_L02_001B2640) = {
 #include "data_inc/D_L02_001B2640.inc"
 };
 
-char g_str_trigger_zone_debug_l02[56] DATA_SECTION(D_L02_001B2860) = {
+char D_L02_001B2860[56] DATA_SECTION(D_L02_001B2860) = {
 #include "data_inc/D_L02_001B2860.inc"
 };
 

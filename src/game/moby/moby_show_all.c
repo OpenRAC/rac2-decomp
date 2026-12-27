@@ -54,10 +54,10 @@ void moby_show_all(void)
 /* Adds a shadow drawing step to the packet list and starts it. */
 void gfx_shadow_submit_packet(int pass, int tableIndex, int recordIndex)
 {
-    *(int *)(g_dma_packet_cursor + 0x0) = DMA_REF(3);
-    *(int *)(g_dma_packet_cursor + 0x4) = (int)(g_shadow_packet_records + recordIndex * 0x30);
-    *(int *)(g_dma_packet_cursor + 0x8) = 0x13000000;
-    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(3);
+    DMA_WORD_TAG(g_dma_packet_cursor) = DMA_REF(3);
+    DMA_WORD_ADDR(g_dma_packet_cursor) = (int)(g_shadow_packet_records + recordIndex * 0x30);
+    DMA_WORD_VIF0(g_dma_packet_cursor) = 0x13000000;
+    DMA_WORD_VIF1(g_dma_packet_cursor) = VIF_DIRECT(3);
     g_dma_packet_cursor = g_dma_packet_cursor + 0x10;
     shadow_draw_pass(pass, g_shadow_pass_table[tableIndex]);
 }
@@ -88,34 +88,41 @@ extern char g_str_display_list_size[];
 extern int BuildShrubTextureDma(void *);
 extern void STUB_printf(const char *, ...);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 g_dma_packet_cursor;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+} GfxLinkDisplayListsTrackSizeSaved;
+
 /* Links the two graphics packet lists together, checks how big the frame got, warns if it is too large and keeps the biggest size seen. */
 void gfx_link_display_lists_track_size(void)
 {
     char *other = g_dma_list_tail;
-    char *saved = g_dma_packet_cursor;
+    GfxLinkDisplayListsTrackSizeSaved *saved = g_dma_packet_cursor;
     char *next;
     int size;
-    g_dma_packet_cursor = saved + 16;
+    g_dma_packet_cursor = (u8 *)saved + 16;
     *(unsigned int *)other = 0x20000000;
-    *(int *)(g_dma_list_tail + 4) = (int)g_dma_packet_cursor;
-    *(int *)(g_dma_list_tail + 8) = 0;
-    *(int *)(g_dma_list_tail + 12) = 0;
+    DMA_WORD_ADDR(g_dma_list_tail) = (int)g_dma_packet_cursor;
+    DMA_WORD_VIF0(g_dma_list_tail) = 0;
+    DMA_WORD_VIF1(g_dma_list_tail) = 0;
     size = BuildShrubTextureDma(g_vram_cursor);
     gfx_append_vu1_preset_a();
     if (size > 0x400000)
         STUB_printf(g_str_display_list_size);
     if (g_dma_list_max_size < size)
         g_dma_list_max_size = size;
-    *(unsigned int *)(g_dma_packet_cursor) = 0x20000000;
+    DMA_WORD_TAG(g_dma_packet_cursor) = 0x20000000;
     next = g_dma_list_tail + 16;
-    *(int *)(g_dma_packet_cursor + 4) = (int)next;
-    *(int *)(g_dma_packet_cursor + 8) = 0;
-    *(int *)(g_dma_packet_cursor + 12) = 0;
+    DMA_WORD_ADDR(g_dma_packet_cursor) = (int)next;
+    DMA_WORD_VIF0(g_dma_packet_cursor) = 0;
+    DMA_WORD_VIF1(g_dma_packet_cursor) = 0;
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     *(unsigned int *)saved = 0x20000000;
-    *(int *)(saved + 4) = (int)g_dma_packet_cursor;
-    *(int *)(saved + 8) = 0;
-    *(int *)(saved + 0xC) = 0;
+    saved->g_dma_packet_cursor = (int)g_dma_packet_cursor;
+    saved->unk_08 = 0;
+    saved->unk_0C = 0;
 }
 
 extern char *GetLocalizedString(int);

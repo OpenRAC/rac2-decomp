@@ -1,17 +1,13 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/menu.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "globals/d001abb80_gp.h"
+#include "structs/ui/save_question_draw.h"
 
-typedef struct { short s[12]; } PromptTextBox;
-typedef struct { int words[4]; } PromptCornerColors;
-typedef struct {
-    char reserved00[0x18];
-    int left, top, width, height;
-} PromptMenuPrefix;
 extern unsigned char g_prompt_box_text[];
 extern int g_prompt_box_initialized SDATA(D_001B1E10) __attribute__((sda));
 extern int g_menu_panel_fill_color SDATA(D_001AA43C) __attribute__((sda));
@@ -34,10 +30,10 @@ int save_question_draw_pal(PromptMenuPrefix *menu)
     case 0:
     case 1:
     case 2:
-        text = (unsigned char *)GetLocalizedString(0xC0A);
+        text = (unsigned char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION);
         break;
     case 3:
-        text = (unsigned char *)GetLocalizedString(0xC0D);
+        text = (unsigned char *)GetLocalizedString(TEXT_SAVING);
         break;
     }
     {

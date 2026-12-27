@@ -12,7 +12,7 @@ typedef struct {
     s32 count;
     s32 pad04[3];
     f32 points[1][4];
-} L04_Route;
+} Route;
 
 typedef struct {
     u8 pad000[0x1A8];
@@ -20,7 +20,7 @@ typedef struct {
     s32 links[4];
     s32 nextLinks[4];
     s32 prevLinks[4];
-} L04_RouteState;
+} RouteState;
 
 extern LevelPath *g_paths_l04[];
 extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
@@ -28,7 +28,7 @@ extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
 extern RacerTrailEntry g_racer_trail_pool[];
 
 /* Finds the nearest point on the current route or one of its four links. */
-void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *point,
+void FindNearestRoutePoint(Moby *object, RouteState *state, int *link, int *point,
                        float *result, int mode)
 {
     float delta[4] __attribute__((aligned(16)));
@@ -76,7 +76,7 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
 
 /* Finds the nearest point around the last known position: on the current link and its
    neighbours, or on the base route and the links that leave it near that position. */
-float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s32 *point,
+float UpdateNearestRoutePoint(Moby *object, RouteState *state, s32 *link, s32 *point,
                         s32 wrap, s32 mode)
 {
     f32 delta[4] __attribute__((aligned(16)));
@@ -100,7 +100,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             entry = links + i;
             if (*entry == -1)
                 continue;
-            path = (L04_Route *)g_paths_l04[*entry];
+            path = (Route *)g_paths_l04[*entry];
 
             end = start + 10;
             boundary = FloatToInt(path->points[1].w);
@@ -163,7 +163,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
         s32 offset = oldLink * 4;
         s32 *links = state->links, *entry, *oldEntry = (s32 *)((u8 *)links + offset);
 
-        path = (L04_Route *)g_paths_l04[*oldEntry];
+        path = (Route *)g_paths_l04[*oldEntry];
         start = *point - 5;
         if (start < 0) {
             start = 0;
@@ -198,7 +198,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     entry = branches + l;
                     if (*entry == -1 || l == oldLink)
                         continue;
-                    other = (L04_Route *)g_paths_l04[*entry];
+                    other = (Route *)g_paths_l04[*entry];
                     if (FloatToInt(other->points[1].w) != j)
                         continue;
                     for (k = 0; k < 5; k++) {
@@ -223,7 +223,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             if (l != -1) {
                 s32 *nextEntry = links + l;
 
-                other = (L04_Route *)g_paths_l04[*nextEntry];
+                other = (Route *)g_paths_l04[*nextEntry];
             } else {
                 other = base;
             }
@@ -394,18 +394,18 @@ typedef struct {
     s32 active;
     u8 *owner;
     u8 pad14C[0x150 - 0x14C];
-} L04_5EE8Bolt;
+} Bolt;
 
 /* Starts a new trail in the first free one of the 140 trail slots and ties it to the owner. */
 void racer_start_trail(Moby *owner, f32 *pos, f32 *to, f32 *from)
 {
     f32 start_offset[4] __attribute__((aligned(16)));
     f32 owner_matrix[16] __attribute__((aligned(16)));
-    L04_5EE8Bolt *trail;
+    Bolt *trail;
     s32 i;
 
     for (i = 0; i < 140; i++) {
-        trail = &((L04_5EE8Bolt *)g_racer_trail_pool)[i];
+        trail = &((Bolt *)g_racer_trail_pool)[i];
         if (trail->active == 0) {
             trail->active = 1;
             FastVecAdd(start_offset, from, pos);

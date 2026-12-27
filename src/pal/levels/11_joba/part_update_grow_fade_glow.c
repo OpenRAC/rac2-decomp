@@ -7,9 +7,10 @@
 #include "game/render.h"
 /* part_update_grow_fade_glow_pal, the PAL copy of part_update_grow_fade_glow: the same C, where rename part_spawn_particle_burst becomes part_spawn_particle_burst_pal; scale (f32)g_glow_grow_frames; scale g_glow_grow_frames; scale (f32)g_glow_fade_frames; wrap FastTweenColor(g_glow_colors[1], g_glow_colors[2], fad; wrap g_glow_fade_frames PAL_FRAMES({e}); rewrap (obj->state_time  becomes  (((int)(g_glow_fade_frames) * 5 +; rewrap g_glow_fade_frames; rewrap g_glow_grow_frames. */
 #include "structs/moby.h"
+#include "structs/levels/part_update_grow_fade_glow.h"
 
 extern void part_spawn_particle_burst_pal(void *moby);
-extern void gfx_draw_random_ribbon(void *moby);
+extern void gfx_draw_random_glow_strip_l11(void *moby);
 extern void gfx_draw_facing_quad(void *moby);
 extern f32 g_glow_start_scale __attribute__((sda));
 extern f32 g_glow_end_scale __attribute__((sda));
@@ -21,24 +22,12 @@ extern s32 g_glow_fade_frames __attribute__((sda));
 extern s32 g_glow_colors[] __attribute__((sda));
 
 
-typedef struct {
-    f32 velocity[4];
-    Moby *target;
-    s32 savedModeBits;
-    f32 scale;
-    f32 scaleStep;
-    f32 speed;
-    s32 point;
-    f32 extent;
-    f32 curExtent;
-    s32 color;
-} Grow;
 
 /* Three-state controller: saves and sets its target moby's mode bits; then, for
    g_glow_grow_frames frames, moves the target by its velocity, scales one of the target's
    vectors by a growing factor and raises the target's alpha; then, for g_glow_fade_frames
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
-   frame it queues gfx_draw_random_ribbon and gfx_draw_facing_quad with itself. */
+   frame it queues gfx_draw_random_glow_strip_l11 and gfx_draw_facing_quad with itself. */
 void part_update_grow_fade_glow_pal(Moby *moby) {
     Grow *vars = moby->pvars;
     f32 progress;
@@ -98,7 +87,7 @@ void part_update_grow_fade_glow_pal(Moby *moby) {
         break;
     }
     }
-    gfx_add_draw_callback_third(gfx_draw_random_ribbon, moby);
+    gfx_add_draw_callback_third(gfx_draw_random_glow_strip_l11, moby);
     gfx_add_draw_callback_third(gfx_draw_facing_quad, moby);
     if (moby->state_time < 0xFFFF)
         ++moby->state_time;

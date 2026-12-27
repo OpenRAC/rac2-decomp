@@ -15,9 +15,9 @@ void item_show_message_pal(int item)
     int messageId;
     int i;
 
-    if (item == 10) {
+    if (item == ITEM_WRENCH) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (item == 27) {
+    } else if (item == ITEM_MINIROCKET_TUBE) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
@@ -37,7 +37,7 @@ void item_show_message_pal(int item)
             }
         }
     }
-    if (item == 10) {
+    if (item == ITEM_WRENCH) {
         u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int weapon_level = levelEntry[4];
         if (weapon_level >= 2) messageId = 0x1296;

@@ -13,10 +13,10 @@ extern MobList g_level_update_mob_list;
 
 extern int g_current_level MACRO_ADDR;
 
-extern void update_equipment_pieces_pal(void *mob);
+extern void ship_update_parts_pal(void *mob);
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to update_equipment_pieces_pal, and the ones of type 0xFA0 with a 0x68 pointer
+   0xD54 are handed to ship_update_parts_pal, and the ones of type 0xFA0 with a 0x68 pointer
    get that pointer's block (from +0xC) to moby_pulse_glow, unless g_current_level is 0x33. */
 void level_update_mob_list_by_type_pal(void) {
     s32 i;
@@ -26,11 +26,11 @@ void level_update_mob_list_by_type_pal(void) {
         MobList *list = &g_level_update_mob_list;
         Moby *mob = (Moby *)*(list->mobs + i);
 
-        if (mob != 0 && mob->oclass == 0xE29) {
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR) {
             mob->flags |= 0x800;
         }
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
-            update_equipment_pieces_pal(mob);
+            ship_update_parts_pal(mob);
         }
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_level != 0x33 && (u32)mob->pvars != 0) {
             moby_pulse_glow(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, 0.07330384f);

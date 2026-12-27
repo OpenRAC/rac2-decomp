@@ -84,7 +84,7 @@ int shooter_update_ranged_attack_pal(Moby *object)
                     fast_dec_byte_timer(&state->shots_left);
                 }
                 if ((state->attack_frames + 2) % 5 == 0) shooter_fire_shot_pal(object, 1);
-            } else if (object->oclass == 0xED4 /* moby class 3796 */ && state->attack_frames % 5 != 0) {
+            } else if (object->oclass == MOBY_CLASS_RECEIVER_BOT_3 && state->attack_frames % 5 != 0) {
                 shooter_fire_shot_pal(object, 0);
                 fast_dec_byte_timer(&state->shots_left);
             }

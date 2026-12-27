@@ -9,10 +9,10 @@
 
 #include "structs/moby.h"
 #include "structs/voice.h"
+#include "structs/levels/rotor_update.h"
 extern f32 g_rotor_spin_speed __attribute__((sda));
 extern f32 g_rotor_roll_speed __attribute__((sda));
 extern f32 g_rotor_speed_table[2] __attribute__((sda));
-typedef struct { f32 scale; f32 spin; f32 wobble[2]; f32 roll; f32 fade; s32 slot; } SpinState;
 extern void rotor_draw(void);
 
 /* Updates a spinning rotor: spins and wobbles it, draws it, fades it out when hit, and loops its sound. (PAL) */

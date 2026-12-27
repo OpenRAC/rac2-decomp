@@ -27,7 +27,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct RobotL02UpdateVars {
+typedef struct RobotUpdateVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ u8 pad_24[0x2];
@@ -77,7 +77,7 @@ typedef struct RobotL02UpdateVars {
     /* 0x2F8 */ s32 unk_2F8;
     /* 0x2FC */ u8 pad_2FC[0x4];
     /* 0x300 */ f32 unk_300[4];
-} RobotL02UpdateVars;
+} RobotUpdateVars;
 
 extern int g_current_game_mode MACRO_ADDR;
 extern LevelPath *g_paths[];
@@ -108,7 +108,7 @@ void robot_update_l02_pal(Moby *self)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
-    RobotL02UpdateVars *vars = self->pvars;
+    RobotUpdateVars *vars = self->pvars;
 
     if (group_enemy_init_update_pal(self) != 0) {
         DeleteMoby(self);
@@ -204,7 +204,7 @@ void robot_update_l02_pal(Moby *self)
         hit = moby_get_hit(vars->child, 0x10000, 0);
         if ((Moby *)hit != 0 && vars->unk_26 <= 0) {
             vars->unk_20 -= hit->damage;
-            *(u8 *)((vars->child) + 0xA8) = 0xFF;
+            ((Moby *)vars->child)->hit_slot = 0xFF;
             vars->unk_26 = 0xC;
             if (vars->unk_2E4 == 0) {
                 moby_set_state(self, 5, -1);

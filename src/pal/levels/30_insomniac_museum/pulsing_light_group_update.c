@@ -72,7 +72,7 @@ void pulsing_light_group_update_l30_pal(Moby *obj) {
             do {
                 member = &g_moby_pool_start_l12[0][(*(u16 *)ids & 0x7FFF)];
                 if (member[0x31]) {
-                    *(int *)(member + 0x78) = pulse_colour(vars);
+                    ((Moby *)member)->glow_color = pulse_colour(vars);
                 }
             } while (*ids++ >= 0);
         }

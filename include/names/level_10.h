@@ -37,7 +37,7 @@
 #define g_beam_halo_color_l10              D_L10_001AF188
 #define g_tether_aim_scale_l10             D_L10_001AF1B8
 #define g_tether_score_weight_l10          D_L10_001AF1BC
-#define g_str_zone_debug_format            D_L10_001B0ED0
+#define g_str_item_trigger_debug_l10       D_L10_001B0ED0
 #define g_boss_time_limit                  D_L10_001B0F40
 #define g_hover_turret_destroyed           D_L10_001B0F44
 #define g_hover_turret_repaired            D_L10_001B0F48
@@ -169,10 +169,10 @@
 #define g_scene_marker_dest                D_L10_00296EB0
 #define g_scene_spark_table                D_L10_00296F00
 #define g_ship_items_l10                   D_L10_002A3C70
-#define g_zone_trigger_lists               D_L10_002BA740
+#define g_item_trigger_entry_lists_l10     D_L10_002BA740
 #define g_cloud_start_points               D_L10_002BABF0
 #define g_cloud_path_points                D_L10_002BAC40
-#define g_str_zone_trigger_debug_l10       D_L10_002BDBB0
+#define g_str_item_trigger_debug_2_l10     D_L10_002BDBB0
 #define g_lightning_draw_callback_data     D_L10_0039D9C0
 #define g_cloud_puff_data                  D_L10_0042BEE0
 #define hrugis_update_scene_markers        func_L10_003170D0
@@ -185,11 +185,11 @@
 #define RebuildTimedLightningStripPoints   func_L10_0039D760
 #define lightning_build_strip_from_records func_L10_0039D9C0
 #define DrawHrugisRibbon                   func_L10_0039DA48
-#define gadget_update_lock_on_tether_l10   func_L10_003ABDF8
+#define lock_on_tether_update_l10          func_L10_003ABDF8
 #define hrugis_beam_update                 func_L10_003F5EF8
 #define hrugis_beam_init                   func_L10_003F6110
 #define DrawHrugisBeamEffect               func_L10_003F61C8
-#define trigger_zone_update_l10            func_L10_00415A50
+#define item_trigger_update_l10            func_L10_00415A50
 #define hrugis_boss_update                 func_L10_004166E8
 #define hrugis_boss_init                   func_L10_00417040
 #define hrugis_launch_child_on_curve       func_L10_004170F8
@@ -229,7 +229,7 @@
 #define mission_reset_counters             func_L10_004235A0
 #define mission_reset_counters_alt         func_L10_00423698
 #define ProcessObjectCollisionDamage       func_L10_00423788
-#define menu_draw_reward_panel             func_L10_004239A0
+#define hud_draw_reward_panel_l10          func_L10_004239A0
 #define hrugis_finish_mission_reward       func_L10_00423DC8
 #define mission_first_update               func_L10_00424028
 #define mission_second_update              func_L10_00424290
@@ -237,7 +237,7 @@
 #define UpdateGateCourse                   func_L10_00424528
 #define DrawFadingHudIconPairs             func_L10_00424CD0
 #define cloud_spawn_objects                func_L10_00425410
-#define hrugis_drop_reward                 func_L10_00425508
+#define space_drop_random_bonus_l10        func_L10_00425508
 #define cloud_destroy_leftover_objects     func_L10_00425798
 #define mission_store_completion_counts    func_L10_00425888
 #define cloud_sparkle_field_update         func_L10_0042B500

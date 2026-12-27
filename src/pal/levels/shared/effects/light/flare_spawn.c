@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -7,22 +8,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
-extern void burst_effects_spawn_pal(char *, char *);
+#include "structs/effects/flare_spawn.h"
+extern void SpawnBurstEffects_pal(char *, char *);
 extern CameraSystem g_camera_l00;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 
 /* Creates a glowing flare effect facing the camera at a position, with the given size and colour. It also gives the camera a small shake when the flare is close. (PAL: 50 Hz timings) */
 char *flare_spawn_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0xf6d);
+    Moby *object = CreateMoby(MOBY_CLASS_FLARE);
     SpawnState *state;
     Moby *moby_view;
     char *camera;
@@ -81,7 +75,7 @@ char *flare_spawn_pal(float size, char *position, int trigger, int kind, int red
             state->delay = 0;
             state->flags = 0;
         }
-        burst_effects_spawn_pal(object, (char *)up);
+        SpawnBurstEffects_pal(object, (char *)up);
     }
     return object;
 }

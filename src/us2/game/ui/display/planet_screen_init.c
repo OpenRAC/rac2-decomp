@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "structs/map_overlay.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
@@ -70,11 +70,11 @@ void planet_screen_init_us2(UiPlanetScreen *object, UiPool *owner)
     sprite_init(boxText, table, owner);
     label_init_us2(hintText, table, owner);
     label_set_text(valueText, object->name);
-    label_set_text(hintText, GetLocalizedString(0x333E));
+    label_set_text(hintText, GetLocalizedString(TEXT_PLATINUM_BOLT));
     widget_set_scale(hintText, 0.9f, 0.9f, 0.0f, 0.0f);
-    label_set_text(buttonText, GetLocalizedString(0x2BE5));
-    label_set_text(titleText, GetLocalizedString(TEXT_NEED_COORDINATES));
-    label_set_text(infoText, GetLocalizedString(0x2C67));
+    label_set_text(buttonText, GetLocalizedString(TEXT_EXIT));
+    label_set_text(titleText, GetLocalizedString(TEXT_PLAY_MOVIE));
+    label_set_text(infoText, GetLocalizedString(TEXT_BLAST_OFF));
     label_set_alignment(buttonText, 0);
     label_set_alignment(titleText, 0);
     label_set_alignment(infoText, 0);

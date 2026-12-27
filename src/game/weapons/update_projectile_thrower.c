@@ -15,20 +15,12 @@
 #include "game/moby.h"
 #include "structs/hero.h"
 #include "game/system.h"
+#include "structs/weapons/update_projectile_thrower.h"
 extern Hero g_hero;
 
-typedef struct {
-    char pad0[0x80]; float launchOrigin[4];
-    char pad90[0x148]; int action; char pad1DC[0x554]; char aimMatrix[48];
-    float aimX, aimY;
-    char pad768[0xAC8]; int fireMask;
-    char pad1234[0x105C]; unsigned char *moby; int mode;
-    char pad2298[0x20]; unsigned char active; char pad22B9[3]; unsigned char locked;
-} ThrowHero;
 extern CollisionHit g_collision_hit;
 extern char g_camera[], g_camera_eye[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
-typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
 extern unsigned int stub_empty_8(int, int);
 extern int stub_empty_5(int, int);
 extern void stub_empty_10(int);

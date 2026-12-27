@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "kill_counts.h"
 #include "enums/progress_flag.h"
 #include "units.h"
@@ -8,7 +9,7 @@
 
 extern CheckpointState g_level_checkpoint_l17;
 
-/* UpdateProximityPickup_us2, the USA v2.00 copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
+/* UpdateProximityPickup_us2, the USA v2.00 copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "pvars/proximity_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,7 +35,7 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 extern Moby *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
-extern void moby_switch(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_us2(int,int);
+extern void moby_switch(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),msg_box_show_short_text_id_us2(int,int);
 extern int subtitle_request_voice_line_us2(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
@@ -109,7 +110,7 @@ remove_self:
         }
     }
     {
-        value_set_entry_by_index_us2(0x1292,0x78);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_HYPNOMATIC_PART,0x78);
         count=g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN]?1:2;
         if(g_game_flag_table[PROGRESS_MOONSTONES_TRADED])--count;
         if(count>0)subtitle_request_voice_line_us2(0xa0f,0x66);else subtitle_request_voice_line_us2(0xa10,0x67);

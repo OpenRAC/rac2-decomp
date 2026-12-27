@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -13,7 +14,7 @@
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
 extern void object_ring_spin_update(char *);
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 extern int g_machine_hit_flag_gp SDATA(D_L06_001B3758);
@@ -65,7 +66,7 @@ void destructible_machine_update_us2(Moby *obj)
             if (!g_skill_points[SKILL_POINT_PLANET_BUSTER]) {
                 g_skill_points[SKILL_POINT_PLANET_BUSTER] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_us2(0x1233, -1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l06 = 1;
             }
             part_spawn_shockwave_burst(obj->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);

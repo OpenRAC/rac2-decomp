@@ -14,7 +14,7 @@ typedef struct {
     s16 field18;
     s16 field1A;
     f32 field1C;
-} L06RecordTail;
+} RecordTail;
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u8 *g_particle_record_byte_ptr; /* the picture */
@@ -23,12 +23,12 @@ extern u8 *g_particle_record_byte_ptr; /* the picture */
    spin halfword spin_rate is scaled for 50 Hz once before its two uses. */
 void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate, f32 size, f32 speed) {
     Particle *particle = (u32)part_alloc(PARTICLE_SPARK_EMITTING);
-    L06RecordTail *emitter;
+    RecordTail *emitter;
     VecQuad velocity_copy;
 
     if (particle != 0) {
         *(VecQuad *)particle->position = *(VecQuad *)start;
-        emitter = (L06RecordTail *)particle->data;
+        emitter = (RecordTail *)particle->data;
         particle->color = 0x50502010;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 4);
         particle->blend = PARTICLE_ADDS;

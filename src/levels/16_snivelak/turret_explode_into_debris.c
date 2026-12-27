@@ -40,7 +40,7 @@ void turret_explode_into_debris(Moby *moby) {
 
 /* the horizontal speed the object carries in its data block */
 f32 turret_get_horizontal_speed(Moby *moby) {
-    return *(f32 *)(moby->pvars + 0x78);
+    return ((SnivelakTurretVars *)moby->pvars)->home[2];
 }
 
 /* cam_update_turret_follow uses its dedicated quadword-copy and G16 profile. */

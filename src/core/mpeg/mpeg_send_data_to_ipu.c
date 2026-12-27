@@ -43,7 +43,7 @@ typedef struct {
     int size;          /* 0x08 */
     int next;          /* 0x0C */
     int total;         /* 0x10 */
-} CscRec_2A558;
+} CscRec;
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012E378 */
 /* libmpeg chunked DMA copy: arm the channel-3 callback with a progress record, start the transfer, wait for all chunks. */
@@ -51,8 +51,8 @@ typedef struct {
 void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte_count) {
     MpegDecoder *dec = decoder;
     int event[8];
-    CscRec_2A558 progress;
-    CscRec_2A558 *progress_ptr;
+    CscRec progress;
+    CscRec *progress_ptr;
     int handler_id;
     int intr_state;
 
@@ -96,6 +96,18 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
 ASM_FUNC("asm/core", mpeg_wait_dma_chunks);
 
 
+typedef struct {
+    /* 0x00 */ s64 unk_00;
+    /* 0x08 */ s32 start_addr;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s64 unk_18;
+    /* 0x20 */ s32 buffer_start;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 buffer_size;
+} MpegInitBitStreamBs;
+
 /* rac1-decomp src/core/0012A2F0.c: func_0012AA70 */
 /* _sysbitInit: points the bit stream at arg0 at the arg3-byte ring buffer
    at arg2, reading from arg1, and resets it. The store order is
@@ -103,15 +115,15 @@ ASM_FUNC("asm/core", mpeg_wait_dma_chunks);
    its +0xC store, after the other fields in retail's order. */
 /* Sets up a bit stream reader on a ring buffer and resets it. */
 void mpeg_init_bit_stream(void *stream, int start_addr, int buffer_start, int buffer_size) {
-    char *bs = (char *)stream;
-    *(int *)(bs + 0x28) = buffer_size;
-    *(int *)(bs + 0x8) = start_addr;
-    *(long *)(bs + 0x0) = 0;
-    *(int *)(bs + 0x10) = 0;
-    *(long *)(bs + 0x18) = 0;
-    *(int *)(bs + 0x20) = buffer_start;
-    *(int *)(bs + 0x24) = buffer_start + buffer_size;
-    *(int *)(bs + 0xC) = start_addr;
+    MpegInitBitStreamBs *bs = (char *)stream;
+    bs->buffer_size = buffer_size;
+    bs->start_addr = start_addr;
+    *(long *)(&bs->unk_00) = 0;
+    bs->unk_10 = 0;
+    *(long *)(&bs->unk_18) = 0;
+    bs->buffer_start = buffer_start;
+    bs->unk_24 = buffer_start + buffer_size;
+    bs->unk_0C = start_addr;
     sysbit_flush(stream, 0);
 }
 

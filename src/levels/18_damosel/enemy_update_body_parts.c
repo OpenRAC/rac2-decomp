@@ -40,23 +40,30 @@ extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 extern float fast_vec_dist();
 extern Vec4 g_camera_eye_alt4;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x766];
+    /* 0x766 */ u16 unk_766;
+    /* 0x768 */ u16 unk_768;
+    /* 0x76A */ u16 unk_76A;
+} EnemyUpdateBodyPartsVars;
+
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit
    flags, and switches it to a new state when the hero's spot is close. */
 void enemy_update_body_parts(u8 *moby) {
     Moby *thisMoby = moby;
-    u8 *vars = thisMoby->pvars;
-    gfx_update_color_fade(moby, vars + 0x50);
-    joint_turn_update(thisMoby, vars + 0x680, 1, 0.03f,
+    EnemyUpdateBodyPartsVars *vars = thisMoby->pvars;
+    gfx_update_color_fade(moby, (u8 *)vars + 0x50);
+    joint_turn_update(thisMoby, (u8 *)vars + 0x680, 1, 0.03f,
                   0.3f);
-    joint_turn_update(thisMoby, vars + 0x600, 0, 0.03f,
+    joint_turn_update(thisMoby, (u8 *)vars + 0x600, 0, 0.03f,
                   0.3f);
-    joint_turn_set_cheat_scale(thisMoby, vars + 0x770, 2, 1, 2.5f);
+    joint_turn_set_cheat_scale(thisMoby, (u8 *)vars + 0x770, 2, 1, 2.5f);
     if (thisMoby->state_time <= 0xFFFE) {
         thisMoby->state_time = thisMoby->state_time + 1;
     }
-    *(u16 *)(vars + 0x766) = 0;
-    *(u16 *)(vars + 0x768) = 0;
-    *(u16 *)(vars + 0x76A) = 0;
+    vars->unk_766 = 0;
+    vars->unk_768 = 0;
+    vars->unk_76A = 0;
     if (thisMoby->in_view != 0) {
         if (fast_vec_dist(thisMoby->position, &g_camera_eye_alt4) < 24.0f) {
             moby_update_ground_check(thisMoby);

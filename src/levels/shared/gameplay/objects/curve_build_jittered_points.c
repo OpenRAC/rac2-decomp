@@ -9,7 +9,7 @@
 extern void math_interpolate_curve_point_any_2(void *, void *, void *, void *, void *, float);
 
 /* Builds a wobbly curve: fills in points along a smooth curve and nudges the middle ones at random. */
-void curve_build_jittered_points(Vec4 *points, int count, Vec4 *control, float noise) {
+void curve_build_jittered_points_l11(Vec4 *points, int count, Vec4 *control, float noise) {
     Vec4 first, second, jitter;
     float inverse;
     int i;

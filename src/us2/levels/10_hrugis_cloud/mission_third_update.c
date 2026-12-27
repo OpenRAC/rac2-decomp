@@ -8,7 +8,7 @@
 #include "moby_classes.h"
 #include "globals/gate_first.h"
 /* mission_third_update_us2, the v2.00 copy of mission_third_update: the same C, plus destroying the two
- * path markers gate_course_update_us2 may have left behind. Its own unit for -G8. */
+ * path markers UpdateGateCourse_us2 may have left behind. Its own unit for -G8. */
 
 extern int g_mission_initialized __attribute__((sda));
 extern GateFirst *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sda));

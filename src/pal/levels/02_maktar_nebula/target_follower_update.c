@@ -3,6 +3,7 @@
  * saved Z at 0x1FB4 passed to moby_bob where USA v1.01 passes -1.0f, and 7 for 8 in BuildObjectAttachmentTransforms's call.
  */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/level_chunks.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -87,7 +88,7 @@ void target_follower_update_l02_pal(Moby *self)
             self->update_dist = stamp;
         }
         if (vars->spawn != 0) {
-            moby = CreateMoby(0xE9B);
+            moby = CreateMoby(MOBY_CLASS_HIDDEN_TARGET);
             vars->moby = moby;
             if (moby != 0) {
                 moby_init_child_from_parent(moby, self);
@@ -100,7 +101,7 @@ void target_follower_update_l02_pal(Moby *self)
             turn_ref = g_moby_group_lists_l00[vars->group_b];
             do {
                 id = *turn_ref & 0x7FFF;
-                level_set_record_payload_by_key(vars->track, 0, id, *(u8 **)(g_moby_pool_start_l00 + (id << 8) + 0x68) + 0x50);
+                level_set_record_payload_by_key(vars->track, 0, id, ((Moby *)(g_moby_pool_start_l00 + (id << 8)))->pvars + 0x50);
             } while ((s16)*turn_ref++ >= 0);
         }
         if (vars->moby != 0) {

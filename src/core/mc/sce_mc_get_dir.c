@@ -34,10 +34,18 @@ extern s8 g_mc_rpc_client[];
 extern s8 g_mc_get_dir_request[];
 extern s8 g_mc_rpc_result[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ s32 flags;
+    /* 0x0C */ s32 block_count;
+    /* 0x10 */ s32 buffer_addr;
+} SceMcGetDirRequest;
+
 /* Changes the information stored with a file on a memory card. */
 s32 sceMcGetDir(s32 port, s32 slot, s8 *fname, s32 flags, s32 block_count, s32 buffer_addr) {
     s8 *client;
-    s8 *request;
+    SceMcGetDirRequest *request;
     s32 result;
 
     client = g_mc_rpc_client;
@@ -53,12 +61,12 @@ s32 sceMcGetDir(s32 port, s32 slot, s8 *fname, s32 flags, s32 block_count, s32 b
     }
     *(s32 *)g_mc_get_dir_request = port;
     request = g_mc_get_dir_request;
-    *(s32 *)(request + 4) = slot;
-    *(s32 *)(request + 8) = flags;
-    *(s32 *)(request + 0xC) = block_count;
-    *(s32 *)(request + 0x10) = buffer_addr;
-    strncpy(request + 0x14, fname, 0x3FF);
-    request[0x413] = 0;
+    request->slot = slot;
+    request->flags = flags;
+    request->block_count = block_count;
+    request->buffer_addr = buffer_addr;
+    strncpy((u8 *)request + 0x14, fname, 0x3FF);
+    ((u8 *)request)[0x413] = 0;
     if (block_count >= 0) {
         sif_process_cmd_queue_b(buffer_addr, block_count << 6);
     }

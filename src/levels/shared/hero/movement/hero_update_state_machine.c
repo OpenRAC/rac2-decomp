@@ -106,6 +106,13 @@ extern s32 SelectHeroStateAnimation(s32);
 extern void hero_slide_along_wall(s32);
 extern s32 g_level_frame_count MACRO_ADDR;
 extern void hero_get_overhead_hand_pos(f32 *);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineVecC;
+
 /* Runs the hero's state machine once per frame. It picks the code for the current state (walk, jump,
  * swing, swim, hurt and so on) and moves, animates and steers the hero accordingly. */
 void hero_update_state_machine_l00(void) {
@@ -1337,9 +1344,9 @@ block_224:
             vec_scale_to_length(vec_e, &g_hero, 2.0f);
             make_hit_descriptor(vec_b, g_hero.moby, 0x10000, 2.0f, vec_e);
             vec_b[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec_c+9)) = 1;
-            (*(u16*)((u8*)vec_c+0xA)) = 0x47;
-            (*(u8*)((u8*)vec_c+8)) = 0;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_09) = 1;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_0A) = 0x47;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_08) = 0;
             coll_process_hit(vec_a, 0.4f, 0x10, g_hero.moby, vec_b);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -2009,7 +2016,7 @@ block_224:
         ptr20 = g_hero.items[0].item_id;
         flag_a = 0;
         value27 = ((&g_weapon_table_l20[g_item_slot_to_record[(s32)ptr20]])->hold_type != 0);
-        if ((s32)ptr20 == 0xD) {
+        if ((s32)ptr20 == ITEM_SWINGSHOT) {
             value27 = 0;
         }
         if (value27 != 0) {

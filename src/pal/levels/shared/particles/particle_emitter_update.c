@@ -15,6 +15,7 @@
 #include "game/render.h"
 #include "game/hero.h"
 #include "pvars/particle_emitter.h"
+#include "structs/particles/fading_puff.h"
 
 /* Initializes an emitter and its two slot ranges, then spawns nearby particles
  * and registers its render callback on subsequent updates. */
@@ -30,9 +31,18 @@ extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
 extern CameraSystem g_camera_l04;
-extern char *part_spawn_spinning_spark_pal(float,void *,int,float,void *,float,int,float,int);
-extern void particle_emitter_draw_l04_pal(void *);
+extern char *SpawnSpinningSparkParticle_pal(float,void *,int,float,void *,float,int,float,int);
+extern void DrawEmitterParticles_pal(void *);
 typedef struct { short first,count; int matrix; char pad08[0x40]; float radius; } EmitterView;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} ParticleEmitterUpdateData;
+
 /* Runs a particle emitter: sets up its particles on the first update, then spawns sparks near the player and registers the render callback (PAL: 50 Hz timings). */
 void particle_emitter_update_l04_pal(Moby *moby)
 {
@@ -41,8 +51,10 @@ void particle_emitter_update_l04_pal(Moby *moby)
     Cuboid *box;
     int i,end,color,spin_speed;
     float size,link_radius;
-    char *data;
+    ParticleEmitterUpdateData *data;
     Particle *particle;
+    FadingPuff *puff;
+
     switch (moby->state) {
     case 0:
         moby->state=1; moby->update_dist=255;
@@ -89,16 +101,16 @@ void particle_emitter_update_l04_pal(Moby *moby)
                 size=math_random_float_range(emitter->spark_size_min,emitter->spark_size_max);
                 color=(math_random_int_range(emitter->spark_alpha_min,emitter->spark_alpha_max)<<24)|g_spark_color_rgb;
                 spin_speed=math_random_int_range(g_spark_spin_speed_min,g_spark_spin_speed_max);
-                particle=part_spawn_spinning_spark_pal(g_spark_particle_param_a,&position,spin_speed,1.0f,&velocity,g_spark_particle_param_b,color,size,0);
+                particle=SpawnSpinningSparkParticle_pal(g_spark_particle_param_a,&position,spin_speed,1.0f,&velocity,g_spark_particle_param_b,color,size,0);
                 if (particle) {
                     data=particle->data;
                     particle->timer=PAL_FRAMES(math_random_int_range(emitter->spark_life_min,emitter->spark_life_max));
-                    *(s32 *)((u8 *)data + 4)=3; *(u8 *)((u8 *)data + 0xA)=color>>24; *(u8 *)((u8 *)data + 0xB)=particle->timer;
+                    data->unk_04=3; data->unk_0A=color>>24; data->unk_0B=particle->timer;
                     if(math_random_int_below(2)) particle->blend=PARTICLE_BLENDS;
                 }
             }
         }
-        gfx_register_overlay_draw_callback(particle_emitter_draw_l04_pal,moby);
+        gfx_register_overlay_draw_callback(DrawEmitterParticles_pal, moby);
         break;
     }
     }

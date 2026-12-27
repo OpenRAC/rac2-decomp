@@ -11,24 +11,9 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/thrown_burst.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ThrownBurstUpdateL04Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x14];
-    /* 0x44 */ s32 timer;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
-} ThrownBurstUpdateL04Vars;
 
 extern int g_thrown_burst_initialized __attribute__((sda));
 extern SparkEntry g_spark_records[100];
@@ -42,16 +27,16 @@ extern void DrawObjectSpriteEffects_pal(void);
 void thrown_burst_update_l04_pal(Moby *self)
 {
     float previous[4], velocity[4];
-    ThrownBurstUpdateL04Vars *state = self->pvars;
+    ThrownBurstVars *state = self->pvars;
     float angle, elevation;
     switch (self->state) {
     case 0: {
         self->state = 1;
-        state->unk_48 = 0;
+        state->player = 0;
         {
             int initialized = g_thrown_burst_initialized;
-            state->unk_4C = 0;
-            state->unk_50 = 0;
+            state->frames = 0;
+            state->burst_index = 0;
             if (!initialized) {
                 int i;
                 for (i = 99; i >= 0; i--) g_spark_records[i].owner = 0;
@@ -67,7 +52,7 @@ void thrown_burst_update_l04_pal(Moby *self)
     case 1:
         vec_copy(previous, self->position);
         FastVecAdd(self->position, self->position, state);
-        state->unk_08 -= 0.0044f;
+        state->velocity[2] -= 0.0044f;
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
         self->rot[2] = FastAddRotations(self->rot[2], state->unk_18);
         part_claim_spark_record(self);
@@ -75,15 +60,15 @@ void thrown_burst_update_l04_pal(Moby *self)
         if (moby_place_at_collision_point(self, previous)) {
             self->state = 2;
             state->timer = 17;
-            state->unk_58 = 128;
+            state->burst_count = 128;
             self->flags |= MOBY_SEE_THROUGH;
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
-            FastVecScale(state->unk_20, g_coll_hit_position + 0x20, 0.0009765625f);
-            vec_scale_to_length(state->unk_20, state->unk_20, 1.0f);
+            FastVecScale(state->direction, g_coll_hit_position + 0x20, 0.0009765625f);
+            vec_scale_to_length(state->direction, state->direction, 1.0f);
             vec_copy((char *)state + 0x30, g_coll_hit_position);
-            if (!state->unk_54) {
+            if (!state->has_landed) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
@@ -98,7 +83,7 @@ void thrown_burst_update_l04_pal(Moby *self)
     case 2:
         SpawnObjectParticle_pal(self, self->position, 0.1f);
         FastVecAdd(self->position, self->position, state);
-        state->unk_08 -= 0.0022f;
+        state->velocity[2] -= 0.0022f;
         self->alpha -= 4;
         fast_dec_word_timer((int *)&state->timer);
         if (self->alpha > 4) self->alpha -= 4;
@@ -106,9 +91,9 @@ void thrown_burst_update_l04_pal(Moby *self)
         break;
     case 3:
         if (self->alpha) --self->alpha;
-        if (state->unk_58 >= 5) state->unk_58 -= 4;
-        else if (state->unk_58 > 0) --state->unk_58;
-        if (!*(long long *)&state->unk_48 && !state->unk_58) {
+        if (state->burst_count >= 5) state->burst_count -= 4;
+        else if (state->burst_count > 0) --state->burst_count;
+        if (!*(long long *)&state->player && !state->burst_count) {
             self->state = 4;
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

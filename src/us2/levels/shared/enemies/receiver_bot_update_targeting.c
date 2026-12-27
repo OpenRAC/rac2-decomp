@@ -15,14 +15,7 @@
 #include "game/system.h"
 #include "game/enemies.h"
 #include "globals/player_bolts.h"
-typedef union {
-    u16 uh[0x150];
-    u32 ui[0xA8];
-} HistoryView;
-typedef union {
-    u8 b[0x20];
-    float f[8];
-} PositionView;
+#include "structs/enemies/receiver_bot_update_targeting.h"
 extern UsageStat g_statistics_table[];
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));

@@ -57,7 +57,7 @@ extern s32 g_reward_active_flag __attribute__((sda));
 extern void mission_first_update_pal(Moby *moby);
 extern void mission_second_update_pal(Moby *moby);
 extern void mission_third_update_pal(Moby *moby);
-extern void gate_course_update_pal(Moby *moby);
+extern void UpdateGateCourse_pal(Moby *moby);
 extern s32 DrawHrugisMissionHud_pal(void);
 extern void mission_reset_counters_pal(void);
 extern void mission_reset_counters_alt_pal(void);
@@ -191,7 +191,7 @@ void UpdateHrugisController_pal(Moby *moby)
                 mission_third_update_pal(moby);
                 break;
             case 3:
-                gate_course_update_pal(moby);
+                UpdateGateCourse_pal(moby);
                 break;
             }
         }

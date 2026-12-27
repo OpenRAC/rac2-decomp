@@ -15,18 +15,13 @@
 #include "game/particles.h"
 #include "globals/water_splash_table.h"
 #include "structs/camera.h"
+#include "structs/hero/hero_update_airborne_steering.h"
 
 extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 
 extern int g_spherical_world_alt MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern CameraSystem g_camera_l00;
-typedef struct {
-    unsigned char pad0[0x158];
-    float yaw;
-    unsigned char pad15C[0x370 - 0x15C];
-    Vec4 direction;
-} HopSavedState;
 #define HOP_SAVED (*(HopSavedState *)(unsigned char *)&D_L00_001B8C80)
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
@@ -265,7 +260,7 @@ extern MobList g_level_update_mob_list;
 extern WaterSplashTable g_water_splash_table;
 
 extern unsigned char g_bouncing_weapon_index;
-extern int g_debris_model_id_l04 __attribute__((sda));
+extern int g_shot_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 
 /* A sixteen-byte record per spawn slot: three floats the level fills in. */

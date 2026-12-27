@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -41,7 +41,7 @@ void race_draw_title_box_us2(void) {
     kx = 263.0f;
     box.flags |= 4;
     text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
-    w = text_measure_width_second_set(GetLocalizedString(TEXT_ZOOMS), -1);
+    w = text_measure_width_second_set(GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), -1);
     if (w < box.width)
         w = box.width;
     center = g_screen_width >> 1;
@@ -58,5 +58,5 @@ void race_draw_title_box_us2(void) {
     text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
     x4 = g_screen_width / 2;
     y4 = hud_label_y_with((void *)x4, 349.0f, g_hud_scale_l04, half, on);
-    text_draw_centered_medium(x4, y4, (int)0x80F0F0F0, GetLocalizedString(TEXT_ZOOMS), -1);
+    text_draw_centered_medium(x4, y4, (int)0x80F0F0F0, GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), -1);
 }

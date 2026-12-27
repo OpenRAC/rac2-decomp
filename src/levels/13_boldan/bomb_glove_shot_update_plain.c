@@ -60,7 +60,7 @@ void bomb_glove_shot_update_plain_l13(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l13.moby;
-                if (((int)model->update) != g_shot_model_id_l13 || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l13 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l13.point;

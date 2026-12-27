@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "game/render.h"
 #include "game/text.h"

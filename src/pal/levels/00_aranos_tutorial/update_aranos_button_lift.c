@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pal_units.h"
@@ -10,49 +11,7 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    char pad00[0x10];
-    int f10;
-} LiftModel;
-typedef struct LiftMoby {
-    char pad00[0x10];
-    Vec4 position;
-    unsigned char state;
-    char pad21[3];
-    LiftModel *model;
-    char pad28[8];
-    char f30;
-    char f31;
-    short f32;
-    char pad34[4];
-    long long f38;
-    char pad40[0x28];
-    struct LiftContext *ctx;
-    char pad6C[0xC];
-    unsigned int colour;
-    char pad7C[0x1C];
-    int f98;
-    char pad9C[0x54];
-    Vec4 rotation;
-} LiftMoby;
-typedef struct LiftContext {
-    char pad00[0x20];
-    char mover[0x3C];
-    int flags;
-    Vec4 home;
-    char pad70[0x10];
-    int atBottom;
-    int travelFrames;
-    int soundHandle;
-    float otherHeight;
-    int startsAtBottom;
-    float topHeight;
-    float bottomHeight;
-    LiftMoby *child;
-    float blinkPhase;
-    int fA4;
-    char smoothing[8];
-} LiftContext;
+#include "structs/levels/update_aranos_button_lift.h"
 #define STOP_SOUND()                                                                  \
     {                                                                                 \
         VoicePoolRow *slot;                                                           \
@@ -100,7 +59,7 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
         }
         ctx->travelFrames = 0;
         ctx->soundHandle = -1;
-        made = CreateMoby(0xC16);
+        made = CreateMoby(MOBY_CLASS_ARANOS_LIFT_TOP);
         ctx->child = (LiftMoby *)made;
         if (!made) {
             DeleteMoby(obj);

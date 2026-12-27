@@ -9,7 +9,7 @@
 #include "structs/explosion.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
-extern void burst_particles_spawn_pal(char *, char *);
+extern void SpawnBurstParticles_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 
 /* Creates a blue explosion effect (moby class 5023). It sets up the sizes and timers and shakes the camera when close (PAL: 50 Hz timings). */
@@ -75,7 +75,7 @@ char *blue_explosion_spawn_pal(float scale, char *position, int shake_camera, in
             state->flash_frames = 0;
             state->has_distortion = 0;
         }
-        burst_particles_spawn_pal(object, (char *)up);
+        SpawnBurstParticles_pal(object, (char *)up);
     }
     return object;
 }

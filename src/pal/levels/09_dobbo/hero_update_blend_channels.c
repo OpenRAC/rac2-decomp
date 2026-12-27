@@ -11,6 +11,13 @@
    ramp step 0.02f becomes 0.024f and the last call's 0.02f, 0.3f and 0.06666667f become
    0.028800001f, 0.43200004f and 0.080000006f. */
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x258];
+    /* 0x258 */ f32 unk_258;
+    /* 0x25C */ f32 unk_25C;
+    /* 0x260 */ f32 unk_260;
+} HeroUpdateBlendChannelsHero;
+
 /* The level's runtime block: the three channel floats are set from the mode
    word, the two state words and the mode byte, then the aim check decides
    whether the channels are ramped towards their targets or the distance to
@@ -64,14 +71,14 @@ slow:
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
         u8 *channels = &g_hero.capsule_top;
-        u8 *hero = channels - 0x250;
+        HeroUpdateBlendChannelsHero *hero = channels - 0x250;
         float step = PAL_SPEED(0.02f);
-        ApproachValue((float *)channels, *(float *)(hero + 0x258), step);
-        ApproachValue((float *)(channels + 4), *(float *)(hero + 0x25C), step);
+        ApproachValue((float *)channels, hero->unk_258, step);
+        ApproachValue((float *)(channels + 4), hero->unk_25C, step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
-            *(float *)(hero + 0x260),
+            hero->unk_260,
             PAL_ACCEL(0.02f),
             PAL_ACCEL(0.3f),
             PAL_SPEED(PER_SEC(4)));

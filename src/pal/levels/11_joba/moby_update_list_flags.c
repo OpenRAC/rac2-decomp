@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 
 extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void level_start_progress_cue(void *);
 
 /* moby_update_list_flags_pal, the PAL copy of moby_update_list_flags: the same C, where the 0xFA0 mob's call
@@ -23,10 +24,10 @@ void moby_update_list_flags_pal(void) {
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *mob = g_scene_playback_state.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
-            update_equipment_pieces_pal(mob);
+            ship_update_parts_pal(mob);
         if (mob != 0) {
             int kind = 0xFA0;
 

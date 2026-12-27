@@ -105,6 +105,13 @@ void request_store_result_and_advance(void *result, long request_addr)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s16 unk_48;
+    /* 0x4A */ s16 unk_4A;
+    /* 0x4C */ s16 unk_4C;
+} RequestStoreResultAndAdvanceAltGlobals;
+
 /* Called when a loading request gets its result. It stores the result and moves the request on to its next step. */
 void request_store_result_and_advance_alt(s32 result, long request_addr)
 {
@@ -116,10 +123,10 @@ void request_store_result_and_advance_alt(s32 result, long request_addr)
         if (*(short *)(request + 0xA) == 1)
             *(short *)(request + 0xA) = 2;
     } else {
-        u8 *globals = (u8 *)g_music_stream_state;
-        snd_start_music_stream(*(short *)(globals + 0x48),
-                      *(short *)(globals + 0x4C),
-                      *(short *)(globals + 0x4A));
+        RequestStoreResultAndAdvanceAltGlobals *globals = (u8 *)g_music_stream_state;
+        snd_start_music_stream(globals->unk_48,
+                      globals->unk_4C,
+                      globals->unk_4A);
     }
 }
 
@@ -455,7 +462,7 @@ void part_update_sparkle(Particle *particle)
 /* Creates a flashing particle near a point. It spins in a random direction and grows each frame. */
 char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
-    Particle *particle = part_alloc(13);
+    Particle *particle = part_alloc(PARTICLE_FLASH);
     FlashData *motion;
     if (particle) {
         qcopy(particle->position, pos);

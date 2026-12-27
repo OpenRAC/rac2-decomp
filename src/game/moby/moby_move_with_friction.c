@@ -17,6 +17,7 @@
 #include "game/render.h"
 #include "game/vehicles.h"
 #include "game/weapons.h"
+#include "structs/ammo_spawn.h"
 
 extern float g_move_friction_step __attribute__((sda));
 
@@ -117,7 +118,7 @@ void group_alert_peers_type_a(Moby *self)
             do {
                 Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
                 if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_FLYING_ENEMY)
-                    *(short *)(object->pvars + 0x276) = 1;
+                    ((HoveringRobotVars *)object->pvars)->alarmed = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
         }
@@ -136,24 +137,13 @@ void group_alert_peers_type_b(Moby *self)
             do {
                 Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
                 if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_ROBOT)
-                    *(short *)(object->pvars + 0x276) = 1;
+                    ((RobotVars *)object->pvars)->alarmed = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
         }
     }
 }
 
-/* The spawned pickup's data (PickupData in update_weapon_ammo_pickup.c). */
-typedef struct {
-    char pad00[0x60];
-    int amount;
-    char pad64[4];
-    int weapon;
-    float f6C;
-    int f70;
-    char pad74[4];
-    float groundZ;
-} AmmoSpawnData;
 
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;

@@ -19,15 +19,15 @@ void ship_save_transform_state(void)
 {
     char *state = (char *)g_camera_l05.current;
 
-    if (*(short *)(state + 0x86) != 0x19)
+    if (((Camera *)state)->id != 0x19)
         return;
     ship_camera_init(state);
-    g_ship_saved_position = *(VecQuad *)(state + 0x30);
-    g_ship_saved_matrix_row0 = *(VecQuad *)(state + 0x00);
-    g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);
-    g_ship_saved_matrix_row2 = *(VecQuad *)(state + 0x20);
+    g_ship_saved_position = *(VecQuad *)((Camera *)state)->pos;
+    g_ship_saved_matrix_row0 = *(VecQuad *)((Camera *)state)->basis[0];
+    g_ship_saved_matrix_row1 = *(VecQuad *)((Camera *)state)->basis[1];
+    g_ship_saved_matrix_row2 = *(VecQuad *)((Camera *)state)->basis[2];
     {
-        ShipCameraInfo *sub = g_camera_defs_l05[*(short *)(state + 0x84)].info;
+        ShipCameraInfo *sub = g_camera_defs_l05[((Camera *)state)->def_index].info;
         char *dst = g_moby_pool_start_l05[sub->ship_moby].position;
 
         vec_copy(dst, state + 0x30);

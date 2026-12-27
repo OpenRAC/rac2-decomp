@@ -9,13 +9,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-typedef struct {
-    float velocity[4];           
-    char pad10[0x34 - 0x10];
-    short lifetime;              
-    char pad36[0x5C - 0x36];
-    int spawnFrame;              
-} ThrownVars;
+#include "structs/gameplay/thrown_item_launch.h"
 extern CollisionHit g_collision_hit;
 extern Moby *g_moby_list_head __attribute__((sda));
 

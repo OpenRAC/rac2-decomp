@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "game/moby.h"
@@ -42,7 +43,7 @@ void UpdateTodanoLift_us2(Moby *object)
         if (math_fabs(target - object->position[2]) < 2.0f) {
             reference = g_cuboids_l12[data->cuboid_index].position[2];
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
-                TryClaimNotice(8, 0x12EC, 1);
+                TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
                 if (g_pad_state.pressed & PAD_TRIANGLE)
                     data->direction = (data->direction + 1) & 1;
             } else if (data->direction) {

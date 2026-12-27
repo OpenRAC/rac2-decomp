@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "enums/item_id.h"
 #include "missions.h"
 #include "globals/request_queue.h"
 #include "vector_math.h"
@@ -17,7 +19,7 @@
 /* The private data of the object, as far as this file uses it. */
 
 extern void game_set_slowdown_factor_pal(void);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern unsigned char g_has_charge_boots, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
@@ -98,9 +100,9 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             if (!g_has_charge_boots) {
-                give_item(0x36);
-                hero_equip_item(0x36);
-                value_set_entry_by_index_pal(0x1232, -1);
+                give_item(ITEM_CHARGE_BOOTS);
+                hero_equip_item(ITEM_CHARGE_BOOTS);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
                 if (moby->mission != MISSION_NONE) {
                     if (!MISSION_IS_DONE(moby->mission))
                         mission_set_done(moby->mission);

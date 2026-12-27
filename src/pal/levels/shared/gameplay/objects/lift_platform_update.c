@@ -168,8 +168,8 @@ play2:
         break;
     case 3:
         moby_enters_state(moby);
-        if (lift->lowerZ < *(float *)((((unsigned char *)moby)) + 0x18)) {
-            if (*(float *)((((unsigned char *)moby)) + 0x18) - ((PlayerView *)&g_hero)->position[2] < 2.8f && *(float *)((((unsigned char *)moby)) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
+        if (lift->lowerZ < ((Moby *)moby)->position[2]) {
+            if (((Moby *)moby)->position[2] - ((PlayerView *)&g_hero)->position[2] < 2.8f && ((Moby *)moby)->position[2] > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, lift->contact) == 0) {
                     math_step_value_toward_target((float *)&moby->position[2], (float *)&lift->speed, lift->lowerZ, PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
                     lift->timer++;

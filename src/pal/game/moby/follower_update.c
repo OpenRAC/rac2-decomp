@@ -40,16 +40,16 @@ void follower_update_pal(Moby *owner)
     cam = g_camera_l05.current;
     switch (follower_get_state(owner)) {
     case 7:
-        vec_scale_to_length(move_vec, *(char **)(&vars->target) + 0xC0, -50.0f);
-        FastVecAdd(move_vec, *(char **)(&vars->target) + 0x10, move_vec);
-        follower_set_push_vector(owner, move_vec);
-        if (follower_has_reached_target(owner)) {
-            follower_set_state(owner, 8);
-            vars->state_timer = 750;
-            spin_dir = (rand() & 1) ? -1.0f : 1.0f;
-            vars->circle_direction = spin_dir;
-            vars->circle_angle = spin_dir < 0.0f ? (PI / 2) : -(PI / 2);
-            vars->circle_radius = math_random_float_range(5.0f, 15.0f);
+        vec_scale_to_length(&move_vec,*(unsigned char **)(&vars->target)+0xC0,-50.0f);
+        FastVecAdd(&move_vec,*(unsigned char **)(&vars->target)+0x10,&move_vec);
+        follower_set_push_vector(owner,&move_vec);
+        if(follower_has_reached_target(owner)) {
+            follower_set_state(owner,8);
+            vars->state_timer=750;
+            spin_dir = (rand()&1) ? -1.0f : 1.0f;
+            vars->circle_direction=spin_dir;
+            vars->circle_angle=spin_dir < 0.0f ? (PI / 2) : -(PI / 2);
+            vars->circle_radius=math_random_float_range(5.0f,15.0f);
         }
         break;
     case 8: {

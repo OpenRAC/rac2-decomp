@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/hero.h"
@@ -22,7 +23,7 @@ void hero_play_footstep_sound_dust(int kind, int side, int play_sound, int durat
         special = 0;
         if ((int)g_hero.items[1].moby) {
             int mode = g_hero.items[1].item_id;
-            if ((unsigned int)(mode - 19) < 2 || mode == 54)
+            if ((unsigned int)(mode - 19) < 2 || mode == ITEM_CHARGE_BOOTS)
                 special = 1;
         }
         ticks = FloatToInt((float)((duration << 10) / 30));

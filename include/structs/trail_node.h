@@ -24,4 +24,10 @@ typedef struct {
 
 extern TrailNode g_trail_nodes[];
 
+typedef struct {
+    char pad0[0x18];
+    short index;        /* 0x18 */
+    short id;           /* 0x1A */
+} TrailSource;
+
 #endif /* STRUCTS_TRAIL_NODE_H */

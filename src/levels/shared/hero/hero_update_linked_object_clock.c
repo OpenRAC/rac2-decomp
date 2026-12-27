@@ -9,9 +9,8 @@
 #include "game/hero.h"
 
 /* Frozen Batch A A14-struct-2field-20; acknowledged claim 3e0e0bb01b3da304ddd50c7212de48bebcbf96d3b2d117369779044d96f69b21. */
-typedef unsigned int BatchA_A14_u32;
 
-typedef struct { unsigned char pad[0x2494]; BatchA_A14_u32 a; BatchA_A14_u32 b; } BatchA_A14_S;
+typedef struct { unsigned char pad[0x2494]; u32 a; u32 b; } BatchA_A14_S;
 
 typedef struct { short key; short val; } HeroLookupAnimEntry;
 

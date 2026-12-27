@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "game/save.h"
 #include "game/audio.h"
@@ -11,6 +12,7 @@
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
 #include "structs/hero.h"
+#include "structs/gameplay/spinning_collectible_update.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -31,13 +33,12 @@ extern int g_weapon_wheel_slot_seven_l05[] __attribute__((sda));
 extern void moby_init_randomized_vars_pal(void *);
 extern void gold_bolt_glow_rings_update_pal(void *);
 extern void part_spawn_sparkle_drift_pal(void *);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void cam_blend_moby_update(void *);
 extern void gold_bolt_update_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
 /* Updates a spinning collectible: bobs and spins in place, sparkles, and when the hero touches it, records it as taken and saves (PAL). */
 void spinning_collectible_update_pal(Moby *actor)
@@ -77,7 +78,7 @@ void spinning_collectible_update_pal(Moby *actor)
             part_spawn_sparkle_drift_pal(actor);
         if (fast_vec_dist(g_pickup_first_moby->position, actor->position) < 1.5f) {
             g_collectible_spin_timer = 150;
-            value_set_entry_by_index_pal(0x124B, -1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_PLATINUM_BOLT, -1);
             g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             MemcardSave(0, -1);
@@ -107,7 +108,7 @@ void spinning_collectible_update_pal(Moby *actor)
             set_hero_animation_pal(HERO_ANIM_IDLE, 0, 25.0f);
         if (actor->seq == 0 && fast_dec_word_timer(&state->idle_frames) != 0) {
             g_collectible_spin_timer = 150;
-            value_set_entry_by_index_pal(0x1234, -1);
+            msg_box_show_short_text_id_pal(TEXT_GOT_A_GOLD_BOLT, -1);
             g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_cutscene_active_flag_l05 = 0;

@@ -8,38 +8,8 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/light_matrix_entry.h"
+#include "pvars/light_controller.h"
 
-typedef struct State_L04_00454BF8 {
-    s32 group;           
-    s32 flags;           
-    s32 mode;            
-    s32 pad0C;
-    f32 band[4];         
-    f32 scale;           
-    f32 dir_in[3];       
-    f32 gain;            
-    s32 rgba_a[4];       
-    s32 rgba_b[4];       
-    f32 off_in[3];       
-    f32 radius;          
-    f32 fade_start;      
-    f32 fade_end;        
-    f32 off2_in[3];      
-    f32 reach;           
-    s32 pad7C;
-    s32 trigger;         
-    u8 alpha;            
-    u8 pad85[0x90 - 0x85];
-    f32 dir[4];          
-    f32 off[4];          
-    f32 off2[4];         
-    s32 color_a;         
-    s32 color_b;         
-    u8 padC8[0xE0 - 0xC8];
-    f32 time;            
-    f32 period;          
-    f32 step;            
-} State_L04_00454BF8;
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
 extern s32 g_tie_group_count_l04 __attribute__((sda));
@@ -61,7 +31,7 @@ extern CameraSystem g_camera_l04;
    puts them in saved registers before the calls. */
 void light_controller_update_pal(Moby *self)
 {
-    State_L04_00454BF8 *st = self->pvars;
+    LightControllerVars *st = self->pvars;
     f32 to_cam[4];
     f32 axis[4];
     f32 probe[4];

@@ -1,0 +1,209 @@
+#include "names.h"
+/* UpdateGornController_us2, the v2.00 copy of UpdateGornController: the same C, except that state 0
+   no longer searches for a record to start from. It sets g_gorn_weapon_slot_index to 1 directly, and
+   sets g_feltzin_needs_reset_l15 after the zeroed counters instead of before them. */
+#include "common.h"
+#include "enums/progress_flag.h"
+#include "structs/ui_us2.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "enums/hero_state.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/text.h"
+#include "structs/space_mission.h"
+#include "pvars/gorn_controller.h"
+#include "structs/ship_item.h"
+
+/* A moby: one 0x100-byte entry of the moby table. */
+
+/* The controller's instance data. */
+
+extern SpaceMissionState g_space_mission_state_l15;
+extern u8 g_game_flag_table[];
+extern Moby *g_moby_pool_start_l15;
+extern s32 g_gorn_timer_start_value;
+extern s32 g_gorn_timer_limit_value;
+extern void (*g_challenge_callback_a)(void);
+extern void (*g_challenge_callback_b)(void);
+extern s32 g_challenge_completed_b;
+extern s32 g_challenge_completed_c;
+extern s32 g_challenge_completed_d;
+extern s32 g_current_game_mode_l15;
+extern f32 g_hud_scale_l15;
+extern s32 g_item_state_words[];
+extern s32 g_selected_mission_kind_l15 __attribute__((sda));
+extern Moby *g_hud_blink_moby_l15 __attribute__((sda));
+extern s32 g_feltzin_needs_reset_l15 __attribute__((sda));
+extern s32 g_gorn_weapon_slot_index __attribute__((sda));
+extern s32 g_mission_initialized_l15 __attribute__((sda));
+extern s32 g_gorn_path_effect __attribute__((sda));
+extern s32 g_label_sprite_a __attribute__((sda));
+extern s32 g_label_sprite_b __attribute__((sda));
+extern s32 g_label_sprite_c __attribute__((sda));
+extern s32 g_feltzin_intro_done_l15 __attribute__((sda));
+extern s32 g_feltzin_menu_opened_l15 __attribute__((sda));
+extern s32 g_gorn_message_counter __attribute__((sda));
+extern s32 g_gorn_save_loaded_flag __attribute__((sda));
+extern s32 g_feltzin_challenge_data_l15 __attribute__((sda));
+extern s32 g_gorn_cutscene_active_flag __attribute__((sda));
+extern s32 g_gorn_hud_first_flag __attribute__((sda));
+extern s32 g_gorn_setup_flag __attribute__((sda));
+extern s32 g_level_frame_count_l15 __attribute__((sda));
+extern UiState *g_ui_l15 MACRO_ADDR;
+extern s32 g_reward_active_flag_l15 __attribute__((sda));
+
+extern s32 hero_set_move_state_l00_us2(s32 action, s32 animate);
+extern s32 LockedEntryMenuInput_us2(void);
+extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
+extern void gorn_cutscene_update_us2(Moby *moby);
+extern void ApplyGornStageMaterials_us2(Moby *moby);
+extern void scene_trigger_update_us2(Moby *moby);
+extern void gorn_path_course_update_us2(Moby *moby);
+extern void level_store_value_pair_us2(s32 a0, void (*callback)(void));
+extern s32 DrawGornStageHud_us2(void);
+extern void mission_reset_counters_us2(void);
+extern void mission_reset_counters_alt_us2(void);
+extern s32 moby_apply_hit_damage_l15(Moby *moby, s32 keep);
+
+/* Update of the Gorn mission controller. State 0 sets up the mission state, its callbacks and
+   the controller's timers and loads the saved completion counts. State 1 runs the shared update
+   and the chosen kind's handler. State 3 waits for ship_is_after_scene, then counts the round and
+   goes back to state 1. */
+void UpdateGornController_us2(Moby *moby)
+{
+    GornControllerVars *vars = moby->pvars;
+    u8 completed0;
+    u8 completed1;
+    u8 completed2;
+    u8 completed3;
+
+    switch (moby->state) {
+    case 0:
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
+        g_space_mission_state_l15.arena_sphere = vars->index;
+        g_space_mission_state_l15.ship_speed = 8.0f;
+        g_selected_mission_kind_l15 = -2;
+        g_space_mission_state_l15.enabled = 1;
+        g_hud_blink_moby_l15 = moby;
+        g_feltzin_needs_reset_l15 = 1;
+        g_gorn_weapon_slot_index = 1;
+        g_mission_initialized_l15 = 0;
+        g_gorn_path_effect = 0;
+        g_label_sprite_a = 0;
+        g_label_sprite_b = 0;
+        g_label_sprite_c = 0;
+        g_feltzin_intro_done_l15 = 0;
+        g_feltzin_menu_opened_l15 = 0;
+        g_feltzin_needs_reset_l15 = 1;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
+        vars->unk_34 = 0;
+        g_gorn_message_counter = 0;
+        vars->timer_50 = 5400;
+        vars->unk_54 = 120;
+        vars->timer_64 = 240;
+        vars->timer_6C = 180;
+        vars->unk_68 = 360;
+        g_gorn_timer_start_value = 540;
+        g_gorn_timer_limit_value = 360;
+        g_space_mission_state_l15.reset = mission_reset_counters_us2;
+        g_space_mission_state_l15.reset_all = mission_reset_counters_alt_us2;
+        g_gorn_save_loaded_flag = 0;
+        g_space_mission_state_l15.on_hit = moby_apply_hit_damage_l15;
+        g_space_mission_state_l15.controller = moby;
+        space_set_no_enemies(1);
+        space_set_is_race(0);
+        completed0 = g_game_flag_table[PROGRESS_GORN_CHALLENGES];
+        completed1 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 1];
+        completed2 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 2];
+        completed3 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 3];
+        g_challenge_callback_a = mission_reset_counters_us2;
+        g_challenge_callback_b = mission_reset_counters_alt_us2;
+        g_challenge_completed_b = completed1;
+        g_challenge_completed_c = completed2;
+        g_challenge_completed_d = completed3;
+        g_feltzin_challenge_data_l15 = completed0;
+        if (!g_feltzin_challenge_data_l15)
+            g_gorn_cutscene_active_flag = 1;
+        else
+            g_gorn_cutscene_active_flag = 0;
+        if (g_hero.moby != 0)
+            g_hero.moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        /* fall through */
+    case 1: {
+        /* One 1 for the stores and the test below: literal 1s compile differently. */
+        s32 on = 1;
+
+        space_pick_attacking_kind();
+        subtitle_set_offset((s32)(g_hud_scale_l15 * -230.0f + 0.5f), 2);
+        if (!g_gorn_hud_first_flag) {
+            moby_switch(&g_moby_pool_start_l15[vars->moby], 1);
+            g_gorn_hud_first_flag = on;
+            g_gorn_message_counter = 0;
+        }
+        if (g_gorn_message_counter++ < 5 || g_current_game_mode_l15 == 2)
+            break;
+
+        hero_set_move_state_l00_us2(HERO_STATE_RIDE, 0);
+        if (g_feltzin_needs_reset_l15) {
+            space_set_ship_stopped(on);
+            g_selected_mission_kind_l15 = LockedEntryMenuInput_us2();
+            if (g_selected_mission_kind_l15 != -2)
+                ship_save_transform_state();
+            break;
+        }
+        if (!g_gorn_setup_flag) {
+            subtitle_request_voice_line_us2(0xA17, 0x6E);
+            g_gorn_setup_flag = on;
+        }
+        if ((g_item_state_words[5] == on || g_item_state_words[5] == 5 || g_item_state_words[5] == 10)
+            && !status_any_record_nonzero() && !g_gorn_save_loaded_flag) {
+            subtitle_request_voice_line_us2(0xA18, 0x6F);
+            g_gorn_save_loaded_flag = 1;
+        }
+        if (fast_dec_word_timer(&vars->unk_68))
+            g_space_mission_state_l15.cease_fire = 0;
+        else
+            g_space_mission_state_l15.cease_fire = 1;
+        space_set_ship_stopped(0);
+        if (g_selected_mission_kind_l15 != -2 && g_level_frame_count_l15 >= 3) {
+            switch (g_selected_mission_kind_l15) {
+            case 0:
+                gorn_cutscene_update_us2(moby);
+                break;
+            case 1:
+                ApplyGornStageMaterials_us2(moby);
+                break;
+            case 2:
+                scene_trigger_update_us2(moby);
+                break;
+            case 3:
+                gorn_path_course_update_us2(moby);
+                break;
+            }
+        }
+        if (g_ui_l15 && !g_feltzin_intro_done_l15 && !g_reward_active_flag_l15) {
+            level_store_value_pair_us2(0, DrawGornStageHud_us2);
+            g_feltzin_menu_opened_l15 = 0;
+            g_feltzin_intro_done_l15 = 1;
+        }
+        break;
+    }
+    case 2:
+        break;
+    case 3:
+        if (!ship_is_after_scene()) {
+            g_space_mission_state_l15.cease_fire = 0;
+            g_space_mission_state_l15.wave++;
+            moby->state = 1;
+        }
+        break;
+    }
+}

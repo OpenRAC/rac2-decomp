@@ -4,13 +4,13 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "structs/camera.h"
-/* part_spawn_scatter_pal, the PAL copy of part_spawn_scatter: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale two arguments; rewrap math_random_int_range(PAL_FRAMES(g_scatter_particle_value_min),D; rewrap 0x44; rewrap (particle != 0). */
+/* part_spawn_scatter_pal, the PAL copy of part_spawn_scatter: the same C, where rename SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal; scale (math_random_int_range(1, 10)); scale two arguments; rewrap math_random_int_range(PAL_FRAMES(g_scatter_particle_value_min),D; rewrap 0x44; rewrap (particle != 0). */
 #include "structs/moby.h"
 
 extern CameraSystem g_camera_l22;
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
-extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
+extern unsigned char *SpawnSpinningSparkParticle_pal(float, float, float, float,
                                     void *, int, void *, int, int);
 
 /* Spawns one randomly placed and aimed scatter particle around a moby or a joint of it. (PAL: 50 Hz timings) */
@@ -37,7 +37,7 @@ void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radiu
     pitch = math_random_signed_float_range(0, DEG(80));
     yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90)));
     vec_build_spherical_offset(velocity, speed, yaw, pitch);
-    particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
+    particle = SpawnSpinningSparkParticle_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                              place, -1, velocity, 0x101010, 0);
     if (PAL_FRAMES(particle != 0)) {
         particle->blend = PARTICLE_BLENDS;

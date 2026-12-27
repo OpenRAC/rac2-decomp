@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/hero_moby_default.h"
 #include "structs/moby.h"
 #include "structs/draw.h"
@@ -60,7 +61,7 @@ void transition_render_scene_pal(void) {
         if (alpha>128) alpha = 128;
         hud_draw_planet_name(alpha);
     }
-    if (!g_transition_effect_list || ((Moby *)g_transition_effect_list)->oclass==0xD54) {
+    if (!g_transition_effect_list || ((Moby *)g_transition_effect_list)->oclass==MOBY_CLASS_PLAYER_SHIP) {
         object = g_scene_playback_state.objects[0];
         if (object->behavior>16) {
             ship_draw_engine_flames(object);
@@ -70,7 +71,7 @@ void transition_render_scene_pal(void) {
         else STUB_printf(g_str_transition_debug, object->behavior, g_play_frame_count);
 
     } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(((Moby *)g_transition_effect_list)->oclass-0x128C)<2 || ((Moby *)g_transition_effect_list)->oclass==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
+    if (g_transition_effect_list && ((unsigned short)(((Moby *)g_transition_effect_list)->oclass-0x128C)<2 || ((Moby *)g_transition_effect_list)->oclass==MOBY_CLASS_TRANSITION_SHIP_3)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);

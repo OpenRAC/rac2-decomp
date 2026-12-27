@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
@@ -65,12 +66,12 @@ int ship_page_draw_pal(void)
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, 228, 192, -96, &corners);
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, 228, -192, -96, &corners);
     hud_draw_sprite(GetIconFrame(0xEAA8, 1), 402, 50, 89, 115, 64);
-    text_draw_centered_medium(445, 116, 0x80F0F0F0ULL, GetLocalizedString(0x13DB), -1);
-    text_draw_centered_medium(445, 134, 0x80F0F0F0ULL, GetLocalizedString(0x13DC), -1);
+    text_draw_centered_medium(445, 116, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ROTATE), -1);
+    text_draw_centered_medium(445, 134, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SHIP), -1);
     fmt = g_str_scaled_object_format;
-    sprintf(text, fmt, GetLocalizedString(0x13DC));
+    sprintf(text, fmt, GetLocalizedString(TEXT_SHIP));
     text_draw_centered_small(159, 18, 0x80F0F0F0ULL, text, -1);
-    text_draw_centered_medium(445, 187, 0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
+    text_draw_centered_medium(445, 187, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     x = 235;
     for (i = 0; i < 12; i++) {
         index = g_preview_selection - i;

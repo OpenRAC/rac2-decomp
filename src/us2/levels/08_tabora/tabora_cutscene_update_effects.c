@@ -1,3 +1,4 @@
+#include "moby_classes.h"
 #include "names.h"
 /*
  * tabora_cutscene_update_effects_us2, the USA v2.00 copy of tabora_cutscene_update_effects: the same C, where the
@@ -22,14 +23,8 @@
 #include "structs/camera.h"
 #include "game/moby.h"
 #include "globals/tabora_effect_entry.h"
+#include "structs/levels/tabora_cutscene_update_effects.h"
 
-typedef struct TaboraParticleData {
-    int pad00;
-    int kind;
-    short pad08;
-    unsigned char alpha;
-    unsigned char lifetime;
-} TaboraParticleData;
 extern ScenePlaybackState g_scene_playback_state_l08;
 extern CameraSystem g_camera_l08;
 extern TaboraEffectEntry g_tabora_effect_entries[];
@@ -66,8 +61,8 @@ void tabora_cutscene_update_effects_us2(void) {
         Moby *moby;
         for (; j < g_scene_playback_state_l08.count; ++j) {
             moby = (Moby *)g_scene_playback_state_l08.objects[j];
-            if (moby && moby->oclass==0xE29) moby->flags |= 0x800;
-            if (moby->oclass==0xD54) ship_update_parts_us2(moby);
+            if (moby && moby->oclass==MOBY_CLASS_SCENE_ACTOR) moby->flags |= 0x800;
+            if (moby->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(moby);
             if (moby) {
                 int kind = 0xFA0;
                 if (moby->oclass==kind && g_current_map_index != 0x33 && moby->pvars)

@@ -85,7 +85,7 @@ void hover_enemy_alert_group(Moby *self)
             do {
                 Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
                 if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_SHOOTING_ENEMY)
-                    *(short *)(object->pvars + 0x286) = 1;
+                    ((HoverEnemyVars *)object->pvars)->sees_target = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
         }
@@ -130,7 +130,7 @@ int group_claim_lead_token(Moby *self)
         do {
             object = &g_moby_pool_start[*entry & 0x7FFF];
             if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_SHOOTING_ENEMY
-                && *(int *)(object->pvars + 0x350) != 0) {
+                && ((HoverEnemyVars *)object->pvars)->takes_turns != 0) {
                 busy = 1;
                 break;
             }

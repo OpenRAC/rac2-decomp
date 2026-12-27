@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "structs/hud.h"
 #include "globals/d001fce0.h"
+#include "structs/ui/quick_select_screen_construct.h"
 
 /* quick_select_screen_construct_pal, the PAL copy of quick_select_screen_construct: the same C, where swap locals *a *f. */
 
@@ -58,14 +59,6 @@ char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 /* quick_select_screen_add_item follows the menu types below. */
 
-/* a menu's state: the selected entry's column and page, a flag and the entry's value */
-typedef struct {
-    char reserved00[0x814];
-    int column;
-    int page;
-    int flag;
-    int value;
-} MenuState;
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */

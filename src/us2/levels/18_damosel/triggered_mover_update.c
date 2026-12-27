@@ -46,7 +46,7 @@ void triggered_mover_update_l18_us2(Moby *obj)
     switch ((*(&obj->state))) {
     case 0:
         if (state->target_cuboid==-1) {
-            obj->flags|=2;
+            obj->flags|=MOBY_NO_UPDATE;
             moby_set_state(obj,4,-1);
             return;
         }
@@ -59,7 +59,7 @@ void triggered_mover_update_l18_us2(Moby *obj)
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_cuboids_l18[state->target_cuboid].position);
             qcopy_nc(obj->rot,g_cuboids_l18[state->target_cuboid].rotation);
-            obj->flags|=2;
+            obj->flags|=MOBY_NO_UPDATE;
             if (!(*(&state->unk_91))) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
@@ -81,7 +81,7 @@ void triggered_mover_update_l18_us2(Moby *obj)
             FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris(obj,31,3,6,3,6,delta,255);
-            obj->flags|=1;
+            obj->flags|=MOBY_HIDDEN;
             (*(&obj->in_view))=0;
             obj->collision=0;
             if (obj->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,obj);
@@ -107,7 +107,7 @@ void triggered_mover_update_l18_us2(Moby *obj)
     case 3:
         if (state->linked_moby_2!=-1 && (*&g_moby_pool_start_l18[state->linked_moby_2].command)) break;
         if ((*(&state->unk_90))) { g_camera_l18.in_water=0; hero_detach_from_object_us2(0); }
-        obj->flags|=2;
+        obj->flags|=MOBY_NO_UPDATE;
         break;
     }
     if ((*(&obj->state))<3) {

@@ -27,7 +27,7 @@ extern float g_marker_rise_speed_l13 __attribute__((sda));
 extern float g_marker_value_speed __attribute__((sda));
 
 /* Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it (PAL: 50 Hz rates). */
-void spinning_marker_update_pal(Moby *object)
+void spinning_marker_update_l16_pal(Moby *object)
 {
     MarkerWorkspace local;
     SpinningMarkerVars *state=object->pvars;

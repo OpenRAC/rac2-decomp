@@ -22,22 +22,17 @@ extern void snd_StopAllStreams(void);
 extern s32 snd_StreamSafeCheckCDIdle(s32);
 
 /* Frozen Batch A A05-store-rotation-52; acknowledged claim 43a7518b17439f6bdc9390be9d4164b47eec4bed94a72d581fdec3b883b0a554. */
-typedef unsigned char BatchA_A05_u8;
 
-typedef int BatchA_A05_s32;
 
-typedef short BatchA_A05_BatchAs16;
 
-typedef struct { BatchA_A05_u8 b[0x50]; BatchA_A05_BatchAs16 f50; BatchA_A05_BatchAs16 f52; BatchA_A05_u8 c[0x20]; BatchA_A05_BatchAs16 f74; BatchA_A05_BatchAs16 f76; BatchA_A05_u8 d[0x20]; BatchA_A05_BatchAs16 f98; BatchA_A05_BatchAs16 f9a; } BatchA_A05_BatchA52;
+typedef struct { u8 b[0x50]; s16 f50; s16 f52; u8 c[0x20]; s16 f74; s16 f76; u8 d[0x20]; s16 f98; s16 f9a; } BatchA_A05_BatchA52;
 
 extern BatchA_A05_BatchA52 BatchA_A05_BatchA_D001A63A8;
 
 /* Frozen Batch A A11-sda-3store-28; acknowledged claim 9b61d4cdd097ce0a56790793fdd6c129d3f0d822e40e788cde17e6418bdea65f. */
-typedef unsigned char BatchA_A11_u8;
 
-typedef unsigned short BatchA_A11_u16;
 
-extern BatchA_A11_u8 BatchA_A11_D_001A63A8[];
+extern u8 BatchA_A11_D_001A63A8[];
 
 typedef struct __attribute__((packed)) { u8 mode[4]; } CdMode;
 
@@ -328,7 +323,7 @@ void snd_wait_for_music_idle(void) {
 }
 
 /* Resets the fade values of the music channels to their paused settings. */
-void music_Pause(BatchA_A05_s32 include_second_channel) {
+void music_Pause(s32 include_second_channel) {
     if (include_second_channel != 0) { BatchA_A05_BatchA_D001A63A8.f76 = 0; BatchA_A05_BatchA_D001A63A8.f74 = -0x8000; }
     BatchA_A05_BatchA_D001A63A8.f9a = 0;
     BatchA_A05_BatchA_D001A63A8.f50 = -0x8000;
@@ -336,12 +331,21 @@ void music_Pause(BatchA_A05_s32 include_second_channel) {
     BatchA_A05_BatchA_D001A63A8.f98 = -0x8000;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ u16 unk_50;
+    /* 0x52 */ u8 pad_52[0x22];
+    /* 0x74 */ u16 unk_74;
+    /* 0x76 */ u8 pad_76[0x22];
+    /* 0x98 */ u16 unk_98;
+} MusicUnpauseState;
+
 /* Sets the fade values of the three music channels back to their normal setting. */
 void music_Unpause(void) {
-    BatchA_A11_u8 *state = BatchA_A11_D_001A63A8;
-    *(BatchA_A11_u16 *)(state + 0x50) = 4;
-    *(BatchA_A11_u16 *)(state + 0x98) = 4;
-    *(BatchA_A11_u16 *)(state + 0x74) = 4;
+    MusicUnpauseState *state = BatchA_A11_D_001A63A8;
+    state->unk_50 = 4;
+    state->unk_98 = 4;
+    state->unk_74 = 4;
 }
 
 /* Sets the value of each music channel that is switched on. */

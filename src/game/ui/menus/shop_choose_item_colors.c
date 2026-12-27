@@ -57,7 +57,7 @@ void shop_choose_item_colors(int item, unsigned int *first, unsigned int *second
         colour = g_item_level_colors[g_weapon_table[index].level];
     }
     *value = colour;
-    if (item == 16) {
+    if (item == ITEM_SHEEPINATOR) {
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level >= 2)
             *value = g_item_level_colors[g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level - 2];
     }

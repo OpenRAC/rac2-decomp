@@ -5,7 +5,7 @@
 
 /*
  * Class 3117.
- * Its update: UpdateJobaSubtitleTriggers.
+ * Its update: joba_subtitle_triggers_update.
  */
 typedef struct JobaSubtitleTriggersVars {
     /* 0x00 */ s32 cuboid_index;

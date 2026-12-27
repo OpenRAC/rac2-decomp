@@ -14,23 +14,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+#include "structs/bounce_query.h"
 
-typedef struct {
-    Vec4 previous, position, velocity;
-    unsigned char *hit;
-    int *excluded;
-    int mode;
-    float radius, response, friction;
-    int flags0, flags1, enabled, surface, active;
-    float tolerance;
-} BounceQuery;
 
-typedef struct {
-    Vec4 previous;
-    int excluded[2];
-    BounceQuery query;
-    Vec4 point, normal, offset;
-} BounceWorkspace;
 
 extern char *mini_nuke_blast_create(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;

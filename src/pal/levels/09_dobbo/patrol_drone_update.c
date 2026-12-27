@@ -20,7 +20,7 @@
 extern int fast_bsphere_check(void *, float);
 extern void lerp_vector(void *, void *, void *, float);
 extern float math_wrap_angle_to_pi(float);
-/* patrol_drone_update_pal, the PAL copy of patrol_drone_update: the same C, where rename patrol_drone_init becomes patrol_drone_init_pal; rename sub_object_update_turn_ramps becomes sub_object_update_turn_ramps_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SetDeathBits becomes SetDeathBits_pal; rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; rename dobbo_fire_shots_at_hero becomes dobbo_fire_shots_at_hero_pal; rename part_spawn_joint_sparkles becomes part_spawn_joint_sparkles_pal; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 10.0f. */
+/* patrol_drone_update_pal, the PAL copy of patrol_drone_update: the same C, where rename patrol_drone_init becomes patrol_drone_init_pal; rename sub_object_update_turn_ramps becomes sub_object_update_turn_ramps_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SetDeathBits becomes SetDeathBits_pal; rename SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal; rename dobbo_fire_shots_at_hero becomes dobbo_fire_shots_at_hero_pal; rename part_spawn_joint_sparkles becomes part_spawn_joint_sparkles_pal; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 10.0f. */
 #include "pvars/patrol_drone.h"
 
 extern LevelChunks g_level_chunks_l09;
@@ -51,7 +51,15 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern void part_spawn_masked_debris_pal(void *, float, int, float, float, void *, float, int);
 extern int FastDecTimer(void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, int, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, float, int, int);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 timer;
+} PatrolDroneUpdateExtra;
 
 /* State 1 patrols and picks point_a target (hero or classes 0xCB, 0x76C, 0xEB0), state 2 falls or lands,
  * state 3 chases, state 4 starts breaking up, state 6 is falling debris that vanishes out of
@@ -330,15 +338,15 @@ void patrol_drone_update_pal(Moby *obj)
             colour = math_random_int_range(0x30, 0xFF);
             tint = (colour << 8) | 0x60000000;
             colour = colour | ((colour << 16) | tint);
-            particle = part_spawn_spinning_spark_pal(obj->position, 0.025f, 1.0f, 1.0f, spin, &g_zero_vector_l09,
+            particle = SpawnSpinningSparkParticle_pal(obj->position, 0.025f, 1.0f, 1.0f, spin, &g_zero_vector_l09,
                                    energy, colour, 0);
             if (particle) {
-                char *extra = particle->data;
+                PatrolDroneUpdateExtra *extra = particle->data;
                 particle->blend = 0x44;
                 particle->timer = 50;
-                *(int *)((u8 *)extra + 4) = 2;
-                *(u8 *)((u8 *)extra + 0xA) = 0x60;
-                *(u8 *)((u8 *)extra + 0xB) = particle->timer;
+                extra->unk_04 = 2;
+                extra->unk_0A = 0x60;
+                extra->timer = particle->timer;
             }
         }
         moby_rebuild_frame_if_visible(obj);

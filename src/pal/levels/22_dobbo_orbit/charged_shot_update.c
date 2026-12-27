@@ -19,6 +19,7 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "globals/charged_shot_screen_effect.h"
+#include "structs/levels/charged_shot_update.h"
 
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
@@ -47,7 +48,6 @@ extern void *SpawnJointFollowParticle(void *,int,int,int,float);
 /* Same registers as its definition: integers a0-t3 then one stack word, the float in $f12. */
 extern void *part_spawn_spark_pal(void *,void *,int,int,float,int,int,int,int,int);
 extern char *part_spawn_short_lived_pal(void *,void *,int,void *);
-typedef struct { char prefix[0x10]; float inverse; char gap[2]; short kind; int color; } ParticleTail;
 void charged_shot_update_pal(Moby *moby) {
     struct { Vec4 point, velocity, ground, motion, matrix[3], rotation, direction, scratch, intercept, result, predicted; } frame;
     ChargedShotVars *vars = moby->pvars;

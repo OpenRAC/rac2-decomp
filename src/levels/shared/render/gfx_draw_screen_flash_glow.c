@@ -9,12 +9,8 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "structs/world_quad.h"
+#include "structs/screen_flash.h"
 
-typedef struct {
-    short current, end, active, unused06;
-    float first, second, opacity;
-    int unused14, effect, flash, unused20, unused24, unused28, unused2C, unused30, unused34, visible;
-} GfxScreenFlashContext;
 extern DisplayBuffers g_screen_adjust_offsets;
 extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l00;
@@ -31,7 +27,7 @@ void gfx_draw_screen_flash_glow(Moby *object)
 {
     WorldQuad packet;
     Vec4f up, difference, unit, center, horizontal, vertical, corner;
-    GfxScreenFlashContext *context = object->pvars;
+    ScreenFlash *context = object->pvars;
     float amount, opacity, width;
     int delta;
     unsigned int color;

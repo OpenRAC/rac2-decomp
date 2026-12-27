@@ -131,7 +131,7 @@ the third.
 
 | File | What is in it |
 |---|---|
-| [`aim_find_target_in_cone.c`](../../../src/levels/03_endako/aim_find_target_in_cone.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/03_endako/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`cam_compute_aim_and_angles.c`](../../../src/levels/03_endako/cam_compute_aim_and_angles.c) | Works out where the moby should aim and which angles it needs to face a target seen through the camera |
 | [`camera_select_remote_view.c`](../../../src/levels/03_endako/camera_select_remote_view.c) | Picks which camera anchor to use and outputs its position and a rotation that looks at the target |
 | [`clank_scene_finish.c`](../../../src/levels/03_endako/clank_scene_finish.c) | The actor's per-frame update: the entry's flags are cleared, its record is copied and rotated by pi/3, and the resident block's float is turned the other way |
@@ -153,7 +153,7 @@ the third.
 | [`hero_handle_action_input.c`](../../../src/levels/03_endako/hero_handle_action_input.c) | Reads the hero's button action this frame and switches the hero to the matching state (jump, glide, swing and so on) |
 | [`hero_push_out_of_collision.c`](../../../src/levels/03_endako/hero_push_out_of_collision.c) | Pushes the hero out of walls and objects it overlaps, and returns -1 if it was moved a long way |
 | [`hero_set_move_state.c`](../../../src/levels/03_endako/hero_set_move_state.c) | Changes the player's action, initializes its movement parameters and selects animation |
-| [`hero_solve_motion_collision_time.c`](../../../src/levels/03_endako/hero_solve_motion_collision_time.c) | Solve the forward collision time for each of the resident movement modes; Runs every frame in the Endako level; Counts the entries in the level list that are type 1 and not yet switched off. Returns 1 when there is no list; and 3 more functions |
+| [`hero_find_collision_time.c`](../../../src/levels/03_endako/hero_find_collision_time.c) | Solve the forward collision time for each of the resident movement modes; Runs every frame in the Endako level; Counts the entries in the level list that are type 1 and not yet switched off. Returns 1 when there is no list; and 3 more functions |
 | [`hero_update_state_machine.c`](../../../src/levels/03_endako/hero_update_state_machine.c) | Runs one frame of the hero's current state (0x2294): steers the heading, sets speed and velocity and drives the animation and effects that state needs |
 | [`laser_bot_emit_beam_particles.c`](../../../src/levels/03_endako/laser_bot_emit_beam_particles.c) | Emits two particle families along the visible segment between from and to |
 | [`laser_bot_init_check_hit.c`](../../../src/levels/03_endako/laser_bot_init_check_hit.c) | Sets up the laser bot on its first frame and handles its death |

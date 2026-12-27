@@ -1,5 +1,6 @@
 /* UpdateAranosLift_pal, the PAL copy of UpdateAranosLift: the same C, where rename anim_start_blended becomes anim_start_blended_pal. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "pal_units.h"
 #include "structs/hero.h"
@@ -96,7 +97,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
         }
         ctx->frames = 0;
         ctx->sound = -1;
-        ctx->child = CreateMoby(0xC16);
+        ctx->child = CreateMoby(MOBY_CLASS_ARANOS_LIFT_TOP);
         if (!ctx->child) {
             DeleteMoby(obj);
             return;

@@ -7,13 +7,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-typedef struct { float f[4]; } __attribute__((aligned(16))) L06GridVector;
-typedef struct {
-    L06GridVector point[4][30][20];
-    L06GridVector velocity[4][30][20];
-    int timer[4][30];
-    float phase;
-} L06Grid;
+#include "structs/ui/ripple_grid_update.h"
 extern int g_current_map_index;
 extern int g_ripple_grid_duration;
 extern int g_ripple_grid_fade_start;
@@ -24,7 +18,7 @@ extern float g_ripple_random_speed __attribute__((sda));
 /* Updates the ripple grid moby (class 1073): starts the waves in each column on a timer and moves the grid points. */
 void ripple_grid_update(Moby *moby)
 {
-    L06Grid *grid = moby->pvars;
+    Grid *grid = moby->pvars;
     L06GridVector temporary[20][10];
 
     switch (moby->state) {

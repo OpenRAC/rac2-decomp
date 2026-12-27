@@ -1,9 +1,11 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/map_overlay.h"
 #include "structs/ui_pal.h"
 #include "game/moby.h"
 #include "game/text.h"
 #include "globals/map_spot_entry.h"
+#include "structs/menu_vtable.h"
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_on_off_text_ids_l00;
@@ -22,7 +24,7 @@ void widescreen_screen_draw_pal(UiToggleScreen *object)
     prompt_bar_draw_pal(&object->prompts);
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0x10FC);
+    first = GetLocalizedString(TEXT_16_9_WIDESCREEN);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7C39 != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);
@@ -39,7 +41,7 @@ void vibration_screen_draw_pal(UiToggleScreen *object)
     prompt_bar_draw_pal(&object->prompts);
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0xBAB);
+    first = GetLocalizedString(TEXT_VIBRATION);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7C3A != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);
@@ -88,7 +90,6 @@ int help_log_screen_update_pal(UiHelpLogScreen *object, int flags)
     return (flags >> 6) & 1;
 }
 
-typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 extern void label_draw_pal(char *);
 extern void icon_draw(char *);
 extern void widget_set_position(void *, float, float, float, float);
@@ -141,7 +142,7 @@ void map_screen_draw_pal(UiMapScreen *screen)
         int widgets_left;
 
         for (widgets_left = 2; widgets_left >= 0; widgets_left--) {
-            ENTRY *vtable = *(ENTRY **)vtable_field;
+            MenuVtable *vtable = *(MenuVtable **)vtable_field;
             vtable->fn(widget + vtable->n);
             widget += 76;
             vtable_field += 76;

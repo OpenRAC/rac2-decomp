@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -48,7 +49,7 @@ void hero_update_part_objects_us2(void) {
         hero = &g_scene_playback_state_l26;
         slot = (char * *)&hero->objects[i];
         object = *slot;
-        if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
+        if (object && ((Moby *)object)->oclass == MOBY_CLASS_SCENE_ACTOR) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(object);

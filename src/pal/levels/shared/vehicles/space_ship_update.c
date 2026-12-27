@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "moby_classes.h"
 #include "structs/space_ship_ammo.h"
 #include "pal_units.h"
@@ -47,22 +48,7 @@ extern void cam_set_pose_position(void *vec);
  * a nop retail does not have.
  */
 #include "pvars/space_ship.h"
-typedef union { VecQuad q; float f[4]; unsigned char b[16]; unsigned short h[8]; } ScratchD708;
-typedef struct { ScratchD708 rows[4]; } MatrixD708;
-typedef struct { s32 count; s32 pad[3]; ScratchD708 points[1]; } PathD708;
-typedef struct {
-    ScratchD708 direction;
-    s32 owner, flags;
-    u8 first, second;
-    u16 objectId;
-    float amount;
-    s32 enabled;
-    u32 opaque;
-} QueryD708;
-typedef union {
-    MatrixD708 matrix;
-    struct { QueryD708 query; ScratchD708 direction; } query_view;
-} FirstD708;
+#include "structs/vehicles/space_ship_update.h"
 #define NULL (0)
 
 extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
@@ -76,11 +62,11 @@ extern int coll_sweep_from_object(Moby *, void *, int, float, float, float, int,
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, float, float, int);
 extern int moby_anim_passes_pal(void *, float);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void * SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void cancel_hero_item_animation_pal(void);
 extern void moby_aim_at_target_offset_pal(void *, void *);
-extern int moby_call_helper_with_blocks_pal(void *);
+extern int moby_update_collision_controller_pal(void *);
 extern int hero_set_move_state_l22_pal(int, int);
 extern void math_steer_along_direction(void *, void *, void *, void *, float, float, float);
 extern void moby_update_timed(void *);
@@ -167,9 +153,9 @@ void space_ship_update_pal(Moby *moby) {
      * Component stores must address their vectors, not unrelated scalar locals. */
     union {
         ScratchD708 vectors[8];
-        struct { FirstD708 first; MatrixD708 second; } pair;
+        struct { First first; MatrixD708 second; } pair;
         struct { ScratchD708 rotation; MatrixD708 basis; } shifted;
-        struct { MatrixD708 basis; ScratchD708 rotation; QueryD708 query; } collision;
+        struct { MatrixD708 basis; ScratchD708 rotation; Query query; } collision;
     } workspace;
 #define scratch workspace.vectors
     ScratchD708 hero_probe_start;
@@ -563,7 +549,7 @@ void space_ship_update_pal(Moby *moby) {
                 if ((vars->needs_levitator != 0) && (g_skill_points[SKILL_POINT_DUKES_UP] == 0)) {
                     g_skill_points[SKILL_POINT_DUKES_UP] = 1;
                     snd_play_from_global_bank(1, 0, NULL);
-                    value_set_entry_by_index_pal(0x1233, -1);
+                    msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                     g_trigger_event_flag = 1;
                 }
                 FadeToBlack(g_space_ship_fade_time);
@@ -742,7 +728,7 @@ void space_ship_update_pal(Moby *moby) {
                 }
 block_183:
                 qzero_nc(((VecQuad *)vars->reaction.velocity));
-                moby_call_helper_with_blocks_pal(moby);
+                moby_update_collision_controller_pal(moby);
                 break;
             }
             break;
@@ -1048,7 +1034,7 @@ block_183:
                         lane_find_nearest_point(moby, vec1, &scratch[0].q, 1);
                         vars->goal = vec1;
                     } else {
-                        moby_call_helper_with_blocks_pal(moby);
+                        moby_update_collision_controller_pal(moby);
                     }
                 }
                 break;
@@ -1370,7 +1356,7 @@ block_183:
                         anim_start_blended_pal(vars->wreck_part, 7, 0, 0);
                     }
                     if (vars->move.ground_frames == 0) {
-                        moby_call_helper_with_blocks_pal(moby);
+                        moby_update_collision_controller_pal(moby);
                     }
                 }
                 break;
@@ -1385,7 +1371,7 @@ block_183:
                 }
                 FastDecTimer(&vars->attack_delay);
                 if (vars->move.ground_frames == 0) {
-                    moby_call_helper_with_blocks_pal(moby);
+                    moby_update_collision_controller_pal(moby);
                 }
                 break;
             case 3:
@@ -1402,7 +1388,7 @@ block_183:
                 }
                 FastDecTimer(&vars->attack_delay);
                 if (vars->move.ground_frames == 0) {
-                    moby_call_helper_with_blocks_pal(moby);
+                    moby_update_collision_controller_pal(moby);
                 }
                 break;
             case 4:
@@ -1418,7 +1404,7 @@ block_183:
                 }
                 FastDecTimer(&vars->attack_delay);
                 if (vars->move.ground_frames == 0) {
-                    moby_call_helper_with_blocks_pal(moby);
+                    moby_update_collision_controller_pal(moby);
                 }
                 break;
             case 37:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/audio.h"
 
 #include "structs/moby.h"
@@ -6,7 +7,7 @@ extern int g_oozla_intro_timer __attribute__((sda));
 extern int g_level_frame_count_l01 MACRO_ADDR;
 extern unsigned char g_skill_point_smash_and_grab __attribute__((nosda));
 extern int g_scene_trigger_flag_l01 MACRO_ADDR;
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* Once the level's mode word reaches 6 and the timer at g_oozla_intro_timer has run out, raises the
    one-shot flag and starts the sequence (mode 2 first rearms the timer to 0x42). A fresh
@@ -24,6 +25,6 @@ void oozla_intro_sequence_trigger_us2(Moby *effect_object) {
         return;
     g_skill_point_smash_and_grab = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index_us2(0x1233, -1);
+    msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l01 = 1;
 }

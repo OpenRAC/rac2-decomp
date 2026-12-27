@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/collision.h"
@@ -29,7 +30,7 @@
 
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_thrown_model_id_l30 __attribute__((sda));
+extern int g_shot_model_id_l30 __attribute__((sda));
 extern int g_ripple_surfaces_l30 __attribute__((sda)), g_ripple_surface_count_l30 __attribute__((sda));
 extern CollisionHit g_collision_hit_l30;
 extern WeaponRow g_weapon_table_l30[];
@@ -231,7 +232,7 @@ void bomb_glove_shot_update_l30(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
                     model = g_collision_hit_l30.moby;
-                    if (((int)model->update) != g_thrown_model_id_l30 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l30 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l30.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l30.normal);
@@ -298,7 +299,7 @@ void bomb_glove_shot_update_plain_l30(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l30.moby;
-                if (((int)model->update) != g_thrown_model_id_l30 || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l30 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l30.point;
@@ -370,7 +371,7 @@ void museum_info_stand_advance_state(Moby *obj) {
     }
 }
 
-/* part_spawn_dust_puff_pair needs the -g8 sibling too; its C is in nonmatching/levels/. */
+/* gfx_draw_two_glow_sprites_l30 needs the -g8 sibling too; its C is in nonmatching/levels/. */
 
 extern int g_current_map_index MACRO_ADDR;
 

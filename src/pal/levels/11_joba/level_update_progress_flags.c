@@ -1,9 +1,10 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/moby.h"
 #include "game/audio.h"
 
 #include "structs/moby.h"
-extern void value_set_entry_by_index_pal(int a0, int a1);
+extern void msg_box_show_short_text_id_pal(int a0, int a1);
 extern s32 g_level_frame_count_l11;
 extern s32 g_enemy_spawn_enabled __attribute__((sda));
 extern s32 g_active_rider_count __attribute__((sda));
@@ -35,7 +36,7 @@ void level_update_progress_flags_pal(u8 *moby) {
         enabled != 0 && g_skill_point_wrench_ninja_2 == 0) {
         g_skill_point_wrench_ninja_2 = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index_pal(0x1233, -1);
+        msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
         g_scene_trigger_flag_l11 = 1;
     }
     if (g_creature_burst_count < 12)
@@ -44,6 +45,6 @@ void level_update_progress_flags_pal(u8 *moby) {
         return;
     g_skill_point_bye_bye_birdies = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index_pal(0x1233, -1);
+    msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l11 = 1;
 }

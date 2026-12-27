@@ -8,8 +8,8 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "structs/collision.h"
-/* sheep_update is the level programs' copy of wandering_creature_update
- * (src/game/gameplay/wandering_creature_update.c). It has its own unit for its jump table and
+/* sheep_update_l00 is the level programs' copy of sheep_update
+ * (src/game/gameplay/sheep_update.c). It has its own unit for its jump table and
  * -frac2-hazard-labels, without which it does not match.
  *
  * MobySpringTurn is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
@@ -26,7 +26,7 @@ extern int g_spherical_world_l00, g_hollow_world_l00;
 extern void MobySpringTurn(void *, float, void *, float, float, float);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. */
-void sheep_update(Moby *object)
+void sheep_update_l00(Moby *object)
 {
     float dest[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));

@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "pvars/tether_anchor.h"
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
 typedef struct { unsigned short value; } FlagA180;
 extern FlagA180 g_tether_flag_state NOT_SDA;
@@ -15,11 +16,10 @@ extern float g_tether_anchor_max_position __attribute__((sda));
 extern float g_tether_anchor_force __attribute__((sda));
 extern float g_tether_anchor_spring __attribute__((sda));
 extern float g_tether_anchor_damping __attribute__((sda));
-typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 /* Pulses the part's color, then springs it in and out along its axis until it
    settles. */
 void tether_anchor_update(Moby *actor) {
-    StateA180 *vars = actor->pvars;
+    TetherAnchorVars *vars = actor->pvars;
     VecQuad offset;
     int brightness;
     float direction;

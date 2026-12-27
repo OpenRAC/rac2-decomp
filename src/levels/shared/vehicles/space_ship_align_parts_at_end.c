@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -44,7 +45,7 @@ void space_ship_align_parts_at_end(Moby *obj) {
 
     vars = obj->pvars;
     part = ((void *)vars->child);
-    if ((part != NULL) && (part->oclass == 0xE0A /* moby class 3594 */)) {
+    if ((part != NULL) && (part->oclass == MOBY_CLASS_SPACE_SHIP_PART)) {
         state1 = part->state;
         if (state1 != MOBY_FREE) {
             if (state1 != MOBY_DELETED) {
@@ -61,7 +62,7 @@ void space_ship_align_parts_at_end(Moby *obj) {
     }
 
     part = vars->second_part;
-    if ((part != NULL) && (part->oclass == 0xE0C /* moby class 3596 */)) {
+    if ((part != NULL) && (part->oclass == MOBY_CLASS_SPACE_SHIP_PART_2)) {
         state2 = part->state;
         if (state2 != MOBY_FREE) {
             if (state2 != MOBY_DELETED) {
@@ -71,7 +72,7 @@ void space_ship_align_parts_at_end(Moby *obj) {
     }
 
     part = vars->wreck_part;
-    if ((part != NULL) && (part->oclass == 0xF8F /* moby class 3983 */)) {
+    if ((part != NULL) && (part->oclass == MOBY_CLASS_SPACE_SHIP_PART_3)) {
         state3 = part->state;
         if (state3 != MOBY_FREE) {
             if (state3 != MOBY_DELETED) {

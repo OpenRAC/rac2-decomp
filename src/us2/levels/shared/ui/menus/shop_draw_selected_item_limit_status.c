@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/text.h"
 #include "game/save.h"
 #include "structs/vendor.h"
@@ -20,7 +21,7 @@ void shop_draw_selected_item_limit_status_us2(void)
     limit = g_vendor_menu_state_l00.rows.mods[index].price;
     currentAmount = count_free_platinum_bolts();
     if (currentAmount >= limit)
-        text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B5), -1);
+        text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(TEXT_PURCHASE), -1);
     else
-        text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B4), -1);
+        text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
 }

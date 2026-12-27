@@ -15,7 +15,7 @@
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long (PAL: 50 Hz timings). */
-int enemy_walk_toward_target_pal(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
+int enemy_walk_toward_target_l04_pal(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frame_speed = 0.0f;
     BarlowTribesmanVars *data = object->pvars;

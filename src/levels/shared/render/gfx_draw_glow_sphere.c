@@ -35,7 +35,7 @@ typedef struct {
     unsigned int color;
     char pad_0C[0x24];
     float position[4];
-} Context4B98;
+} Context;
 
 /* Builds a basis that faces the point at g_camera_eye_l00 from the owner's record, transforms the
    290 points of g_nanotech_ball_vertices_l00 through it and draws them as three strips in the record's
@@ -50,7 +50,7 @@ void gfx_draw_glow_sphere(Moby *owner)
         float position[4], delta[4], up[4], point[4];
         unsigned int colors[290];
     } frame __attribute__((aligned(16)));
-    Context4B98 *ctx = owner->pvars;
+    Context *ctx = owner->pvars;
     float (*basis)[4];
     unsigned int rgba, rim;
     int i, j, k;

@@ -50,13 +50,13 @@ void companion_carrier_update_pal(Moby *moby)
         break;
     case 1:
         if ((g_race_challenge_table_l11[g_current_race_index_l11[0]].flags&RACE_ONE_TURRET) && !vars->is_free) {
-            moby->flags|=0x41;
+            moby->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
             vars->child->flags|=0x41;
             moby->collision=0;
             return;
         }
         active=1;
-        moby->flags&=0xFFBE;
+        moby->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
         vars->child->flags&=0xFFBE;
         moby->collision=moby->pclass->collision;
         ready=1;

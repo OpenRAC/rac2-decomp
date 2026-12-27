@@ -60,7 +60,7 @@ extern void func_L18_0043F040(struct Moby *moby);
 extern void tourist_increment_counters(s32 groupId);
 extern void trooper_attach_arm_parts(struct Moby *object);
 extern void trooper_compute_aim_target(struct Moby *moby);
-extern void trooper_draw_flame_sprays(struct Moby *moby);
+extern void func_L09_003F7840(struct Moby *moby);
 extern void trooper_fire_arm_shot(struct Moby *obj);
 extern void trooper_legs_update_frame(struct Moby *object);
 extern void trooper_torso_update_attachment(struct Moby *object);

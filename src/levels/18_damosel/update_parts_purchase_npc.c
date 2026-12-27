@@ -138,8 +138,8 @@ void UpdatePartsPurchaseNpc(Moby *obj)
                         hud_show_bolts_for_l00(180);
                         if (state->linked_moby != -1)
                             (*((u8 *)(g_moby_pool_start_l18 + state->linked_moby * 256) + 0xBC)) = 1;
-                        give_item(55);
-                        hero_equip_item(55);
+                        give_item(ITEM_HYPNOMATIC);
+                        hero_equip_item(ITEM_HYPNOMATIC);
                     }
                     moby_set_state(obj, 7, -1);
                     (*(&obj->in_view)) = 0;

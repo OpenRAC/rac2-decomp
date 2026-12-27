@@ -17,10 +17,10 @@ typedef struct {
 typedef struct {
     int a;
     int b;
-} L02Pair;
+} Pair;
 typedef struct {
     float f[2];
-} L02Pair2;
+} Pair2;
 extern TurnPair g_glow_turn_pair;
 extern ColorPair g_glow_low_pair;
 extern ColorPair g_glow_high_pair;

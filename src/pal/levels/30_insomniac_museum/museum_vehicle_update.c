@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* Museum vehicle update: collision damage, activation, driving and respawn.
  * MuseumVehicleUpdate_pal, the PAL copy of MuseumVehicleUpdate: the same C, where the hit timer,
@@ -114,7 +115,7 @@ void MuseumVehicleUpdate_pal(Moby *obj) {
             g_hero.health.hp<=0 || g_current_game_mode_l30 || !g_hero.grounded_frames) break;
         if (g_hero.ground_moby && (g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER_3 || g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER)) break;
         if (moby_bounds_distance(obj,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
-            int claimed=TryClaimNotice(7,0x12ea,1)!=0;
+            int claimed=TryClaimNotice(7,TEXT_ENTER_SHIP,1)!=0;
             if (g_pad_state.pressed&PAD_TRIANGLE) activate=claimed;
         }
         if (activate) {

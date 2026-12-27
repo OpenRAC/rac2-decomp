@@ -12,7 +12,7 @@
 
 /* The private data of the object, as far as this file uses it. */
 
-/* swingshot_node_update_l03_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
+/* swingshot_node_update_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
  * g_swingshot_particle_scale is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
@@ -28,7 +28,7 @@ extern float math_approach_target_with_direction_mode(void *, float, float, floa
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. (PAL: 50 Hz turn rates and spark times) */
-void swingshot_node_update_l03_pal(Moby *object) {
+void swingshot_node_update_pal(Moby *object) {
     SwingshotNodeVars *state = object->pvars;
     Moby *related;
     Vec4f position;

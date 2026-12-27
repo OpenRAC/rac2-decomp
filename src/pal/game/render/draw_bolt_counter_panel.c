@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "globals/player_bolts.h"
+#include "structs/hud_element.h"
 
 /* draw_bolt_counter_panel_pal, the PAL copy of DrawBoltCounterPanel: the same C, where panel100 grows by 0x10 and
    the padding after the text element by another 0x10, callee label_draw becomes
@@ -27,30 +28,9 @@ extern int g_movie_text_x __attribute__((sda));
 extern int g_movie_text_y __attribute__((sda));
 extern unsigned int g_mpeg_foreground_color __attribute__((sda));
 
-/* A g++ 2.95 vtable entry: this-adjustment, index, function. */
-typedef struct HudVEntry {
-    short delta;
-    short index;
-    void (*fn)(void *);
-} HudVEntry;
 
-typedef struct HudElem4C {
-    char pad0[0x30];
-    HudVEntry *vtable; /* 0x30 */
-    char pad34[0x18];
-} HudElem4C;
 
-typedef struct HudElem3C {
-    char pad0[0x30];
-    HudVEntry *vtable; /* 0x30 */
-    char pad34[0x8];
-} HudElem3C;
 
-typedef struct HudText {
-    char pad0[0x34];
-    unsigned char *metrics; /* 0x34 */
-    long long style;        /* 0x38 */
-} HudText;
 
 typedef struct HudOwner {
     HudElem4C top[3];       /* 0x0 */

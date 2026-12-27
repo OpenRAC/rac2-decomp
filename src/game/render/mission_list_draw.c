@@ -6,12 +6,12 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "structs/render/mission_list_draw.h"
 /* Menu list page: draws a title, then one text row per entry of the scratchpad list. The selected
  * row is highlighted and scrolled into view; a check box beside each row shows its mask bit.
  * `limit` is one local for both the text's x and the top bound: being set twice sends it to
  * global-alloc, which is what gives the local scroll value $v0 and leaves it $v1. */
 
-typedef struct { u16 top, bottom, left, right, x, y, width, height, line, flags, extra0, extra1; } TextBox;
 typedef struct {
     char pad0[0x18];
     int x, y, width, height;      /* 0x18 */

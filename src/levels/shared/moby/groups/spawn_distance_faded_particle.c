@@ -12,7 +12,7 @@ extern unsigned char *g_distance_faded_particle_bytes[];
 Particle *SpawnDistanceFadedParticle(VecQuad *position, VecQuad *velocity, unsigned int size,
                                          float life, float a, int color, float b, int value, int flag)
 {
-    Particle *particle = part_alloc(0x40);
+    Particle *particle = part_alloc(PARTICLE_BOUNCING_SPLIT);
 
     if (particle) {
         float *out = particle->data;

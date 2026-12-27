@@ -12,6 +12,14 @@ extern u8 g_class_reloc_slots[];
 extern int g_class_reloc_sizes[];
 extern VecQuad g_class_saved_maps[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ u16 unk_0C;
+    /* 0x0E */ u16 unk_0E;
+    /* 0x10 */ u8 pad_10[0x8];
+    /* 0x18 */ u16 unk_18;
+} MobyClassRelocateData;
+
 /* Turns the offsets inside a class into addresses: the mesh parts and their data, the tables and the
    animations. Texture numbers become those of class_textures. When the vertex data is still wide it
    first packs it. For a class id from 0 on it also keeps the first 16 texture numbers, then writes
@@ -43,7 +51,7 @@ void moby_class_relocate(MobyClassFile *file, void *textures, u8 *class_textures
         i = 0;
         part = (ClassMeshPart *)file->parts;
         for (; i < count; ++i, part++) {
-            u8 *data = (u8 *)(part->data + (int)file);
+            MobyClassRelocateData *data = (u8 *)(part->data + (int)file);
             int near_and_far, all_three;
             part->data = (int)data;
             part->packet += (int)file;
@@ -53,9 +61,9 @@ void moby_class_relocate(MobyClassFile *file, void *textures, u8 *class_textures
                 int j;
                 for (j = 0; j < 8; j++)
                     ((u16 *)data)[j] = ((u16 *)data)[j * 2];
-                *(u16 *)(data + 0xE) = 0;
-                *(u16 *)(data + 0xC) = *(u16 *)(data + 0x18) - 16;
-                FastMemCopy((u16 *)data + j, data + 32, (part->data_size - 2) * 16);
+                data->unk_0E = 0;
+                data->unk_0C = data->unk_18 - 16;
+                FastMemCopy((u16 *)data + j, (u8 *)data + 32, (part->data_size - 2) * 16);
             }
         }
     }

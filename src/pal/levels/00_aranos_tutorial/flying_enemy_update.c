@@ -23,7 +23,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct FlyingL00L00EnemyUpdateVars {
+typedef struct FlyingEnemyUpdateVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ u8 pad_24[0x2];
@@ -59,7 +59,7 @@ typedef struct FlyingL00L00EnemyUpdateVars {
     /* 0x2C0 */ s32 sound;
     /* 0x2C4 */ u8 pad_2C4[0xBC];
     /* 0x380 */ f32 unk_380[4];
-} FlyingL00L00EnemyUpdateVars;
+} FlyingEnemyUpdateVars;
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
@@ -84,7 +84,7 @@ void flying_l00_enemy_update_l00_pal(Moby *self)
 {
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    FlyingL00L00EnemyUpdateVars *vars = self->pvars;
+    FlyingEnemyUpdateVars *vars = self->pvars;
 
     if (robot_init_check_health_pal(self) != 0) {
         DeleteMoby(self);
@@ -142,7 +142,7 @@ void flying_l00_enemy_update_l00_pal(Moby *self)
         hit = moby_get_hit(vars->child, 0x10000, 0);
         if ((Moby *)hit != 0 && vars->unk_26 <= 0) {
             vars->unk_20 -= hit->damage;
-            *(u8 *)((vars->child) + 0xA8) = 0xFF;
+            ((Moby *)vars->child)->hit_slot = 0xFF;
             vars->unk_26 = 0xc;
             if (vars->unk_2B0 == 0) {
                 moby_set_state(self, 5, -1);
@@ -380,8 +380,8 @@ void flying_l00_enemy_update_l00_pal(Moby *self)
             gfx_register_overlay_draw_callback(robot_draw_joint_flash, self);
         target = vars->target;
         moby_step_controller_pal(self, self->position,
-                      fast_arc_tan(*(float *)((u8 *)target + 0x10) - self->position[0],
-                                    *(float *)((u8 *)target + 0x14) - self->position[1]));
+                      fast_arc_tan(((Moby *)target)->position[0] - self->position[0],
+                                    ((Moby *)target)->position[1] - self->position[1]));
         break;
     }
     case 14:

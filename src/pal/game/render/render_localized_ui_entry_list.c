@@ -1,5 +1,6 @@
 /* RenderLocalizedUiEntryList_pal, the PAL copy of RenderLocalizedUiEntryList: the same C, where rename menu_blend_highlight_color becomes menu_blend_highlight_color_pal. */
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -7,27 +8,9 @@
 #include "game/math.h"
 #include "globals/page_level_select_one.h"
 #include "structs/menu.h"
+#include "structs/render/render_localized_ui_entry_list.h"
 
-/* A row of a text list: its label, its state (0 disabled, 2 shows the "unavailable" text),
- * the action's value, a second line and the timer of its highlight fade. */
-typedef struct {
-    short text_id;
-    short enabled;
-    int action_value;
-    short secondary_text_id;
-    short fade_timer;
-} MenuItem_1C1B0;
 
-typedef struct {
-    unsigned char pad0[0x20];
-    int width;
-    int height;
-    unsigned char pad28[8];
-    int flags;
-    MenuItem_1C1B0 *items;
-    unsigned char pad38[8];
-    int selected_entry;
-} MenuDescriptor;
 
 extern MenuSystem g_menu_system;
 extern PageLevelSelectOne g_page_level_select_one, g_page_level_select;
@@ -53,8 +36,8 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
     int maximum_text_width;
     int font_height;
     int entry_count;
-    MenuItem_1C1B0 *entry;
-    MenuItem_1C1B0 *scan_entry;
+    MenuItem *entry;
+    MenuItem *scan_entry;
     int selected_entry;
     int enabled;
     int color;
@@ -65,7 +48,7 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
     int text_width;
     int flags;
     int menu_width;
-    MenuItem_1C1B0 *selected_item;
+    MenuItem *selected_item;
     int shadow_y;
     int shadow_x;
     font_height = 12;
@@ -132,7 +115,7 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
             if (focused) {
                 selected_entry = menu->selected_entry == selection_index;
             }
-            selected_item = (MenuItem_1C1B0 *)((unsigned int)(selection_index * sizeof(MenuItem_1C1B0)) + (unsigned int)menu->items);
+            selected_item = (MenuItem *)((unsigned int)(selection_index * sizeof(MenuItem)) + (unsigned int)menu->items);
             enabled = selected_item->enabled != 0;
             if (menu->flags & 2) {
                 color = 0x80FFA888;
@@ -170,7 +153,7 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
                 }
             }
             if (menu->items[selection_index].enabled == 2) {
-                text = GetLocalizedString(0xbd1);
+                text = GetLocalizedString(TEXT_QUESTION_MARKS);
             }
             x = half_width - (measure_text_width(text, -1, glyphs) >> 1);
             if (menu->flags & 0x40) {

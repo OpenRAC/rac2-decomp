@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -29,7 +30,7 @@ extern Cuboid *g_cuboids_l11[] MACRO_ADDR;
 extern WeaponRow g_weapon_table_l11[];
 extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
 extern int g_current_game_mode_l11[] MACRO_ADDR;
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. (USA v2.00) */
 void UpdateJobaPurchaseController_us2(Moby *object) {
@@ -77,7 +78,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             moby_set_state(object, 4, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x130E, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_LEVITATOR, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(object);
         }
         break;
@@ -87,7 +88,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             moby_set_state(object, 3, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x130D, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(TEXT_BUY_LEVITATOR_FOR_BOLTS, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(object);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
@@ -109,14 +110,14 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 hud_show_bolts_for_l00(180);
-                give_item(8);
+                give_item(ITEM_LEVITATOR);
             }
             index = vars->linked_moby;
             if (index != -1) {
                 Cuboid *record = (Cuboid *)((u32)g_cuboids_l11[0] + index * sizeof(Cuboid));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
-            value_set_entry_by_index_us2(0x1230, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_LEVITATOR, -1);
             MemcardSave(0, -1);
             DeleteMoby(object);
             return;

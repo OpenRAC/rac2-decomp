@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -32,9 +33,9 @@ void warp_pad_update_us2(Moby *moby)
     }
     if (moby->state == 1) {
         if (hero_is_current_selected_id(moby)) {
-            if (vars->notice_kind == 0) TryClaimNotice(8, 0x134C, 1);
-            else if (vars->notice_kind == 1) TryClaimNotice(8, 0x134E, 1);
-            else TryClaimNotice(8, 0x134B, 1);
+            if (vars->notice_kind == 0) TryClaimNotice(8, TEXT_RETURN_TO_THE_SURFACE, 1);
+            else if (vars->notice_kind == 1) TryClaimNotice(8, TEXT_ENTER_FACTORY, 1);
+            else TryClaimNotice(8, TEXT_ENTER_MINE_SHAFT, 1);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && g_notice_owner_l19 == 8 && g_hero.move_lock_timer == 0 && g_camera_l19.current->id != 5) {
                 moby->state_time = 0;
                 g_hero.move_lock_timer = 2;

@@ -167,7 +167,7 @@ extern void DrawOceanWaterSheet(struct Moby *owner);
 extern void DrawParticleGlows(char *obj);
 extern void DrawPath(void *data, int path, int owner, int flags, int stride, float scale);
 extern void DrawPulsingRingEffect(struct Moby *obj);
-extern void DrawPurchaseActionPrompts(void);
+extern void func_L00_00377C50(void);
 extern void DrawQuadFaces(struct Moby *object);
 extern s32 DrawRaceStandingsHud(void);
 extern void DrawRotatingGroupInstances(struct Moby *object);
@@ -236,7 +236,7 @@ extern void gfx_capture_screen_rect(s32 left, s32 top, s32 width, s32 height, u8
 extern void gfx_convert_position_to_fixed(void *pos, void *out);
 extern void gfx_copy_image_to_gs_blocks(u8 *dest, s32 vram_addr, s32 size);
 extern void gfx_draw_beam_between_points(struct Moby *moby);
-extern void gfx_draw_beam_end_flare(struct Moby *object);
+extern void func_L02_00422BB8(struct Moby *object);
 extern void gfx_draw_beam_quad_between_points(struct Moby *moby);
 extern void gfx_draw_beam_quad_between_points_b(struct Moby *moby);
 extern void gfx_draw_beam_spark_point(struct Moby *object);

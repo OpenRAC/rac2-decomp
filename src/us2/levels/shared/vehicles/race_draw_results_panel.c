@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
@@ -117,8 +117,8 @@ int race_draw_results_panel_us2(void)
         g_view_params_l04.fov = sine / FastCos(projection_angle);
         UpdateViewContext();
     }
-    { int n_ = sprintf(buffer,GetLocalizedString(TEXT_NO_RAC1_SAVE),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
-    { int row_ = hud_scale_y_with(286.0f, g_hud_scale_l04, 0.5f, one); char *str_ = GetLocalizedString(0x2dd6); text_draw_medium(119,row_,0x80f0f0f0UL,str_,-1); }
+    { int n_ = sprintf(buffer,GetLocalizedString(TEXT_CHALLENGE),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
+    { int row_ = hud_scale_y_with(286.0f, g_hud_scale_l04, 0.5f, one); char *str_ = GetLocalizedString(TEXT_PREV); text_draw_medium(119,row_,0x80f0f0f0UL,str_,-1); }
     ROW(356,0x2dd7);
     ROW(181,0x2dd5);
     ROW(279,0x2dd8);
@@ -128,47 +128,47 @@ int race_draw_results_panel_us2(void)
     if(count>=3) count=2;
     if ((g_race_challenge_table[g_selected_race_index].flags & RACE_IS_OPEN) ||
         (g_selected_race_index > 0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
-        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? TEXT_DUKES_UP : TEXT_SKILL_POINTS);
-        else label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? TEXT_MIDTOWN_INSANITY : TEXT_GOODIES_MENU);
+        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? TEXT_ALL_ROUTES_OPEN : TEXT_MAIN_CANYON_AND_CAVES_OPEN);
+        else label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? TEXT_MAIN_COURSE_OPEN : TEXT_MAIN_CANYON_OPEN);
         TEXTY(center,150-shift,label);
-        { if (g_race_challenge_table[g_selected_race_index].flags&RACE_HAS_WEAPONS) label=GetLocalizedString(TEXT_CHEATS);
-        else label=GetLocalizedString(TEXT_CREDITS);
+        { if (g_race_challenge_table[g_selected_race_index].flags&RACE_HAS_WEAPONS) label=GetLocalizedString(TEXT_WEAPONS_AND_TURBOS_AVAILABLE);
+        else label=GetLocalizedString(TEXT_TURBOS_AVAILABLE);
         TEXT(center,170-shift,label);
         if (g_current_map_index==LEVEL_JOBA) {
-            if (g_race_challenge_table[g_selected_race_index].flags&RACE_ONE_TURRET) label=GetLocalizedString(TEXT_NOTHING_TO_SEE_HERE);
-            else label=GetLocalizedString(TEXT_YOURE_MY_HERO);
+            if (g_race_challenge_table[g_selected_race_index].flags&RACE_ONE_TURRET) label=GetLocalizedString(TEXT_SINGLE_TURRET_ACTIVE);
+            else label=GetLocalizedString(TEXT_ALL_TURRETS_ACTIVE);
             TEXT(center,190-shift,label);
-            if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_TAKE_OUT_12_BIRDS); TEXT(center,210-shift,label) }
-        } else if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_TAKE_OUT_12_BIRDS); { int row_ = hud_label_y(label, (float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
+            if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); TEXT(center,210-shift,label) }
+        } else if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); { int row_ = hud_label_y(label, (float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
         if(g_race_challenge_table[g_selected_race_index].rewards[count]) {
             char *fmt = g_str_race_time_format_a;
-            char *str = GetLocalizedString(TEXT_CINEMATICS);
+            char *str = GetLocalizedString(TEXT_PRIZE_2F7D);
             { unsigned char boost = g_challenge_mode_count;
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];
             if(boost) reward*=10; }
-            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_FORMAT_CARD_QUESTION));
-        } else { char *fmt = g_str_race_time_format_b; sprintf(buffer,fmt,GetLocalizedString(TEXT_CINEMATICS)); }
+            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_BOLTS));
+        } else { char *fmt = g_str_race_time_format_b; sprintf(buffer,fmt,GetLocalizedString(TEXT_PRIZE_2F7D)); }
         TEXT(center,shift+210,buffer);
         { int *times; if (g_current_map_index==LEVEL_BARLOW) { times = g_race_best_times_primary; count = times[g_selected_race_index]; } else { times = g_race_best_times_other; count = times[g_selected_race_index]; } }
         x = 0;
         if(count) {
             x = 110;
-            if (count / 60 % 60 < 10) sprintf(buffer,g_str_race_time_format_padded,GetLocalizedString(0x305e),count/3600%60,count/60%60,count/6%10);
-            else sprintf(buffer,g_str_race_time_format_plain,GetLocalizedString(0x305e),count/3600%60,count/60%60,count/6%10);
+            if (count / 60 % 60 < 10) sprintf(buffer,g_str_race_time_format_padded,GetLocalizedString(TEXT_FASTEST_TIME),count/3600%60,count/60%60,count/6%10);
+            else sprintf(buffer,g_str_race_time_format_plain,GetLocalizedString(TEXT_FASTEST_TIME),count/3600%60,count/60%60,count/6%10);
             { int col = center+50; char *str_ = buffer; int row_ = hud_scale_y((float)(shift+230)); int len_ = strlen(str_); text_draw_centered_medium(col,row_,0x80f0f0f0UL,str_,len_); }
         }
             { int col = center-x;
-            char *fmt = GetLocalizedString(TEXT_IN_LEVEL_MOVIES);
+            char *fmt = GetLocalizedString(TEXT_WINS);
             sprintf(buffer,fmt,race_get_course_win_count(g_selected_race_index));
             TEXT(col,shift+230,buffer); }
     } else {
             char *fmt;
-            CENTER(150,GetLocalizedString(TEXT_CHECKING_CARD_FOR_RAC1_SAVE));
+            CENTER(150,GetLocalizedString(TEXT_LOCKED));
             fmt = g_str_race_time_format_a;
-            { char *str = GetLocalizedString(TEXT_CINEMATICS);
+            { char *str = GetLocalizedString(TEXT_PRIZE_2F7D);
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];
             if(g_challenge_mode_count) reward*=10;
-            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_FORMAT_CARD_QUESTION)); }
+            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_BOLTS)); }
             { int row_ = hud_scale_y((float)(shift+210)); int len_ = strlen(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

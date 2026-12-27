@@ -5,25 +5,10 @@
 
 #include "structs/vector.h"
 #include "game/math.h"
+#include "structs/trail_node.h"
+#include "structs/trail_slot.h"
 
-typedef struct {
-    VecQuad pos;
-    VecQuad a;
-    VecQuad b;
-    VecQuad c;
-    VecQuad d;
-    short flag;
-    short count;
-    float t;
-    float u;
-    float rate;
-} TrailSlot;
 
-typedef struct {
-    char pad0[0x18];
-    short index;
-    short id;
-} TrailSource;
 
 extern float g_trail_time_step __attribute__((sda));
 extern float g_trail_u_scroll_step __attribute__((sda));

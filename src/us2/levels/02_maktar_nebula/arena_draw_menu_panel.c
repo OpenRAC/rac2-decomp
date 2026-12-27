@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -72,27 +72,27 @@ void arena_draw_menu_panel_us2(Moby *moby) {
     else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,strlen(text)); }
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
         {
-            text=((char *)GetLocalizedString(0x2dda)); unit=((char *)GetLocalizedString(TEXT_FORMAT_CARD_QUESTION)); value=moby_compute_scaled_entry_value(SEL);
+            text=((char *)GetLocalizedString(TEXT_PRIZE)); unit=((char *)GetLocalizedString(TEXT_BOLTS)); value=moby_compute_scaled_entry_value(SEL);
             if(value<10000) { sprintf(buffer,g_str_arena_panel_format,text,(u64)value,unit); str=buffer; }
             else { sprintf(buffer,g_str_arena_value_format,text,(u64)value); str=buffer; }
             score_y=hud_scale_y((float)g_arena_panel_line_y); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,strlen(str));
         }
     }
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
-        text=((char *)GetLocalizedString(0x2dd4));
+        text=((char *)GetLocalizedString(TEXT_VICTORIES));
         sprintf(buffer,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); str=buffer;
         y3=(int)((float)g_arena_panel_value_y * g_hud_scale_l02 + 0.5f); do { value_color=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,y3,value_color,str,strlen(str));
     }
-    if(SEL!=0) { text=((char *)GetLocalizedString(0x2dd6)); h=0.5f; hint_y=hud_scale_y((float)g_arena_panel_hint_y); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
+    if(SEL!=0) { text=((char *)GetLocalizedString(TEXT_PREV)); h=0.5f; hint_y=hud_scale_y((float)g_arena_panel_hint_y); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !is_challenge_mode()) continue;
         if(i==7 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         if(i==8 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
-        text=((char *)GetLocalizedString(0x2dd7)); x5=&g_arena_panel_note_x[g_language]; h=0.5f; note_y=hud_scale_y((float)g_arena_panel_note_y); note_color=g_arena_panel_note_color; text_draw_small(*x5,note_y,note_color,text,strlen(text)); break;
+        text=((char *)GetLocalizedString(TEXT_NEXT)); x5=&g_arena_panel_note_x[g_language]; h=0.5f; note_y=hud_scale_y((float)g_arena_panel_note_y); note_color=g_arena_panel_note_color; text_draw_small(*x5,note_y,note_color,text,strlen(text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0x2dd5)); y6=hud_scale_y((float)g_arena_panel_label_y); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,y6,label_color,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2dd8)); x7=&g_arena_panel_footer_x[g_language]; footer_y=hud_label_y(x7, (float)g_arena_panel_footer_y); footer_color=g_arena_panel_footer_color; text_draw_small(*x7,footer_y,footer_color,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2dd9)); x8=&g_arena_panel_extra_x[g_language]; extra_y=hud_scale_y((float)g_arena_panel_extra_y); extra_color=g_arena_panel_extra_color; text_draw_small(*x8,extra_y,extra_color,text,strlen(text));
+    text=((char *)GetLocalizedString(TEXT_SELECT_2F3F)); y6=hud_scale_y((float)g_arena_panel_label_y); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,y6,label_color,text,strlen(text));
+    text=((char *)GetLocalizedString(TEXT_EXIT_2F42)); x7=&g_arena_panel_footer_x[g_language]; footer_y=hud_label_y(x7, (float)g_arena_panel_footer_y); footer_color=g_arena_panel_footer_color; text_draw_small(*x7,footer_y,footer_color,text,strlen(text));
+    text=((char *)GetLocalizedString(TEXT_VENDOR)); x8=&g_arena_panel_extra_x[g_language]; extra_y=hud_scale_y((float)g_arena_panel_extra_y); extra_color=g_arena_panel_extra_color; text_draw_small(*x8,extra_y,extra_color,text,strlen(text));
 }

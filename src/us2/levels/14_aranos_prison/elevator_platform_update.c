@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "game/moby.h"
@@ -48,7 +49,7 @@ void elevator_platform_update_us2(Moby *self) {
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             lift_clamp_group_riders(self);
             if (!vars->is_powered || group_is_linked_to_owner(self) || group_is_misaligned(self)) {
-                TryClaimNotice(4, 0x12EC, 1);
+                TryClaimNotice(4, TEXT_ACTIVATE_ELEVATOR, 1);
                 {
                     int flags = g_pad_state.pressed & PAD_TRIANGLE;
                     active = flags != 0;

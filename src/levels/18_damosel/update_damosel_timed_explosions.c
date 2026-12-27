@@ -1,3 +1,4 @@
+#include "moby_classes.h"
 #include "names.h"
 /* UpdateDamoselTimedExplosions: per-frame update of Damosel's scene.  The object scan is the one in
  * feltzin_init_scene_objects; then, in mode 4, a 13-entry table sets off an explosion, with an optional
@@ -44,7 +45,7 @@ void UpdateDamoselTimedExplosions(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l18.count; i++) {
         object = (u8 *)g_scene_playback_state_l18.objects[i];
-        if (object && object->oclass == 0xE29 /* moby class 3625 */) {
+        if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR) {
             object->flags |= 0x800;
         }
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP) {

@@ -97,7 +97,7 @@ void group_flag_peers(Moby *moby) {
             break;
         peer_state = peer->pvars;
         if (peer_state != 0) {
-            if (*(int *)(peer_state + 0x310) == state->squad)
+            if (((PatrolDroneVars *)peer_state)->squad == state->squad)
                 peer_state[0x440] = 1;
         }
     }
@@ -127,5 +127,5 @@ void moby_blend_pos_toward_target(unsigned char *moby, f32 blend) {
     matrix_mul_vec3(v, v, (f32 *)(vars->target + 0xC0));
     FastVecAdd(self->position, v, (char *)(vars->target + 0x10));
     self->position[2] = self->position[2] +
-        (*(f32 *)(vars->target + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
+        (((Moby *)vars->target)->position[2] + g_blend_target_height_offset - self->position[2]) * blend;
 }

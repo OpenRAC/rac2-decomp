@@ -6,15 +6,8 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "structs/vehicles/racer_draw_trail.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerDraw2Vars {
-    /* 0x00 */ u8 pad_00[0x32];
-    /* 0x32 */ s16 point_count;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-} RacerDraw2Vars;
 
 extern Vec4 g_zero_vector_alt __attribute__((sda));
 extern CameraSystem g_camera_l04;

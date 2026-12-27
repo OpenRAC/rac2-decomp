@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -47,7 +48,7 @@ void UpdateCutsceneEffects_us2(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l19.count; i++) {
         actor = g_scene_playback_state_l19.objects[i];
-        if (actor && actor->oclass == 0xe29)
+        if (actor && actor->oclass == MOBY_CLASS_SCENE_ACTOR)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */

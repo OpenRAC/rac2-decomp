@@ -14,6 +14,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/space_mission.h"
+#include "structs/hud_blink.h"
 
 /* DrawGornStageHud: the Gorn stage HUD, ported from DrawHrugisMissionHud draw_hrugis_mission_hud.c. The
    mission text for the current stage, the ship's health and ammo bars, the weapon icons and the three corner
@@ -21,12 +22,6 @@
 
 typedef struct { u8 bytes[16]; } GornStageHudBlock;
 
-/* The HUD object's variables: the health bar blinks while health is low. */
-typedef struct {
-    u8 pad00[0x34];
-    s32 blinkTimer;
-    s32 blinkOn;
-} HudBlinkVars;
 
 extern Moby *g_hud_blink_moby_l15 __attribute__((sda));
 extern s32 g_selected_mission_kind_l15 __attribute__((sda));

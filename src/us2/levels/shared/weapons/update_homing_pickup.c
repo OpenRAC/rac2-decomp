@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "moby_classes.h"
 #include "units.h"
 #include "game/audio.h"

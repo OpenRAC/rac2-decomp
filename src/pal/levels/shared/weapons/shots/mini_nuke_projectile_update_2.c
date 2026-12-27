@@ -13,26 +13,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
-typedef struct {
-    Vec4 previous, position, velocity;
-    unsigned char *hit;
-    int *excluded;
-    int mode;
-    float radius, response, friction;
-    int flags0, flags1, enabled, surface, active;
-    float tolerance;
-} BounceQuery;
+#include "structs/bounce_query.h"
 extern char *mini_nuke_blast_create(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;
 extern float g_mini_nuke_collision_response __attribute__((sda));
 extern float g_mini_nuke_collision_friction __attribute__((sda));
 extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
-typedef struct {
-    Vec4 previous;
-    int excluded[2];
-    BounceQuery query;
-    Vec4 point, normal, offset;
-} BounceWorkspace;
 
 /* Updates the Mini Nuke projectile: it flies and bounces, then explodes and removes itself when it lands or leaves the map. */
 void mini_nuke_projectile_update_l01_pal(Moby *object) {

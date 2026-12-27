@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "pvars/smolg_path_lift.h"
 #include "structs/cam_override.h"
 #include "structs/path.h"
@@ -16,11 +17,7 @@
 
 #include "structs/voice.h"
 #include "structs/vector.h"
-typedef struct {
-    int count;                   
-    u8 pad04[0x10 - 0x04];
-    Vec4 points[1];               
-} LiftPath;
+#include "structs/path_route.h"
 extern LevelPath *g_paths_l17[];
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_cam_dist __attribute__((sda));
@@ -51,7 +48,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
             if (vars->needs_trigger && !moby_is_switched_on(moby))
                 break;
-            TryClaimNotice(8, 0x12EC, 1);
+            TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 if (!vars->at_last) {
                     moby_set_state(moby, 4, -1);
@@ -108,7 +105,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        if (hero_is_on_moby(moby)) {
+        if (hero_is_on_moby_l06(moby)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
@@ -176,7 +173,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        if (hero_is_on_moby(moby)) {
+        if (hero_is_on_moby_l06(moby)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
@@ -215,7 +212,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
         break;
     }
 
-    if (!hero_is_on_moby(moby) && vars->has_record) {
+    if (!hero_is_on_moby_l06(moby) && vars->has_record) {
         cam_end_override(vars->record);
         vars->has_record = 0;
     }

@@ -38,7 +38,7 @@ void hero_update_held_grab_pal(void)
                 if (g_hero.item_anim_frames % 5 == 0) shooter_fire_shot_pal(object, 0);
                 if ((g_hero.item_anim_frames + 2) % 5 == 0) shooter_fire_shot_pal(g_hero.moby, 1);
             }
-        } else if (object->oclass == 0xED4 && g_hero.item_anim_frames % 5 != 0) {
+        } else if (object->oclass == MOBY_CLASS_RECEIVER_BOT_3 && g_hero.item_anim_frames % 5 != 0) {
             shooter_fire_shot_pal(object, 0);
         }
     }

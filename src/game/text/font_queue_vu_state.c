@@ -16,11 +16,19 @@ extern char g_font_vu_program[], g_camera_eye[], g_view_params[];
 extern union PacketCursor g_dma_packet_cursor;
 extern float g_font_vu_offset __attribute__((sda));
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x210];
+    /* 0x210 */ f32 unk_210;
+    /* 0x214 */ u8 pad_214[0x14];
+    /* 0x228 */ f32 unk_228;
+    /* 0x22C */ f32 unk_22C;
+} FontQueueVuStateViewParams;
+
 /* Builds the setup packet that gets the graphics chip ready to draw text. */
 void font_queue_vu_state(void) {
     float matrix[16];
     char *camera_eye;
-    char *view_params;
+    FontQueueVuStateViewParams *view_params;
     char *packet;
     int *write_ptr;
 
@@ -51,13 +59,13 @@ void font_queue_vu_state(void) {
     *(int *)(packet + 0xA0) = 0x8000;
     *(int *)(packet + 0xA4) = 0x303EC000;
     *(int *)(packet + 0xA8) = 0x412;
-    *(float *)(packet + 0xAC) = *(float *)(view_params + 0x210);
+    *(float *)(packet + 0xAC) = view_params->unk_210;
     write_ptr = (int *)(packet + 0xB0);
-    qcopy(write_ptr, view_params + 0x190);
+    qcopy(write_ptr, (u8 *)view_params + 0x190);
     write_ptr = (int *)(packet + 0xC0);
-    qcopy(write_ptr, view_params + 0x1A0);
-    *(float *)(packet + 0xD0) = *(float *)(view_params + 0x22C);
-    *(float *)(packet + 0xD4) = *(float *)(view_params + 0x228);
+    qcopy(write_ptr, (u8 *)view_params + 0x1A0);
+    *(float *)(packet + 0xD0) = view_params->unk_22C;
+    *(float *)(packet + 0xD4) = view_params->unk_228;
     *(int *)(packet + 0xD8) = 0;
     *(int *)(packet + 0xDC) = 0;
     *(int *)(packet + 0xE0) = 0x03000000;

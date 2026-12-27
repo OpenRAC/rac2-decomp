@@ -9,6 +9,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/gameplay/barrier_pieces_update.h"
 
 /* The list counts and heads are ordinary externs: they take $gp in a single-word load
  * and lui/lw elsewhere. The first scan's end is recomputed but the second scan keeps
@@ -32,12 +33,13 @@ extern void part_spray_height(void *), part_emit_column(void *,int);
 extern void return_zero_any(void *,int);
 
 typedef struct {
-    VecQuad basis;
-    int group;
-    s16 count, second_group;
-    u8 *children[14];
-    u8 *converted[14];
-} ControllerPrefix;
+    /* 0x00 */ u8 pad_00[0x16];
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 pad_17[0x6];
+    /* 0x1D */ u8 unk_1D;
+    /* 0x1E */ u8 unk_1E;
+} BarrierPiecesUpdateInst;
+
 /* Per-frame update for moby class 3389: finds the nearby group of level pieces, spawns layered copies of it, swaps pieces for solid objects when they are hit, and cleans up at the end. */
 void barrier_pieces_update(Moby *obj) {
     BarrierPiecesVars *ctl=obj->pvars;
@@ -62,7 +64,7 @@ void barrier_pieces_update(Moby *obj) {
                     entity=g_barrier_tie_matrix_table+index*64;
                     if(!entity) break;
                     inst=g_barrier_tie_records+index*32;
-                    type=g_barrier_tie_class_ids[*(u8 *)((u8 *)inst + 0x1d)];
+                    type=g_barrier_tie_class_ids[((BarrierPiecesUpdateInst *)inst)->unk_1D];
                     d=vec_distance_xy(entity+0x30,obj->position);
                     if(d<best) {
                         kind=type;
@@ -96,7 +98,7 @@ void barrier_pieces_update(Moby *obj) {
                 entity=g_barrier_tie_matrix_table+index*64;
                 if(!entity) break;
                 inst=g_barrier_tie_records+index*32;
-                type=g_barrier_tie_class_ids[*(u8 *)((u8 *)inst + 0x1d)];
+                type=g_barrier_tie_class_ids[((BarrierPiecesUpdateInst *)inst)->unk_1D];
                 if(type!=0xca4 && type!=0xca5 && type!=0xca7) {
                     d=fast_vec_dist(entity+0x30,g_spherical_world_center);
                     if(max<d) max=d;
@@ -120,7 +122,7 @@ void barrier_pieces_update(Moby *obj) {
                     offset+=4.0f;
                     FastVecScale(created->rot_rows,created->rot_rows,scale);
                     FastVecScale(created->rot_rows[1],created->rot_rows[1],scale);
-                    created->flags|=0x4100;
+                    created->flags|=MOBY_OWN_MATRIX | MOBY_TAKES_HITS;
                     refresh_moby_spatial_bounds(created);
                     *(u8 **)((u8 *)ctl + (0x18+layer*4))=created;
                 }
@@ -155,7 +157,7 @@ void barrier_pieces_update(Moby *obj) {
                     entity=g_barrier_tie_matrix_table+index*64;
                     if(!entity) break;
                     inst=g_barrier_tie_records+index*32;
-                    type=g_barrier_tie_class_ids[*(u8 *)((u8 *)inst + 0x1d)];
+                    type=g_barrier_tie_class_ids[((BarrierPiecesUpdateInst *)inst)->unk_1D];
                     if(type!=0xc4a && type!=0xc4c && type!=0xc4f && type!=0xc50 && type!=0xf5f && type!=0xc55) continue;
                     if(fast_vec_dist(entity+0x30,((ControllerPrefix *)ctl)->children[i]+0x10)>2.0f) continue;
                     first=0xdc2;
@@ -247,8 +249,8 @@ void barrier_pieces_update(Moby *obj) {
                         vec_copy(created->rot_rows, (entity));
                         vec_copy(created->rot_rows[1], entity+0x10);
                         vec_copy(created->rot_rows[2], entity+0x20);
-                        created->flags|=0x100;
-                        *(u8 *)((u8 *)inst + 0x1e)|=4;
+                        created->flags|=MOBY_OWN_MATRIX;
+                        ((BarrierPiecesUpdateInst *)inst)->unk_1E|=4;
                     }
                     break;
                 }
@@ -290,14 +292,14 @@ void barrier_pieces_update(Moby *obj) {
                 for(list=g_barrier_tie_group_table[ctl->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[ctl->nearest]);list++) {
                     inst=g_barrier_tie_table+(*list&0x7fff)*32;
                     if(!inst)break;
-                    *(u8 *)((u8 *)inst + 0x1e)|=4;
+                    ((BarrierPiecesUpdateInst *)inst)->unk_1E|=4;
                 }
             }
             if(ctl->group>=0) {
                 for(list=g_barrier_shrub_group_table[ctl->group];list && ((s16)list[-1]>=0 || list==g_barrier_shrub_group_table[ctl->group]);list++) {
                     inst=g_barrier_shrub_table+(*list&0x7fff)*32;
                     if(!inst)break;
-                    *(u8 *)((u8 *)inst + 0x16)|=1;
+                    ((BarrierPiecesUpdateInst *)inst)->unk_16|=1;
                 }
             }
             obj->state=3;

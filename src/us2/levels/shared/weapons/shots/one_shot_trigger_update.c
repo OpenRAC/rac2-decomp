@@ -1,7 +1,8 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/audio.h"
 #include "enums/level.h"
-/* one_shot_trigger_update_us2, the USA v2.00 copy of one_shot_trigger_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+/* one_shot_trigger_update_us2, the USA v2.00 copy of one_shot_trigger_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2. */
 
 /* One-shot trigger: on the first update it marks the object initialised; once the level's
    counter reaches 14 while the current level (0x1A79F0) is 16, it sets the resident flag at
@@ -15,7 +16,7 @@ extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_skill_point_moving_violation __attribute__((nosda));
 extern int g_scene_trigger_flag_l02 __attribute__((sda));
 
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 struct TriggerState {
     unsigned char pad00[0x20];
@@ -37,6 +38,6 @@ void one_shot_trigger_update_us2(struct TriggerState *self) {
         return;
     g_skill_point_moving_violation = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index_us2(0x1233, -1);
+    msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l02 = 1;
 }

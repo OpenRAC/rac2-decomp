@@ -14,13 +14,10 @@
 #include "game/moby.h"
 #include "game/ui.h"
 #include "structs/collision.h"
+#include "structs/contact_view.h"
 
-typedef struct {
-    unsigned char pad0[0x18]; int contact; int count;
-    unsigned char pad20[0x20]; Vec4f normal;
-} ContactView;
 extern CollisionHit g_collision_hit_l20;
-#define CONTACT ((ContactView *)&D_L20_001C0400)
+#define CONTACT ((HeroContactView *)&D_L20_001C0400)
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
 

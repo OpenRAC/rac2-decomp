@@ -6,8 +6,7 @@
 
 #include "structs/camera.h"
 #include "globals/scene_playback_state.h"
-typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
-typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
+#include "structs/cutscene_camera.h"
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
 extern CameraSystem g_camera;

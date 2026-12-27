@@ -13,6 +13,10 @@ typedef struct BombGloveShotVars {
     /* 0x14 */ s32 flight; /* first kind: 1 once it fell in water; second kind: frames in the air */
     /* 0x18 */ s32 time_left; /* it goes off at 0 */
     /* 0x1C */ s32 effect_slot;
+    /* 0x20 */ u8 pad_20[0x84];
+    /* 0xA4 */ s32 unk_A4;
+    /* 0xA8 */ u8 pad_A8[0x14];
+    /* 0xBC */ s32 unk_BC;
 } BombGloveShotVars;
 
 #endif /* PVARS_BOMB_GLOVE_SHOT_H */

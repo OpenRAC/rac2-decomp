@@ -11,18 +11,8 @@
 #include "game/moby.h"
 #include "globals/smallratesettings.h"
 #include "globals/steering_angle_settings.h"
+#include "structs/levels/update_snivelak_steering.h"
 
-typedef struct {
-    float high, low;
-} SteeringLimits;
-typedef struct {
-    VecQuad position, angles;
-    union {
-        SteeringLimits bounds;
-        VecQuad delta;
-    } work;
-    SteeringLimits limits;
-} SteeringWorkspace;
 
 extern float g_steering_filtered_turn __attribute__((sda));
 extern float g_steering_accel_rate __attribute__((sda));

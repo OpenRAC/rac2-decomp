@@ -121,7 +121,7 @@ void RunLevelLoop(void)
         if (g_hero_moby_default.audio != output) LoadDiscTableTexture(output);
     }
     if (g_hero_moby_default.format != (g_ship_parts_shown & 3)) load_disc_table_entry_for_draw(g_ship_parts_shown & 3);
-    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) hero_equip_item(10);
+    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) hero_equip_item(ITEM_WRENCH);
     LoadLevelArchiveResources(1, 0);
     map_setup_screen();
     InitializeHudSlotsAndBuffers();

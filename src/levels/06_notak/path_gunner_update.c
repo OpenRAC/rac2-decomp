@@ -17,6 +17,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/render.h"
+#include "structs/levels/path_gunner_update.h"
 
 extern void STUB_printf(char *);
 
@@ -35,13 +36,6 @@ extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern Cuboid *g_cuboids_l06 MACRO_ADDR;
 extern int g_level_frame_count_l06 MACRO_ADDR;
 
-/* A path or object basis: three axes and the inverse computed from them. */
-typedef struct {
-    float direction[4];
-    float side[4];
-    float up[4];
-    float inverse[16];
-} L06Basis;
 
 /* Updates a gunner that follows a path, tracks the hero and fires shots; it blows up with a burst of debris when it dies. */
 void path_gunner_update(Moby *moby)
@@ -135,9 +129,9 @@ void path_gunner_update(Moby *moby)
         case PATH_GUNNER_FOLLOWS_PATH: {
             /* Its own block: these stack slots are free again for the next case. */
             {
-                L06Basis basis;
+                Basis basis;
                 float offset[4], target[4], test[4];
-                L06Basis basis2;
+                Basis basis2;
                 int index;
                 float fraction, distance, yaw;
                 LevelPath *path;
@@ -222,7 +216,7 @@ void path_gunner_update(Moby *moby)
             /* Its own block: these stack slots are free again for the next case. */
             {
                 float local[4];
-                L06Basis basis;
+                Basis basis;
                 float target[4], offset[4], velocity[4], acceleration[4], shot[4], joint[4];
                 float width, height, distance, phase;
                 Cuboid *record = &g_cuboids_l06[vars->cuboid];

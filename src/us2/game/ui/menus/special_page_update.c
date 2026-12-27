@@ -1,5 +1,6 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/item_id.h"
+#include "enums/text_id_us2.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
@@ -74,7 +75,7 @@ int special_page_enter_us2(void)
         g_extras_unlock_flag_b = 1;
         g_special_items_unlock_flag = 1;
         for (i = 0; i < 56; i++) {
-            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != 9 && i != 10) {
+            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != ITEM_CLANK_ZAPPER && i != ITEM_WRENCH) {
                 if (!g_item_owned_flags[i]) {
                     g_extras_unlock_flag_a = 0;
                     g_extras_unlock_flag_b = 0;
@@ -109,18 +110,18 @@ int special_page_enter_us2(void)
             }
         }
         if (!g_challenge_mode_count) {
-            g_special_rows.entries[0].text_id = 0x2C56;
+            g_special_rows.entries[0].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[0].data = 0;
-            g_special_rows.entries[1].text_id = 0x2C56;
+            g_special_rows.entries[1].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[1].data = 0;
-            g_special_rows.entries[2].text_id = 0x2C56;
+            g_special_rows.entries[2].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[2].data = 0;
         } else {
-            g_special_rows.entries[0].text_id = 0x3098;
+            g_special_rows.entries[0].text_id = TEXT_SHORT_CUTS;
             g_special_rows.entries[0].data = g_page_short_cuts;
-            g_special_rows.entries[1].text_id = 0x30A2;
+            g_special_rows.entries[1].text_id = TEXT_RANDOM_STUFF;
             g_special_rows.entries[1].data = g_page_random_stuff;
-            g_special_rows.entries[2].text_id = TEXT_PREPSTER;
+            g_special_rows.entries[2].text_id = TEXT_FIRST_PERSON_MODE;
             g_special_rows.entries[2].data = g_page_first_person;
         }
         tab_screen_set_tables_us2(&g_ui->tab_screen, g_help_rows, g_options_rows, (char *)&g_special_rows);

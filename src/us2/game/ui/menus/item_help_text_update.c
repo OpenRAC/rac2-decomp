@@ -2,14 +2,8 @@
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "structs/ui.h"
+#include "structs/special_page.h"
 
-typedef struct {
-    char pad00[6];
-    short f06;
-    char pad08[0x3A];
-    short f42;
-    char pad44[0x9C];
-} ClassRecord;
 extern UiState *g_ui __attribute__((sda));
 extern void tab_screen_set_enabled_us2(void *, int);
 extern int item_list_screen_get_selected_us2(unsigned char *);

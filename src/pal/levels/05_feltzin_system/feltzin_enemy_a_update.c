@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/space_mission.h"
+#include "structs/feltzin_target.h"
 
 
 extern void *state_get_stored_pointer_value(char *object);
@@ -18,12 +19,6 @@ extern void space_add_enemy_kind(char *object, int a1, int a2, int a3);
 extern void follower_update_l05_pal(char *object);
 extern void follower_start_wander_pal(char *object);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
-typedef struct {
-    char pad0[0x104];
-    int x104, x108, pad10C, mode, pad114, pad118;
-    int has_target;
-    Moby *target;
-} FeltzinEnemyTarget;
 extern void feltzin_enemy_init_position_pal(Moby *obj);
 extern void feltzin_enemy_fire_burst_shot_pal(Moby *object);
 extern void tail_trail_spawn_marks_a_pal(char *obj);

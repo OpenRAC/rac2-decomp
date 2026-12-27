@@ -12,32 +12,11 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
+#include "structs/moby/spawn_projectile.h"
 
 /* The 16-byte value of SpawnProjectile_pal's vectors, the projectile's own variables and the game's
  * collision result. */
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
-typedef struct {
-    Vec4 velocity;
-    char *owner;
-    short age;
-    short mode;
-    float life;
-    float speed;
-    float scale;
-    int counter24;
-    int counter28;
-    short counter2C;
-    short counter2E;
-    float spinX;
-    float spinY;
-    float spinZ;
-    int pad3C;
-    int target;
-    int pad44;
-    int effect;
-    int pad4C;
-    Vec4 backup;
-} ProjectileVars;
 
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
@@ -100,7 +79,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = g_collision_hit.moby;
             if (hit == 0
-                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
+                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS)) {
                 qcopy(moby->position, &g_collision_hit.point);
                 reflect_vector(step, from, &g_collision_hit.normal);
                 vec_scale_to_length(step, step, PAL_SPEED(PER_SEC(2)));

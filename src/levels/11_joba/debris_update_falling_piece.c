@@ -45,8 +45,8 @@ void debris_update_falling_piece(u8 *moby_arg) {
     }
 }
 
-extern void curve_build_jittered_points(void *points, s32 count, void *control, f32 noise);
-extern void ribbon_draw_two_layer(void *points, s32 count, s32 flags, u32 color0, u32 color1,
+extern void curve_build_jittered_points_l11(void *points, s32 count, void *control, f32 noise);
+extern void ribbon_draw_two_layer_l11(void *points, s32 count, s32 flags, u32 color0, u32 color1,
                               f32 width, f32 scale);
 extern s32 g_ribbon_point_count_l11 __attribute__((sda));
 extern f32 g_ribbon_jitter __attribute__((sda));
@@ -60,10 +60,10 @@ extern f32 g_ribbon_offset_scale __attribute__((sda));
 extern u32 g_ribbon_inner_color_l11 __attribute__((sda));
 extern u32 g_ribbon_outer_color_l11 __attribute__((sda));
 
-/* Builds a randomized strip from the object's position, as gfx_draw_random_glow_strip does from
+/* Builds a randomized strip from the object's position, as gfx_draw_random_glow_strip_l18 does from
    its state's point: two control points, two random tangents, then the ribbon. */
 /* Draws a jagged, lightning-like ribbon starting at the object's position. */
-void gfx_draw_random_ribbon(Moby *self) {
+void gfx_draw_random_glow_strip_l11(Moby *self) {
     f32 control[10][4];
     s32 count = g_ribbon_point_count_l11;
     VecQuad points[count];
@@ -79,8 +79,8 @@ void gfx_draw_random_ribbon(Moby *self) {
     texture = math_random_int_range(16, 64);
     width = math_random_float_range(g_ribbon_width_min, g_ribbon_width_max);
     height = math_random_float_range(g_ribbon_height_min, g_ribbon_height_max);
-    curve_build_jittered_points(points, g_ribbon_point_count_l11, control, g_ribbon_jitter);
-    ribbon_draw_two_layer(points, g_ribbon_point_count_l11, texture, g_ribbon_inner_color_l11, g_ribbon_outer_color_l11, width, height);
+    curve_build_jittered_points_l11(points, g_ribbon_point_count_l11, control, g_ribbon_jitter);
+    ribbon_draw_two_layer_l11(points, g_ribbon_point_count_l11, texture, g_ribbon_inner_color_l11, g_ribbon_outer_color_l11, width, height);
 }
 
 extern s32 g_debris_lifetime_base __attribute__((sda));

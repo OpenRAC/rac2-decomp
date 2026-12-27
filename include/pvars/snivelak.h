@@ -51,7 +51,10 @@ typedef struct SnivelakVars {
     /* 0x170 */ s32 path;
     /* 0x174 */ s32 body_index;
     /* 0x178 */ s32 entry_area;
-    /* 0x17C */ u8 pad_17C[0x14];
+    /* 0x17C */ s32 unk_17C;
+    /* 0x180 */ s32 unk_180;
+    /* 0x184 */ s32 unk_184;
+    /* 0x188 */ u8 pad_188[0x8];
     /* 0x190 */ s32 linked_moby;
     /* 0x194 */ s32 exit_area;
     /* 0x198 */ s32 checkpoint_index;

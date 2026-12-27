@@ -3,7 +3,7 @@
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 
-typedef struct L02ListSub {
+typedef struct ListSub {
     char pad0[4];
     int f04;
     int f08;
@@ -11,21 +11,21 @@ typedef struct L02ListSub {
     int f14;
     int f18;
     Moby *f1C;
-} L02ListSub;
-typedef struct L02TurnSub {
+} ListSub;
+typedef struct TurnSub {
     char pad0[0x0C];
     float f0C;
     float f10;
     int f14;
     void *f18;
-} L02TurnSub;
-typedef struct L02SpinSub {
+} TurnSub;
+typedef struct SpinSub {
     char pad0[4];
     float f04;
     int f08;
     float f0C;
     void *f10;
-} L02SpinSub;
+} SpinSub;
 
 /* Measured pointer-list starts are accessed without guessing their capacities. */
 void puzzle_reset_linked_part_group_pal(Moby *moby)
@@ -43,7 +43,7 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
         lists = group->rotators;
         do {
             Moby *part = lists[i];
-            L02ListSub *vars = part->pvars;
+            ListSub *vars = part->pvars;
 
             vars->f04 = 0;
             vars->f14 = vars->f18;
@@ -58,7 +58,7 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
         turning = group->gates;
         do {
             Moby *part = turning[j];
-            L02TurnSub *vars = part->pvars;
+            TurnSub *vars = part->pvars;
             float turn;
 
             vars->f14 = 0;
@@ -74,7 +74,7 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
         spinning = group->platforms;
         do {
             Moby *part = spinning[j];
-            L02SpinSub *vars = part->pvars;
+            SpinSub *vars = part->pvars;
 
             vars->f08 = 0;
             vars->f04 = 0.040000003f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/mob_list.h"
@@ -44,7 +45,7 @@ void moby_update_list_flags(void) {
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *mob = g_scene_playback_state.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
@@ -141,7 +142,7 @@ void bomb_glove_shot_update_l11(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l11.moby;
-                    if (((int)model->update) != g_shot_model_id_l11 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l11 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l11.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l11.normal);
@@ -208,7 +209,7 @@ void bomb_glove_shot_update_plain_l11(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l11.moby;
-                if (((int)model->update) != g_shot_model_id_l11 || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l11 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l11.point;

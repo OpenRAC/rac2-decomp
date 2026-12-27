@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/attach_slot_entry.h"
 
 
 /* Qwen draft (branch qwen/autonomy, 56f9a59b), checked by tools/check.py */
@@ -18,14 +19,6 @@ void text_panel_draw_scaled(int);
    entry table, and the entry gives the packet the slot writes to. */
 
 
-typedef struct {
-    u8 pad00[0x10];
-    u8 f10;
-    u8 pad11[2];
-    u8 f13;
-    u8 pad14[8];
-    u32 f1c[8];
-} MenuAttachSlotEntry;
 
 
 /* Links two menu slots to their picture data so they can be drawn. */

@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/moby.h"
+#include "pvars/single_child_rise_controller.h"
 
 extern CheckpointState g_level_checkpoint_l12;
 /* single_child_rise_controller_update_pal, the PAL copy of single_child_rise_controller_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; scale g_rise_controller_duration; scale g_rise_controller_duration / 2. */
@@ -26,17 +27,11 @@ extern int g_rise_controller_duration __attribute__((sda));
 /* level 12 data reached absolutely: out of the $gp window */
 extern u8 g_moby_kill_counts[];
 
-typedef struct SingleChildRiseNode {
-    s32 f0;               /* 0x00 */
-    f32 f4;               /* 0x04 */
-    f32 f8;               /* 0x08 */
-    s32 fC;               /* 0x0C */
-} SingleChildRiseNode;
 
 /* Waits for its linked moby to finish, rises with it, then blows both up and counts the break as saved progress (PAL: 50 Hz timings). */
 void single_child_rise_controller_update_pal(Moby *self)
 {
-    SingleChildRiseNode *vars = self->pvars;
+    SingleChildRiseControllerVars *vars = self->pvars;
 
     switch (self->state) {
 
@@ -44,7 +39,7 @@ void single_child_rise_controller_update_pal(Moby *self)
         u16 raw_id;
 
         self->state = 1;
-        vars->f8 = self->position[2];
+        vars->unk_08 = self->position[2];
         raw_id = (u16)self->uid;
         if (g_level_checkpoint_l12.mobys.gone[(s16)raw_id] != 0)
             goto Destroy;
@@ -63,40 +58,40 @@ void single_child_rise_controller_update_pal(Moby *self)
 
     }
     case 1:
-        if (vars->f0 != -1) {
-            if (linked_moby_is_finished(&g_moby_pool_start_l12[vars->f0]) == 0)
+        if (vars->unk_00 != -1) {
+            if (linked_moby_is_finished(&g_moby_pool_start_l12[vars->unk_00]) == 0)
                 return;
         }
         self->state = 2;
-        vars->fC = 0x43;
+        vars->unk_0C = 0x43;
         return;
 
     case 4: {
         s32 index;
-        vars->f4 = vars->f4 + PAL_ACCEL(PER_SEC_SQ(5));
-        self->position[2] = self->position[2] + vars->f4;
-        index = vars->f0;
+        vars->unk_04 = vars->unk_04 + PAL_ACCEL(PER_SEC_SQ(5));
+        self->position[2] = self->position[2] + vars->unk_04;
+        index = vars->unk_00;
         if (index != -1) {
             u8 *base = g_moby_pool_start_l12;
-            ((Moby *)base)[index].position[2] += vars->f4;
+            ((Moby *)base)[index].position[2] += vars->unk_04;
         }
-        if (vars->f8 + 8.0f < self->position[2])
+        if (vars->unk_08 + 8.0f < self->position[2])
             self->state = 5;
         return;
 
     }
     case 2:
-        if (fast_dec_word_timer(&vars->fC) != 0)
+        if (fast_dec_word_timer(&vars->unk_0C) != 0)
             return;
         moby_set_state(self, 3, -1);
-        vars->fC = PAL_FRAMES(g_rise_controller_duration);
+        vars->unk_0C = PAL_FRAMES(g_rise_controller_duration);
         return;
 
     case 3: {
         u16 raw_id;
 
-        if (fast_dec_word_timer(&vars->fC) != 0) {
-            Moby *child = &g_moby_pool_start_l12[vars->f0];
+        if (fast_dec_word_timer(&vars->unk_0C) != 0) {
+            Moby *child = &g_moby_pool_start_l12[vars->unk_00];
             f32 push_vec[4];
 
             SpawnExplosion_pal((unsigned char *)child->position, 1, 0xE, 0xA, 0xF, 0xA, 0x14, 1,
@@ -106,9 +101,9 @@ void single_child_rise_controller_update_pal(Moby *self)
             linked_moby_trigger_burst_pal(child);
             vec_scale_to_length(push_vec, (self->rot_rows[0]), -0.120000005f);
             part_spawn_masked_debris_pal(3.0f, 6.0f, 3.0f, 6.0f, self, 0x3F, push_vec, 0xFF);
-            if (vars->f0 != -1) {
-                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->f0].flags &= 0xEFFF;
-                DeleteMoby(&g_moby_pool_start_l12[vars->f0]);
+            if (vars->unk_00 != -1) {
+                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->unk_00].flags &= 0xEFFF;
+                DeleteMoby(&g_moby_pool_start_l12[vars->unk_00]);
             }
         raw_id = (u16)self->uid;
         if (raw_id & 1) {
@@ -122,9 +117,9 @@ void single_child_rise_controller_update_pal(Moby *self)
         }
 Destroy:
         DeleteMoby(self);
-        } else if (vars->fC == PAL_FRAMES(g_rise_controller_duration / 2)) {
-            if (vars->f0 != -1)
-                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->f0].state = 4;
+        } else if (vars->unk_0C == PAL_FRAMES(g_rise_controller_duration / 2)) {
+            if (vars->unk_00 != -1)
+                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->unk_00].state = 4;
         }
         return;
 

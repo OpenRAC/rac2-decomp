@@ -17,7 +17,7 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-/* spread_weapon_update_pal, the PAL copy of UpdateSpreadWeapon: the same C, with its frame counts at 50 Hz. */
+/* UpdateSpreadWeapon_l14_pal, the PAL copy of UpdateSpreadWeapon: the same C, with its frame counts at 50 Hz. */
 
 typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
@@ -93,7 +93,7 @@ static inline void SetShake(float amount)
 }
 
 /* Per-frame update of the spread-shot weapon (PAL copy of UpdateSpreadWeapon, 50 Hz timings): charges, fires a shot and the damage rays. */
-void spread_weapon_update_pal(Moby *self)
+void UpdateSpreadWeapon_l14_pal(Moby *self)
 {
     AlignedFloat4 a;
     AlignedFloat4 b;

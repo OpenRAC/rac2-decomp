@@ -2,22 +2,8 @@
 #include "enums/game_mode.h"
 #include "game/save.h"
 #include "globals/player_bolts.h"
+#include "structs/bolt_counter.h"
 
-typedef struct {
-    int value;
-    int timer;
-    int age;
-    short reserved;
-    short state;
-} CounterRow;
-typedef struct {
-    CounterRow rows[2];
-    int shown;
-    int base;
-    int pending;
-    int active;
-    int falling;
-} CounterState;
 extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));

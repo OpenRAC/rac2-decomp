@@ -29,17 +29,8 @@
 #include "game/system.h"
 #include "game/weapons.h"
 #include "globals/charge_aim_config.h"
+#include "pvars/lock_on_weapon.h"
 
-typedef struct {
-    float cooldown;
-    u8 pad04[0xC];
-    Moby *target;
-    u8 pad14[8];
-    s16 light_slot;
-    s16 flash_timer;
-    int unknown20;
-    int sound;
-} LockOnWeaponVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -83,7 +74,7 @@ void UpdateLockOnWeapon(Moby *moby)
         vars->flash_timer = 0;
         vars->light_slot = -1;
         vars->target = 0;
-        vars->unknown20 = 0;
+        vars->unk_20 = 0;
         moby->state = 1;
         vars->sound = -1;
     }
@@ -99,7 +90,7 @@ void UpdateLockOnWeapon(Moby *moby)
     }
     if ((s32)g_hero.lock_target != 0)
         g_hero.aim_target = g_hero.lock_target;
-    vars->unknown20 = 0;
+    vars->unk_20 = 0;
     if (g_hero.item_near_wall != 0) {
         FastVecScale(&aim_dir, &moby->rot_rows[1], -1.0f);
     } else {
@@ -161,7 +152,7 @@ void UpdateLockOnWeapon(Moby *moby)
                     TargetInfo *hp = moby_get_target_info(hit);
 
                     if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != MOBY_FREE && hit->state != MOBY_DELETED &&
-                        hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
+                        hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS && hp != 0 &&
                         (hp->health > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
                         target = g_collision_hit_l00.moby;
                         vars->target = target;

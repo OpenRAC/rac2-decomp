@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -15,6 +16,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "pvars/hover_vehicle_moby.h"
 extern float g_vehicle_lean_rate __attribute__((sda));
 extern float g_vehicle_drag_coeff __attribute__((sda));
 extern float g_vehicle_ground_friction __attribute__((sda));
@@ -60,12 +62,6 @@ extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
 extern CollisionHit g_collision_hit_l30 NOT_SDA;
 extern CameraSystem g_camera_l30 NOT_SDA;
-typedef struct {
-    Vec4 velocity, other;
-    float lean, pitch, heading;
-    float gap2C[3];
-    float phase, bob, tilt_x, tilt_y, base_height, throttle, health;
-} HoverState;
 
 /* Updates the museum hover vehicle: damage, health, steering, bobbing and its states (PAL version). */
 void UpdateHoverVehicleMoby_pal(Moby *obj) {
@@ -77,7 +73,7 @@ void UpdateHoverVehicleMoby_pal(Moby *obj) {
     } frame;
     struct { float x,y,z,w; int active; } in;
     float turn_speed_cap, speed, max_speed, steer_sign, thrust, ground_height, hover_z;
-    HoverState *hover=obj->pvars;
+    HoverVehicleMobyVars *hover=obj->pvars;
     Impact *hit_slot;
     if (obj->state) {
         obj->position[2]=hover->base_height;
@@ -103,7 +99,7 @@ void UpdateHoverVehicleMoby_pal(Moby *obj) {
         break;
     case 1:
         if(moby_bounds_distance(obj,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
-            int claimed = TryClaimNotice(7,0x12EA,1)!=0;
+            int claimed = TryClaimNotice(7,TEXT_ENTER_SHIP,1)!=0;
             if(g_pad_state.pressed&PAD_TRIANGLE) in.active=claimed;
         }
         if(in.active) {

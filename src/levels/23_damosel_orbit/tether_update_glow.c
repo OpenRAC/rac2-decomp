@@ -67,7 +67,7 @@ int weapon_get_targetable_point(Moby *moby, float *outValue) {
         FastVecSub(dir, moby->position, g_hero.motion.pos);
         vec_scale_to_length(dir, dir, 1.0f);
         if (FastVecDot(dir, (char *)(g_hero.moby->rot_rows[0])) <= g_target_point_dot_threshold) {
-            *outValue = *(float *)(moby->pvars + 0x27C);
+            *outValue = ((DamoselEnemy2Vars *)moby->pvars)->distance;
             return 1;
         }
     }

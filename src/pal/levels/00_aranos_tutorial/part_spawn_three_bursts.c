@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "structs/particle.h"
 
-extern unsigned char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, int, int);
+extern unsigned char *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns three particle bursts at the object. The second burst updates the first
  * particle's header, as retail does. */
@@ -25,7 +25,7 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         spin = -spin;
     }
     qcopy(pos, moby + 0x10);
-    first = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
+    first = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
     if (first) {
         particle1 = first->data;
         first->timer = 21;
@@ -34,7 +34,7 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         particle1[0xA] = 0xDF;
         particle1[0xB] = first->timer;
     }
-    second = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
+    second = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
     if (second) {
         particle2 = second->data;
         first->timer = 21;
@@ -43,7 +43,7 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         particle2[0xA] = 0xDF;
         particle2[0xB] = first->timer;
     }
-    third = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
+    third = SpawnSpinningSparkParticle_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
     if (third) {
         int v;
         particle3 = third->data;

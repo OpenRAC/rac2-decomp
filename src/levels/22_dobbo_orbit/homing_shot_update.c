@@ -44,7 +44,7 @@ typedef struct {
     u16 h1A;
     float f1C;
     s32 f20;
-} L22Rec;
+} HomingShotUpdateRec;
 
 extern int coll_process_hit(void *, float, s32, s32, void *);
 
@@ -62,7 +62,7 @@ void homing_shot_update_l22(Moby *moby) {
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
-    L22Rec damage;
+    HomingShotUpdateRec damage;
     DobboOrbitHomingShotVars *pvars;
     Moby *hit_moby;
     Moby *struck_moby;

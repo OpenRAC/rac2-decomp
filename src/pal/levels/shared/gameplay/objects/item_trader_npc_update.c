@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "globals/player_stats.h"
@@ -11,13 +12,15 @@
 #include "game/moby.h"
 #include "game/save.h"
 
-/* item_trader_npc_update_pal, the PAL copy of UpdateItemTraderNpc: the same C, with PAL's text ids,
+/* UpdateItemTraderNpc_pal, the PAL copy of UpdateItemTraderNpc: the same C, with PAL's text ids,
    the 50 Hz scale on its timers and random periods, and 1.44f on the final speed and blend. */
 #include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/item_trader_npc.h"
+
+#define PRICE (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2])
 
 /* The private data of the object, as far as this file uses it. */
 
@@ -50,7 +53,7 @@ extern char g_str_mystic_debug[];
 /* An interaction state machine at byte 0x20: offers an item for its price while
    the quantity at g_player_stats+0x1A covers it, then buys the remaining quantity back
    at 1000 (10000 with the flag at g_player_stats+0xA) each; afterwards aims the head at the hero. */
-void item_trader_npc_update_pal(Moby *moby)
+void UpdateItemTraderNpc_pal(Moby *moby)
 {
     float dest[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
@@ -105,7 +108,7 @@ void item_trader_npc_update_pal(Moby *moby)
             }
         }
         break;
-    case 2:
+    case MYSTIC_FIRST_SCENE:
         if (g_current_game_mode_l08[0] == 2) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
@@ -133,7 +136,7 @@ void item_trader_npc_update_pal(Moby *moby)
         if (g_player_stats.crystals >= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
             moby_set_state(moby, 4, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x12F6, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_10_CRYSTALS_TO_REPAIR_THE_SHIP, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
             level_apply_index_for_key(moby);
         }
         break;
@@ -141,17 +144,17 @@ void item_trader_npc_update_pal(Moby *moby)
         if (g_player_stats.crystals < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
             moby_set_state(moby, 3, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x12E8, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
+            text_print_localized_formatted(TEXT_TRADE_10_CRYSTALS_TO_REPAIR_SHIP, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l08, 0x5A);
-                g_player_stats.crystals -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
+                g_player_stats.crystals -= PRICE;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(moby, 5, -1);
             }
         }
         break;
-    case 5:
+    case MYSTIC_TRADE_SCENE:
         if (g_current_game_mode_l08[0] == 2) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
@@ -183,25 +186,25 @@ void item_trader_npc_update_pal(Moby *moby)
                 moby_set_state(moby, 7, -1);
         }
         break;
-    case 6:
+    case MYSTIC_WANTS_CRYSTALS:
         if (g_player_stats.crystals > 0)
             moby_set_state(moby, 7, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             if (!g_saved_entity_count)
-                text_print_localized_formatted(0x1322, 0, -1);
+                text_print_localized_formatted(TEXT_THERE_ARE_CRYSTALS_REMAINING_IN_THE_DESERT, 0, -1);
             else
-                text_print_localized_formatted(0x12F9, -1);
+                text_print_localized_formatted(TEXT_YOU_NEED_CRYSTALS_TO_TRADE_FOR_BOLTS, -1);
             level_apply_index_for_key(moby);
         }
         break;
-    case 7:
+    case MYSTIC_BUYS_CRYSTALS:
         if (g_player_stats.crystals <= 0)
             moby_set_state(moby, 6, -1);
         else {
             n = g_player_stats.challenge_mode_count ? 10 : 1;
             if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
                 n *= 1000;
-                text_print_localized_formatted(0x12E9, g_player_stats.crystals, g_player_stats.crystals * n, -1);
+                text_print_localized_formatted(TEXT_TRADE_CRYSTALS_FOR_BOLTS, g_player_stats.crystals, g_player_stats.crystals * n, -1);
                 level_apply_index_for_key(moby);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
@@ -221,7 +224,7 @@ void item_trader_npc_update_pal(Moby *moby)
         if (moby->state_time > 33 && moby->state_time < 75 && moby->state_time % 3 == 0)
             snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(moby, 10, 2.5f))
-            text_print_localized_formatted(0x1322, g_saved_entity_count, -1);
+            text_print_localized_formatted(TEXT_THERE_ARE_CRYSTALS_REMAINING_IN_THE_DESERT, g_saved_entity_count, -1);
         else
             moby_set_state(moby, 6, -1);
         break;

@@ -1,18 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/effects/lightning_arcs_update_owned.h"
 
-typedef struct {
-    char pad0[0x7C];
-    char *owner;
-    char pad80[0x88 - 0x80];
-    int busy;
-} LightningArcsOwnedPart;
-typedef struct {
-    char pad0[0x30];
-    LightningArcsOwnedPart sub;
-    char pad[0xD0 - 0x30 - sizeof(LightningArcsOwnedPart)];
-} LightningArcsOwnedEntry;
 extern LightningArcsOwnedEntry g_lightning_arc_records[];
 extern void lightning_bolt_build_jittered_pal(char *object, char *state);
 

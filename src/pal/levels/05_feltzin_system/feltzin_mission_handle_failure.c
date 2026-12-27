@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/cuboid.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
@@ -22,9 +23,9 @@ void feltzin_mission_handle_failure_pal(Moby *actor, s32 mission)
 
     if (fast_dec_word_timer(&vars->first) == 0) {
         if (mission == 1)
-            ui_show_help_short_l00_pal(GetLocalizedString(0x10E1), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_YOU_RAN_OUT_OF_TIME_MISSION_FAILED), -1);
         else if (mission == 3)
-            ui_show_help_short_l00_pal(GetLocalizedString(0x10F6), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
         vars->first = 0x7D;

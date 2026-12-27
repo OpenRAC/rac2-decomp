@@ -58,11 +58,6 @@ extern float FastSin(float a);
 
 extern void F5621621c_FUN_002A8E20(int v, void *rec);
 
-typedef struct {
-    char pad[16];
-    float f16;
-    float f20;
-} MobyQueueKnockbackNode;
 
 typedef struct {
     float f0;
@@ -76,7 +71,7 @@ typedef struct {
     unsigned short h26;
     float f28;
     int i32;
-} Rec_F5621621c;
+} RecF5621621c;
 
 
 extern void F8cb0f4c0_FUN_002AA198(float *, float);
@@ -685,14 +680,14 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
 {
     Vec4f center_copy;
     Vec4f *center_ptr = &center_copy;
-    Rec_F5621621c hit;
+    RecF5621621c hit;
     int i;
     int *target_ptr;
 
     vec_copy(&center_copy, center);
     if (count <= 0) return;
     for (target_ptr = targets, i = count; i != 0; i--, target_ptr++) {
-        MobyQueueKnockbackNode *target = (MobyQueueKnockbackNode *)*target_ptr;
+        Moby *target = (Moby *)*target_ptr;
         float angle;
         if ((int)*target_ptr == skip_moby) continue;
         hit.i16 = attacker;
@@ -702,7 +697,7 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
         hit.i32 = hit_flags;
         hit.b24 = t2;
         hit.b25 = t3;
-        angle = fast_arc_tan(target->f16 - center_ptr->x, target->f20 - center_ptr->y);
+        angle = fast_arc_tan(target->position[0] - center_ptr->x, target->position[1] - center_ptr->y);
         hit.f0 = FastCos(angle) * push_speed;
         hit.f4 = FastSin(angle) * push_speed;
         hit.f8 = lift_speed;

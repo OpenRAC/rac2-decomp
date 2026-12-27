@@ -19,6 +19,9 @@ extern CheckpointState g_level_checkpoint_l03;
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/impact.h"
+#include "structs/levels/explosive_crate_update.h"
+#include "pal_frames.h"
+
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_kill_counts[];
 extern Cuboid *g_cuboids_l03 MACRO_ADDR;
@@ -27,12 +30,6 @@ extern CameraSystem g_camera_l03;
 extern void moby_init_effect_track(char *);
 extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
 extern char *part_spawn_blast_effect_moby_pal(char *,char *,char *,f32);
-typedef struct {
-    char pad[0x5C]; s32 flags, effect, index; char pad68[8];
-    f32 home[4], velocity[4], displacement[4];
-    s32 node, unknownA4; f32 ground, damping; s32 pending, drawFlags;
-    s16 delay, respawnDelay; s32 effectTimer;
-} Private7E20;
 
 /* Every state, and an out-of-range one, ends at the private block's effect timer, which keeps
    the private pointer live across the whole switch.
@@ -45,7 +42,7 @@ void explosive_crate_update_pal(Moby *moby)
     char direction[0x10] __attribute__((aligned(16)));
     char hit[0x10] __attribute__((aligned(16)));
     Moby *actor=(Moby *)moby;
-    Private7E20 *vars = actor->pvars;
+    ExplosiveCrateUpdatePrivate *vars = actor->pvars;
     switch (actor->state) {
     case 0: {
         u16 id;
@@ -73,9 +70,9 @@ void explosive_crate_update_pal(Moby *moby)
             Impact *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
-                if (*(char **)(&hit_moby->source) && hit_moby->source->oclass==0xB85)
+                if (*(char **)(&hit_moby->source) && hit_moby->source->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3)
                     vars->delay=1;
-                else vars->delay=8;
+                else vars->delay=PAL_FRAMES(10);
             }
             if (g_hero.coll_hit_moby==moby || g_hero.ground_moby==moby ||
                 g_hero.moby_ahead==moby || g_hero.ledge_moby==moby)
@@ -132,9 +129,9 @@ void explosive_crate_update_pal(Moby *moby)
         break;
     }
     case 4:
-        if (moby_enters_state(moby) && !vars->delay) vars->delay=108;
+        if (moby_enters_state(moby) && !vars->delay) vars->delay=PAL_FRAMES(130);
         if (FastDecTimer((char *)&vars->delay)) moby_set_state(moby,5,-1);
-        if (vars->delay%50<8) {
+        if (vars->delay%PAL_FRAMES(60)<PAL_FRAMES(10)) {
             snd_play_from_class_bank(0,0,moby,0xCFC);
             actor->glow_color=0x800000C0;
         } else actor->glow_color=vars->drawFlags;
@@ -149,7 +146,7 @@ void explosive_crate_update_pal(Moby *moby)
         *(VecQuad *)(hit)=0;
         *(f32 *)(hit+8)=1.0f;
         FastVecAdd(hit,hit,position);
-        coll_sweep_from_object(moby,hit,0x10001,0,1,0,4.0f,4.0f,1.0f);
+        coll_sweep_from_object(moby, hit, 0x10001, 0, 1, 0, 4.0f, 4.0f, 1.0f);
         part_spawn_blast_effect_moby_pal(moby,temp_pos,direction,0.0f);
         actor->collision=0;
         actor->flags=(actor->flags|0x41)&~0x1000;
@@ -157,7 +154,7 @@ void explosive_crate_update_pal(Moby *moby)
         break;
     }
     case 6:
-        if (moby_enters_state(moby)) vars->respawnDelay=50;
+        if (moby_enters_state(moby)) vars->respawnDelay=PAL_FRAMES(60);
         if (FastDecTimer((char *)&vars->respawnDelay)) {
             qcopy(actor->position,(char *)&vars->home);
             qcopy(temp_pos,actor->position);
@@ -166,19 +163,19 @@ void explosive_crate_update_pal(Moby *moby)
                 (*(f32 *)(temp_pos+8)+=1.0f,!coll_test_point(temp_pos,0,moby,1.2f))) {
                 moby_set_state(moby,1,-1);
                 actor->glow_color=vars->drawFlags;
-                actor->flags=(actor->flags&~0x41)|0x1000;
+                actor->flags=(actor->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                 actor->collision=moby->pclass->collision;
                 moby_fuse_linked_objects(moby,(char *)&vars->home,actor->rot,0,0);
                 actor->hit_slot=255;
-            } else vars->respawnDelay=25;
+            } else vars->respawnDelay=PAL_FRAMES(30);
         }
         break;
     }
     if (fast_dec_word_timer((char *)&vars->effectTimer)==2) {
         g_camera_l03.shake[2].amplitude=0.1f;
-        g_camera_l03.shake[2].frames=50;
+        g_camera_l03.shake[2].frames=PAL_FRAMES(60);
         g_camera_l03.shake[0].amplitude=0.1f;
-        g_camera_l03.shake[0].frames=25;
+        g_camera_l03.shake[0].frames=PAL_FRAMES(30);
         g_camera_l03.shake[0].frames_max=0;
     }
 }

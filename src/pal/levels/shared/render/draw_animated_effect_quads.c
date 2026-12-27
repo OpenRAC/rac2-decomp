@@ -10,13 +10,8 @@
 #include "game/gameplay.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
+#include "structs/render/draw_animated_effect_quads.h"
 
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[4][2];
-    u64 reserved, texture, setup, state;
-} EffectPacket;
 extern int g_teleporter_effect_texture_id __attribute__((sda));
 extern int g_teleporter_effect_blend_a __attribute__((sda));
 extern int g_teleporter_effect_blend_b __attribute__((sda));

@@ -36,7 +36,7 @@ char *homing_shot_spawn_l00_pal(char *position, char *source, Moby *target)
         object->state = 0;
         state = object->pvars;
         speed = (&g_weapon_table_l00[g_kilonoid_weapon_index])->shot_speed * PAL_SPEED(PER_SEC(1));
-        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&MOBY_HIDDEN)) {
             qcopy(object->position,(char *)g_camera_l00.pos);
             FastVecScale((char *)&scratch_a,(char *)g_camera_l00.matrix[2],-0.5f);
             FastVecAdd(object->position,object->position,&scratch_a);

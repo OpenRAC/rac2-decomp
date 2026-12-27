@@ -48,6 +48,7 @@
 #include "structs/checkpoint.h"
 #include "game/particles.h"
 #include "structs/area.h"
+#include "structs/system/load_level_data.h"
 
 /* Reads the next value of the file at p. */
 #define TAKE(type, into) \
@@ -70,48 +71,11 @@
 #define PART(name) ((char *)file + file->name)
 #define SAVE_CELL(uid) D_0019B4A8[((uid) >> 1) + (g_current_map_index << 10)]
 
-typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } SoundInstance;
-typedef struct {
-    Vec4 bounds;              /* 0x00 */
-    unsigned short occlusion;
-    short index;
-    unsigned short h14;
-    short h16;
-    short h18;
-    unsigned short h1A;
-    unsigned char draw_distance;
-    unsigned char class_slot;            /* class index */
-    unsigned char b1E;
-    unsigned char b1F;
-} TieInstance;                       /* 0x20 */
+                       /* 0x20 */
 
-typedef struct { Vec4 row[4]; } InstanceMatrix;   /* 0x40 */
+   /* 0x40 */
 
-typedef struct {
-    char pad00[0x20];
-    TieInstance *first_instance;              /* 0x20 */
-    char pad24[0xC];
-    char *instance_data;                  /* 0x30 */
-    char pad34[4];
-    short h38;
-    char pad3A[4];
-    unsigned short instance_count;
-    float scale;
-    char pad44[0xC];
-    Vec4 sphere;              /* 0x50: centreXYZ and radius */
-} TieClass;
 
-typedef struct {
-    Vec4 bounds;              /* 0x00 */
-    float draw_distance;
-    char pad14[3];
-    unsigned char b17;
-    short index;
-    unsigned char class_slot;            /* class index */
-    unsigned char b1B;
-    unsigned short h1C;
-    unsigned short h1E;
-} ShrubInstance;
 
 extern LevelRelocRecord g_instance_groups MACRO_ADDR;
 extern int g_area_members_l00 MACRO_ADDR;
@@ -176,7 +140,7 @@ extern int g_environment_zone_count MACRO_ADDR;
 extern char g_environment_zone_spheres[];
 extern char g_environment_zone_lights_l00[];
 extern int g_tfrag_count MACRO_ADDR;
-typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } TfragInstance;   /* 0x40 */
+   /* 0x40 */
 extern char *g_tfrag_render_data MACRO_ADDR;
 extern SubtitleState g_subtitle_state_l00;
 extern unsigned char g_vibration_option[] MACRO_ADDR; extern LevelTextEntry *g_subtitle_entries_l00 MACRO_ADDR;
@@ -1369,7 +1333,7 @@ char *LoadLevelData_pal(int reload)
             m->draw_dist = 0xFF;
             m->update_dist = 0x10;
             m->update = pickup_update_interactive;
-            m->flags &= 0xFFFD;
+            m->flags &= ~MOBY_NO_UPDATE;
             if (m->metal_dist)
                 m->metal_dist = 8;
             refresh_moby_spatial_bounds(m);

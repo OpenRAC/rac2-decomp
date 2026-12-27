@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "missions.h"
 #include "structs/moby.h"
 #include "units.h"
@@ -11,17 +12,9 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "globals/object_table_base.h"
+#include "pvars/warp_ring.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
-typedef struct {
-    int primary, secondary, flagA, flagB;   /* 0x00 */
-    char pad10[0x10];
-    float f20, f24;                         /* 0x20 */
-    int i28, i2C;                           /* 0x28 */
-    char pad30[4];
-    float timer;                            /* 0x34 */
-    int enabled, busy, locked;              /* 0x38 */
-} RingState_L13;
 extern int g_current_map_index;
 extern unsigned char g_saved_mission_flags[];
 extern int g_notice_owner_l13;
@@ -33,9 +26,9 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 void warp_ring_update(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    RingState_L13 *state = object->pvars;
+    WarpRingVars *state = object->pvars;
     Moby *destination;
-    RingState_L13 *target_state;
+    WarpRingVars *target_state;
     int code;
 
     if (state->enabled == 0)
@@ -45,7 +38,7 @@ void warp_ring_update(Moby *object)
         object->state = 1;
         return;
     case 1:
-        if (state->flagA >= 0 && !MISSION_IS_DONE(state->flagA))
+        if (state->flag_a >= 0 && !MISSION_IS_DONE(state->flag_a))
             return;
         if (state->primary == -1 && state->locked == 0 && state->busy == 0)
             return;
@@ -57,8 +50,8 @@ void warp_ring_update(Moby *object)
         if (g_notice_owner_l13 == 11) {
             PlayMobySound(0, 0, object);
             object->state = 2;
-            state->i28 = 0;
-            state->i2C = 0;
+            state->unk_28 = 0;
+            state->i2_c = 0;
             hero_start_target_state(object->position, 0, object->rot[2]);
             coll_sweep_from_object(object, object->position, 1.5f, 0x10000, 20.0f, 1.0f, 0, 1, 0);
         }
@@ -76,7 +69,7 @@ void warp_ring_update(Moby *object)
         if (state->timer == 0.0f) {
             if (state->busy == 0 && state->locked == 0) {
                 destination = &g_moby_pool_start_l13[state->primary];
-                if (state->secondary != -1 && MISSION_IS_DONE(state->flagB))
+                if (state->secondary != -1 && MISSION_IS_DONE(state->flag_b))
                     destination = &g_moby_pool_start_l13[state->secondary];
                 target_state = destination->pvars;
                 qcopy(position, destination->position);
@@ -85,20 +78,20 @@ void warp_ring_update(Moby *object)
                 g_hero.hide_hero = 1;
                 destination->state = 4;
                 target_state->timer = 0.0f;
-                target_state->i28 = 0;
-                target_state->i2C = 0;
-                target_state->f20 = 1.0f;
-                target_state->f24 = 1.0f;
+                target_state->unk_28 = 0;
+                target_state->i2_c = 0;
+                target_state->unk_20 = 1.0f;
+                target_state->unk_24 = 1.0f;
                 PlayMobySound(1, 0, destination);
                 object->state = 1;
                 state->timer = 1.95f;
-                state->f24 = 0;
-                state->i28 = 0;
-                state->i2C = 0;
-                state->f20 = 0;
+                state->unk_24 = 0;
+                state->unk_28 = 0;
+                state->i2_c = 0;
+                state->unk_20 = 0;
             } else {
                 if (state->locked)
-                    level_leave_for(13, 1);
+                    level_leave_for(LEVEL_BOLDAN, 1);
                 else
                     level_leave_for(21, 1);
             }
@@ -113,15 +106,15 @@ void warp_ring_update(Moby *object)
             ApproachValue(&state->timer, 1.95f, PER_SEC(4));
             return;
         }
-        if (state->f24 > 0.0f) {
-            math_step_value_toward_target(&state->f24, (float *)&state->i28, 0.0f,
+        if (state->unk_24 > 0.0f) {
+            math_step_value_toward_target(&state->unk_24, (float *)&state->unk_28, 0.0f,
                 g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
                 g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
                 g_warp_ring_motion_settings.speed * PER_SEC(1));
             return;
         }
-        if (state->f20 > 0.0f) {
-            math_step_value_toward_target(&state->f20, (float *)&state->i2C, 0.0f,
+        if (state->unk_20 > 0.0f) {
+            math_step_value_toward_target(&state->unk_20, (float *)&state->i2_c, 0.0f,
                 g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
                 g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
                 g_warp_ring_motion_settings.speed * PER_SEC(1));

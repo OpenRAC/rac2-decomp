@@ -7,14 +7,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "structs/levels/hero_launch_hit_effect.h"
 
-typedef struct Vecs {
-    VecQuad a;
-    VecQuad b;
-    VecQuad unused[3];
-    VecQuad c;
-    VecQuad d;
-} Vecs;
 extern float g_mothership_hit_speed __attribute__((sda));
 extern unsigned char *fast_shot_create_child_pal(char *, char *, char *, int, float);
 

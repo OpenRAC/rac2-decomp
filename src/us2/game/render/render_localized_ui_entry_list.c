@@ -1,4 +1,6 @@
-/* RenderLocalizedUiEntryList_us2, the USA v2.00 copy of RenderLocalizedUiEntryList: the same C, where rename GetEffectTextureDescriptor becomes tex_get_effect_descriptor_us2. */
+#include "enums/text_id_us2.h"
+#include "names.h"
+/* RenderLocalizedUiEntryList_us2, the USA v2.00 copy of RenderLocalizedUiEntryList: the same C, where rename GetEffectTextureDescriptor becomes GetEffectTextureDescriptor_us2. */
 #include "common.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -7,27 +9,9 @@
 #include "game/math.h"
 #include "globals/page_level_select_one.h"
 #include "structs/menu.h"
+#include "structs/render/render_localized_ui_entry_list.h"
 
-/* A row of a text list: its label, its state (0 disabled, 2 shows the "unavailable" text),
- * the action's value, a second line and the timer of its highlight fade. */
-typedef struct {
-    short text_id;
-    short enabled;
-    int action_value;
-    short secondary_text_id;
-    short fade_timer;
-} MenuItem_1C1B0;
 
-typedef struct {
-    unsigned char pad0[0x20];
-    int width;
-    int height;
-    unsigned char pad28[8];
-    int flags;
-    MenuItem_1C1B0 *items;
-    unsigned char pad38[8];
-    int selected_entry;
-} MenuDescriptor;
 
 extern MenuSystem g_menu_system;
 extern PageLevelSelectOne g_page_level_select_one, g_page_level_select;
@@ -38,7 +22,7 @@ extern int g_menu_text_id_table[];
 extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
 extern void SetupGifPaging(int);
-extern unsigned long tex_get_effect_descriptor_us2(int);
+extern unsigned long GetEffectTextureDescriptor_us2(int);
 extern int sprintf(char *, char *, ...);
 
 /* RAC1 pause.c render_localized_ui_entry_list, with RaC2's formatted-text rows. */
@@ -53,8 +37,8 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
     int maximum_text_width;
     int font_height;
     int entry_count;
-    MenuItem_1C1B0 *entry;
-    MenuItem_1C1B0 *scan_entry;
+    MenuItem *entry;
+    MenuItem *scan_entry;
     int selected_entry;
     int enabled;
     int color;
@@ -65,7 +49,7 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
     int text_width;
     int flags;
     int menu_width;
-    MenuItem_1C1B0 *selected_item;
+    MenuItem *selected_item;
     int shadow_y;
     int shadow_x;
     font_height = 12;
@@ -132,7 +116,7 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
             if (focused) {
                 selected_entry = menu->selected_entry == selection_index;
             }
-            selected_item = (MenuItem_1C1B0 *)((unsigned int)(selection_index * sizeof(MenuItem_1C1B0)) + (unsigned int)menu->items);
+            selected_item = (MenuItem *)((unsigned int)(selection_index * sizeof(MenuItem)) + (unsigned int)menu->items);
             enabled = selected_item->enabled != 0;
             if (menu->flags & 2) {
                 color = 0x80FFA888;
@@ -170,7 +154,7 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
                 }
             }
             if (menu->items[selection_index].enabled == 2) {
-                text_id = GetLocalizedString(0x2c56);
+                text_id = GetLocalizedString(TEXT_QUESTION_MARKS);
             }
             x = half_width - (measure_text_width(text_id, -1, glyphs) >> 1);
             if (menu->flags & 0x40) {
@@ -180,12 +164,12 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
             }
             gfx_disable_screen_flag();
             text_draw_line(x + g_text_shadow_offset_x, y + g_text_shadow_offset_y, 0x80000000L, text_id, -1,
-                       tex_get_effect_descriptor_us2(font_texture_index), glyphs);
+                       GetEffectTextureDescriptor_us2(font_texture_index), glyphs);
             gfx_enable_screen_flag();
             if (menu->flags & 0x80) {
                 gfx_disable_screen_flag();
             }
-            text_draw_line(x, y, color, text_id, -1, tex_get_effect_descriptor_us2(font_texture_index), glyphs);
+            text_draw_line(x, y, color, text_id, -1, GetEffectTextureDescriptor_us2(font_texture_index), glyphs);
             y += row_height;
             if (menu->items[selection_index].secondary_text_id != 0) {
                 gfx_disable_screen_flag();
@@ -193,13 +177,13 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
                 shadow_y = y + g_text_shadow_offset_y;
                 secondary_text = GetLocalizedString(menu->items[selection_index].secondary_text_id);
                 text_draw_line(shadow_x, shadow_y, 0x80000000L, secondary_text, -1,
-                           tex_get_effect_descriptor_us2(font_texture_index), glyphs);
+                           GetEffectTextureDescriptor_us2(font_texture_index), glyphs);
                 if (!(menu->flags & 0x80)) {
                     gfx_enable_screen_flag();
                 }
                 text_draw_line(x, y, color,
                            GetLocalizedString(menu->items[selection_index].secondary_text_id), -1,
-                           tex_get_effect_descriptor_us2(font_texture_index), glyphs);
+                           GetEffectTextureDescriptor_us2(font_texture_index), glyphs);
                 y += row_height;
             }
             if (menu->flags & 0x80) {

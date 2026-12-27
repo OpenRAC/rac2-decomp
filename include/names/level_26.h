@@ -12,7 +12,7 @@
 #define g_part_size_range                  D_L26_001A9440
 #define g_part_offset_positions            D_L26_001A9450
 #define g_map_id_list_l26                  D_L26_001AA7F0
-#define g_thrown_model_id_l26              D_L26_001AC810
+#define g_shot_model_id_l26                D_L26_001AC810
 #define g_tether_reach_l26                 D_L26_001AF044
 #define g_tether_second_angle_limit_l26    D_L26_001AF048
 #define g_tether_angle_limit_l26           D_L26_001AF04C
@@ -57,8 +57,8 @@
 #define g_effect_quad_uvs_v                D_L26_001B068C
 #define g_effect_packet_flags              D_L26_001B06A8
 #define g_effect_packet_shift_values       D_L26_001B06AC
-#define g_cam_vehicle_turn_divisor_l26     D_L26_001B11BC
-#define g_cam_zone_blend_distance          D_L26_001B133C
+#define g_control_zone_angle_rad_l26       D_L26_001B11BC
+#define g_control_zone_blend_dist_l26      D_L26_001B133C
 #define g_cam_zone_speed                   D_L26_001B1344
 #define g_cam_zone_param_a_near            D_L26_001B1348
 #define g_cam_zone_param_b_near            D_L26_001B134C
@@ -68,12 +68,12 @@
 #define g_cam_zone_follow_height           D_L26_001B135C
 #define g_cam_zone_aim_offset_a            D_L26_001B1360
 #define g_cam_zone_aim_offset_b            D_L26_001B1364
-#define g_cam_zone_tuning_degrees          D_L26_001B1368
-#define g_cam_zone_angle_degrees           D_L26_001B136C
-#define g_cam_zone_gravity_distance        D_L26_001B1370
+#define g_control_zone_tuning_deg_l26      D_L26_001B1368
+#define g_control_zone_angle_deg_l26       D_L26_001B136C
+#define g_control_zone_gravity_dist_l26    D_L26_001B1370
 #define g_camera_defs_l26                  D_L26_001B15C4
 #define g_level_frame_count_l26            D_L26_001B1748
-#define g_occl_fallback_mode_l26           D_L26_001B17CC
+#define g_control_zone_mode_l26            D_L26_001B17CC
 #define g_spherical_world_center_l26       D_L26_001B1890
 #define g_entity_base                      D_L26_001B1C1C
 #define g_moby_group_count_l26             D_L26_001B1C38
@@ -93,7 +93,7 @@
 #define g_map_overlay_state_l26            D_L26_001C9160
 #define g_moby_group_lists_l26             D_L26_001FA6E0
 #define g_target_list_l26                  D_L26_001FAAA0
-#define g_menu_init_entries_l26            D_L26_0021CCB0
+#define g_level_menu_rows_l26              D_L26_0021CCB0
 #define g_tether_segment_starts_l26        D_L26_002396F0
 #define g_tether_chain_steps_l26           D_L26_00239700
 #define g_tether_chain_positions_l26       D_L26_00239710
@@ -106,7 +106,7 @@
 #define g_weapon_table_l26                 D_L26_002622F0
 #define g_subtitle_state_l26               D_L26_0027D5C8
 #define g_level_scratch_buffer             D_L26_0027E310
-#define g_menu_entry_callback_l26          D_L26_00286DD0
+#define g_level_row_payload_l26            D_L26_00286DD0
 #define g_menu_source_entries_l26          D_L26_0028B320
 #define g_trail_ribbon_template            D_L26_002967A0
 #define g_face_vertices                    D_L26_0029ABD0
@@ -115,11 +115,11 @@
 #define hero_update_part_objects           func_L26_002FCCC0
 #define coll_sample_height_at_position     func_L26_00324598
 #define vec_scale_triangle_vertices        func_L26_00324DE8
-#define menu_fill_entry_table              func_L26_003547D8
+#define menu_build_level_rows_l26          func_L26_003547D8
 #define bomb_glove_shot_update_l26         func_L26_0038BB28
 #define bomb_glove_shot_update_plain_l26   func_L26_0038BF40
-#define hero_update_lock_on_tether_l26     func_L26_00391520
-#define hero_select_aim_target_l26         func_L26_003BFF58
+#define lock_on_tether_update_l26          func_L26_00391520
+#define sheepinator_find_aim_target_l26    func_L26_003BFF58
 #define orbiting_moby_update               func_L26_003D4590
 #define trail_advance_samples              func_L26_003D4930
 #define part_submit_group_trail_effects    func_L26_003D4AE8
@@ -131,6 +131,6 @@
 #define DrawDoubleLayerQuadMesh            func_L26_003DF7E8
 #define UpdateJammingArraySubtitleTriggers func_L26_004070F8
 #define looping_effect_update              func_L26_0040C8A8
-#define cam_update_hero_zone               func_L26_0041C598
+#define cam_update_zone_control_l26        func_L26_0041C598
 #define g_moby_alert_group_lists_l26       ref_L26_003DC128_00
 #define g_moby_alert_moby_base_l26         ref_L26_003DC128_01

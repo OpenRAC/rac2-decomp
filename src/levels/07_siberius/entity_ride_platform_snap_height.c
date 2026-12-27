@@ -59,7 +59,7 @@ void entity_ride_platform_snap_height(Moby *moby)
             vec_transform_by_object_or_given(vars->platform, probe_start, probe_start, 0);
             probe_start[2] = vars->floor_height;
             matrix_mul_vec3(probe_start, probe_start, (vars->platform) + 0xC0);
-            vars->reaction.min_height = probe_start[2] + *(float *)((vars->platform) + 0x18);
+            vars->reaction.min_height = probe_start[2] + ((Moby *)vars->platform)->position[2];
             if (moby->position[2] < vars->reaction.min_height)
                 moby_queue_hit(moby, g_hero.moby, 0x10000, moby->position, &g_zero_vector_l07, 7.0f);
         }

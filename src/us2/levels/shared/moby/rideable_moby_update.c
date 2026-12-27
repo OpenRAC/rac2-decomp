@@ -1,3 +1,4 @@
+#include "enums/text_id_us2.h"
 #include "names.h"
 /* RideableMobyUpdate_us2, the USA v2.00 copy of RideableMobyUpdate: the same C, where rename hero_set_move_state_l08 becomes hero_set_move_state_l08_us2. */
 /* RideableMobyUpdate_us2: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
@@ -33,6 +34,7 @@
 #include "game/hero.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/moby/rideable_moby_update.h"
 
 extern void DeleteMoby(void *object);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
@@ -54,8 +56,6 @@ typedef struct {
     s32 enabled;
     f32 opaque;
 } RideQuery;
-typedef struct { u8 b[0x400]; } RideableMobyBlock;
-typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 
 typedef struct {
     f32 x0;
@@ -294,6 +294,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
         vars->xAC = 0;
         break;
     }
+    /* Waiting for a rider; falls through to the riding physics. */
     case 1:
         if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_HURT
             || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
@@ -325,7 +326,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
         }
         if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
-            s32 t = TryClaimNotice(7, 0x12ea, 1) != 0;
+            s32 t = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 mounting = t;
             } else {
@@ -342,6 +343,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
             g_hero.moby->ray_collision = -1;
         }
         /* fallthrough */
+    /* Physics, with the player's input only when ridden. */
     case 3: {
         f32 sign;
         f32 hover_height;
@@ -585,6 +587,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
         }
         break;
     }
+    /* Dismount. */
     case 4:
         moby->x98 = *(s32 *)(moby->x24 + 0x10);
         g_hero.moby->ray_collision = 0;
@@ -601,6 +604,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
         vars->x8A = 0;
         moby->x20 = 1;
         break;
+    /* Destroyed: eject the player, explode and return to the spawn position. */
     case 5:
         moby->x98 = *(s32 *)(moby->x24 + 0x10);
         g_hero.moby->ray_collision = 0;

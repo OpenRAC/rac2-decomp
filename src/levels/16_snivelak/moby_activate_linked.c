@@ -38,13 +38,13 @@ void moby_activate_linked(Moby *moby) {
     if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
         return;
     if (vars->linked_moby != -1)
-        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby << 8) + 0xBC) = 1;
+        ((Moby *)(g_moby_pool_start_l16 + (vars->linked_moby << 8)))->command = 1;
     if (vars->linked_moby_2 != -1)
-        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_2 << 8) + 0xBC) = 1;
+        ((Moby *)(g_moby_pool_start_l16 + (vars->linked_moby_2 << 8)))->command = 1;
     if (vars->linked_moby_3 != -1)
-        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_3 << 8) + 0xBC) = 1;
+        ((Moby *)(g_moby_pool_start_l16 + (vars->linked_moby_3 << 8)))->command = 1;
     if (vars->linked_moby_4 != -1)
-        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_4 << 8) + 0xBC) = 1;
+        ((Moby *)(g_moby_pool_start_l16 + (vars->linked_moby_4 << 8)))->command = 1;
     moby->state = 2;
 }
 
@@ -166,6 +166,13 @@ void moby_spin_group_entities(Moby *self, f32 spin) {
 
 extern s32 g_player_stats;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+} TriggerBoxUpdateExtent;
+
 /* next frame: arms the object once the shared render state names it, then hands its box to the collision pass */
 void trigger_box_update(Moby *moby) {
     HitInfo buf;
@@ -185,9 +192,9 @@ void trigger_box_update(Moby *moby) {
     if (g_hero.grounded_frames == 0)
         return;
     *(s32 *)extent = 0;
-    *(f32 *)(extent + 4) = 1.0f;
-    *(s32 *)(extent + 8) = 0;
-    *(f32 *)(extent + 0xC) = 1.0f;
+    ((TriggerBoxUpdateExtent *)extent)->unk_04 = 1.0f;
+    ((TriggerBoxUpdateExtent *)extent)->unk_08 = 0;
+    ((TriggerBoxUpdateExtent *)extent)->unk_0C = 1.0f;
     vec_scale_to_length(extent, extent, 10.0f);
     make_hit_descriptor(&buf, moby, 1, extent, (f32)(g_player_stats * 200));
     buf.source_class = (u16)moby->oclass;

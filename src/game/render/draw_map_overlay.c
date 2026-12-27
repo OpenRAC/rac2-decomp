@@ -25,17 +25,9 @@
 #include "game/moby.h"
 #include "game/system.h"
 #include "globals/screen_width.h"
+#include "structs/render/draw_map_overlay.h"
 
-/* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
-typedef struct TagPtr { DmaTag *p; } TagPtr;
-typedef struct { s32 flags; u8 pad4[12]; } MapIdFlags;
 
-typedef struct {
-    s32 x0;
-    s32 y0;
-    s32 x1;
-    s32 y1;
-} MapIconBounds;
 
 extern TagPtr g_dma_packet_cursor MACRO_ADDR;
 extern ScreenWidth g_screen_width MACRO_ADDR;

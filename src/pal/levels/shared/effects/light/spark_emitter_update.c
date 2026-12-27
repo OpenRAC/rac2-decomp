@@ -7,17 +7,10 @@
 
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
+#include "structs/effects/spark_emitter_update.h"
 
-typedef struct {
-    s32 lo;
-    s32 hi;
-} L02Range_C4ED8;
-typedef struct {
-    f32 a;
-    f32 b;
-} L02Pair_C4ED8;
-extern L02Range_C4ED8 g_spark_range_l02 NOT_SDA;
-extern L02Pair_C4ED8 g_spark_speed_pair NOT_SDA;
+extern Range g_spark_range_l02 NOT_SDA;
+extern Pair g_spark_speed_pair NOT_SDA;
 extern f32 g_spark_origin_vector[] SDATA(D_L02_001AFE60);
 extern f32 g_spark_dir_a_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
@@ -27,8 +20,8 @@ extern void part_spawn_spark_burst_line_pal(void *, void *, void *, int, int, in
 /* Every so often fires two sparks from the object and plays a sound. */
 void spark_emitter_update_pal(Moby *self)
 {
-    L02Range_C4ED8 range = g_spark_range_l02;
-    L02Pair_C4ED8 speed = g_spark_speed_pair;
+    Range range = g_spark_range_l02;
+    Pair speed = g_spark_speed_pair;
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));
     f32 dir1[4] __attribute__((aligned(16)));

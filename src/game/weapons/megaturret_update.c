@@ -15,7 +15,7 @@
 #include "game/gameplay.h"
 #include "globals/megaturret_list.h"
 #include "pvars/megaturret.h"
-typedef struct { Vec4f from,to,velocity; Moby *object; int *filter; int mode; float radius,step,scale; int zero48,zero4c,flag; int surface; int flag58; float epsilon; } Sweep;
+#include "structs/weapons/megaturret_update.h"
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
 extern Moby *g_turret_target_moby;

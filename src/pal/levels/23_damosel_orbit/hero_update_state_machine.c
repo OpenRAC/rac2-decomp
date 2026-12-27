@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "pal_units.h"
@@ -49,14 +50,14 @@ extern u8 g_has_sheepinator[0x40] __attribute__((sda));
 extern unsigned char g_has_box_breaker __attribute__((sda));
 extern HeroAttack g_anim_record_table[];
 extern float g_hero_speed_scale_table_l23[];
-extern int g_hero_special_mode __attribute__((sda));
-extern void *g_water_ripple_surface_l23 __attribute__((sda));
-extern void *g_water_ripple_data __attribute__((sda));
+extern int g_spherical_world_l23 __attribute__((sda));
+extern void *g_ripple_surfaces_l23 __attribute__((sda));
+extern void *g_ripple_surface_count_l23 __attribute__((sda));
 extern void *g_hit_moby_list_l23[];
-extern void part_emit_hero_side_particles_pal(int, int);
-extern void part_emit_hero_trail_spark_pal(int, int);
+extern void part_emit_hero_bow_wave_pal(int, int);
+extern void part_emit_hero_water_drop_pal(int, int);
 extern void EmitHeroRandomizedMotionEffects_pal(int, int, int);
-extern void part_emit_hero_dust_and_debris_pal(int, int, int);
+extern void part_emit_hero_splash_pal(int, int, int);
 extern void EmitHeroTimedEffects_pal(void);
 extern float AdjustHeroAnimationSpeedForTargetFrame(float, float, float, float);
 extern void hero_start_pose_offset(float, float, float);
@@ -419,9 +420,9 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         EmitHeroRandomizedMotionEffects_pal((17-g_hero.state_timer)/3+1,1,0);
     if (g_hero.state.step==1) {
         if (g_hero.state_timer==1) {
-            part_emit_hero_dust_and_debris_pal(3,16,0);
-            if (g_water_ripple_surface_l23)
-                RippleDisturb(g_water_ripple_surface_l23,g_water_ripple_data,0,g_hero.motion.pos[0],g_hero.motion.pos[1],0.4f,-0.3f);
+            part_emit_hero_splash_pal(3,16,0);
+            if (g_ripple_surfaces_l23)
+                RippleDisturb(g_ripple_surfaces_l23,g_ripple_surface_count_l23,0,g_hero.motion.pos[0],g_hero.motion.pos[1],0.4f,-0.3f);
             g_hero.splash_effect_timer=58;
         }
         ++g_hero.swim_enter_frames;
@@ -625,8 +626,8 @@ case HERO_STATE_DYING_UNDERWATER:
 case HERO_STATE_WATER_SURFACE_MOVE: case HERO_STATE_WATER_SURFACE_ENTRY:
 {
     if (g_hero.state.current==HERO_STATE_WATER_SURFACE_ENTRY) part_spawn_jittered_after_delay(15,30);
-    if (g_hero.motion.flat_speed>0.030000001f) part_emit_hero_trail_spark_pal(4,12);
-    if (g_hero.state.current==HERO_STATE_WATER_SURFACE_MOVE && g_hero.motion.flat_speed>0.020000001f) part_emit_hero_side_particles_pal(0,1);
+    if (g_hero.motion.flat_speed>0.030000001f) part_emit_hero_water_drop_pal(4,12);
+    if (g_hero.state.current==HERO_STATE_WATER_SURFACE_MOVE && g_hero.motion.flat_speed>0.020000001f) part_emit_hero_bow_wave_pal(0,1);
     if (g_hero.splash_effect_timer) {
         int count;
         --(u16)g_hero.splash_effect_timer;count=(s16)(u16)g_hero.splash_effect_timer>>3;
@@ -1002,7 +1003,7 @@ case HERO_STATE_WRENCH_SLAM:
         hero_apply_mode_transform(((void *)g_hero.motion.velocity), ((void *)g_hero.motion.velocity), 0.052f);
         if (cam_get_view_space_height(((void *)g_hero.motion.velocity)) < 0.0f) g_hero.slam_descending = 1.0f;
         shared_speed = -0.74000007f;
-        if (g_hero_special_mode) shared_speed = -1.4000001f;
+        if (g_spherical_world_l23) shared_speed = -1.4000001f;
         if (cam_get_view_space_height(((void *)g_hero.motion.velocity)) < shared_speed) cam_set_view_space_height(((void *)g_hero.motion.velocity), ((void *)g_hero.motion.velocity), shared_speed);
     }
     break;
@@ -1081,7 +1082,7 @@ case HERO_STATE_WRENCH_COMBO:
     g_hero.target_speed = 0.0f;
     if (g_hero.melee_target && g_hero.state_timer < 3) {
         distance = vec_distance_xy(g_hero.melee_target->position, ((void *)g_hero.motion.pos));
-        if (g_hero_special_mode) distance = fast_vec_dist(g_hero.melee_target->position, ((void *)g_hero.motion.pos));
+        if (g_spherical_world_l23) distance = fast_vec_dist(g_hero.melee_target->position, ((void *)g_hero.motion.pos));
         distance -= 0.5f;
         if (distance < 0.0f) distance = 0.0f;
         if (*(int *)(animation + 4) == 0) { offset = 0.75f; radius = 0.8f; limit = 4.0f; }
@@ -1136,7 +1137,7 @@ case HERO_STATE_WRENCH_COMBO:
 
 case HERO_STATE_WALL_BONK:
     ApproachValue(&g_hero.ground_speed, 0.0f, 0.0096f);
-    if (g_hero_special_mode) {
+    if (g_spherical_world_l23) {
         vec_scale_to_length(&(*(Vec4A *)g_hero.motion.velocity), &(*(Vec4A *)g_hero.pushback_dir), g_hero.ground_speed);
         if (0.0f < g_hero.ground_distance)
             hero_apply_mode_transform(&(*(Vec4A *)g_hero.motion.velocity), &(*(Vec4A *)g_hero.motion.resolved_velocity_z), 0.010000001f);
@@ -1248,8 +1249,8 @@ case HERO_STATE_RUN: case HERO_STATE_WADE:
     int early = g_hero.in_water && g_hero.water_depth < 0.25f;
     float weight, turn_step, angle, factor, move;
     if (g_hero.wading || early) {
-        if (g_hero.motion.flat_speed > 0.020000001f) part_emit_hero_side_particles_pal(0, 2);
-        if (g_hero.motion.flat_speed > 0.010000001f) part_emit_hero_trail_spark_pal(2, 4);
+        if (g_hero.motion.flat_speed > 0.020000001f) part_emit_hero_bow_wave_pal(0, 2);
+        if (g_hero.motion.flat_speed > 0.010000001f) part_emit_hero_water_drop_pal(2, 4);
         EmitHeroRandomizedMotionEffects_pal(5, 2, 0);
     }
     if (!g_hero.locked_on) {
@@ -1356,14 +1357,14 @@ case HERO_STATE_CHARGE_BOOTS:
     g_hero.target_speed = 0.23000002f;
     pad_clamp_stick_to_unit_range(&workspace.state_7b.local, &(*(Vec4A *)g_hero.swim_stick), 0.24480002f);
     turn = (0.024434613f * g_hero.stick_magnitude) * workspace.state_7b.local.x;
-    if (g_hero_special_mode == 0 && g_hero.state_timer < 50) {
+    if (g_spherical_world_l23 == 0 && g_hero.state_timer < 50) {
         turn = turn * 0.1f;
         g_hero.target_speed = 0.6f;
     }
     if (0.2f < g_hero.stick_magnitude) hero_rotate_matrix(0.0f, 0.0f, turn);
     hero_approach_speed(0.040000003f, 0.006f);
     hero_compute_push_direction(99999.0f);
-    if (g_hero_special_mode) {
+    if (g_spherical_world_l23) {
         qcopy(&workspace.state_7b.target_position, &(*(Vec4A *)g_hero.ground_point));
         hero_apply_mode_transform_reversed(&workspace.state_7b.target_position, &workspace.state_7b.target_position, 0.17f);
         vec_spring_to_target(&(*(Vec4A *)g_hero.motion.pos), &workspace.state_7b.target_position, g_hero.swim_pos_vel,
@@ -1432,7 +1433,7 @@ case HERO_STATE_CHARGE_BOOTS:
 
     case HERO_STATE_SLIDE: {
         f32 prev, d, t;
-        if (g_current_map_index == 0 || (g_current_map_index == 1 && g_hero_sound_flag_5 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || (g_current_map_index == LEVEL_OOZLA && g_hero_sound_flag_5 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
         if ((u32)g_current_map_index < 2) {
             EmitHeroRandomizedMotionEffects_pal(4, 2, 1);
         } else {
@@ -1938,9 +1939,9 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
     }
     if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
         if (g_hero.state_timer == 17) {
-            part_emit_hero_dust_and_debris_pal(3, 16, 1);
-            if (g_water_ripple_surface_l23)
-                RippleDisturb(g_water_ripple_surface_l23, g_water_ripple_data, 0,
+            part_emit_hero_splash_pal(3, 16, 1);
+            if (g_ripple_surfaces_l23)
+                RippleDisturb(g_ripple_surfaces_l23, g_ripple_surface_count_l23, 0,
                               g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.35f);
         }
         if (g_hero.anim_frame >= 4.0f && g_hero.anim_frame <= 7.0f) EmitHeroRandomizedMotionEffects_pal(7, 0, 0);

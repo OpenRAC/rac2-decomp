@@ -5,7 +5,7 @@
 typedef struct {
     u8 u, v;
     s8 y, advance;
-} L05Glyph;
+} Glyph;
 
 extern u32 g_color_mask_table[8] SDATA(D_L05_001A8D00);
 extern int g_screen_flag_enabled_l05 __attribute__((sda));
@@ -14,7 +14,7 @@ extern int g_screen_flag_enabled_l05 __attribute__((sda));
  * that would cross the right edge to the next 16-pixel line, and returns the height used.
  * Bytes 8..15 select a palette color, as in FontPrint (text_draw_line). */
 int FontPrintWrapped(int x, int y, int width, int height, u64 color, u8 *text, int count,
-                      u64 texture, L05Glyph *font)
+                      u64 texture, Glyph *font)
 {
     int cursorX = x, index = 0, cursorY = y, scan;
     u8 *word;

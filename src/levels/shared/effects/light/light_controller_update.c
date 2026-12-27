@@ -8,38 +8,8 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/light_matrix_entry.h"
+#include "pvars/light_controller.h"
 
-typedef struct LightControllerState {
-    s32 group;          /* 0x00: index of the id list in g_instance_groups_l04 */
-    s32 flags;          /* 0x04 */
-    s32 mode;           /* 0x08 */
-    s32 pad0C;
-    f32 band[4];        /* 0x10 */
-    f32 scale;          /* 0x20 */
-    f32 dir_in[3];      /* 0x24 */
-    f32 gain;           /* 0x30 */
-    s32 rgba_a[4];      /* 0x34 */
-    s32 rgba_b[4];      /* 0x44 */
-    f32 off_in[3];      /* 0x54 */
-    f32 radius;         /* 0x60 */
-    f32 fade_start;     /* 0x64 */
-    f32 fade_end;       /* 0x68 */
-    f32 off2_in[3];     /* 0x6C */
-    f32 reach;          /* 0x78 */
-    s32 pad7C;
-    s32 trigger;        /* 0x80 */
-    u8 alpha;           /* 0x84 */
-    u8 pad85[0x90 - 0x85];
-    f32 dir[4];         /* 0x90 */
-    f32 off[4];         /* 0xA0 */
-    f32 off2[4];        /* 0xB0 */
-    s32 color_a;        /* 0xC0 */
-    s32 color_b;        /* 0xC4 */
-    u8 padC8[0xE0 - 0xC8];
-    f32 time;           /* 0xE0 */
-    f32 period;         /* 0xE4 */
-    f32 step;           /* 0xE8 */
-} LightControllerState;
 
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
@@ -63,7 +33,7 @@ extern CameraSystem g_camera_l04;
    puts them in saved registers before the calls. */
 void light_controller_update(Moby *self)
 {
-    LightControllerState *st = self->pvars;
+    LightControllerVars *st = self->pvars;
     f32 to_cam[4];
     f32 axis[4];
     f32 probe[4];

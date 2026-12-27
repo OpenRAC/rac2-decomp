@@ -4528,7 +4528,7 @@
 #define save_count_entries_above_threshold            func_002B0E28
 #define count_skill_points                            func_002B0E90
 #define moby_apply_damage_to_object                   func_002B0ED8
-#define ApplyObjectReaction                           func_002B1350
+#define moby_start_hit_reaction                       func_002B1350
 #define moby_pick_random_matching                     func_002B1A80
 #define moby_update_hit_reaction                      func_002B1C20
 #define moby_steer_toward_nearby                      func_002B1CC8
@@ -5302,17 +5302,17 @@
 #define part_spawn_spinning_debris                    func_00308600
 #define beam_spawn_trail_particles                    func_00308DB8
 #define beam_effect_update                            func_003092A0
-#define weapon_update_dual_beam_targets               func_00309718
+#define tesla_claw_update                             func_00309718
 #define InitializeElectricWaterBoltEffect             func_0030A188
-#define lock_on_update_tether_chain                   func_0030A348
+#define lock_on_tether_update                         func_0030A348
 #define beam_draw_ribbons                             func_0030BA38
 #define beam_draw_anchor_glow                         func_0030C188
-#define beam_actor_update                             func_0030C440
+#define tractor_beam_update                           func_0030C440
 #define beam_get_glow_color                           func_0030CAA0
 #define InitializeBoltPointChain                      func_0030CAD0
 #define beam_update_chain_points                      func_0030CCD0
 #define beam_draw_ribbons_level                       func_0030D430
-#define beam_draw_ribbon_with_halo                    func_0030D5B8
+#define gfx_draw_ribbon_with_halo                     func_0030D5B8
 #define beam_draw_anchor_glow_level                   func_0030DB88
 #define SpawnEffectBurst                              func_0030DE88
 #define projectile_update                             func_0030E030
@@ -5407,7 +5407,7 @@
 #define part_spawn_hit_sparks                         func_0031F6E8
 #define UpdateWeaponAmmoPickup                        func_0031FC28
 #define SpawnWeaponAmmoPickup                         func_003202E8
-#define hovering_robot_update                         func_00320550
+#define flying_enemy_update                           func_00320550
 #define robot_init_check_health                       func_003216E8
 #define robot_destroy_child_cleanup                   func_00321E28
 #define robot_update_timers_limbs                     func_00321E80
@@ -5518,7 +5518,7 @@
 #define part_spawn_flash_puffs                        func_00331580
 #define snd_play_on_threshold_crossing                func_00331718
 #define object_set_root_data_active                   func_003317E0
-#define wandering_creature_update                     func_00331800
+#define sheep_update                                  func_00331800
 #define explosion_effect_update                       func_003320F0
 #define moby_release_slot_by_id                       func_003323F0
 #define moby_spawn_directed                           func_00332440
@@ -5731,7 +5731,7 @@
 #define planet_screen_draw                            func_0033F030
 #define quick_select_screen_construct                 func_0033F0A0
 #define quick_select_screen_init                      func_0033F218
-#define quick_select_screen_update                    func_0033FB98
+#define radial_menu_update                            func_0033FB98
 #define quick_select_screen_draw                      func_00340250
 #define quick_select_screen_draw_weapon_grid          func_00340498
 #define quick_select_screen_draw_gadget_grid          func_00340638

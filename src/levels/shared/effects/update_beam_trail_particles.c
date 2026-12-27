@@ -15,12 +15,28 @@ extern int current_level_gp SDATA(D_001A79F0);
 extern Vec4 g_zero_vector_l05 __attribute__((sda));
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x98];
+    /* 0xA4 */ s32 moby_index;
+} BeamTrailParticlesVars;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+} BeamTrailParticlesVars2;
+
 /* Spawns and moves the glowing particles that trail behind the object, on some levels only. */
 void UpdateBeamTrailParticles(Moby *object)
 {
     float step[4];
     char *state = object->pvars;
-    char *other_vars;
+    BeamTrailParticlesVars2 *other_vars;
     char *axis;
     float random_value, sprite_size;
     Particle *effect;
@@ -28,12 +44,12 @@ void UpdateBeamTrailParticles(Moby *object)
     int kind;
 
     if (g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_WUPASH_NEBULA) {
-        other_vars = ((Moby *)((char *)g_moby_pool_start_l05 + (*(int *)(state + 0xA4) << 8)))->pvars;
+        other_vars = ((Moby *)((char *)g_moby_pool_start_l05 + (((BeamTrailParticlesVars *)state)->moby_index << 8)))->pvars;
         if (g_current_map_index == LEVEL_WUPASH_NEBULA ||
-            (!coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 4)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 8)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 0xC)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 0x10)))) {
+            (!coll_is_point_inside_unit_sphere(object->position, other_vars->unk_04) &&
+             !coll_is_point_inside_unit_sphere(object->position, other_vars->unk_08) &&
+             !coll_is_point_inside_unit_sphere(object->position, other_vars->unk_0C) &&
+             !coll_is_point_inside_unit_sphere(object->position, other_vars->unk_10))) {
             char *particle;
             float *life;
             int i;
@@ -75,8 +91,8 @@ void UpdateBeamTrailParticles(Moby *object)
             if (*life <= 0.0f) {
                 qcopy(state, axis);
                 *(float *)state += math_random_float_range(-0.2f, 0.2f);
-                *(float *)(state + 4) += math_random_float_range(-0.2f, 0.2f);
-                *(float *)(state + 8) += math_random_float_range(-0.2f, 0.2f);
+                ((BeamTrailParticlesVars *)state)->unk_04 += math_random_float_range(-0.2f, 0.2f);
+                ((BeamTrailParticlesVars *)state)->unk_08 += math_random_float_range(-0.2f, 0.2f);
                 vec_scale_to_length(state, state, math_random_float_range(15.0f, 30.0f));
                 FastVecAdd(state, state, object->position);
                 *life = math_random_float_range(10.0f, 30.0f);

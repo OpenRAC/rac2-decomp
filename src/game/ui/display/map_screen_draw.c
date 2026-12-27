@@ -5,8 +5,8 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "globals/map_spot_entry.h"
+#include "structs/menu_vtable.h"
 
-typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 
 extern void icon_draw(char *);
 extern void widget_set_position(void *, float, float, float, float);
@@ -61,7 +61,7 @@ void map_screen_draw(UiMapScreen *screen)
         int widgets_left;
 
         for (widgets_left = 2; widgets_left >= 0; widgets_left--) {
-            ENTRY *vtable = *(ENTRY **)vtable_field;
+            MenuVtable *vtable = *(MenuVtable **)vtable_field;
             vtable->fn(widget + vtable->n);
             widget += 76;
             vtable_field += 76;

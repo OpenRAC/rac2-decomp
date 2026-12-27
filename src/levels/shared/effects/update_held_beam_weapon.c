@@ -20,10 +20,8 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/weapons.h"
+#include "structs/effects/update_held_beam_weapon.h"
 
-typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
-typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
-typedef struct { unsigned char pad[0x514]; int active; unsigned char tail[0x18]; } UpdateBeam;
 
 extern SoundVoices g_sound_state NOT_SDA;
 extern WeaponRow g_weapon_table_l07[] NOT_SDA;

@@ -8,7 +8,7 @@
 #include "globals/weather_camera_step.h"
 /* update_weather_particles_pal, the PAL copy of UpdateWeatherParticles: the same C, where 0.016666668f
    becomes 0.020000001f; 0.033333335f becomes 0.040000003f; part_pick_random_wind_and_count becomes
-   part_pick_random_wind_and_count_pal; part_spawn_weather becomes part_spawn_burst_2_l01_pal. */
+   part_pick_random_wind_and_count_pal; part_spawn_weather becomes part_spawn_weather_pal. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -37,7 +37,7 @@ extern char g_camera_eye_l01[];
 extern WeatherCameraStep g_weather_camera_step_l01 __attribute__((sda));
 extern void part_pick_random_wind_and_count_pal(int);
 extern void SpawnSpanParticle(void *, int, float, void *);
-extern void part_spawn_burst_2_l01_pal(void *, int, void *, float);
+extern void part_spawn_weather_pal(void *, int, void *, float);
 
 /* Spawns the falling rain or snow particles around the hero and the ground impacts, and follows the wind (PAL: 50 Hz speeds). */
 void update_weather_particles_pal(Moby *moby)
@@ -127,7 +127,7 @@ void update_weather_particles_pal(Moby *moby)
                 floor = z < g_falling_part_floor_height ? g_falling_part_floor_height : z;
                 if (length > 8.0f) flag = g_weather_flag_value;
                 if (special == 0) SpawnSpanParticle(pos, flag, floor, velocity2);
-                if (special == 1) part_spawn_burst_2_l01_pal(pos, flag, velocity2, floor);
+                if (special == 1) part_spawn_weather_pal(pos, flag, velocity2, floor);
             }
         }
         count = (int)((float)count * 1.4f);
@@ -152,7 +152,7 @@ void update_weather_particles_pal(Moby *moby)
             if (z < top) {
                 floor = z < g_falling_part_floor_height ? g_falling_part_floor_height : z;
                 if (special == 0) SpawnSpanParticle(pos, 0, floor, velocity);
-                if (special == 1) part_spawn_burst_2_l01_pal(pos, 0, velocity, floor);
+                if (special == 1) part_spawn_weather_pal(pos, 0, velocity, floor);
             }
         }
         break;

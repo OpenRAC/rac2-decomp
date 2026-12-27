@@ -18,10 +18,10 @@ void moby_show_with_linked_parts(Moby *moby)
     moby->in_view = 1;
     for (i = 0; i < 3; i++) {
         if (*part_slot != 0) {
-            *(unsigned short *)(*part_slot + 0x34) &= 0xFFFE;
-            *(unsigned char *)(*part_slot + 0x31) = 1;
-            *(unsigned short *)(*part_slot + 0x34) &= 0xFF7F;
-            moby->light = *(long long *)(*part_slot + 0x38);
+            ((Moby *)(*part_slot))->flags &= 0xFFFE;
+            ((Moby *)(*part_slot))->in_view = 1;
+            ((Moby *)(*part_slot))->flags &= 0xFF7F;
+            moby->light = ((Moby *)(*part_slot))->light;
         }
         part_slot++;
     }

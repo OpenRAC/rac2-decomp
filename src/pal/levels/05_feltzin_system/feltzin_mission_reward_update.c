@@ -27,7 +27,7 @@ extern u8 g_challenge_mode_count;
 extern int g_player_bolts;
 extern int g_player_bolts_gp SDATA(D_001A79F8);
 extern void level_store_value_pair_pal(int, int);
-extern int hud_draw_feltzin_mission_reward(void);
+extern int hud_draw_reward_panel_l05(void);
 extern void feltzin_mission_clamp_save_counts(void);
 extern void feltzin_challenge_reset(void *);
 typedef struct { u8 pad[0x270]; int id; } MissionState;
@@ -56,7 +56,7 @@ void feltzin_mission_reward_update_pal(Moby *actor, int mission)
         int rank;
         int reward;
         FadeToBlack(25);
-        level_store_value_pair_pal(0, (int)hud_draw_feltzin_mission_reward);
+        level_store_value_pair_pal(0, (int)hud_draw_reward_panel_l05);
         count = &g_feltzin_challenge_data_gp[mission];
         previous = *count;
         rank = previous < 3 ? previous : 2;

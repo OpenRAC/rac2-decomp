@@ -1,0 +1,107 @@
+#include "common.h"
+#include "globals/spark_entry.h"
+#include "units.h"
+#include "structs/music.h"
+#include "structs/moby.h"
+#include "pvars/thrown_burst.h"
+#include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/render.h"
+
+/* Advances a falling object through impact, particle emission and fade-out. */
+extern int g_debris_initialized_l00 __attribute__((sda));
+extern SparkEntry g_spark_records_l00[100];
+extern char g_coll_hit_position_l00[0x30];
+extern void DrawObjectSpriteEffects(void);
+/* Updates a thrown projectile: it flies, bursts into sparks when it hits something, then fades away and is removed. */
+void thrown_burst_update_l00(Moby *self)
+{
+    float previous[4], velocity[4];
+    ThrownBurstVars *state = self->pvars;
+    float angle, elevation;
+    switch (self->state) {
+    case 0: {
+        self->state = 1;
+        state->player = 0;
+        {
+            int initialized = g_debris_initialized_l00;
+            state->frames = 0;
+            state->burst_index = 0;
+            if (!initialized) {
+                int i;
+                for (i = 99; i >= 0; i--) g_spark_records_l00[i].owner = 0;
+                g_debris_initialized_l00 = 1;
+            }
+        }
+        if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
+            *(Moby * *)&g_music_state.queued_volume = self;
+            g_music_state.queued_secondary_track = 0xDB9;
+        }
+    }
+    /* Fall through to move the object on its first update. */
+    case 1:
+        vec_copy(previous, self->position);
+        FastVecAdd(self->position, self->position, state);
+        state->velocity[2] -= PER_SEC_SQ(11);
+        self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
+        self->rot[2] = FastAddRotations(self->rot[2], state->unk_18);
+        part_claim_spark_record(self);
+        SpawnObjectParticle(self, self->position, fast_vec_dist(previous, self->position) * 0.5f);
+        if (moby_place_at_collision_point(self, previous)) {
+            self->state = 2;
+            state->timer = 20;
+            state->burst_count = 128;
+            self->flags |= MOBY_SEE_THROUGH;
+            vec_clear_128(state);
+            hero_check_hit_by_object(self);
+            PlayMobySound(0, 0, self);
+            FastVecScale(state->direction, g_coll_hit_position_l00 + 0x20, 0.0009765625f);
+            vec_scale_to_length(state->direction, state->direction, 1.0f);
+            vec_copy(state->origin, g_coll_hit_position_l00);
+            if (!state->has_landed) {
+                float *v = velocity;
+                int i;
+                for (i = 7; i >= 0; i--) {
+                    angle = math_random_angle();
+                    elevation = math_random_float_range(0.3926991f, PI);
+                    vec_build_spherical_offset(v, PER_SEC(8), angle, elevation);
+                    part_spawn_white_flash(self->position, v, 0, -1.0f);
+                }
+            }
+        }
+        break;
+    case 2:
+        SpawnObjectParticle(self, self->position, 0.1f);
+        FastVecAdd(self->position, self->position, state);
+        state->velocity[2] -= PER_SEC_SQ(5.5f);
+        self->alpha -= 4;
+        fast_dec_word_timer((int *)&state->timer);
+        if (self->alpha > 4) self->alpha -= 4;
+        if (!state->timer && self->alpha < 4) self->state = 3;
+        break;
+    case 3:
+        if (self->alpha) --self->alpha;
+        if (state->burst_count >= 5) state->burst_count -= 4;
+        else if (state->burst_count > 0) --state->burst_count;
+        if (!*(long long *)&state->player && !state->burst_count) {
+            self->state = 4;
+            self->collision = 0;
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
+        }
+        break;
+    case 4:
+        if (fast_dec_word_timer((int *)&state->burst_delay)) {
+            DeleteMoby(self);
+            return;
+        }
+        break;
+    }
+    part_update_orbiting_sparks(self);
+    part_update_object_particles(self);
+    gfx_register_overlay_draw_callback(DrawObjectSpriteEffects, self);
+}

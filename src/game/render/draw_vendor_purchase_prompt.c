@@ -4,20 +4,9 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "structs/vendor_prompt.h"
 
-typedef struct {
-    int id;
-    int kind;
-    char pad[12];
-    int owned;
-} VendorSlot;
-typedef struct {
-    char pad[0x80];
-    int index;
-    char pad2[0xBC];
-    VendorSlot slots[1];
-} VendorState;
-extern VendorState g_vendor_menu_state;
+extern VendorPromptState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
 extern char g_str_vendor_format[];
 extern int g_screen_width;

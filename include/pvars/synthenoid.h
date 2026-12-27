@@ -31,6 +31,8 @@ typedef struct SynthenoidVars {
     /* 0x54 */ f32 bob_angle;
     /* 0x58 */ u8 pad_58[0x8];
     /* 0x60 */ f32 hero_position[4]; /* one frame ago */
+    /* 0x70 */ u8 pad_70[0x341];
+    /* 0x3B1 */ u8 unk_3B1;
 } SynthenoidVars;
 
 #endif /* PVARS_SYNTHENOID_H */

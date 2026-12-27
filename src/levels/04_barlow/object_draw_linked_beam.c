@@ -69,7 +69,7 @@ void barlow_creature_tick_timers(Moby *moby)
 }
 
 /* Releases the linked object and clears the link to it. */
-void barlow_creature_release_target(Moby *moby)
+void object_release_linked(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
 

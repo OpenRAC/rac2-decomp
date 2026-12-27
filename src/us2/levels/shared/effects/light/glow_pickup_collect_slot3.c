@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "pvars/space_pickup_c.h"
 #include "units.h"
 #include "enums/level.h"

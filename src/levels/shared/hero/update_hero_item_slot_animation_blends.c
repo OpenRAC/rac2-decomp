@@ -22,11 +22,11 @@ typedef struct ItemAnimSlot {
  int destroy;
  void *buffers[2];
 } ItemAnimSlot;
-typedef struct PlayerAED68 {
+typedef struct Player {
  unsigned char pad0[0x40];
  unsigned char ids[2], modes[2];
  float progress;
-} PlayerAED68;
+} Player;
 extern struct {
  char pad0[1508];
  float f5e4;
@@ -121,7 +121,7 @@ void update_hero_item_slot_animation_blends(void)
   } else {
    if(!slot->transition) for(j=0;j<2;j++) {
     if(moby_blending && j!=1) continue;
-    slot->modes[j]=hero_get_value_or_default(g_hero.moby,(((PlayerAED68 *)g_hero.moby))->modes[j]);
+    slot->modes[j]=hero_get_value_or_default(g_hero.moby,(((Player *)g_hero.moby))->modes[j]);
    }
    if(slot->transition) {
     slot->progress+=0.15f;

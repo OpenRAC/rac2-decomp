@@ -47,7 +47,7 @@ extern void coll_apply_velocity_and_resolve(struct Moby *self, struct MoveContro
     void *unused_output);
 extern int coll_check_ground_below_point(void *probe_pos, void *self_moby, int reject_flagged, float up_offset,
     float down_offset);
-extern int coll_check_sphere_hit(struct Moby *object, struct MoveController *record);
+extern int func_L02_00333218(struct Moby *object, struct MoveController *record);
 extern int coll_find_closest_joint_record(void *attachment, void *joint_matrices, int joint_count, void *point,
     void *axis, void *joint_position, void *inverse_matrix);
 extern float coll_find_ground_height_floor(void *position, float first, float second, float floor);

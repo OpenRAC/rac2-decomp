@@ -9,7 +9,7 @@
 #include "game/particles.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
-/* sheep_update_pal, the PAL copy of sheep_update: the same C, where
+/* sheep_update_l00_pal, the PAL copy of sheep_update_l00: the same C, where
  * the timers take the 50 Hz scale, the per-frame rates are rescaled and the
  * animation calls blend over 8 frames instead of 10. It has its own unit for
  * its jump table and -frac2-hazard-labels, without which it does not match.
@@ -29,7 +29,7 @@ extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. (PAL: 50 Hz timings) */
-void sheep_update_pal(Moby *object)
+void sheep_update_l00_pal(Moby *object)
 {
     float dest[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));

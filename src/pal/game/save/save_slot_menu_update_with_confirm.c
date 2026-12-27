@@ -11,12 +11,8 @@
 #include "game/gameplay.h"
 #include "structs/pad.h"
 #include "globals/page_title_save_question.h"
+#include "structs/save_menu.h"
 
-/* save_slot_menu_update_with_confirm_pal, the PAL copy of save_slot_menu_update_with_confirm (src/game/save/save_slot_menu_update_with_confirm.c, where its notes are):
-   the same C, where the flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the
-   field at g_ui moves to 0x3CF50 and the delay is 0xC0D. Compiled at -G32 like v1.01's unit
-   (config/cflags.txt). */
-typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 
 extern PadState g_pad_state;
 extern PageTitleSaveQuestion g_page_title_save_question;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/collision.h"
 #include "pvars/damosel_enemy2.h"
@@ -37,9 +38,9 @@ extern int g_selected_moby __attribute__((sda));
 
 extern unsigned char g_bouncing_weapon_index;
 
-extern int g_shell_model_pointer __attribute__((sda));
+extern int g_shot_model_id_l23 __attribute__((sda));
 
-extern CollisionHit g_last_ray_hit;
+extern CollisionHit g_collision_hit_l23;
 
 extern WeaponRow g_weapon_table_l23[];
 
@@ -80,30 +81,30 @@ void bomb_glove_shot_update_plain_l23(Moby *shell) {
     frame.packet.strength = 1;
     pvars->flight++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
-        hit = g_last_ray_hit.moby;
+        hit = g_collision_hit_l23.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->time_left < 0x122) {
-                model = g_last_ray_hit.moby;
-                if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
+                model = g_collision_hit_l23.moby;
+                if (((int)model->update) != g_shot_model_id_l23 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     shell->command = 1;
                     {
-                        Vec4 *source = &g_last_ray_hit.point;
+                        Vec4 *source = &g_collision_hit_l23.point;
                         void *dest = shell->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, pvars->velocity, &g_last_ray_hit.normal);
+                    reflect_vector(&frame.velocity, pvars->velocity, &g_collision_hit_l23.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l23.normal, 1.0f);
                 }
             }
         } else {
-            if (g_last_ray_hit.surface > 0) {
+            if (g_collision_hit_l23.surface > 0) {
                 shell->command = 1;
-                qcopy(position, &g_last_ray_hit.point);
-                reflect_vector(&frame.velocity, pvars->velocity, &g_last_ray_hit.normal);
+                qcopy(position, &g_collision_hit_l23.point);
+                reflect_vector(&frame.velocity, pvars->velocity, &g_collision_hit_l23.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l23.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&pvars->time_left)) {

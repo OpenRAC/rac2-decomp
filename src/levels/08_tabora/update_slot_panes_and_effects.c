@@ -21,6 +21,14 @@ extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l08;
 extern PointLight g_point_lights_l08[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x2];
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ s32 unk_18;
+} UpdateSlotPanesAndEffectsData;
+
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
    lights at the ends.  RAC1's counterpart is update_slot_panes_and_effects.
@@ -38,7 +46,8 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],enddelta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
     f32 spacing,previous,advance,height,half,angleStep,weight,wave,twist,sway,sway_amount,twist_cos,random_value,index_f,k_f;
-    char *data, *light_data, *light_data2;
+    UpdateSlotPanesAndEffectsData *data;
+    char *light_data, *light_data2;
     Particle *effect;
     Moby *owner;
     f32 (*strip_row)[4],(*strip2Row)[4];
@@ -133,9 +142,9 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             effect->timer=4;
             effect->size=120000.0f;
             data=effect->data;
-            *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
-            *(s32 *)(data+0x18)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=1;
+            data->unk_10=1.0f/IntToFloat(4);
+            data->unk_18=0x7F7F7F;
+            if(g_beam_modes[index]==1) data->unk_16=1;
         }
     }
     math_random_float_range(0.01f,0.05f);
@@ -147,9 +156,9 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             effect->timer=4;
             effect->size=120000.0f;
             data=effect->data;
-            *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
-            *(s32 *)(data+0x18)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=2;
+            data->unk_10=1.0f/IntToFloat(4);
+            data->unk_18=0x7F7F7F;
+            if(g_beam_modes[index]==1) data->unk_16=2;
         }
     }
     if(g_beam_light_masks[index]){

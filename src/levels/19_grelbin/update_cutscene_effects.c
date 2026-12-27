@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -67,7 +68,7 @@ void UpdateCutsceneEffects(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l19.count; i++) {
         actor = g_scene_playback_state_l19.objects[i];
-        if (actor && actor->oclass == 0xe29 /* moby class 3625 */)
+        if (actor && actor->oclass == MOBY_CLASS_SCENE_ACTOR)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
@@ -328,7 +329,7 @@ void bomb_glove_shot_update_l19(Moby *fragment) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l19.moby;
-                    if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
+                    if (model->update != g_fragment_model_ptr || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         fragment->command = 1;
                         qcopy(fragment->position, &g_collision_hit_l19.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l19.normal);
@@ -395,7 +396,7 @@ void bomb_glove_shot_update_plain_l19(Moby *fragment) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l19.moby;
-                if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
+                if (model->update != g_fragment_model_ptr || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     fragment->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l19.point;

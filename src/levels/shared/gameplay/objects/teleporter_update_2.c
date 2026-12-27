@@ -178,10 +178,10 @@ void teleporter_update_l02(Moby *object)
     int count=2;
     do {
         if(*child) {
-            int flags=*(u16 *)(*child+0x34);
-            int inherited=object->flags&0x80;
+            int flags=((Moby *)(*child))->flags;
+            int inherited=object->flags&MOBY_HIDDEN_BY_SCENE;
             flags &= 0xFF7F;
-            *(u16 *)(*child+0x34)=flags+inherited;
+            ((Moby *)(*child))->flags=flags+inherited;
         }
         child++;
     } while(--count>=0);

@@ -10,7 +10,6 @@ extern void *memcpy(void *, const void *, unsigned int);
 
 extern int F2d5993bb_FUN_0029AEB0(char *p, int a1);
 
-typedef int BatchA_A08_s32;
 
 extern UiState *g_ui_l00[] __attribute__((sda));
 
@@ -145,10 +144,10 @@ void hud_meter_show(int value) {
 
 /* A08-sda-offset-40 freshly exact-verified under family reservation */
 /* Stores two values in the level object, if one is loaded. */
-void level_store_value_pair(BatchA_A08_s32 first, BatchA_A08_s32 second) {
+void level_store_value_pair(s32 first, s32 second) {
     UiState *base = g_ui_l00[0];
-    BatchA_A08_s32 *values;
-    if ((BatchA_A08_s32)base == 0) return;
+    s32 *values;
+    if ((s32)base == 0) return;
     values = (int *)base->hud.hud.meter.tile_color.unk_10;
     values[0x7368/4] = first;
     values[0x736C/4] = second;

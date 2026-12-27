@@ -8,6 +8,7 @@
 
 #include "structs/hero.h"
 #include "structs/water_pool.h"
+
 extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 extern void STUB_printf(void *, int, int, int, int);
 extern char g_str_water_controller_fmt[];
@@ -35,52 +36,52 @@ extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
-void water_update_controller_pal(char *self) {
-    WaterControl *vars = ((Moby *)(*(char **)((u8 *)self + 0x28)))->pvars;
+void water_update_controller_pal(WaterBody *water) {
+    WaterControl *control = water->moby->pvars;
     float x, y, half, r;
 
-    if (((Moby *)(*(char **)((u8 *)self + 0x28)))->command >= vars->shots_to_freeze) {
-        STUB_printf(g_str_water_controller_fmt, ((Moby *)(*(char **)((u8 *)self + 0x28)))->uid,
-                      ((Moby *)(*(char **)((u8 *)self + 0x28)))->oclass, ((Moby *)(*(char **)((u8 *)self + 0x28)))->command,
-                      vars->shots_to_freeze);
-        ((Moby *)(*(char **)((u8 *)self + 0x28)))->state = 2;
-        ((Moby *)(*(char **)((u8 *)self + 0x28)))->command = 0;
-        vars->freeze_timer = 50;
-        vars->is_frozen ^= 1;
-        water_select_table_slot(*(char **)((u8 *)self + 0x28), *(int *)((u8 *)self + 0x1C), *(int *)((u8 *)self + 0x18));
-        if (vars->first_tile >= 0 && !vars->is_frozen) {
+    if (water->moby->command >= control->shots_to_freeze) {
+        STUB_printf(g_str_water_controller_fmt, water->moby->uid,
+                      water->moby->oclass, water->moby->command,
+                      control->shots_to_freeze);
+        water->moby->state = 2;
+        water->moby->command = 0;
+        control->freeze_timer = 50;
+        control->is_frozen ^= 1;
+        water_select_table_slot(water->moby, water->models, water->model_words);
+        if (control->first_tile >= 0 && !control->is_frozen) {
             int i;
-            for (i = vars->first_tile; i < *(int *)((u8 *)self + 4); i++) {
+            for (i = control->first_tile; i < water->tile_end; i++) {
                 r = math_random_float_range(-4.0f, 4.0f);
-                x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
+                x = water->tiles[i].x;
                 x += r;
-                y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-                RippleDisturb(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
+                y = water->tiles[i].y + math_random_float_range(-4.0f, 4.0f);
+                RippleDisturb(&water->tiles[i], 1, 1,
                                      x, y, 1.0f, -0.05f);
             }
         }
     }
-    if (vars->is_frozen) return;
-    if (vars->path != -1) {
-        LevelPath *p = g_paths_l04[vars->path];
+    if (control->is_frozen) return;
+    if (control->path != -1) {
+        LevelPath *p = g_paths_l04[control->path];
         if (point_in_path_xy(g_hero.motion.pos, p->points, p->count))
-            ((Hero *)&g_hero)->water_surface_z = ((Moby *)(*(char **)((u8 *)self + 0x28)))->position[2];
+            g_hero.water_surface_z = water->moby->position[2];
     }
-    half = (*(float *)(vars) - vars->low_z) * 0.5f;
-    ((Moby *)(*(char **)((u8 *)self + 0x28)))->position[2] =
-        vars->low_z + (FastCos(vars->wave_angle) * half + half);
+    half = (control->high_z - control->low_z) * 0.5f;
+    water->moby->position[2] =
+        control->low_z + (FastCos(control->wave_angle) * half + half);
     if ((u32)g_hero.state.control_mode != 20 && (u32)g_hero.state.control_mode != 25 &&
         (u32)g_hero.state.current != HERO_STATE_DYING && (u32)g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
         (u32)g_hero.state.current != HERO_STATE_BURN_DEATH)
-        vars->wave_angle = FastAddRotations(vars->wave_angle, vars->wave_speed);
-    if (vars->first_tile >= 0 && !math_random_int_below(200)) {
+        control->wave_angle = FastAddRotations(control->wave_angle, control->wave_speed);
+    if (control->first_tile >= 0 && !math_random_int_below(200)) {
         int i;
-        for (i = vars->first_tile; i < *(int *)((u8 *)self + 4); i++) {
+        for (i = control->first_tile; i < water->tile_end; i++) {
             r = math_random_float_range(-4.0f, 4.0f);
-            x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
+            x = water->tiles[i].x;
             x += r;
-            y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-            RippleDisturb(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
+            y = water->tiles[i].y + math_random_float_range(-4.0f, 4.0f);
+            RippleDisturb(&water->tiles[i], 1, 1,
                                  x, y, 1.0f, -0.05f);
         }
     }

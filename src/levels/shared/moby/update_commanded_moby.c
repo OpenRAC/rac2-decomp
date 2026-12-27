@@ -46,7 +46,7 @@ void UpdateCommandedMoby(Moby *object)
     int permitted;
     if (object->state == 0) {
         if (math_random_int_below(2)) object->flags |= MOBY_MIRRORED;
-        else object->flags &= 0x7FFF;
+        else object->flags &= ~MOBY_MIRRORED;
         object->unk_7E |= 1;
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
         vars->initial_height = object->position[2];

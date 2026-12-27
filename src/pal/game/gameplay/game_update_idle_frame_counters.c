@@ -22,8 +22,8 @@
 #include "globals/view_params.h"
 #include "structs/level_memory.h"
 #include "globals/dialogue_talk_state.h"
+#include "structs/cutscene_parts.h"
 
-typedef struct { char pad[0xC]; unsigned char n; char padD[0x3B]; int slots[1]; } CutsceneParts;
 
 typedef struct { char pad[0x24]; CutsceneParts *parts; } CutsceneMoby;
 

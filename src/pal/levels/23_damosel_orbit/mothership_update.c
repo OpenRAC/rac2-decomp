@@ -5,6 +5,7 @@
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -19,17 +20,10 @@
 #include "game/collision.h"
 #include "structs/moby.h"
 #include "globals/path_end_masks.h"
+#include "structs/levels/mothership_update.h"
 
 typedef struct L23Boss L23Boss;
 
-typedef struct L23Tint {
-    char pad00[8];
-    signed char r;
-    char pad09;
-    signed char g;
-    char pad0B;
-    signed char b;
-} L23Tint;
 
 struct L23Boss {
     char pad000[0x20];
@@ -250,7 +244,7 @@ void mothership_update_pal(Moby *moby) {
                 } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     g_mothership_part_moby = obj;
                 } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
-                    L23Tint *tint;
+                    Tint *tint;
                     g_mothership_moby = obj;
                     obj->update_dist = 255;
                     tint = g_mothership_moby->pvars;
@@ -370,7 +364,7 @@ void mothership_update_pal(Moby *moby) {
             g_hero.move_lock_timer = 17;
             pad->pressed = 0;
             g_boss_hud_timer = PAL_FRAMES(g_mothership_init_value_a);
-            ui_show_help_short_l00_pal(GetLocalizedString(0x106b), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_DESTROY_MOTHERSHIP), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();

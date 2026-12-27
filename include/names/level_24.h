@@ -6,7 +6,7 @@
 #define g_tether_disabled_flag_l24        D_L24_001A8FF0
 #define g_aim_target_lock_flag_l24        D_L24_001A8FF4
 #define g_owner_entry_list                D_L24_001AA770
-#define g_bounce_model_pointer            D_L24_001AC790
+#define g_shot_model_id_l24               D_L24_001AC790
 #define g_prompt_angle_a                  D_L24_001AEBB8
 #define g_prompt_angle_b                  D_L24_001AEBBC
 #define g_tether_reach_distance_l24       D_L24_001AEFC4
@@ -34,8 +34,8 @@
 #define g_aim_max_distance_l24            D_L24_001AFC04
 #define g_menu_chunk_table_l24            D_L24_001B1B70
 #define g_menu_chunk_flags_l24            D_L24_001B1B74
-#define g_ripple_disturb_x_l24            D_L24_001B1F30
-#define g_ripple_disturb_y_l24            D_L24_001B1F38
+#define g_ripple_surfaces_l24             D_L24_001B1F30
+#define g_ripple_surface_count_l24        D_L24_001B1F38
 #define g_tether_spark_timer_l24          D_L24_001B2040
 #define g_tether_segment_timers_l24       D_L24_001B2048
 #define g_tether_segment_fades_l24        D_L24_001B2050
@@ -48,7 +48,7 @@
 #define g_menu_saved_state_l24            D_L24_001BE840
 #define g_level_word_b_l24                D_L24_001BE888
 #define g_level_word_c_l24                D_L24_001BE894
-#define g_bounce_collision                D_L24_001BEB00
+#define g_collision_hit_l24               D_L24_001BEB00
 #define g_tether_hit_result_l24           D_L24_001BEB18
 #define g_aim_start_vec                   D_L24_001BEB20
 #define g_menu_state_l24                  D_L24_001C8CA0
@@ -68,12 +68,12 @@
 #define g_menu_entry_payload              D_L24_002868E0
 #define g_data_bank_object                D_L24_0028AAC0
 #define g_menu_source_entries_l24         D_L24_0028AE20
-#define menu_build_owner_rows             func_L24_0034C450
+#define menu_build_level_rows_l24         func_L24_0034C450
 #define interact_prompt_update            func_L24_00379A48
 #define bomb_glove_shot_update_l24        func_L24_00383818
 #define bomb_glove_shot_update_plain_l24  func_L24_00383C30
 #define hero_update_lock_on_tether_l24    func_L24_00389210
-#define hero_select_aim_target_l24        func_L24_003B3C38
+#define sheepinator_find_aim_target_l24   func_L24_003B3C38
 #define thermanator_update_l24            func_L24_003EFA38
 #define g_thermanator_game_time           ref_L24_003EFA38_00
 #define g_thermanator_level_beam_colors   ref_L24_003EFA38_01

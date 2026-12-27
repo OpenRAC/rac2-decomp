@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -9,7 +10,7 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/particles.h"
-/* platinum_bolt_update_us2, the USA v2.00 copy of platinum_bolt_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+/* platinum_bolt_update_us2, the USA v2.00 copy of platinum_bolt_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2. */
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
@@ -30,7 +31,7 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_cutscene_active_flag_l01 __attribute__((sda));
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 
 /* Runs a platinum bolt: it bobs and spins until Ratchet grabs it, then records the pickup and saves (USA v2.00). */
 void platinum_bolt_update_us2(Moby *moby)
@@ -85,7 +86,7 @@ void platinum_bolt_update_us2(Moby *moby)
             ((unsigned char)player[0x22B4]==3 || !player[0x22B4])) {
             if (!vars->is_visible && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=180;
-            value_set_entry_by_index_us2(0x124B,-1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_PLATINUM_BOLT,-1);
             g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
@@ -132,7 +133,7 @@ void platinum_bolt_update_us2(Moby *moby)
         if (player->anim_flags&2) set_hero_animation(HERO_ANIM_IDLE,0,30.0f);
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=180;
-            value_set_entry_by_index_us2(0x124B,-1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_PLATINUM_BOLT,-1);
             g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_cutscene_active_flag_l01=0;

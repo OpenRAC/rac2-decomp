@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pvars/laser_bot.h"
 #include "structs/path.h"
 #include "structs/camera.h"
@@ -11,7 +12,7 @@
 /* laser_bot_init_check_hit_pal, the PAL copy of laser_bot_init_check_hit: the same C, where 0.00027777778f
    becomes 0.00040000002f; 0.016666668f becomes 0.020000001f; moby_apply_damage_to_object becomes
    moby_apply_damage_to_object_pal; SpawnExplosion becomes SpawnExplosion_pal; 0.06666667f becomes
-   0.080000006f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
+   0.080000006f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal; msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal;
    SetDeathBits becomes SetDeathBits_pal. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +21,7 @@
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,u8);
-extern void value_set_entry_by_index_pal(int,int);
+extern void msg_box_show_short_text_id_pal(int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern LevelPath *g_paths_l03[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
@@ -117,7 +118,7 @@ void laser_bot_init_check_hit_pal(Moby *entity) {
             if(g_bot_hit_count_gp>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
                 g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_pal(0x1233,-1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l03[0]=1;
             }
         }

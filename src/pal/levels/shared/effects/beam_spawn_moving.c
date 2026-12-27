@@ -12,15 +12,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
+#include "structs/effects/beam_spawn_moving.h"
 
-typedef struct {
-    char pad00[0x10];
-    short frames, mode;
-    float rate;
-    short slot, handle;
-    char *target;
-    VecQuad velocity, origin;
-} BeamState;
 
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));

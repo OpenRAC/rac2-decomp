@@ -301,7 +301,7 @@ char g_charging_weapon_rumble_waves[128] DATA_SECTION(D_L00_0029FBE0) = {
 #include "data_inc/D_L00_0029FBE0.inc"
 };
 
-s16 **g_zone_trigger_lists_by_map[26] DATA_SECTION(D_L00_0029FC60) = {
+s16 **D_L00_0029FC60[26] DATA_SECTION(D_L00_0029FC60) = {
 #include "data_inc/D_L00_0029FC60.inc"
 };
 
@@ -337,7 +337,7 @@ EffectTemplate g_big_effect_template DATA_SECTION(D_L00_002A28C0) = {
 #include "data_inc/D_L00_002A28C0.inc"
 };
 
-char g_str_trigger_zone_debug_l00[80] DATA_SECTION(D_L00_002A2CC0) = {
+char D_L00_002A2CC0[80] DATA_SECTION(D_L00_002A2CC0) = {
 #include "data_inc/D_L00_002A2CC0.inc"
 };
 

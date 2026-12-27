@@ -1,5 +1,5 @@
 #include "names.h"
-/* enemy_update_state_machine_pal, the PAL copy of enemy_update_state_machine: the same C, where rename flying_enemy_init_and_update becomes flying_enemy_init_and_update_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename moby_play_anim_and_link becomes moby_play_anim_and_link_pal; rename enemy_reset_calm becomes enemy_reset_calm_pal; rename enemy_snap_to_ground becomes enemy_snap_to_ground_pal; rename enemy_relocate_near_hero becomes enemy_relocate_near_hero_pal; rename moby_update_collision_controller becomes moby_call_helper_with_blocks_pal; rename UpdatePathFollowing becomes path_following_update_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename hero_launch_hit_effect becomes hero_launch_hit_effect_pal; rename child_update_orientation becomes child_update_orientation_pal; rename tether_update_glow becomes tether_update_glow_pal; .... */
+/* enemy_update_state_machine_pal, the PAL copy of enemy_update_state_machine: the same C, where rename flying_enemy_init_and_update becomes flying_enemy_init_and_update_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename moby_play_anim_and_link becomes moby_play_anim_and_link_pal; rename enemy_reset_calm becomes enemy_reset_calm_pal; rename enemy_snap_to_ground becomes enemy_snap_to_ground_pal; rename enemy_relocate_near_hero becomes enemy_relocate_near_hero_pal; rename moby_update_collision_controller becomes moby_update_collision_controller_pal; rename UpdatePathFollowing becomes UpdatePathFollowing_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename hero_launch_hit_effect becomes hero_launch_hit_effect_pal; rename child_update_orientation becomes child_update_orientation_pal; rename tether_update_glow becomes tether_update_glow_pal; .... */
 #include "common.h"
 #include "units.h"
 #include "pal_frames.h"
@@ -14,15 +14,12 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/levels/enemy_update_state_machine.h"
 
-typedef struct {
-    u8 reserved_00[0x18]; u8 enabled,count,kind;
-    u8 reserved_1b[0x65]; u8 payload[1];
-} SDataCallDispatchContext;
 
 /* enemy_update_state_machine_pal is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
-   - moby_call_helper_with_blocks_pal returns int: it leaves coll_update_controller's status in v0, which that function
+   - moby_update_collision_controller_pal returns int: it leaves coll_update_controller's status in v0, which that function
      sets on every path. A call's unused result still occupies v0 for a local set by the next insn,
      so the f110 test right after the call loads into v1 as retail does.
    - moby_queue_hit is void moby_queue_hit.c: a result would change the post-reload ranking of
@@ -60,12 +57,12 @@ extern void enemy_relocate_near_hero_pal(char *),tether_update_glow_pal(char *);
 extern void child_update_orientation_pal(char *),moby_tick_timers(char *);
 extern void gfx_draw_pulsing_beam(void *);
 extern void enemy_snap_to_ground_pal(char *,int);
-extern void path_following_update_pal(u8 *);
+extern void UpdatePathFollowing_pal(u8 *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
 extern void hero_launch_hit_effect_pal(char *,float,f32 *,int);
-extern int moby_call_helper_with_blocks_pal(char *);
+extern int moby_update_collision_controller_pal(char *);
 extern int moby_anim_passes_pal(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
 
@@ -147,7 +144,7 @@ void enemy_update_state_machine_pal(Moby *object)
             if (object->next_seq!=3) mask|=1;
             if (((u8 *)((char *)vars->target_moby))[0x43]!=3) mask|=2;
             if (mask) moby_play_anim_and_link_pal((char *)object,3,0,17,mask,1.0f);
-            moby_call_helper_with_blocks_pal((char *)object);
+            moby_update_collision_controller_pal((char *)object);
         }
         break;
     case DAMOSEL_WALKER_STARTS:
@@ -170,7 +167,7 @@ void enemy_update_state_machine_pal(Moby *object)
     case DAMOSEL_WALKER_FALLS:
         if (moby_enters_behavior(object) && object->next_seq!=1)
             moby_play_anim_and_link_pal((char *)object,1,0,3,3,1.0f);
-        moby_call_helper_with_blocks_pal((char *)object);
+        moby_update_collision_controller_pal((char *)object);
         if (vars->move.ground_frames) {
             moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
             moby_play_anim_and_link_pal((char *)object,3,0,8,3,1.0f);
@@ -190,7 +187,7 @@ void enemy_update_state_machine_pal(Moby *object)
             moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
             moby_play_anim_and_link_pal((char *)object,3,0,17,3,1.0f);
         }
-        moby_call_helper_with_blocks_pal((char *)object);
+        moby_update_collision_controller_pal((char *)object);
         break;
     case DAMOSEL_WALKER_WALKS:
         if (moby_enters_behavior(object)) {
@@ -204,21 +201,21 @@ void enemy_update_state_machine_pal(Moby *object)
         if (vars->unk_250==0) moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
         else if (vars->sees_hero && facing && vars->distance<g_enemy_facing_limit)
             moby_set_state(object,DAMOSEL_WALKER_SHOOTS,DAMOSEL_WALKER_FIGHTS);
-        else path_following_update_pal(object);
+        else UpdatePathFollowing_pal(object);
         break;
     case DAMOSEL_WALKER_SHOOTS:
         if (moby_enters_state(object)) vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
         if (((u8 *)((char *)vars->target_moby))[0x43]!=4) {
             moby_play_anim_and_link_pal((char *)object,4,0,8,2,1.0f);
-            *(float *)((u8 *)(vars->target_moby) + 0x48)=g_mothership_state_param_b;
+            ((Moby *)vars->target_moby)->anim_speed=g_mothership_state_param_b;
         }
         if (!vars->sees_hero || vars->distance>g_enemy_attack_time_limit) {
             moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM); vars->unk_250=0;
         } else if (vars->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(object->next_seq-5)<2 && vars->distance>g_enemy_chase_time_limit-2.0f)) {
-            vars->target=(char *)g_hero.motion.pos; path_following_update_pal(object);
+            vars->target=(char *)g_hero.motion.pos; UpdatePathFollowing_pal(object);
         } else {
-            moby_play_anim_and_link_pal((char *)object,3,0,8,1,1.0f); moby_call_helper_with_blocks_pal((char *)object);
+            moby_play_anim_and_link_pal((char *)object,3,0,8,1,1.0f); moby_update_collision_controller_pal((char *)object);
         }
         if (moby_anim_passes_pal(vars->target_moby,28.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,0);
         else if (moby_anim_passes_pal(vars->target_moby,14.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,1);
@@ -241,7 +238,7 @@ void enemy_update_state_machine_pal(Moby *object)
         if ((int)object->state_time>g_enemy_high_health_threshold) {
             vars->target=(char *)g_hero.motion.pos;
             if (vars->distance<g_enemy_min_state_time) moby_set_state(object,DAMOSEL_WALKER_FIRES_BEAM,DAMOSEL_WALKER_FIGHTS);
-            path_following_update_pal(object);
+            UpdatePathFollowing_pal(object);
         }
         break;
     case DAMOSEL_WALKER_FIRES_BEAM:

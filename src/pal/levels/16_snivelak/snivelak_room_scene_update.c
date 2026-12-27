@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/scene_playback_state.h"
 #include "structs/camera.h"
@@ -29,7 +30,7 @@ extern float g_white_fade_l16;
 extern CameraSystem g_camera_l16;
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern PartTexByType g_particle_texture_table_l16;
-extern void update_equipment_pieces_pal(char *);
+extern void ship_update_parts_pal(char *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, u8);
 
 /* Updates the Snivelak room scene: sets up the scene objects at start, then plays the effects on frames 685 and 725 (PAL). */
@@ -42,10 +43,10 @@ void snivelak_room_scene_update_pal(void)
     anim_start_startup_animations();
     for (; i < g_scene_playback_state_l16.count; i++) {
         Moby *entry = g_scene_playback_state_l16.objects[i];
-        if (entry && entry->oclass == 0xe29)
+        if (entry && entry->oclass == MOBY_CLASS_SCENE_ACTOR)
             entry->flags |= 0x800;
         if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
-            update_equipment_pieces_pal(entry);
+            ship_update_parts_pal(entry);
         if (entry) {
             int id = 4000;
             if (entry->oclass == id && g_current_map_index[0] != 0x33 && entry->pvars)

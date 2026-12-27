@@ -14,6 +14,7 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "game/animation.h"
+#include "structs/moby.h"
 
 extern void hero_update_effect_slot_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
@@ -113,7 +114,7 @@ void hero_update_pal(void) {
             UpdateHeroGlowAndExtraManipulators_pal();
             companion_update_carry_anim();
             hero_update_effect_slot_pal();
-            if ((*(u16 *)(*(char * *)&hero->moby + 0x34) ^ 1) & 1) {
+            if ((((Moby *)(*(char * *)&hero->moby))->flags ^ 1) & 1) {
                 moby_transform_joint_to_world(hero->moby, 6, vec);
                 qcopy(pos + 0x1F90, vec);
                 hero_queue_glow_draw_routine();

@@ -10,6 +10,7 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 #include "pvars/tether_beam.h"
+#include "structs/effect_quad_frame.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -63,16 +64,6 @@ void barlow_hit_countdown_update(char *mobyArg)
     }
 }
 
-/* The flat quad the effect submits: four positions, four colours, four uv
-   pairs and the four GS words (primitive, texture, mode, registers). */
-typedef struct {
-    VecQuad saved;
-    WorldQuad quad;
-    float a[4];
-    float b[4];
-    float c[4];
-    VecQuad corner;
-} EffectQuadFrame;
 
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -38,7 +39,7 @@ void sliding_gate_update_l11(Moby *self) {
         vec_scale_to_length(updated, self->rot_rows[1], g_gate_slide_distance_l11);
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
-        state->child_1C = CreateMoby(0x1172 /* moby class 4466 */);
+        state->child_1C = CreateMoby(MOBY_CLASS_HIDDEN_GATE);
         if ((void *)state->child_1C == 0) return;
         state->child_1C->flags |= 0x41;
         state->child_1C->update_dist = self->update_dist;

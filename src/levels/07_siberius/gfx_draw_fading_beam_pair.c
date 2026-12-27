@@ -27,7 +27,7 @@ extern int g_fading_beam_color_pair_gp[] SDATA(D_L07_001AFF30);
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam effect that fades its colours over time, with a few sparks at the
    object. */
-void gfx_draw_fading_beam_pair(Moby *moby)
+void gfx_draw_fading_beam_pair_l07(Moby *moby)
 {
     float matrix[4][4] __attribute__((aligned(16)));
     WorldQuad beam[2] __attribute__((aligned(16)));

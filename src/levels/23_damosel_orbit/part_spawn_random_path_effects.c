@@ -5,14 +5,10 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "pvars/mothership.h"
+#include "structs/random_path.h"
 
-typedef struct {
-    int count;
-    int pad[3];
-    VecQuad pts[1];
-} PartRandomPathRecord;
 
-extern PartRandomPathRecord *g_path_lists[];
+extern RandomPath *g_path_lists[];
 
 extern void part_reset_effect_pools(char *);
 extern void part_spawn_random_row_effect(void *, int);

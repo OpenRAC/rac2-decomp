@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/pad.h"
 #include "structs/vector.h"
 #include "structs/ui_us2.h"
@@ -42,7 +43,7 @@ int item_screen_update_us2(UiItemScreen *menu, unsigned int buttons)
 {
     menu->selected = 0;
     g_selected_item_material = -1;
-    weapon_set_level(6, g_missed_experience[4]);
+    weapon_set_level(ITEM_COMMANDO_SUIT, g_missed_experience[4]);
     switch (menu->group) {
     case 0:
         item_screen_move_first_group(menu, buttons);

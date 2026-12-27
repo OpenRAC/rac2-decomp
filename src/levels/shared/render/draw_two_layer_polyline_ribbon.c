@@ -2,14 +2,9 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/beam_packet.h"
 
 
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
 
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, void *, int);
@@ -18,7 +13,7 @@ extern CameraSystem g_camera_l00;
 /* Draw two camera-facing ribbon strips over the supplied polyline. */
 void DrawTwoLayerPolylineRibbon(Vec4 *points, int texture0, int texture1, int count, unsigned int color0, unsigned int color1, float unused, float scale, float u)
 {
-    Beam first, second;
+    BeamPacket first, second;
     Vec4 cross, offset, cameraDelta, segment;
     int i;
     float zero;

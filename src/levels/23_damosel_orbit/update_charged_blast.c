@@ -14,6 +14,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "globals/screen_effect.h"
+#include "structs/levels/update_charged_blast.h"
 
 /* Retail state update, reconstructed from USA v1.01 level 23. */
 extern char *g_shot_hero_slot __attribute__((sda)), *g_shot_default_slot __attribute__((sda));
@@ -21,7 +22,7 @@ extern int g_shot_hero_voice __attribute__((sda)), g_shot_alt_voice __attribute_
 extern float g_shot_turn_rate_normal __attribute__((sda)), g_shot_turn_rate_alt __attribute__((sda));
 extern float g_shot_predict_scale __attribute__((sda)), g_shot_turn_param_a __attribute__((sda));
 extern float g_shot_turn_param_b __attribute__((sda)), g_shot_motion_length __attribute__((sda)), g_shot_hit_distance __attribute__((sda));
-extern int g_hero_special_mode MACRO_ADDR, g_charged_shot_flag MACRO_ADDR;
+extern int g_spherical_world_l23 MACRO_ADDR, g_charged_shot_flag MACRO_ADDR;
 extern ScreenEffect g_screen_effect MACRO_ADDR;
 extern int g_frame_counter_l23 MACRO_ADDR;
 extern PointLight g_light_effect_table[];
@@ -36,7 +37,6 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void *SpawnJointFollowParticle(void *,int,int,int,float);
 /* Same registers as its definition: integers a0-t3 then one stack word, the float in $f12. */
 extern void *part_spawn_spark(void *,void *,int,int,float,int,int,int,int,int);
-typedef struct { char prefix[0x10]; float inverse; char gap[2]; short kind; int color; } ParticleTail;
 /* Updates a charged blast: while charging it gathers sparks and a glow, then it flies forward, leaves trails, and ends on hitting something or leaving the map. */
 void UpdateChargedBlast(Moby *moby) {
     struct { Vec4 point, velocity, ground, motion, matrix[3], rotation, direction, scratch, intercept, result, predicted; } frame;
@@ -101,7 +101,7 @@ void UpdateChargedBlast(Moby *moby) {
             snd_start_in_slot(22,0,0);
             if(pvars->in_flight) { if(g_shot_hero_voice!=-1) {snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=snd_start_in_slot(21,0,0);} }
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
-            if(!g_hero_special_mode) {
+            if(!g_spherical_world_l23) {
                 pvars->velocity[0]=FastCos(g_hero.motion.rot[2])*PER_SEC(40);
                 pvars->velocity[1]=FastSin(g_hero.motion.rot[2])*PER_SEC(40);pvars->velocity[2]=0.0f;moby->state=1;
             } else {FastVecScale(pvars,moby->rot_rows,2.0f);moby->state=1;}
@@ -199,6 +199,6 @@ void UpdateChargedBlast(Moby *moby) {
     } break;
     default: break;
     }
-    if(g_hero_special_mode) {gravity_get_up_direction(moby->position,pvars->up,0);vec_negate_and_forward(moby->rot_rows,pvars->up,0);}
+    if(g_spherical_world_l23) {gravity_get_up_direction(moby->position,pvars->up,0);vec_negate_and_forward(moby->rot_rows,pvars->up,0);}
     pvars->on_planet=0;
 }

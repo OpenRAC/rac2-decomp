@@ -5,15 +5,15 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "pvars/grelbin_lift.h"
 extern float g_lift_travel_height __attribute__((sda));
 extern float g_lift_rise_frames __attribute__((sda));
 extern float g_lift_lower_frames __attribute__((sda));
 extern float g_lift_trigger_distance __attribute__((sda));
-typedef struct { u8 *other; float angle, height, time; } LiftState;
 /* Lowers and rotates the lift, waits for the linked object to leave, then resets it. */
 void grelbin_lift_update(Moby *moby)
 {
-    LiftState *vars = moby->pvars;
+    GrelbinLiftVars *vars = moby->pvars;
     switch (moby->state) {
     case 0: {
         float angle, height;

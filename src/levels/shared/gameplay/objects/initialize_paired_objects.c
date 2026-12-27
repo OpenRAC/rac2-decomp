@@ -35,13 +35,13 @@ int InitializePairedObjects(Moby *moby)
     do {
         *child_slot=CreateMoby(i?MOBY_CLASS_SHEEP:MOBY_CLASS_DARK_SHEEP);
         moby_init_child_from_parent(*child_slot,0);
-        *(unsigned short *)(*child_slot+0x34)|=0x4100;
+        ((Moby *)(*child_slot))->flags|=0x4100;
         (*child_slot)[0xbc]=i;
-        *(VecQuad *)(*child_slot+0xf0)=*source;
+        *(VecQuad *)((Moby *)(*child_slot))->rot=*source;
         *position_out=*position;
         *velocity=0;
         ((float *)velocity)[1]=*rate*(1.0f/60.0f);
-        *(float *)(*child_slot+0x2c)=((Moby *)*child_slot)->pclass->scale* *scale;
+        ((Moby *)(*child_slot))->scale=((Moby *)*child_slot)->pclass->scale* *scale;
         moby_set_light_color(*child_slot,*material);
         child_slot++;rate++;position++;position_out++;source++;velocity++;scale++;material++;i++;
     }while(i<2);

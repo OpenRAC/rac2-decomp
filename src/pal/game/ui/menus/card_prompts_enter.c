@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/save_screen.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
@@ -73,7 +74,7 @@ int options_page_draw_pal(void)
     SetupGifPaging(0);
     menu_draw_tab_screen_2_pal();
     y = 329 - g_ui_y_offset;
-    text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0xB60), -1);
+    text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

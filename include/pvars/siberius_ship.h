@@ -33,7 +33,9 @@ typedef struct SiberiusShipVars {
     /* 0x0F8 */ Moby *target_F8;
     /* 0x0FC */ void *lift_moby;
     /* 0x100 */ Moby *target_100;
-    /* 0x0104 */ u8 pad_0104[0xC];
+    /* 0x0104 */ u8 pad_0104[0x4];
+    /* 0x0108 */ u8 *unk_0108;
+    /* 0x010C */ u8 *unk_010C;
     /* 0x110 */ f32 hatch_angle;
     /* 0x114 */ f32 hatch_angle_2;
     /* 0x118 */ f32 hatch_velocity;

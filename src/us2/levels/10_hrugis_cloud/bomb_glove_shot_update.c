@@ -17,8 +17,8 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/projectile_collision.h"
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } ProjectileCollision;
 extern int g_bouncing_shot_model_ptr __attribute__((sda));
 extern int g_bouncing_shot_ripple_x __attribute__((sda)), g_bouncing_shot_ripple_y __attribute__((sda));
 extern ProjectileCollision g_bouncing_shot_coll_result;
@@ -98,7 +98,7 @@ void bomb_glove_shot_update_l10_us2(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
                     model = g_bouncing_shot_coll_result.hit;
-                    if (((int)model->update) != g_bouncing_shot_model_ptr || model->oclass == 0x336) {
+                    if (((int)model->update) != g_bouncing_shot_model_ptr || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_bouncing_shot_coll_result.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_bouncing_shot_coll_result.normal);

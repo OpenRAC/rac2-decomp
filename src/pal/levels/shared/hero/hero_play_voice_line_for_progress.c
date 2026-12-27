@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/math.h"
 #include "game/save.h"
 #include "game/gameplay.h"
@@ -12,7 +13,7 @@ extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_visited_ship_shack;
 extern u8 g_skill_points[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 
 /* Once the wait timer ends, picks a voice line to play from the current progress step, then restarts the timer (PAL: other call ids, 250 instead of 300). */
 void hero_play_voice_line_for_progress_pal(void)
@@ -31,16 +32,16 @@ void hero_play_voice_line_for_progress_pal(void)
     flag = g_visited_ship_shack;
     if (flag != 0 || selector > 0) {
         if (count == 3 || count == 10 || count == 15 || count == 19 || count == 25 || count == 29)
-            value_set_entry_by_index_pal(0x1b90, -1);
+            msg_box_show_short_text_id_pal(TEXT_NEW_ITEMS_AT_THE_SHIP_VENDOR, -1);
         else if (count == 18 || count == 26)
-            value_set_entry_by_index_pal(0x1b91, -1);
+            msg_box_show_short_text_id_pal(TEXT_NEW_ITEM_AT_THE_SHIP_VENDOR, -1);
     }
     if (count == 7 || count == 20 || count == 30)
-        value_set_entry_by_index_pal(0x1b93, -1);
+        msg_box_show_short_text_id_pal(TEXT_NEW_OUTFIT, -1);
     state = g_game_flag_table;
     if (state[0xAB] == 0) {
         if (g_skill_points[SKILL_POINT_THATS_IMPOSSIBLE] != 0) {
-            value_set_entry_by_index_pal(0x1b93, -1);
+            msg_box_show_short_text_id_pal(TEXT_NEW_OUTFIT, -1);
             state[0xAB] = 1;
         }
     }

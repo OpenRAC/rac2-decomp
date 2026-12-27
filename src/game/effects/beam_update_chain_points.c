@@ -11,18 +11,12 @@
 #include "game/moby.h"
 #include "structs/moby.h"
 #include "game/particles.h"
-typedef struct {
-    Vec4 start, end;
-    void *target;
-    float length;
-    int unknown28, timer, light, fade;
-    short segment;
-} BeamState;
+#include "pvars/tractor_beam.h"
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 
 extern int g_current_map_index;
 extern int g_current_game_mode_l00;
-extern BeamState g_beam_level_params_first_l00[], g_beam_level_params_second_l00[];
+extern TractorBeamVars g_beam_level_params_first_l00[], g_beam_level_params_second_l00[];
 extern float g_beam_reach_l00 __attribute__((sda));
 extern float g_chain_wave_phase_step __attribute__((sda)), g_chain_amp_start __attribute__((sda)), g_chain_amp_end __attribute__((sda));
 extern float g_beam_state_word_a_l00 __attribute__((sda)), g_chain_wave_phase_speed __attribute__((sda)), g_beam_state_word_b_l00 __attribute__((sda));
@@ -54,7 +48,7 @@ void beam_update_chain_points(Moby *actor)
     int i;
     float sway;
     Moby *hero_target;
-    BeamState *beam = actor->pvars;
+    TractorBeamVars *beam = actor->pvars;
     float zero;
     Vec4 *last_ptr;
     TargetInfo *info;
@@ -87,7 +81,7 @@ void beam_update_chain_points(Moby *actor)
             goal.f[2] += 0.2f;
         len = fast_vec_dist(beam, &goal) * 0.05f;
     }
-    beam->segment = 0x14;
+    beam->cooldown = 0x14;
     FastVecSub(&dir, &beam->end, beam);
     vec_scale_to_length(&dir, &dir, 1.0f);
     if (beam->target != 0) {

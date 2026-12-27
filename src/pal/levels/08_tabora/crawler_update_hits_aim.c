@@ -61,9 +61,9 @@ void crawler_update_hits_aim_pal(Moby *object)
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
     hit = moby_apply_damage_to_object_pal((Moby *)object, &state->reaction.fade.timer, 0);
     if (hit) {
-        if (hit == 5) *(s32 *)state->reaction.spin = 0;
+        if (hit == 5) state->reaction.spin[0] = 0;
         state->alert_frames = 200;
-        crawler_release_sounds((Moby *)object);
+        crawler_release_sounds(object);
     }
     if (object->state < CRAWLER_IS_HIT && object->state != CRAWLER_LEAPS) {
         pitch_angle = &object->rot[1];
@@ -73,7 +73,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         vec_copy(point, angles);
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
-        matrix_from_basis_rows(other, object->rot_rows);
+        matrix_from_basis_rows(other, object->rot_rows[0]);
         coll_probe_ground_height_below(object->position, 0, 0.5f);
         vec_scale_to_length(angles, g_collision_hit_l08.normal.i, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
@@ -99,21 +99,21 @@ void crawler_update_hits_aim_pal(Moby *object)
         {
             int i;
             for (i = 0; i < 3; i++) {
-                *(float *)((char *)state + 0x2C8 + i * 0x80) = yaw;
-                if (yaw > DEG(30)) *(float *)((char *)state + 0x2C8 + i * 0x80) = DEG(30);
-                else if (yaw < -DEG(30)) *(float *)((char *)state + 0x2C8 + i * 0x80) = -DEG(30);
-                *(float *)((char *)state + 0x2C4 + i * 0x80) = pitch;
+                *(float *)(&state->pad_258[112] + i * 0x80) = yaw;
+                if (yaw > DEG(30)) *(float *)(&state->pad_258[112] + i * 0x80) = DEG(30);
+                else if (yaw < -DEG(30)) *(float *)(&state->pad_258[112] + i * 0x80) = -DEG(30);
+                *(float *)(&state->pad_258[108] + i * 0x80) = pitch;
             }
         }
     } else {
         int i;
         for (i = 0; i < 3; i++) {
-            *(float *)((char *)state + 0x2C0 + i * 0x80) = 0;
-            *(float *)((char *)state + 0x2C4 + i * 0x80) = 0;
+            *(float *)(&state->pad_258[104] + i * 0x80) = 0;
+            *(float *)(&state->pad_258[108] + i * 0x80) = 0;
         }
     }
     {
         int i;
-        for (i = 0; i < 3; i++) joint_turn_update(object, (char *)state + 0x260 + i * 0x80, 3, PAL_ACCEL(0.02f), PAL_ACCEL(0.4f));
+        for (i = 0; i < 3; i++) joint_turn_update(object, &state->pad_258[8] + i * 0x80, 3, PAL_ACCEL(0.02f), PAL_ACCEL(0.4f));
     }
 }

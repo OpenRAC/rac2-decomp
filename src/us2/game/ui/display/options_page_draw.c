@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -28,7 +29,7 @@ int options_page_draw_us2(void)
     SetupGifPaging(0);
     tab_screen_draw_2_call_us2();
     y = scaled_screen_coord(329.0f, -36.0f);
-    text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (u8 *)GetLocalizedString(0x2BE5), -1);
+    text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (u8 *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

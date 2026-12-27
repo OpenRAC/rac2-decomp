@@ -1,19 +1,11 @@
 #include "common.h"
 #include "pal_frames.h"
 #include "game/math.h"
+#include "structs/view_recoil.h"
 /* weapon_reset_view_state_pal, the PAL copy of weapon_reset_view_state: the same C, where g_camera_default_angle_short
    is read as a word and takes the 50 Hz scale, and the aim values are read and stored in the
    order +0x44, +0x3C, +0x40. */
 
-/* The parts of an object state (object +0x70) that weapon_reset_view_state_pal resets. */
-typedef struct {
-    short h0, h2;                 /* 0x00 */
-    char pad4[0x1C - 0x4];
-    float f1C, f20;               /* 0x1C */
-    char pad24[0x28 - 0x24];
-    float f28, f2C, f30;          /* 0x28 */
-    float f34, f38;               /* 0x34 */
-} Recoil;
 
 typedef struct {
     char pad0[0xB0];
@@ -67,7 +59,7 @@ typedef struct {
     char pad0[0x10];
     short h10;                    /* 0x10 */
     char pad12[0x20 - 0x12];
-    Recoil recoil;                /* 0x20 */
+    ViewRecoil recoil;                /* 0x20 */
     char pad5C[0x60 - 0x5C];
     WeaponViewStateView view;                    /* 0x60 */
     char pad150[0x160 - 0x150];
@@ -105,7 +97,7 @@ void weapon_reset_view_state_pal(StateOwner *object)
     float viewDefaultX, viewDefaultY, aim0, aim1, aim2;
     WeaponViewStateMotion *motion, *defaults;
     WeaponViewStateView *view, *defaultView;
-    Recoil *recoil;
+    ViewRecoil *recoil;
     char *temporary;
     Aim *aim;
     Sway *sway;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
@@ -136,7 +137,7 @@ void museum_beam_tweak_update_pal(Moby *moby) {
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)((vars->child)+0xaa) != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+        if (!vars->child || ((Moby *)vars->child)->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
             moby_set_state(moby,1,-1);
         break;
     case 3:
@@ -166,7 +167,7 @@ void museum_beam_tweak_update_pal(Moby *moby) {
             MuseumTweakMenuAddItem(vars->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)((vars->child)+0xaa) != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+        if (!vars->child || ((Moby *)vars->child)->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
             moby_set_state(moby,1,-1);
         break;
     }
@@ -216,7 +217,7 @@ void museum_tweak_menu_draw_pal(Moby *moby) {
     int *vars = moby->pvars;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
-    text_draw_coloured(2, 8, g_museum_menu_title_color, GetLocalizedString(0xB60), -1);
+    text_draw_coloured(2, 8, g_museum_menu_title_color, GetLocalizedString(TEXT_EXIT), -1);
     for (; i < 32 - vars[2] && count < vars[1] && count < 16; i++) {
         if (!g_tweak_item_ptrs[i + vars[2]]) continue;
         count++;

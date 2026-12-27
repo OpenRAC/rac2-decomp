@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "globals/player_stats.h"
 #include "game/ui.h"
 #include "game/audio.h"
@@ -8,7 +8,7 @@
  * The same C; only callees that are the release's own functions differ:
  * item_show_message is item_show_message_us2,
  * ui_show_meter_l00 is ui_show_meter_l00_us2,
- * msg_box_show_short_text_id is value_set_entry_by_index_us2.
+ * msg_box_show_short_text_id is msg_box_show_short_text_id_us2.
  */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -26,7 +26,7 @@ extern int g_chosen_items[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 extern void ui_show_meter_l00_us2(int);
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern void item_show_message_us2(int);
 extern int ref_US2_L00_002D6258_00 __attribute__((sda));
 
@@ -83,7 +83,7 @@ void hero_update_collection_progress_us2(void)
                 hud_queue_hint_message(TEXT_NANOTECH_INCREASED_HELP, 0);
             effect_controller_spawn();
             ui_show_meter_l00_us2(0x168);
-            value_set_entry_by_index_us2(0x1235, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOUR_MAXIMUM_NANOTECH_JUST_INCREASED, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
         g_hero.health.hp = count;
@@ -167,7 +167,7 @@ void hero_update_collection_progress_us2(void)
     if (all_complete && !g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY]) {
         g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY] = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index_us2(0x1233, -1);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
         g_scene_trigger_flag_l00 = 1;
     }
 }

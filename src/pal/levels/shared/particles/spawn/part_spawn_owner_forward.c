@@ -14,13 +14,20 @@ typedef struct {
     unsigned char unknown_20[0xA0];
     float matrix[16];
 } ParticleOwner;
-extern u8 *g_forward_particle_byte; /* the picture */
+extern u8 *g_forward_particle_byte; typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+} PartSpawnOwnerForwardMotion;
+
+/* the picture */
 
 unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *position,
                               int flags, int minimum, int maximum, float scale) {
     union { VecQuad q; float f[4]; } direction;
     Particle *particle = part_alloc(PARTICLE_GROWING_FADING);
-    unsigned char *motion;
+    PartSpawnOwnerForwardMotion *motion;
     Vec4 *origin;
     int gray;
 
@@ -32,7 +39,7 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *posit
         particle->spin = math_random_int_below(255);
         particle->texture = *g_forward_particle_byte;
         particle->timer = PAL_FRAMES(math_random_int_range(minimum, maximum));
-        *(int *)(motion + 0x18) = particle->timer;
+        motion->timer = particle->timer;
         particle->size = scale * 630000.0f;
         if (((float *)position)[3] == -1.0f) {
             vec_clear_128(&direction.q);
@@ -49,10 +56,10 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *posit
         particle->position[2] += math_random_float_range(-0.015f, 0.015f);
         moby_get_facing_direction(origin, &direction);
         FastVecScale(motion, &direction, math_random_float_range(0.01f, 0.015f));
-        *(int *)(motion + 0x10) = math_random_int_range(80, 200);
+        motion->unk_10 = math_random_int_range(80, 200);
         gray = math_random_int_range(96, 128);
-        *(int *)(motion + 0x14) = gray + (gray << 8) + (gray << 16);
-        particle->color = *(int *)(motion + 0x14) | (*(unsigned int *)(motion + 0x10) << 24);
+        motion->unk_14 = gray + (gray << 8) + (gray << 16);
+        particle->color = motion->unk_14 | (motion->unk_10 << 24);
     }
     return particle;
 }

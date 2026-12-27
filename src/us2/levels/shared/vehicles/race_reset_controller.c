@@ -61,8 +61,8 @@ void race_reset_controller_us2(Moby *controller,int hidden)
             Moby *child;
             hiddenObj=(Moby *)(g_moby_pool_start_l04[0]+(vars->rider<<8));
             child=g_race_bike_child_moby;
-            hiddenObj->flags|=0x41;
-            if(child) child->flags|=0x41;
+            hiddenObj->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
+            if(child) child->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
         }
         { char *base=g_moby_pool_start_l04[0];
         int noChild=-1;
@@ -71,9 +71,9 @@ void race_reset_controller_us2(Moby *controller,int hidden)
             if(*slot!=noChild) {
                 Moby *child;
                 hiddenObj=(Moby *)(base+(*slot<<8));
-                hiddenObj->flags|=0x41;
+                hiddenObj->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
                 child=((EnemyHoverbikeVars *)hiddenObj->pvars)->rider;
-                if(child) child->flags|=0x41;
+                if(child) child->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
             }
         }
         }

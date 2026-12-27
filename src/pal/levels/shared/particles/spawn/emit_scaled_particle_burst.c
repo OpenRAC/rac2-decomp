@@ -13,7 +13,7 @@
  * lifetimes scaled for 50 Hz and four rates raised to match. */
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
-extern char *part_spawn_spinning_spark_pal(void *, int, void *, int, float, float, float, float, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, int, void *, int, float, float, float, float, int);
 extern CameraSystem g_camera_l05;
 extern unsigned char *g_particle_texture_table_l05[];
 typedef struct {
@@ -73,7 +73,7 @@ void emit_scaled_particle_burst_pal(Moby *moby)
         elevation = math_random_signed_float_range(0.0f, 1.3962636f);
         yaw_offset = math_random_signed_float_range(0.0f, 1.5707965f);
         vec_build_spherical_offset(vel, scale, FastAddRotations(angle, yaw_offset), elevation);
-        particle = part_spawn_spinning_spark_pal(pos, sign, vel, vars->owner_or_slot ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, vars->scale * 31500.002f, 0);
+        particle = SpawnSpinningSparkParticle_pal(pos, sign, vel, vars->owner_or_slot ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, vars->scale * 31500.002f, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle->data;

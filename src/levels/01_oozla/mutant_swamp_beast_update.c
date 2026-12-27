@@ -31,7 +31,6 @@ typedef struct {
 } MotionWorkspace;
 /* The dispatcher context is opaque here; its payload extent is not established. */
 typedef struct DispatchContext DispatchContext;
-typedef unsigned long DispatchFlags;
 
 extern void swamp_beast_update_awareness(u8 *);
 extern void swamp_beast_init_state(u8 *);
@@ -73,7 +72,7 @@ void mutant_swamp_beast_update(Moby *object)
     int animation,first,i;
     unsigned int phase,action;
     /* Preserve the full dispatcher return while testing its two low status bits. */
-    DispatchFlags flags;
+    u64 flags;
 
     qcopy(&local.previous_position, object->position);
     state=object->pvars;

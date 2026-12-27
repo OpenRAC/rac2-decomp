@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* text_box_layout_lines_pal: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
+
+/* LayoutTextBoxLines_pal: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
    docs/build/compiler-notes.md. */
 
 /* Text box laid out by msg_box_init_state_pal: text at +0xA8, its line table at +0x1D8. */
@@ -22,9 +23,9 @@ typedef struct {
     unsigned char *lines[30];
 } TextBox;
 
-/* text_box_layout_lines_pal, the PAL copy of LayoutTextBoxLines: the same C as v2.00's layout_text_box_lines_us2, which
+/* LayoutTextBoxLines_pal, the PAL copy of LayoutTextBoxLines: the same C as v2.00's layout_text_box_lines_us2, which
    stores the second argument at +0x1C4 and terminates the last line after the loop. */
-void text_box_layout_lines_pal(TextBox *box, int mode, int duration, float x, float y)
+void LayoutTextBoxLines_pal(TextBox *box, int mode, int duration, float x, float y)
 {
     unsigned char line[0x100];
     int length = 0;
@@ -43,19 +44,24 @@ void text_box_layout_lines_pal(TextBox *box, int mode, int duration, float x, fl
     memset(box->lines, 0, sizeof(box->lines));
     box->lines[box->line_count - 1] = box->text;
     single = 1;
-    for (; i < 0xFF && box->text[i] != 0; i++) {
-        if (box->text[i] == 1) {
-            line[length] = 0;
-            box->text[i] = 0;
-            single = 0;
-            length = 0;
-            box->lines[box->line_count] = &box->text[i + 1];
-            box->line_count++;
-            width = text_measure_width_small(line, -1);
-            box->max_width = (box->max_width < width) ? width : box->max_width;
-        } else {
-            line[length] = box->text[i];
-            length++;
+    i = 0;
+    if ((unsigned char)box->text[0] != 0) {
+        unsigned char *next = &box->text[1];
+
+        for (; i < 0xFF && (unsigned char)box->text[i] != 0; i++, next++) {
+            if ((unsigned char)box->text[i] == 1) {
+                line[length] = 0;
+                box->text[i] = 0;
+                single = 0;
+                length = 0;
+                box->lines[box->line_count] = next;
+                box->line_count++;
+                width = text_measure_width_small(line, -1);
+                box->max_width = (box->max_width < width) ? width : box->max_width;
+            } else {
+                line[length] = (unsigned char)box->text[i];
+                length++;
+            }
         }
     }
     if (i < 0xFF && box->text[i] == 0) {

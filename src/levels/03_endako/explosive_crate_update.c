@@ -17,6 +17,7 @@
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "globals/linked_effect_entry.h"
+#include "structs/levels/explosive_crate_update.h"
 
 extern CheckpointState g_level_checkpoint_l03;
 
@@ -28,12 +29,6 @@ extern CameraSystem g_camera_l03;
 extern void moby_init_effect_track(char *);
 extern int coll_sweep_from_object(char *, char *, f32, s32, f32, f32, s32, s32, s32);
 
-typedef struct {
-    char pad[0x5C]; s32 flags, effect, index; char pad68[8];
-    f32 home[4], velocity[4], displacement[4];
-    s32 node, unknownA4; f32 ground, damping; s32 pending, drawFlags;
-    s16 delay, respawnDelay; s32 effectTimer;
-} Private7E20;
 
 /* Every state, and an out-of-range one, ends at the private block's effect timer, which keeps
    the private pointer live across the whole switch.
@@ -46,7 +41,7 @@ void explosive_crate_update(Moby *moby)
     char direction[0x10] __attribute__((aligned(16)));
     char hit[0x10] __attribute__((aligned(16)));
     Moby *actor=(Moby *)moby;
-    Private7E20 *vars = actor->pvars;
+    ExplosiveCrateUpdatePrivate *vars = actor->pvars;
     switch (actor->state) {
     case 0: {
         u16 id;
@@ -74,7 +69,7 @@ void explosive_crate_update(Moby *moby)
             Impact *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
-                if (*(char **)(&hit_moby->source) && hit_moby->source->oclass==0xB85)
+                if (*(char **)(&hit_moby->source) && hit_moby->source->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3)
                     vars->delay=1;
                 else vars->delay=10;
             }
@@ -167,7 +162,7 @@ void explosive_crate_update(Moby *moby)
                 (*(f32 *)(temp_pos+8)+=1.0f,!coll_test_point(temp_pos,0,moby,1.2f))) {
                 moby_set_state(moby,1,-1);
                 actor->glow_color=vars->drawFlags;
-                actor->flags=(actor->flags&~0x41)|0x1000;
+                actor->flags=(actor->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                 actor->collision=moby->pclass->collision;
                 moby_fuse_linked_objects(moby,(char *)&vars->home,actor->rot,0,0);
                 actor->hit_slot=255;

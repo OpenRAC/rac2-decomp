@@ -8,22 +8,8 @@
  * (-frac2-reload-lone-class-no-rotate -frac2-reload-reuse-pseudo-reg, config/cflags.txt). The
  * hud_coord dead-test helper is allowed by owner ruling (7 November 2026). */
 #include "structs/ui_pal.h"
+#include "structs/bolt_counter.h"
 
-typedef struct {
-    int value;
-    int timer;
-    int age;
-    short reserved;
-    short state;
-} CounterRow;
-typedef struct {
-    CounterRow rows[2];
-    int shown;
-    int base;
-    int pending;
-    int active;
-    int falling;
-} CounterState;
 extern CounterState g_bolt_counter_state __attribute__((sda));
 
 typedef struct { float value[7]; } CounterWidths;

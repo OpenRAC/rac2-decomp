@@ -12,10 +12,9 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "pvars/raritanium_pickup.h"
+#include "structs/gameplay/raritanium_pickup_update.h"
 
-typedef struct { int duration; int timer; float progress; } PickupState;
 
-typedef struct { u8 p[0x8e]; short lock; } VData;
 
 
 extern CheckpointState g_level_checkpoint_l08;

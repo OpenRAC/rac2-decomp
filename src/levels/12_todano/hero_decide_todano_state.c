@@ -109,7 +109,7 @@ void hero_set_linked_objects_anim(void);
 void set_hero_animation(s32 a0, s32 a1, f32 f12);
 void hero_clear_queued_anim(void);
 void hero_set_anim_mode(s32 value);
-f32 hero_find_collision_time(f32 time, f32 acceleration, f32 height);
+f32 hero_find_collision_time_l00(f32 time, f32 acceleration, f32 height);
 void hero_set_dust(s16, u8, u8, u8, f32, f32);
 void hero_build_relative_point(f32 *p, s32 flag, f32 x, f32 y, f32 z);
 f32 cam_get_view_space_height(s8 *in);
@@ -597,7 +597,7 @@ void hero_decide_todano_state(void) {
         HeroAttack *rec;
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
-            s32 n = FloatToInt(hero_find_collision_time(60.0f, PER_SEC_SQ(130), -1.0f));
+            s32 n = FloatToInt(hero_find_collision_time_l00(60.0f, PER_SEC_SQ(130), -1.0f));
             f32 c00 = g_hero.slam_descending;
             s32 peak_frame = 0x1A;
             if (c00 == 0.0f) {
@@ -1596,7 +1596,7 @@ void hero_decide_todano_state(void) {
                 if ((g_hero.state.current == HERO_STATE_DOUBLE_JUMP) && (g_hero.anim_frame < 37.0f)) {
                     ApproachValue(&g_hero.anim_speed, 1.0f, 0.15f);
                 } else {
-                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time(60.0f, g_hero.jump_gravity, -1.0f));
+                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time_l00(60.0f, g_hero.jump_gravity, -1.0f));
                     AdjustHeroAnimationSpeedForTargetFrame(g_hero.target_anim_frame, (f32)g_hero.past_apex_frames, g_hero.jump_anim_retime_scale, 0.2f);
                 }
                 if (near == 0) {
@@ -1866,7 +1866,7 @@ void hero_decide_todano_state(void) {
             s32 a;
             if ((s32)hero_moby->next_frame < FloatToInt(g_hero.jump_land_anim_frame)) {
                 s32 start_frame;
-                g_hero.past_apex_frames = FloatToInt(hero_find_collision_time(60.0f, g_hero.jump_gravity, -1.0f));
+                g_hero.past_apex_frames = FloatToInt(hero_find_collision_time_l00(60.0f, g_hero.jump_gravity, -1.0f));
                 AdjustHeroAnimationSpeedForTargetFrame(g_hero.target_anim_frame, (f32)g_hero.past_apex_frames, g_hero.jump_anim_retime_scale, -1.0f);
                 start_frame = FloatToInt(g_hero.jump_land_anim_frame) + 1;
                 if (g_hero.anim_speed > 1.8f) {

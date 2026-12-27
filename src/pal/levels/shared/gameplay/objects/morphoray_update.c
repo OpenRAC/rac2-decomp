@@ -1,5 +1,6 @@
 /* morphoray_update_pal, the PAL copy of MorphorayUpdate: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "moby_classes.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
@@ -22,10 +23,10 @@
 #include "game/animation.h"
 #include "structs/moby_blocks.h"
 #include "enums/skill_point.h"
-#include "pvars/sheepinator.h"
+#include "pvars/sheepinator_gun.h"
+#include "structs/gameplay/morphoray_update.h"
 
 extern UsageStat g_statistics_table[];
-typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
 extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
@@ -42,7 +43,7 @@ extern int g_scene_trigger_flag_l00;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern s32 hero_set_move_state_l00_pal(int,int);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
-extern void value_set_entry_by_index_pal(int,int);
+extern void msg_box_show_short_text_id_pal(int,int);
 extern void *dark_sheep_spawn_from_object_pal(void *);
 extern void sheepinator_update_beam_shape_pal(void *);
 extern int gfx_add_point_light(void *,float,float,unsigned int);
@@ -54,7 +55,7 @@ void morphoray_update_pal(Moby *object)
     Vec4A direction;
     Vec4A matrix[3];
     Vec4A basis[4];
-    SheepinatorVars *state=object->pvars;
+    SheepinatorGunVars *state=object->pvars;
     Moby *target;
     TargetInfo *info; PointLight *entry;
     int special=0;
@@ -76,23 +77,23 @@ void morphoray_update_pal(Moby *object)
     int permitted=1;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) permitted=0; }
     else g_hero.weapon_cooldown=33;
-    FastDecTimer(&state->unk_1C);
+    FastDecTimer(&state->timer);
     if ((unsigned int)g_hero.state.control_mode<2 && (g_pad_state.held&g_hero.items[0].button_mask) && permitted) {
         if (object->next_seq!=2) anim_start_blended_pal(object,2,0,0);
-        if (!state->seen) {
-            state->seen=1;
+        if (!state->active) {
+            state->active=1;
             if (g_statistics_table[72].count<65535) g_statistics_table[72].count++;
             if ((unsigned int)(PAL_FRAMES(g_frame_counter))>g_statistics_table[72].last_time) g_statistics_table[72].last_time=PAL_FRAMES(g_frame_counter);
             g_statistics_table[72].level_mask = (g_statistics_table[72].level_mask | (1<<g_current_map_index)) | 0x80000000;
         }
-        if (!state->unk_1C) state->unk_1C=12;
+        if (!state->timer) state->timer=12;
         *(VecQuad *)&offset=0;
         offset.x=0.15f; offset.y=-1.0f; offset.z=0.06f; offset.w=1.0f;
         matrix_mul_vec3(&offset,&offset,object->rot_rows);
         FastVecAdd(state,object->position,&offset);
         if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
         *(VecQuad *)&direction=0;
-        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&MOBY_HIDDEN)) {
             copy_matrix3x4(matrix,&g_camera_l00);
             matrix_from_basis_rows(basis,matrix);
             direction.z=1.0f;
@@ -107,23 +108,23 @@ void morphoray_update_pal(Moby *object)
         state->aim_y=fast_arc_tan(value,direction.z);
         vec_copy(matrix, state);
         target=sheepinator_find_target(object,matrix,&state->aim_x,&state->aim_y);
-        fast_dec_word_timer(&state->delay);
-        if (state->owner) {
-            if (((Moby *)state->owner)->state==MOBY_FREE) goto clear_target;
-            if (((Moby *)state->owner)->state==MOBY_DELETED) {
+        fast_dec_word_timer(&state->cooldown);
+        if (state->target) {
+            if (((Moby *)state->target)->state==MOBY_FREE) goto clear_target;
+            if (((Moby *)state->target)->state==MOBY_DELETED) {
 clear_target:
-                state->owner=0; state->delay=0;
+                state->target=0; state->cooldown=0;
             }
         }
-        if (target || state->delay) {
+        if (target || state->cooldown) {
             if (target) {
                 info=moby_get_target_info(target);
-                if (target!=state->owner && !state->delay) {
-                    state->owner=target;
-                    state->total=IntToFloat(info->max_health);
-                    state->left=info->health;
-                    state->delay=25;
-                    if (state->total<=1.0f) state->left=0;
+                if (target!=state->target && !state->cooldown) {
+                    state->target=target;
+                    state->health=IntToFloat(info->max_health);
+                    state->remaining=info->health;
+                    state->cooldown=25;
+                    if (state->health<=1.0f) state->remaining=0;
                 }
             }
             {
@@ -134,20 +135,20 @@ clear_target:
             boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
             }
             g_sheepinator_drain_rate_2_l00=boosted?50.0f:12.5f;
-            state->left-=g_sheepinator_drain_rate_2_l00*(rate*0.020000001f);
-            if (state->left<0.0f) state->left=0.0f;
-            g_sheepinator_gauge_fraction=state->left/state->total;
+            state->remaining-=g_sheepinator_drain_rate_2_l00*(rate*0.020000001f);
+            if (state->remaining<0.0f) state->remaining=0.0f;
+            g_sheepinator_gauge_fraction=state->remaining/state->health;
         } else g_sheepinator_gauge_fraction=1.0f;
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
-        if (state->owner && state->left<=0.0f) {
-            int oclass=((Moby *)state->owner)->oclass;
+        if (state->target && state->remaining<=0.0f) {
+            int oclass=((Moby *)state->target)->oclass;
             if (g_current_map_index==LEVEL_TODANO && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 if (++g_sheepinator_shot_counter>=16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
-                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_scene_trigger_flag_l00=1;
+                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1); g_scene_trigger_flag_l00=1;
                 }
             }
             PlayMobySound(3,0,object);
-            dark_sheep_spawn_from_object_pal(state->owner); state->owner=0;
+            dark_sheep_spawn_from_object_pal(state->target); state->target=0;
         }
         sheepinator_update_beam_shape_pal(object);
         if (g_sheepinator_light_2_l00==-1) g_sheepinator_light_2_l00=gfx_add_point_light(object->position,7.5f,0.0f,0x207f7f);
@@ -160,7 +161,7 @@ clear_target:
         }
         if (!snd_is_voice_playing_for_owner(object,g_sheepinator_sound_2_l00)) g_sheepinator_sound_2_l00=PlayMobySound(1,4,object);
     } else {
-        state->owner=0; state->seen=0; state->delay=0; g_sheepinator_beam_reset_2_l00=1;
+        state->target=0; state->active=0; state->cooldown=0; g_sheepinator_beam_reset_2_l00=1;
         if (g_sheepinator_light_2_l00>=0) {
             vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,state,&offset);

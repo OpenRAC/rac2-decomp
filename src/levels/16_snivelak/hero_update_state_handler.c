@@ -96,6 +96,13 @@ extern void moby_trail_add_copy(void *, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_weapon_anim_id(s32);
 extern void ClipHeroVelocityAgainstWall(s32);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateHandlerVecC;
+
 /* Runs the player's per-frame behaviour for the current action (walking, jumping, swinging, swimming and so on). */
 void hero_update_state_handler(void) {
     f32 speed_scale;
@@ -772,9 +779,9 @@ void hero_update_state_handler(void) {
             vec_scale_to_length(vec_e, &g_hero, 2.0f);
             make_hit_descriptor(vec_b, g_hero.moby, 0x10000, 2.0f, vec_e);
             vec_b[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec_c+9)) = 1;
-            (*(u16*)((u8*)vec_c+0xA)) = 0x47;
-            (*(u8*)((u8*)vec_c+8)) = 0;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_09) = 1;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_0A) = 0x47;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_08) = 0;
             coll_process_hit(vec_a, 0.4f, 0x10, g_hero.moby, vec_b);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1310,7 +1317,7 @@ void hero_update_state_handler(void) {
         held_item_id = g_hero.items[0].item_id;
         can_lean_on_path = 0;
         item_poses_arm = ((&g_weapon_table_l16[g_item_slot_to_record[(s32)held_item_id]])->hold_type != 0);
-        if ((s32)held_item_id == 0xD) {
+        if ((s32)held_item_id == ITEM_SWINGSHOT) {
             item_poses_arm = 0;
         }
         if (item_poses_arm != 0) {

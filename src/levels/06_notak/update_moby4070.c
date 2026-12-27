@@ -147,7 +147,7 @@ void UpdateMoby4070(Moby *self) {
             vec_copy(g_hero_position, self->position);
         }
         cur_index = vars->anchor_idx;
-        if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_pool_start_l06 + (cur_index << 8) + 0x68) + 0x14) != 0) {
+        if (cur_index != -1 && *(u8 *)((u8 *)((Moby *)(g_moby_pool_start_l06 + (cur_index << 8)))->pvars + 0x14) != 0) {
             if (self->next_seq != 0xD) {
                 anim_start_blended(self, 0xD, 0, 0xA);
             }
@@ -159,7 +159,7 @@ void UpdateMoby4070(Moby *self) {
             break;
         case MOBY4070_IS_HELD:
             cur_index = vars->anchor_idx;
-            if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_pool_start_l06 + (cur_index << 8) + 0x68) + 0x14) == 0) {
+            if (cur_index != -1 && *(u8 *)((u8 *)((Moby *)(g_moby_pool_start_l06 + (cur_index << 8)))->pvars + 0x14) == 0) {
                 self->state = MOBY4070_IS_LET_GO;
             }
             break;

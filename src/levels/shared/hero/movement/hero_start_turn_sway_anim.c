@@ -380,7 +380,7 @@ typedef struct {
     f32 field30;
     f32 field34;
     u16 field38;
-} L04Record;
+} RecordData;
 
 /* the second half of the record, at +0x20 */
 typedef struct {
@@ -389,7 +389,7 @@ typedef struct {
     f32 field10;
     f32 field14;
     u16 field18;
-} L04RecordTail;
+} RecordTail;
 
 /* the record the level's other spawner builds: the same flag bytes, a word
    and a colour, then a sixteen-byte block and the fields that follow it */
@@ -407,12 +407,12 @@ typedef struct {
     u8  pad20[0xC];
     f32 field2C;
     VecQuad field30;
-} L04Spawned;
+} Spawned;
 
 /* the block at +0x30: a sixteen-byte vector and the float inside its last word */
 typedef struct {
     VecQuad v;
-} L04Vector;
+} Vector;
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
@@ -499,7 +499,7 @@ void level_update_mob_list_by_type(void) {
     for (i = 0; i < g_level_update_mob_list.count; i++) {
         Moby *mob = g_level_update_mob_list.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */) {
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR) {
             mob->flags |= 0x800;
         }
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
@@ -641,7 +641,7 @@ typedef struct {
     s16 joint;
     u32 duration;
     s32 alpha;
-} L04Follow;
+} Follow;
 
 typedef struct {
     u8  field00;
@@ -654,7 +654,7 @@ typedef struct {
     u16 field0A;
     f32 field0C;
     s32 position[4];
-    L04Follow follow;
+    Follow follow;
 } JointFollowParticle;
 
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
@@ -665,7 +665,7 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
     JointFollowParticle *p = part_alloc(0x1A);
 
     if (p != 0) {
-        L04Follow *f = &p->follow;
+        Follow *f = &p->follow;
 
         f->target = target;
         f->alpha = color >> 24;
@@ -695,13 +695,13 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
 
 /* Creates a short-lived sparkle effect at a position with a given size. */
 void *part_spawn_sparkle(void *spawn_pos, void *spawn_vel, u32 life_time, f32 effect_size) {
-    L04Record *new_effect = (L04Record *)(u32)part_alloc(0x5E);
-    L04RecordTail *effect_tail;
+    RecordData *new_effect = (RecordData *)(u32)part_alloc(0x5E);
+    RecordTail *effect_tail;
     VecQuad vel_copy;
 
     if (new_effect != 0) {
         new_effect->field10 = *(VecQuad *)spawn_pos;
-        effect_tail = (L04RecordTail *)((u8 *)new_effect + 0x20);
+        effect_tail = (RecordTail *)((u8 *)new_effect + 0x20);
         new_effect->field09 = (u8)(FloatToInt(2.0f) + 0x40);
         new_effect->field03 = 0x48;
         new_effect->field01 = 0;
@@ -721,8 +721,8 @@ void *part_spawn_sparkle(void *spawn_pos, void *spawn_vel, u32 life_time, f32 ef
 
 /* Creates a fading streak effect at a position, moving in a given direction. */
 void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 effect_size) {
-    L04Spawned *new_effect = (L04Spawned *)(u32)part_alloc(0x5F);
-    L04Vector *vel_block;
+    Spawned *new_effect = (Spawned *)(u32)part_alloc(0x5F);
+    Vector *vel_block;
     f32 half_velocity[4];
 
     if (new_effect != 0) {
@@ -731,7 +731,7 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
         new_effect->field09 = (u8)(FloatToInt(2.0f) + 0x20);
         new_effect->field03 = 0x48;
         new_effect->field01 = 3;
-        vel_block = (L04Vector *)((u8 *)new_effect + 0x30);
+        vel_block = (Vector *)((u8 *)new_effect + 0x30);
         new_effect->field02 = *(u8 *)g_part_tex_streak;
         vel_block->v = *(VecQuad *)spawn_vel;
         *(f32 *)((u8 *)vel_block + 0xC) = effect_size;
@@ -746,32 +746,43 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
     return (u32)new_effect;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 color;
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 pad_09[0x1];
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x1C];
+    /* 0x2C */ f32 unk_2C;
+} PartUpdateStreakSelf;
+
 /* Same body as part_update_stretched_streak, with this function's own callees. */
 /* Moves a streak effect along its direction each frame and fades it out. */
-void part_update_streak_l04(char *self) {
+void part_update_streak_l04(PartUpdateStreakSelf *self) {
     Vec4 buf, offset;
     char *cur_pos;
-    float *vel_block = self + 0x30;
+    float *vel_block = (u8 *)self + 0x30;
     float ratio;
     int color;
 
-    if (FastDecTimer(self + 0xA) != 0) {
+    if (FastDecTimer((u8 *)self + 0xA) != 0) {
         part_kill(self);
         return;
     }
-    cur_pos = self + 0x10;
+    cur_pos = (u8 *)self + 0x10;
     buf.q = *(VecQuad *)cur_pos;
     FastVecAdd(cur_pos, cur_pos, vel_block);
     vel_block[2] = vel_block[2] - vel_block[3];
     ratio = FastVecLength(vel_block);
     vec_scale_to_length(&offset, vel_block, ratio * 0.4f);
-    FastVecSub(self + 0x20, cur_pos, &offset);
-    *(float *)(self + 0x2C) = 1.0f;
-    if (*(short *)(self + 0xA) < *(unsigned char *)(self + 8)) {
-        ratio = IntToFloat(*(short *)(self + 0xA)) / IntToFloat(*(unsigned char *)(self + 8));
+    FastVecSub((u8 *)self + 0x20, cur_pos, &offset);
+    self->unk_2C = 1.0f;
+    if (self->unk_0A < self->unk_08) {
+        ratio = IntToFloat(self->unk_0A) / IntToFloat(self->unk_08);
         color = (FloatToInt(ratio * 127.0f) << 24) | 0x00FFFFFF;
-        *(int *)(self + 0xC) = color;
-        *(int *)(self + 4) = color;
+        self->unk_0C = color;
+        self->color = color;
     }
 }
 
@@ -1010,6 +1021,13 @@ void water_link_neighbor_patches(PoolTile *tiles, int count)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+} WaterSetTagBitsState;
+
 /* Sets the 6-bit tag (bits 24-29) of every word in the state block's sub-array. */
 void water_set_tag_bits(Moby *object, u32 value) {
     u8 *state = ((u8 *)object->collision);
@@ -1020,11 +1038,11 @@ void water_set_tag_bits(Moby *object, u32 value) {
     s32 offset;
     s32 i;
 
-    count = *(s32 *)(state + 0x8) / 4;
+    count = ((WaterSetTagBitsState *)state)->unk_08 / 4;
     tag = value & 0x3F;
     tag <<= 24;
-    offset = *(s32 *)(state + 0xC) / 8;
-    base = state + *(s32 *)(state + 0x4) + 0x10;
+    offset = ((WaterSetTagBitsState *)state)->unk_0C / 8;
+    base = state + ((WaterSetTagBitsState *)state)->unk_04 + 0x10;
     p = (u32 *)(base + offset * 8);
 
     for (i = 0; i < count; i++) {
@@ -1131,7 +1149,7 @@ void water_add_splash_entry(void *value, float factor) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern int g_debris_model_id_l04 __attribute__((sda));
+extern int g_shot_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 extern WeaponRow g_weapon_table_l04[];
 
@@ -1174,7 +1192,7 @@ void bomb_glove_shot_update_plain_l04(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l04.moby;
-                if (((int)model->update) != g_debris_model_id_l04 || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l04 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         void *source = &g_collision_hit_l04.point;

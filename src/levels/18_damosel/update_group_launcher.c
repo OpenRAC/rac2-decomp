@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "pvars/group_launcher.h"
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_leader_vertical_speed_max __attribute__((sda));
@@ -24,12 +25,6 @@ extern float g_debris_wave_amplitude __attribute__((sda));
 extern float g_debris_gravity_l18 __attribute__((sda));
 extern u8 g_debris_spawn_offset[16] __attribute__((sda));
 
-typedef struct {
-    float angles[4];
-    int firstId,  secondId,  group;
-    float restHeight,  verticalSpeed,  period,  amplitude;
-    int spawnCount;
-} LauncherState;
 
 /* Updates the launcher: it bounces up and down, throws out pieces on a trigger, and
    finally wobbles until it settles. */
@@ -38,16 +33,16 @@ void UpdateGroupLauncher(Moby *moby)
     float velocity[4], position[4];
     int count1, count2, count, i;
     Moby *piece;
-    LauncherState *vars = moby->pvars;
+    GroupLauncherVars *vars = moby->pvars;
     float zero, duration;
 
     switch (moby->state) {
     case 0:
-        vars->restHeight = moby->position[2];
+        vars->rest_height = moby->position[2];
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->firstId != -1 && IsPointInCuboid(g_hero.motion.pos, vars->firstId)) {
+        if (vars->first_id != -1 && IsPointInCuboid(g_hero.motion.pos, vars->first_id)) {
             protopet_count_group(vars->group, &count1);
             if (count1 >= 4)
                 moby_set_state(moby, 2, -1);
@@ -58,17 +53,17 @@ void UpdateGroupLauncher(Moby *moby)
             moby->rot[0] = 0;
             moby->rot[1] = 0;
             zero = moby->rot[0];
-            moby->position[2] = vars->restHeight;
-            vars->verticalSpeed += math_random_float_range(zero, g_leader_vertical_speed_max * PER_SEC(1));
+            moby->position[2] = vars->rest_height;
+            vars->vertical_speed += math_random_float_range(zero, g_leader_vertical_speed_max * PER_SEC(1));
             vars->angles[0] = math_random_float_range(zero, g_debris_angle_x_max_deg * DEG_PER_SEC(1));
             vars->angles[1] = math_random_float_range(zero, g_debris_angle_y_max_deg * DEG_PER_SEC(1));
-            moby->position[2] = vars->restHeight;
+            moby->position[2] = vars->rest_height;
             PlayMobySound(0, 0, moby);
         }
-        if (moby->position[2] >= vars->restHeight) {
-            moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
-            if (vars->verticalSpeed > 0) {
+        if (moby->position[2] >= vars->rest_height) {
+            moby->position[2] += vars->vertical_speed;
+            vars->vertical_speed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
+            if (vars->vertical_speed > 0) {
                 moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
                 moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
             } else {
@@ -78,7 +73,7 @@ void UpdateGroupLauncher(Moby *moby)
         } else {
             moby_set_state(moby, 2, -1);
         }
-        if (vars->secondId != -1 && IsPointInCuboid(g_hero.motion.pos, vars->secondId)) {
+        if (vars->second_id != -1 && IsPointInCuboid(g_hero.motion.pos, vars->second_id)) {
             protopet_count_group(vars->group, &count2);
             if (count2 >= 4)
                 moby_set_state(moby, 3, -1);
@@ -88,9 +83,9 @@ void UpdateGroupLauncher(Moby *moby)
         if (moby_enters_state(moby)) {
             moby->rot[0] = 0;
             moby->rot[1] = 0;
-            moby->position[2] = vars->restHeight;
+            moby->position[2] = vars->rest_height;
             count = 50;
-            for (i = 0; i < vars->spawnCount && count > 0; i++) {
+            for (i = 0; i < vars->spawn_count && count > 0; i++) {
                 piece = protopet_count_group(vars->group, &count);
                 if (piece) {
                     vec_clear_128(velocity);
@@ -104,17 +99,17 @@ void UpdateGroupLauncher(Moby *moby)
             if (i) {
                 SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
                 PlayMobySound(0, 0, moby);
-                vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * PER_SEC(1);
-                duration = (float)projectile_compute_flight_time(moby->position[2], vars->restHeight,
-                                                   vars->verticalSpeed, g_debris_gravity_l18 * PER_SEC_SQ(1));
+                vars->vertical_speed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * PER_SEC(1);
+                duration = (float)projectile_compute_flight_time(moby->position[2], vars->rest_height,
+                                                   vars->vertical_speed, g_debris_gravity_l18 * PER_SEC_SQ(1));
                 vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
                 vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
                 vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
             }
         }
-        if (moby->position[2] >= vars->restHeight) {
-            moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
+        if (moby->position[2] >= vars->rest_height) {
+            moby->position[2] += vars->vertical_speed;
+            vars->vertical_speed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
             moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
             moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
             moby->rot[2] = FastAddRotations(vars->angles[2], moby->rot[2]);
@@ -126,7 +121,7 @@ void UpdateGroupLauncher(Moby *moby)
         if (moby_enters_state(moby)) {
             vec_clear_128(vars);
             vec_clear_128(moby->rot);
-            moby->position[2] = vars->restHeight;
+            moby->position[2] = vars->rest_height;
             vars->period = IntToFloat(g_debris_wave_period);
             vars->amplitude = g_debris_wave_amplitude;
             PlayMobySound(0, 0, moby);

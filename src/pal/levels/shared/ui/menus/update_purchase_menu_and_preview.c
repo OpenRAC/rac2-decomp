@@ -13,7 +13,7 @@
 #include "structs/vendor.h"
 #include "game/render.h"
 
-/* update_purchase_menu_and_preview_pal, the PAL copy of UpdatePurchaseMenuAndPreview: the same C with two more calls, where the
+/* UpdatePurchaseMenuAndPreview_pal, the PAL copy of UpdatePurchaseMenuAndPreview: the same C with two more calls, where the
    arguments 10 and 180 become 8 and 150 at 50 Hz. */
 
 extern VendorState g_vendor_menu_state_l00;
@@ -30,14 +30,15 @@ extern float multiply_global_scale(float);
 extern void menu_dispatch_by_mode_pal(void),shop_dispatch_purchase_confirm_pal(void);
 extern void ui_set_fixed_weapon_l00(int),ui_show_ammo_l00(int,int);
 extern s32 UpdateSoundVoices_pal(void);
+
 /* Advances the purchase menu and its model previews, then runs the shared update. */
-void update_purchase_menu_and_preview_pal(void)
+void UpdatePurchaseMenuAndPreview_pal(void)
 {
-    int i, class_id;
+    int i, item_id;
     Moby *m;
     float x, y;
-    double stick_abs;
-    float scaled[4];
+    double stick_magnitude;
+    float vec[4];
 
     ForceClaimNotice(6, 0, 1);
     switch (g_vendor_menu_state_l00.step) {
@@ -60,11 +61,11 @@ void update_purchase_menu_and_preview_pal(void)
         if (g_vendor_menu_state_l00.draw_ready) {
             g_vendor_menu_state_l00.draw_ready = 0;
             if (g_vendor_menu_state_l00.old_held_item >= 0) {
-                class_id = g_disc_table.held_items[g_vendor_menu_state_l00.old_held_item].oclass;
+                item_id = g_disc_table.held_items[g_vendor_menu_state_l00.old_held_item].oclass;
                 snd_pump_music_and_disc_read_pal(1);
-                LoadClassIntoFreeCacheSlot(class_id);
+                LoadClassIntoFreeCacheSlot(item_id);
                 snd_pump_music_and_disc_read_pal(1);
-                SwitchCachedDiscAsset_pal(class_id);
+                SwitchCachedDiscAsset_pal(item_id);
             } else {
                 g_load_entry_index = -1;
             }
@@ -111,9 +112,9 @@ void update_purchase_menu_and_preview_pal(void)
         }
         if (g_vendor_menu_state_l00.models_ready) {
             for (i = 0; i < g_vendor_menu_state_l00.model_count; i++) {
-                float stick_scale = 0.0033333334f;
+                float stickScale = 0.0033333334f;
                 m = (char *)g_vendor_menu_state_l00.models + i * 256;
-                matrix_mul_vec3(m->position, ((VendorState *)&g_vendor_menu_state_l00)->model_pos, g_vendor_menu_state_l00.moby->rot_rows[0]);
+                matrix_mul_vec3(m->position, g_vendor_menu_state_l00.model_pos, g_vendor_menu_state_l00.moby->rot_rows[0]);
                 FastVecAdd(m->position, m->position, g_vendor_menu_state_l00.moby->position);
                 m->scale = m->pclass->scale * g_vendor_menu_state_l00.model_scale;
                 if (m->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15)
@@ -123,8 +124,8 @@ void update_purchase_menu_and_preview_pal(void)
                 if (g_vendor_menu_state_l00.mode != 2) {
                     m->rot[2] = FastAddRotations(m->rot[2], multiply_global_scale(0.01f));
                 } else {
-                    x = g_pad_state.analog_unmasked[0] * stick_scale;
-                    y = g_pad_state.analog_unmasked[1] * stick_scale;
+                    x = g_pad_state.analog_unmasked[0] * stickScale;
+                    y = g_pad_state.analog_unmasked[1] * stickScale;
                     if (g_vendor_menu_state_l00.stick_turn_timer <= 0) {
                         g_vendor_menu_state_l00.model_turn_x = FastAddRotations(g_vendor_menu_state_l00.model_turn_x,
                             (g_vendor_menu_state_l00.ship_goal_turn[0] - g_vendor_menu_state_l00.model_turn_x) * 0.006666667f);
@@ -139,24 +140,24 @@ void update_purchase_menu_and_preview_pal(void)
                     m->rot[0] = g_vendor_menu_state_l00.model_turn_x;
                     m->rot[1] = g_vendor_menu_state_l00.model_turn_y;
                     m->rot[2] = g_vendor_menu_state_l00.model_turn_z;
-                    stick_abs = x;
-                    if (stick_abs < 0.0)
-                        stick_abs = 0.0 - stick_abs;
-                    if (stick_abs > (double)0.0001f)
+                    stick_magnitude = x;
+                    if (stick_magnitude < 0.0)
+                        stick_magnitude = 0.0 - stick_magnitude;
+                    if (stick_magnitude > (double)0.0001f)
                         goto moved;
-                    stick_abs = y;
-                    if (stick_abs < 0.0)
-                        stick_abs = 0.0 - stick_abs;
-                    if (stick_abs > (double)0.0001f) {
+                    stick_magnitude = y;
+                    if (stick_magnitude < 0.0)
+                        stick_magnitude = 0.0 - stick_magnitude;
+                    if (stick_magnitude > (double)0.0001f) {
                     moved:
                         g_vendor_menu_state_l00.stick_turn_timer = 180;
                     }
                 }
                 refresh_moby_spatial_bounds(m);
                 if (g_vendor_menu_state_l00.mode != 2) {
-                    FastVecScale(scaled, m, 0.0009765625f);
-                    m->position[0] += m->position[0] - scaled[0];
-                    m->position[1] += m->position[1] - scaled[1];
+                    FastVecScale(vec, m, 0.0009765625f);
+                    m->position[0] += m->position[0] - vec[0];
+                    m->position[1] += m->position[1] - vec[1];
                     refresh_moby_spatial_bounds(m);
                 }
             }
@@ -173,12 +174,12 @@ void update_purchase_menu_and_preview_pal(void)
         shop_dispatch_purchase_confirm_pal();
         g_previous_pad_pressed = g_pad_state.pressed_unmasked;
         if (g_vendor_menu_state_l00.mode == 0 &&
-            *(int *)(((char *)((VendorState *)&g_vendor_menu_state_l00)) + 0x144 + g_vendor_menu_state_l00.selected * 24) == 1) {
-            ui_set_fixed_weapon_l00(*(int *)(((char *)((VendorState *)&g_vendor_menu_state_l00)) + 0x140 + g_vendor_menu_state_l00.selected * 24));
+            ((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].is_ammo == 1) {
+            ui_set_fixed_weapon_l00(((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].item);
             {
-                int selected = *(int *)(((char *)((VendorState *)&g_vendor_menu_state_l00)) + 0x140 + g_vendor_menu_state_l00.selected * 24);
-                unsigned int class_index = g_item_slot_to_record[selected];
-                ui_show_ammo_l00(g_weapon_table_l00[class_index].icon, 8);
+                int selected = ((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].item;
+                unsigned int classIndex = g_item_slot_to_record[selected];
+                ui_show_ammo_l00(g_weapon_table_l00[classIndex].icon, 8);
             }
         } else {
             ui_set_fixed_weapon_l00(0);

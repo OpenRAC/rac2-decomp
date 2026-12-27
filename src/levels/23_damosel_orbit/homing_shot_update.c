@@ -11,6 +11,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/moby.h"
+#include "structs/tracking_effect.h"
 
 /* the steering constants of the homing shot */
 extern float g_homing_shot_param_a __attribute__((sda));
@@ -32,19 +33,8 @@ extern u8 g_zero_vec_l23[] __attribute__((sda));
 
 /* the last hit reported by the collision query */
 
-extern CollisionHit g_last_ray_hit;
+extern CollisionHit g_collision_hit_l23;
 
-/* the record the collision query and the damage call read */
-typedef struct {
-    float v[4] __attribute__((aligned(16)));
-    u8 *obj;
-    s32 flags;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    float f1C;
-    s32 f20;
-} L23Rec;
 
 extern int coll_process_hit(void *, float, s32, s32, void *);
 
@@ -61,7 +51,7 @@ void homing_shot_update_l23(Moby *obj) {
     float vec_a[4] __attribute__((aligned(16)));
     float vec_b[4] __attribute__((aligned(16)));
     float vec_c[4] __attribute__((aligned(16)));
-    L23Rec rec;
+    TrackingEffectQuery rec;
     DobboOrbitHomingShotVars *vars;
     Moby *hit;
     Moby *other;
@@ -129,18 +119,18 @@ void homing_shot_update_l23(Moby *obj) {
     rec.b19 = 3;
     rec.h1A = (u16)obj->oclass;
     if (obj->command == 0 && CollLine(vec_a, obj->position, 0x10, vars->owner, &rec) != 0) {
-        hit = g_last_ray_hit.moby;
+        hit = g_collision_hit_l23.moby;
         if (hit != 0) {
             if (hit != obj->parent) {
                 obj->command = 2;
-                qcopy(obj->position, &g_last_ray_hit.point.q);
+                qcopy(obj->position, &g_collision_hit_l23.point.q);
             }
-        } else if (g_last_ray_hit.surface > 0) {
+        } else if (g_collision_hit_l23.surface > 0) {
             obj->command = 1;
-            qcopy(obj->position, &g_last_ray_hit.point.q);
+            qcopy(obj->position, &g_collision_hit_l23.point.q);
         }
         hit_boss = 0;
-        other = g_last_ray_hit.moby;
+        other = g_collision_hit_l23.moby;
         if (other != 0) {
             other_class = (u16)other->oclass;
             if (other_class == 0xF7E /* moby class 3966 */ || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == MOBY_CLASS_BOSS_PART) {

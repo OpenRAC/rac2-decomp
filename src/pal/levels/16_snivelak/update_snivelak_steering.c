@@ -12,18 +12,8 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/levels/update_snivelak_steering.h"
 
-typedef struct {
-    float high, low;
-} SteeringLimits;
-typedef struct {
-    VecQuad position, angles;
-    union {
-        SteeringLimits bounds;
-        VecQuad delta;
-    } work;
-    SteeringLimits limits;
-} SteeringWorkspace;
 #define g_player_state g_hero.stick_x
 #define g_pad_stick_y g_hero.stick_y
 extern float g_steering_filtered_turn __attribute__((sda));

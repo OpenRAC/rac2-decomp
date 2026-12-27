@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -32,9 +33,9 @@ int moves_page_draw_pal(void)
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0x98), 0x55F0C070,
                       (float)g_popup_box_x, (float)g_popup_box_y, 1.0f, g_menu_alpha_scale, z);
         text_draw_centered_small(g_popup_box_x + g_popup_text_offset_x, g_popup_box_y + g_popup_text_offset_y, 0x80F0F0F0,
-                      GetLocalizedString(0xb73), -1);
+                      GetLocalizedString(TEXT_MOVES), -1);
         text_draw_right_aligned_small(g_popup_box_x + g_popup_right_text_offset_x, g_popup_box_y + g_popup_right_text_offset_y, 0x80F0F0F0,
-                      GetLocalizedString(0xb60), -1);
+                      GetLocalizedString(TEXT_EXIT), -1);
     }
     DoGifPaging();
     return 0;

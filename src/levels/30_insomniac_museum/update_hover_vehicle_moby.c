@@ -20,6 +20,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/hover_vehicle_moby.h"
 extern float g_vehicle_lean_rate __attribute__((sda));
 extern float g_vehicle_drag_coeff __attribute__((sda));
 extern float g_vehicle_ground_friction __attribute__((sda));
@@ -62,12 +63,6 @@ extern void hud_draw_vehicle_gauges(char *);
 extern CollisionHit g_collision_hit_l30 NOT_SDA;
 extern CameraSystem g_camera_l30 NOT_SDA;
 
-typedef struct {
-    Vec4 velocity, other;
-    float lean, pitch, heading;
-    float gap2C[3];
-    float phase, bob, tiltX, tiltY, baseHeight, throttle, health;
-} HoverState;
 /* Per-frame update of a rideable hover vehicle: takes damage, offers the boarding prompt, drives
    it while ridden, keeps it above the ground with collision, handles leaving and exploding, then
    applies the hover bobbing. */
@@ -80,10 +75,10 @@ void UpdateHoverVehicleMoby(Moby *moby) {
     } frame;
     struct { float x,y,z,w; int active; } input;
     float turn_speed_cap, speed, max_speed, steer_sign, thrust, ground_height, hover_z;
-    HoverState *hover=moby->pvars;
+    HoverVehicleMobyVars *hover=moby->pvars;
     Impact *hit_slot;
     if (moby->state) {
-        moby->position[2]=hover->baseHeight;
+        moby->position[2]=hover->base_height;
         hit_slot=moby_get_hit(moby,0x30001,0);
         if (hit_slot && hit_slot->source && hit_slot->source->oclass!=MOBY_CLASS_HOVER_VEHICLE) {
             hover->health-=hit_slot->damage;
@@ -91,7 +86,7 @@ void UpdateHoverVehicleMoby(Moby *moby) {
         }
         moby->hit_slot=255;
     } else {
-        hover->baseHeight=moby->position[2];
+        hover->base_height=moby->position[2];
     }
     {
         MobyClass *moby_class=moby->pclass;
@@ -238,11 +233,11 @@ physics:
     case 6:
         break;
     }
-    hover->baseHeight=moby->position[2];
+    hover->base_height=moby->position[2];
     hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*DEG_PER_SEC(1));
     hover->bob=FastSin(hover->phase)*g_vehicle_bob_amplitude_l30;
     moby->position[2]+=hover->bob;
-    moby_wobble(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*DEG(1),g_vehicle_tilt_y_rate*DEG_PER_SEC(1),g_vehicle_tilt_z_rate*DEG_PER_SEC(1));
+    moby_wobble(moby,&hover->tilt_x,&hover->tilt_y,g_vehicle_tilt_x_degrees*DEG(1),g_vehicle_tilt_y_rate*DEG_PER_SEC(1),g_vehicle_tilt_z_rate*DEG_PER_SEC(1));
     moby->rot[2]=hover->heading;
     moby->rot[0]=FastAddRotations(moby->rot[0],hover->lean);
     moby->rot[1]=FastAddRotations(moby->rot[1],hover->pitch);

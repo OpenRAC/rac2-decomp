@@ -62,7 +62,7 @@
 #define g_selected_object_vec_table           D_L18_001B04A0
 #define g_camera_rotation_table               D_L18_001B04C0
 #define g_camera_mode_table                   D_L18_001B04E0
-#define g_reset_sequence_stage                D_L18_001B04F0
+#define g_warp_sequence_state_l18             D_L18_001B04F0
 #define g_hero_reset_position_l18             D_L18_001B0500
 #define g_hero_reset_direction_l18            D_L18_001B0510
 #define g_beam_uv_table_l18                   D_L18_001B0530
@@ -465,7 +465,7 @@
 #define path_find_best_point_by_id            func_L18_0035D5A8
 #define path_find_best_point                  func_L18_0035D5F8
 #define two_step_hero_trigger_update          func_L18_003A0C28
-#define gadget_update_lock_on_tether_l18      func_L18_003B12C0
+#define lock_on_tether_update_l18             func_L18_003B12C0
 #define protopet_update                       func_L18_003F50D8
 #define protopet_init                         func_L18_003F5198
 #define protopet_check_hit_target             func_L18_003F53D8
@@ -489,7 +489,7 @@
 #define robot_update_l18                      func_L18_003F7C70
 #define robot_init                            func_L18_003F7CD8
 #define robot_handle_hits                     func_L18_003F7EF8
-#define robot_update_behavior                 func_L18_003F80A0
+#define flying_enemy_update_state_l18         func_L18_003F80A0
 #define enemy_update_movement                 func_L18_003F8A98
 #define enemy_update_body_parts               func_L18_003F8C08
 #define protopet_setup_target_transforms      func_L18_003F8D28
@@ -520,7 +520,7 @@
 #define gfx_draw_glow_quad                    func_L18_003FCA38
 #define part_spawn_upward                     func_L18_003FCC48
 #define part_spawn_spray                      func_L18_003FCD70
-#define gfx_draw_random_glow_strip            func_L18_003FD630
+#define gfx_draw_random_glow_strip_l18        func_L18_003FD630
 #define part_emit_timer_burst                 func_L18_003FD730
 #define sliding_door_update_l18               func_L18_003FD858
 #define door_check_open_condition             func_L18_003FDAB8
@@ -603,7 +603,7 @@
 #define part_spawn_random_burst_l18           func_L18_004359A8
 #define effect_ring_update                    func_L18_00435B10
 #define part_effect_callback                  func_L18_00435CC8
-#define message_trigger_update_l18            func_L18_00436B80
+#define item_trigger_update_l18               func_L18_00436B80
 #define fireball_update                       func_L18_00437190
 #define fireball_spawn                        func_L18_00437AA0
 #define part_spawn_ring_of_sparks_l18         func_L18_00437BA8
@@ -619,9 +619,9 @@
 #define ribbon_init_emitters                  func_L18_0043EDE8
 #define banner_move_ribbon_ends               func_L18_0043EF40
 #define banner_swing_ribbons                  func_L18_0043F040
-#define part_build_jittered_curve             func_L18_0043F130
+#define curve_build_jittered_points_l18       func_L18_0043F130
 #define math_cubic_spline_point               func_L18_0043F308
-#define ribbon_draw_along_points              func_L18_0043F428
+#define ribbon_draw_two_layer_l18             func_L18_0043F428
 #define breakable_debris_update_2_l18         func_L18_0043FB08
 #define ship_part_pickup_update               func_L18_0043FC70
 #define receiver_bot_spawn_streak_projectile  func_L18_0043FFF8

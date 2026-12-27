@@ -113,7 +113,7 @@ void tribesman_alert_group(Moby *object)
             vars = member->pvars;
             vars->was_hit = 1;
             vars->start_path_count += 1;
-            if (*(f32 *)((char *)object + 0x20) <= 0.0f) {
+            if (((JobaTribesmanVars *)object)->info.health <= 0.0f) {
                 vars->is_mounted += 1;
             }
         }

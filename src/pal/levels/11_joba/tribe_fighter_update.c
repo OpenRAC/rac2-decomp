@@ -58,7 +58,7 @@ extern void SetDeathBits_pal(u8 *, s32, s32);
 extern void part_spawn_explosion_with_sparks_pal(u8 *, void *, f32, f32, s32);
 extern s32 tribesman_tick_linked_clock(u8 *);
 extern void saur_beast_prepare_two_stage_anim_pal(u8 *arg0);
-extern int saur_beast_walk_to_target_pal(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin);
+extern int enemy_walk_toward_target_l11_pal(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin);
 
 /* Updates one of the Joba tribe fighters (a sibling of the Tribesman). It picks animations
    from its mode, chases and faces the hero, throws spark shots, rides or follows a linked
@@ -369,7 +369,7 @@ void tribe_fighter_update_pal(Moby *moby) {
         break;
     case TRIBE_FIGHTER_FALLS_OFF:
         if (moby_enters_behavior(moby) != 0) {
-            hurt_effect = CreateMoby(0x9AC);
+            hurt_effect = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             vars->child_29C = hurt_effect;
             if (hurt_effect != 0) {
                 hurt_effect->update_dist = moby->update_dist;
@@ -489,7 +489,7 @@ void tribe_fighter_update_pal(Moby *moby) {
                     anim_start_blended_pal(moby, 0xE, 0, 0x19);
                 target_moby = vars->partner;
                 if (target_moby->oclass == MOBY_CLASS_TRIBE_FIGHTER) {
-                    *(s32 *)(target_moby->pvars + 0x540) = 1;
+                    ((TribeFighterVars *)target_moby->pvars)->partner_kind = 1;
                     vars->partner_kind = 2;
                 }
             }
@@ -621,7 +621,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
         } else if (vars->has_route != 0) {
-            if (saur_beast_walk_to_target_pal(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
+            if (enemy_walk_toward_target_l11_pal(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
                 group_id = moby->group;
                 if (g_moby_group_count_l11 >= group_id && moby_count_group_not_in_state(group_id, -1) >= 2) {
                     moby_table = g_moby_pool_start_l11[0];
@@ -787,7 +787,7 @@ void tribe_fighter_update_pal(Moby *moby) {
         break;
     case TRIBE_FIGHTER_COMES_CLOSER:
         if (vars->has_route != 0) {
-            if (saur_beast_walk_to_target_pal(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
+            if (enemy_walk_toward_target_l11_pal(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
                 if (moby->next_seq != 0x11)
                     anim_start_blended_pal(moby, 0x11, 0, 0x8);
                 moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);

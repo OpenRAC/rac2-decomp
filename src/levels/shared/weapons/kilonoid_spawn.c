@@ -13,11 +13,20 @@
 extern char *g_kilonoid_slots[4] __attribute__((sda));
 /* The hero moby pointer: resident data, not small data. */
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ u8 *owner;
+    /* 0x38 */ s32 slot;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s16 unk_44;
+} KilonoidSpawnVars;
+
 /* Spawn the owner's companion moby into the first free one of four slots. */
 char *kilonoid_spawn(Moby *owner, VecQuad *position)
 {
     Moby *moby;
-    char *state;
+    KilonoidSpawnVars *state;
     char *src, *dst;
     int slot = -1;
     int i, j;
@@ -33,14 +42,14 @@ char *kilonoid_spawn(Moby *owner, VecQuad *position)
     } while (i < 4);
     if (slot < 0)
         return 0;
-    if (weapon_spend_ammo(0x1F, 1) == 0) {
+    if (weapon_spend_ammo(ITEM_SYNTHENOID, 1) == 0) {
         snd_play_from_class_bank(6, 0, owner, MOBY_CLASS_KILONOID);
         return 0;
     }
     moby = CreateMoby(MOBY_CLASS_KILONOID);
     if (moby != 0) {
         state = moby->pvars;
-        *(char **)(state + 0x34) = owner;
+        state->owner = owner;
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x7F;
         moby->in_view = 1;
@@ -55,12 +64,12 @@ char *kilonoid_spawn(Moby *owner, VecQuad *position)
         moby->flags |= MOBY_OWN_MATRIX;
         qcopy(moby->position, position);
         moby->scale *= 0.1f;
-        *(int *)(state + 0x38) = -1;
-        *(int *)(state + 0x3C) = 0;
-        *(int *)(state + 0x40) = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_SYNTHENOID]])->unk_58;
-        *(short *)(state + 0x44) = 1;
+        state->slot = -1;
+        state->unk_3C = 0;
+        state->unk_40 = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_SYNTHENOID]])->unk_58;
+        state->unk_44 = 1;
         g_kilonoid_slots[slot] = moby;
-        *(int *)(state + 0x38) = slot;
+        state->slot = slot;
         moby->state = 0;
     }
     return moby;

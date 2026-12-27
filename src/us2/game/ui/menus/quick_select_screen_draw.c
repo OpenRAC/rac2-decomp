@@ -3,6 +3,7 @@
 #include "structs/ui_us2.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/ui/quick_select_screen_draw.h"
 
 
 extern UiState *g_ui[] __attribute__((sda));
@@ -13,12 +14,6 @@ extern void widget_set_visible(void *, int);
 extern void quick_select_screen_draw_gadget_grid(void *);
 extern void quick_select_screen_draw_weapon_grid_us2(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
-typedef struct {
-    char reserved00[8];
-    short adjustment;
-    short reserved0A;
-    void (*draw)(void *);
-} DrawMethod;
 
 /* Draws the radial menu with its eight item slots and eight icons, when the menu is open (USA v2.00 layout). */
 void quick_select_screen_draw_us2(UiQuickSelectScreen *self)

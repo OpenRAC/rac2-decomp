@@ -14,6 +14,7 @@
 #include "game/gameplay.h"
 #include "globals/player_bolts.h"
 #include "enums/skill_point.h"
+#include "enums/hero_anim.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_scene_trigger_flag_l00 MACRO_ADDR;
@@ -96,7 +97,7 @@ void hero_update_stat_trackers(void)
             }
             if(item_count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
-        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
+        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && (int)g_hero.moby->pclass->seqs[HERO_ANIM_SWIM]) subtitle_request_voice_line(0xa23,0x7a);
         if(((int *)&g_player_bolts)[2]==80 && !g_subtitle_history[137].count) {
             if(!g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]) {
                 g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]=1;

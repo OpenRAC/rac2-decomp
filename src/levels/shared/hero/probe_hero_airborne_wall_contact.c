@@ -14,15 +14,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "structs/collision.h"
+#include "structs/hero/probe_hero_airborne_wall_contact.h"
 
-typedef struct {
-    unsigned char pad0[0x18];
-    unsigned char *object;
-    unsigned char pad1c[4];
-    Vec4 point;
-    unsigned char pad30[0x10];
-    Vec4 normal;
-} WallContactHit;
 extern CollisionHit g_collision_hit_l00;
 /* EE argument banks: a0 = output, a1 = flag, f12/f13/f14 = scale/angle/height.
  * The floating arguments retain their order independently of the integer bank. */

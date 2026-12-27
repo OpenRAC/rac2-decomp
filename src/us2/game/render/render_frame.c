@@ -39,7 +39,7 @@ extern void SetupGifPaging(int);
 extern double __extendsfdf2(float);
 extern int sprintf(char *, char *, ...);
 extern void LightShrubs(void *);
-extern void gfx_draw_light_quads_us2(void);
+extern void DrawLightQuads_us2(void);
 extern void PartProc(void);
 extern void resident_menus_draw_us2(void);
 extern void DrawSubtitleBox_us2(void);
@@ -105,7 +105,7 @@ void RenderFrame_us2(void)
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
         DrawLensFlare();
         vu1_gs_regs_alt();
-        gfx_draw_light_quads_us2();
+        DrawLightQuads_us2();
         VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
         vu1_gs_regs_alt();
         FlushCache(0);

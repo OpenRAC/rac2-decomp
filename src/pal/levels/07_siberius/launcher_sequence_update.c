@@ -45,13 +45,13 @@ typedef struct {
     char pad11C[0x120 - 0x11C];
     int idx;
     int f124;
-} L07State;
+} State;
 
 /* The object's six states, state 0 to 5 (anything above only runs the tail). */
 void launcher_sequence_update_pal(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    L07State *state;
+    State *state;
     unsigned int state_id;
 
     state_id = moby->state;

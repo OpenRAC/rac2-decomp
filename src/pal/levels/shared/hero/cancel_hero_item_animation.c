@@ -12,6 +12,7 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "globals/item_matrix_buffers.h"
+#include "structs/held_animation_slot.h"
 
 extern unsigned char g_hero_state_target_view[];
 
@@ -31,19 +32,6 @@ void cancel_hero_item_animation_pal(void)
     g_hero_state_target_view[8890] = 0;
 }
 
-typedef struct {
-    char reserved00[5];
-    unsigned char state;             
-    char reserved06[2];
-    float weight;
-    char reserved0C[0x17];
-    unsigned char animation;
-    int reserved24;
-    int loopCount;
-    char reserved2C[0xC];
-    unsigned char *firstMatrices;
-    unsigned char *secondMatrices;
-} HeldAnimationSlot;
 extern ItemMatrixBuffers g_item_matrix_buffers[];
 
 /* advances the held-item slots (following the item's held animation, fading the weight in, or out

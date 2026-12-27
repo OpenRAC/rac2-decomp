@@ -4,18 +4,8 @@
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/particles/part_update_drifting.h"
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    f32 distance_left; /* how far it still flies */
-    s32 color_start;
-    s32 color_end;
-    u8 unk_1C;
-    u8 life; /* what the timer started with */
-    u8 spin_speed;
-    u8 flags;
-} DriftingMotion;
 
 #define DRIFTING_SMALL 1 /* DriftingMotion.flags: it uses the second pair of sizes (small: assumed) */
 

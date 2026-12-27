@@ -104,10 +104,10 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
 {
     long long *packet;
 
-    *(int *)(g_dma_packet_cursor_l05) = DMA_CNT(3);
-    *(int *)((char *)g_dma_packet_cursor_l05 + 4) = 0;
-    *(int *)((char *)g_dma_packet_cursor_l05 + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor_l05 + 0xC) = VIF_DIRECT(3);
+    DMA_WORD_TAG(g_dma_packet_cursor_l05) = DMA_CNT(3);
+    DMA_WORD_ADDR(g_dma_packet_cursor_l05) = 0;
+    DMA_WORD_VIF0(g_dma_packet_cursor_l05) = 0;
+    DMA_WORD_VIF1(g_dma_packet_cursor_l05) = VIF_DIRECT(3);
     packet = (long long *)g_dma_packet_cursor_l05;
     g_dma_packet_cursor_l05 = (int *)((char *)packet + 0x10);
     packet[2] = GIF_REGLIST_END(4);
@@ -141,10 +141,10 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
 {
     long long *packet;
 
-    *(int *)(D_L03_001B3188_1) = DMA_CNT(3);
-    *(int *)((char *)D_L03_001B3188_1 + 4) = 0;
-    *(int *)((char *)D_L03_001B3188_1 + 8) = 0;
-    *(int *)((char *)D_L03_001B3188_1 + 0xC) = VIF_DIRECT(3);
+    DMA_WORD_TAG(D_L03_001B3188_1) = DMA_CNT(3);
+    DMA_WORD_ADDR(D_L03_001B3188_1) = 0;
+    DMA_WORD_VIF0(D_L03_001B3188_1) = 0;
+    DMA_WORD_VIF1(D_L03_001B3188_1) = VIF_DIRECT(3);
     packet = (long long *)D_L03_001B3188_1;
     D_L03_001B3188_1 = (int *)((char *)packet + 0x10);
     packet[2] = GIF_REGLIST_END(4);

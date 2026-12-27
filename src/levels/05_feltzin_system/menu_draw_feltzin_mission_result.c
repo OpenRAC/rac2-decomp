@@ -104,7 +104,7 @@ s32 menu_draw_feltzin_mission_result(void) {
             s32 row = MenuY(101.0f, -2.0f);
             text_draw_centered_small(x, row, 0x80F0F0F0ULL, text, strlen(text));
         }
-        text = GetLocalizedString(0x2FDB);
+        text = GetLocalizedString(TEXT_DESTROY_ALL_THUGS_4_LESS_SHIPS);
         {
             s32 len;
             s32 row;
@@ -143,7 +143,7 @@ s32 menu_draw_feltzin_mission_result(void) {
                 s32 len;
                 s32 row;
                 s32 desc_len, desc_row;
-                text = GetLocalizedString(0x2FDD);
+                text = GetLocalizedString(TEXT_DESTROY_THE_SPACE_WASPS);
                 desc_row = hud_label_y(text, 131.0f);
                 do {
                     desc_len = strlen(text);
@@ -219,7 +219,7 @@ s32 menu_draw_feltzin_mission_result(void) {
                 s32 row = MenuY(101.0f, -2.0f);
                 text_draw_centered_small(x, row, 0x80F0F0F0ULL, text, strlen(text));
             }
-            text = GetLocalizedString(0x2FDF);
+            text = GetLocalizedString(TEXT_ACE_BUNYON_ASTEROID_RACE);
             {
                 s32 len;
                 s32 row;

@@ -49,11 +49,11 @@ void rotating_effect_update_pal(Moby *m) {
     case 3: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x80000040;break;
     }
     if(fast_dec_word_timer(s)) {
-        m->flags&=0xFFBE; s->first_child->flags&=0xFFBE;
+        m->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM); s->first_child->flags&=0xFFBE;
         s->second_child->flags&=0xFFBE; s->third_child->flags&=0xFFBE;
         glow_ring_update_pal(m);
     }else{
-        m->flags|=0x41; s->first_child->flags|=0x41;
+        m->flags|=MOBY_HIDDEN | MOBY_NO_ANIM; s->first_child->flags|=0x41;
         s->second_child->flags|=0x41; s->third_child->flags|=0x41;
     }
 }

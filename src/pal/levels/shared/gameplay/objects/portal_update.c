@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "missions.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
@@ -65,7 +66,7 @@ void portal_update_pal(Moby *obj) {
                 g_hero.jump_lock_timer = 2;
                 dest_level = 2;
                 if (currentLevel == LEVEL_JAMMING_ARRAY) {
-                    TryClaimNotice(8, 0x1303, 1);
+                    TryClaimNotice(8, TEXT_RETURN_TO_THE_MEGACORP_SPACE_CASINO, 1);
                 } else {
                     TryClaimNotice(8, MISSION_IS_DONE_ON(currentLevel, obj->mission) ? 0x131F : 0x1302, 1);
                     dest_level = 26;

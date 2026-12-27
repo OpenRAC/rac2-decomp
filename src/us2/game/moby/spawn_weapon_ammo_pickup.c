@@ -8,17 +8,8 @@
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/ammo_spawn.h"
 
-typedef struct {
-    char pad00[0x60];
-    int amount;
-    char pad64[4];
-    int weapon;
-    float f6C;
-    int f70;
-    char pad74[4];
-    float groundZ;
-} AmmoSpawnData;
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;
 extern unsigned char g_challenge_mode_count;

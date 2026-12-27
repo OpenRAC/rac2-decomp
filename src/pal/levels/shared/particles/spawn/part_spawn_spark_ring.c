@@ -24,7 +24,7 @@ extern int g_spark_ring_color __attribute__((sda));
 extern unsigned char g_spark_ring_alpha __attribute__((sda));
 extern float g_spark_ring_max_growth __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern u8 *part_spawn_spinning_spark_pal(u8 *p, float fa, float fb, float fc, float fd, int v, void *local, int a3, int t0);
+extern u8 *SpawnSpinningSparkParticle_pal(u8 *p, float fa, float fb, float fc, float fd, int v, void *local, int a3, int t0);
 
 /* Spawns a ring of sparks around the object, spread evenly around the line to the camera. (PAL: 50
  * Hz timings) */
@@ -51,7 +51,7 @@ void part_spawn_spark_ring_l00_pal(Moby *moby)
         if (math_random_int_below(2) != 0) {
             spin_speed = -spin_speed;
         }
-        particle = part_spawn_spinning_spark_pal(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth, g_spark_ring_size * 210000.0f, spin_speed, &velocity, g_spark_ring_color, 0);
+        particle = SpawnSpinningSparkParticle_pal(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth, g_spark_ring_size * 210000.0f, spin_speed, &velocity, g_spark_ring_color, 0);
         if (particle != 0) {
             PartSparkRingPart *puff = (PartSparkRingPart *)(particle->data);
             particle->timer = g_spark_ring_life;

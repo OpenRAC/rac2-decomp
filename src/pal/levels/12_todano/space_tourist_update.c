@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* space_tourist_update_l12_pal, the PAL copy of space_tourist_update_l12: the same C, where frame counts and
  * timers shrink by 5/6 (the random ones at run time) and speeds grow by 6/5. */
@@ -24,7 +25,7 @@ extern u8 *squirrel_alert_for_object_pal(s32,void *);
 extern s32 fast_dec_word_timer(void *);
 extern s32 moby_move_to_target_temp_limits_pal(void *,void *,s32,f32,f32,f32);
 extern s32 IsPointInCuboid(void *,s32);
-extern void value_set_entry_by_index_pal(s32,s32);
+extern void msg_box_show_short_text_id_pal(s32,s32);
 extern int gate_compute_sight_points(void *,void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,f32);
 extern s32 g_tourist_hit_count __attribute__((sda));
@@ -127,7 +128,7 @@ void space_tourist_update_l12_pal(Moby *creature) {
                 if (!g_tourist_wait_counter && !g_skill_points[SKILL_POINT_YOURE_MY_HERO]) {
                     g_skill_points[SKILL_POINT_YOURE_MY_HERO]=1;
                     snd_play_from_global_bank(1,0,0);
-                    value_set_entry_by_index_pal(0x1233,-1);
+                    msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                     g_scene_trigger_flag_l12=1;
                 }
                 gate_compute_sight_points((Moby *)(g_moby_pool_start_l12+(vars->route_target<<8)),vars->goal,vars->route_position);

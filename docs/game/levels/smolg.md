@@ -85,7 +85,7 @@ the save file counts them.
 | 2952 | [`grulch_update`](../../../src/levels/17_smolg/grulch_update.c) | **Grulch**. Updates a Grulch (moby class 2952): it wanders, notices the player, walks up, attacks and is removed when it dies or falls out of the level. | 88 |
 | 3019 | [`snapper_update`](../../../src/levels/17_smolg/snapper_update.c) | **Two-Headed Smolgian Snapper**. Updates the two-headed Smolgian snapper (moby class 3019): it sets itself up, walks along its path, chases the player, bites when close, and is removed if it falls out of the level. | 50 |
 | 3879 | [`cutscene_update_spark_effects`](../../../src/levels/17_smolg/coll_find_clear_side_point.c) | Activates the scene's effect mobys during phase 6 and emits paired sparks from the scene actor during two frame windows of phases 4 and 5. | 1 |
-| 3950 | [`trigger_update_l17`](../../../src/levels/17_smolg/trigger_update.c) | Updates a trigger object: it waits for the player, checks that the needed item or message is ready, runs a short scene, then gives the reward and removes itself. | 2 |
+| 3950 | [`item_trigger_update_l17`](../../../src/levels/17_smolg/item_trigger_update.c) | Updates a trigger object: it waits for the player, checks that the needed item or message is ready, runs a short scene, then gives the reward and removes itself. | 2 |
 | 4029 | [`follower_update_l17`](../../../src/levels/17_smolg/follower_update.c) | Steers toward the linked object and maintains its movement sound. | 43 |
 | 4055 | [`hit_burst_update_l17`](../../../src/levels/17_smolg/effect_spawner_update.c) | Waits until something hits it, then bursts into an effect and removes itself. | 12 |
 | 4518 | [`UpdateBoltPurchaseMoby`](../../../src/levels/17_smolg/update_bolt_purchase_moby.c) | Runs a machine that sells something for bolts: it checks the price, takes the bolts and gives the item, while its head follows the player. | 1 |
@@ -137,11 +137,11 @@ the save file counts them.
 | [`coll_hit_mobys_inside_box.c`](../../../src/levels/17_smolg/coll_hit_mobys_inside_box.c) | Finds objects touching its box and hits each one (collision test for the box); Finds objects touching its box and hits each one (collision test for the box) |
 | [`draw_indexed_ribbon_segments.c`](../../../src/levels/17_smolg/draw_indexed_ribbon_segments.c) | Draws successive textured ribbon segments from the indexed anchor |
 | [`falling_object_wake_up.c`](../../../src/levels/17_smolg/falling_object_wake_up.c) | Wakes up the object when it is still idle: starts its effect and sound, turns off its collision and moves it to state 1 |
-| [`gadget_update_lock_on_tether.c`](../../../src/levels/17_smolg/gadget_update_lock_on_tether.c) | Updates the lock-on tether |
+| [`lock_on_tether_update.c`](../../../src/levels/17_smolg/lock_on_tether_update.c) | Updates the lock-on tether |
 | [`gfx_draw_fading_tile_grid.c`](../../../src/levels/17_smolg/gfx_draw_fading_tile_grid.c) | Draws a grid of small square tiles over the whole screen |
 | [`grulch_turn_and_fall.c`](../../../src/levels/17_smolg/grulch_turn_and_fall.c) | Turns the creature toward its target and lets gravity pull it down onto the ground (or onto a moving object it lands on) |
 | [`grulch_update_pulled_in.c`](../../../src/levels/17_smolg/grulch_update_pulled_in.c) | Pulls the creature toward a nearby object while it shrinks and turns |
-| [`hero_find_best_aim_target.c`](../../../src/levels/17_smolg/hero_find_best_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/17_smolg/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`menu_build_level_rows.c`](../../../src/levels/17_smolg/menu_build_level_rows.c) | Fills the menu with one row for each id in the menu entry list (up to 28), ends the rows with a zero id and puts the cursor on the currently selected entry |
 | [`part_spawn_fading.c`](../../../src/levels/17_smolg/part_spawn_fading.c) | Creates a small glowing particle on an object that fades out over its lifetime |
 | [`place_path_follower_chain_at_start.c`](../../../src/levels/17_smolg/place_path_follower_chain_at_start.c) | Puts the leading link at the start of its path, facing along the first segment, and lines the following links up behind it; Samples the leader's path, then positions and turns each linked follower relative to the preceding object's transformed attachment point |

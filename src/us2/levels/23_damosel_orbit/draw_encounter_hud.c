@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -193,7 +193,7 @@ int L23_DrawEncounterHud_us2(void) {
     if (g_boss_hud_stat_index != -1 && g_boss_hud_timer == 0) {
         switch (g_boss_hud_stat_index) {
         case 0:
-            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_PLANET_BUSTER), -1);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_HEALTH_ACQUIRED), -1);
             break;
         case 2:
             GetLocalizedString(TEXT_GOT_BOMB_AMMO);
@@ -212,7 +212,7 @@ int L23_DrawEncounterHud_us2(void) {
     round = 0.5f;
     if (g_boss_part_age_counter) {
         FontSetWindow(panel, 240, 480, 44, 468, 256, scaled_coord(320, g_hud_scale_y, round, 1), 16, 3);
-        level_forward_draw_args_us2(panel, 0x80F0F0F0, GetLocalizedString(TEXT_GIANT_CLANK_CONTROLS), 0, 0, -1, 0, GetLocalizedString(TEXT_ZOOMS), 0, 0);
+        level_forward_draw_args_us2(panel, 0x80F0F0F0, GetLocalizedString(TEXT_GIANT_CLANK_CONTROLS), 0, 0, -1, 0, GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), 0, 0);
     }
     hud_draw_scaled_us2();
     return 1;

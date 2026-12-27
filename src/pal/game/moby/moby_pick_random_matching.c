@@ -2,6 +2,16 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 out_e;
+    /* 0x1C */ f32 out_f;
+} MobyPickRandomMatchingEntry;
 
 /* Picks one at random of the entries whose first byte matches, and returns its scaled values (PAL). */
 int moby_pick_random_matching_pal(Moby *owner, int kind, int *outIndex,
@@ -36,13 +46,13 @@ int moby_pick_random_matching_pal(Moby *owner, int kind, int *outIndex,
     return 0;
 
 found:
-    *outA = *(float *)(entry + 8) * 0.020000001f;
-    *outB = *(float *)(entry + 0xC) * 0.020000001f;
-    *outC = *(float *)(entry + 0x10) * 0.00040000002f;
-    *outD = *(float *)(entry + 0x14) * 0.00040000002f;
-    *outG = *(float *)(entry + 4) * 0.00040000002f;
-    *outE = *(float *)(entry + 0x18);
-    *outF = *(float *)(entry + 0x1C);
+    *outA = ((MobyPickRandomMatchingEntry *)entry)->unk_08 * 0.020000001f;
+    *outB = ((MobyPickRandomMatchingEntry *)entry)->unk_0C * 0.020000001f;
+    *outC = ((MobyPickRandomMatchingEntry *)entry)->unk_10 * 0.00040000002f;
+    *outD = ((MobyPickRandomMatchingEntry *)entry)->unk_14 * 0.00040000002f;
+    *outG = ((MobyPickRandomMatchingEntry *)entry)->unk_04 * 0.00040000002f;
+    *outE = ((MobyPickRandomMatchingEntry *)entry)->out_e;
+    *outF = ((MobyPickRandomMatchingEntry *)entry)->out_f;
     *outIndex = i;
     return 1;
 

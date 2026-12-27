@@ -64,7 +64,7 @@ int shooter_init_pal(Moby *object)
     vars->move.walk_anim=0; vars->move.run_anim=0;
     vars->move.walk_angle=randomAngle*DEG(1);
     vars->move.gravity=speed*PAL_ACCEL(PER_SEC_SQ(1)); }
-    if(object->oclass==0xed4) vars->move.radius=1.0f;
+    if(object->oclass==MOBY_CLASS_RECEIVER_BOT_3) vars->move.radius=1.0f;
     if(object->oclass==MOBY_CLASS_RECEIVER_BOT) vars->move.radius=1.1f;
     if(vars->accel==0.0f && vars->speed==0.0f && vars->attack_accel==0.0f && vars->attack_speed==0.0f) {
         float a=g_shooter_motion_defaults.walk_speed,b=g_shooter_motion_defaults.run_speed;
@@ -114,7 +114,7 @@ int shooter_init_pal(Moby *object)
         object->anim_speed=0;
     } else if(vars->is_linked!=0) {
         object->in_view=0;
-        object->flags|=1;
+        object->flags|=MOBY_HIDDEN;
         moby_set_state(object,0,RECEIVER_BOT_SLEEPS);
     } else moby_set_state(object,RECEIVER_BOT_STANDS,RECEIVER_BOT_SLEEPS);
     return 0;

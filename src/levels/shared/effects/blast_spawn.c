@@ -14,7 +14,7 @@
 typedef struct {
     VecQuad v0, v1, v2;
     VecQuad matrix[3];
-} LocalF3E0;
+} BlastSpawnLocal;
 
 extern char *g_blast_moby __attribute__((sda));
 
@@ -22,7 +22,7 @@ extern char *g_blast_moby __attribute__((sda));
    the surface, and replaces the previous blast moby. */
 char *blast_spawn(VecQuad *position, VecQuad *direction)
 {
-    LocalF3E0 local;
+    BlastSpawnLocal local;
     Moby *p = CreateMoby(MOBY_CLASS_BLAST);
     char *data = p->pvars;
     char *basis;

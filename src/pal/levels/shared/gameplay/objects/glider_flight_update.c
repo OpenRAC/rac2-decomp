@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -85,7 +86,7 @@ extern void STUB_printf(void *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
-extern void *part_spawn_spinning_spark_pal(void *, int, void *, float, float, int, int, float, float);
+extern void *SpawnSpinningSparkParticle_pal(void *, int, void *, float, float, int, int, float, float);
 extern void hero_record_death_pal(void);
 extern void set_hero_animation_pal(int, int, float);
 extern int hero_set_move_state_l08_pal(int, int);
@@ -177,7 +178,7 @@ void glider_flight_update_pal(Moby *obj)
             DF(8) = DF(8) + g_vehicle_df8_step;
             moby_set_state(obj, 1, -1);
         }
-        can_grab = TryClaimNotice(7, 0x12f0, 1) != 0;
+        can_grab = TryClaimNotice(7, TEXT_TO_LAUNCH_THE_GLIDER, 1) != 0;
         if (obj->state == 2 && (g_pad_state.pressed & PAD_CROSS)) {
             if (can_grab && g_hero.ground_moby == g_moby_pool_start_l08[DI(0x6C)].bytes && g_hero.grounded_frames != 0
                 && g_hero.air_frames == 0) {
@@ -573,7 +574,7 @@ void glider_flight_update_pal(Moby *obj)
                     amount = 0.0f;
                     if (obj->state >= 7)
                         amount = 0.07f;
-                    particle = part_spawn_spinning_spark_pal(&scratch.v.point, 2, &scratch.v.velocity, amount, 0.5f, 0x0E7F7F7F, 0, 1.01f,
+                    particle = SpawnSpinningSparkParticle_pal(&scratch.v.point, 2, &scratch.v.velocity, amount, 0.5f, 0x0E7F7F7F, 0, 1.01f,
                                       math_random_float_range(24000.0f, 35000.0f));
                     if (particle != 0)
                         particle[8] = rand();

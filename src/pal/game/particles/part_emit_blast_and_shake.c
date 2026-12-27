@@ -16,7 +16,7 @@ extern Vec4 g_zero_vector __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void cam_set_zoom_effect_pal(float);
-extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, int, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, float, float, float, float, int, void *, int, int);
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, int, float, float, float);
 /* Alternate typed interleavings preserve the EE integer and FP argument banks. */
 extern char *func_002C65A0_layer(void *, void *, int, int, int, int, int,
@@ -85,7 +85,7 @@ void part_emit_blast_and_shake_pal(Moby *moby)
         a = math_random_signed_float_range(0, 1.3962636f);
         yaw = math_random_signed_float_range(0, 1.5707965f);
         vec_build_spherical_offset(velocity, speed, FastAddRotations(angle, yaw), a);
-        particle = part_spawn_spinning_spark_pal(position, 0, 1, 1.01f, g_blast_spark_size * 210000, spin_speed, velocity, g_blast_spark_param, 1);
+        particle = SpawnSpinningSparkParticle_pal(position, 0, 1, 1.01f, g_blast_spark_size * 210000, spin_speed, velocity, g_blast_spark_param, 1);
         if (particle) {
             *(short *)((u8 *)particle + 0xA) = ((s32)math_random_int_range(40, 70) * 5 + 2) / 6;
             ((u8 *)particle)[9] = FloatToInt(4) + 64;

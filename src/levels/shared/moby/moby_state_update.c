@@ -17,11 +17,7 @@
 #include "structs/camera.h"
 #include "globals/camera_position_data.h"
 #include "globals/particle_template.h"
-typedef struct {
-    int tableIndex; u8 pad04[12]; float origin[4];
-    float angle, angularSpeed; int counter, timer; u8 pad30[16];
-    int flags, sound; float amount;
-} ObjectState;
+#include "pvars/moby_state.h"
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
@@ -51,7 +47,7 @@ void moby_state_update(Moby *object)
 {
     float point[4],step[4],normal[4];
     char message[128];
-    ObjectState *state=object->pvars;
+    MobyStateVars *state=object->pvars;
     float amount,rate;
     char *string;
     int count,i;
@@ -67,13 +63,13 @@ void moby_state_update(Moby *object)
         speed=g_moby_pulse_speed_a*DEG_PER_SEC(1);
         state->amount=0.0f;
         state->sound=-1;
-        state->angularSpeed=speed;
+        state->angular_speed=speed;
         moby_set_state(object,1,-1);
         break;
     }
     case 1:
         if (!g_spherical_world_l16) break;
-        amount=moby_get_linked_float(&g_moby_pool_start_l16[state->tableIndex]);
+        amount=moby_get_linked_float(&g_moby_pool_start_l16[state->table_index]);
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
             vec_scale_to_length(point,object->rot_rows[2],g_moby_push_scale_l16*amount*(object->scale/ object->pclass->scale));

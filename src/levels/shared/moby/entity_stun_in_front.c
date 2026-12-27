@@ -179,7 +179,7 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 /* Ages one entity: scales the rate the owner record holds by the shared $gp factor, drops
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and
    releases the entity when its 0xBC countdown runs out. */
-void entity_age_and_blend(Moby *obj) {
+void falling_debris_update_l03(Moby *obj) {
     FallingDebrisVars *vars = obj->pvars;
     MobyClass *owner = obj->pclass;
 

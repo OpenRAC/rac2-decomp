@@ -78,8 +78,8 @@ void hover_enemy_update_body_group(Moby *self)
             list=g_moby_group_lists[self->group];
             do {
                 moby=&g_moby_pool_start[*list&0x7FFF];
-                if(moby->oclass==MOBY_CLASS_SHOOTING_ENEMY && *(int *)((u8 *)(moby->pvars) + 0x2A4)==0) {
-                    *(int *)((u8 *)(moby->pvars) + 0x2A4)=1;
+                if(moby->oclass==MOBY_CLASS_SHOOTING_ENEMY && ((HoverEnemyVars *)moby->pvars)->is_alert==0) {
+                    ((HoverEnemyVars *)moby->pvars)->is_alert=1;
                     break;
                 }
             } while(*list++>=0);

@@ -5,15 +5,13 @@
 
 #include "structs/hero.h"
 #include "pal_frames.h"
+#include "structs/effects/beam_spawn_trail_particles.h"
 
-typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
 
-typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
 
-typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
 
 extern s32 g_level_frame_count __attribute__((sda));
-extern u8 *part_spawn_spinning_spark_pal(V4 *, f32, f32, f32, f32, s32, V4 *, u32, s32);
+extern u8 *SpawnSpinningSparkParticle_pal(V4 *, f32, f32, f32, f32, s32, V4 *, u32, s32);
 
 /* Adapted from RAC1 emit_beam_trail_particles (OpenRAC, GPL-3.0). */
 void beam_spawn_trail_particles_pal(X *moby) {
@@ -80,7 +78,7 @@ void beam_spawn_trail_particles_pal(X *moby) {
         size_factor = 1.037f;
         velocity.f[2] -= PAL_SPEED(0.05f);
     }
-    particle = part_spawn_spinning_spark_pal(&emit_pos, 0.05f, 1.01f, size_factor, 30000.0f, 6, &velocity, color, 0);
+    particle = SpawnSpinningSparkParticle_pal(&emit_pos, 0.05f, 1.01f, size_factor, 30000.0f, 6, &velocity, color, 0);
     if (particle) particle[3] = 0x44;
     if (vars->f0C) {
         spacing = fast_vec_dist(&vars->v10, &emit_pos) * 0.16667f;
@@ -92,7 +90,7 @@ void beam_spawn_trail_particles_pal(X *moby) {
         for (i = 1; i < count; i++) {
             vec_scale_to_length(&mid_point, &trail_delta, spacing * (f32)i);
             FastVecAdd(&mid_point, &emit_pos, &mid_point);
-            particle = part_spawn_spinning_spark_pal(&mid_point, 0.05f, 1.01f, size_factor, 30000.0f, 6, &velocity, color, 0);
+            particle = SpawnSpinningSparkParticle_pal(&mid_point, 0.05f, 1.01f, size_factor, 30000.0f, 6, &velocity, color, 0);
             if (particle) particle[3] = 0x44;
         }
     }

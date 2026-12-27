@@ -12,6 +12,7 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "globals/hero_tuning_block.h"
+#include "structs/moby.h"
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern HeroTuningBlock g_hero_joint_eases_l22;
@@ -104,7 +105,7 @@ void hero_update(void) {
             UpdateHeroGlowAndExtraManipulators();
             companion_update_carry_anim();
             hero_update_effect_slot();
-            if ((*(u16 *)(*(char * *)&hero->moby + 0x34) ^ 1) & 1) {
+            if ((((Moby *)(*(char * *)&hero->moby))->flags ^ 1) & 1) {
                 moby_transform_joint_to_world(hero->moby, 6, vec);
                 qcopy(pos + 0x1F90, vec);
                 hero_queue_glow_draw_routine();

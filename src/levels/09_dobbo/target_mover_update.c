@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/target_mover.h"
 
 extern CheckpointState g_level_checkpoint_l09;
 
@@ -24,15 +25,6 @@ extern int g_current_map_index MACRO_ADDR;
 extern Cuboid *g_cuboids_l09 MACRO_ADDR;
 
 /* The mover's own variables: where it started, which point it goes to and how far it is. */
-typedef struct {
-    float pos[4];  /* 0x00 */
-    float rot[4];  /* 0x10 */
-    int point;     /* 0x20 */
-    float time;    /* 0x24 */
-    float t;       /* 0x28 */
-    int trigger;   /* 0x2C */
-    int link;      /* 0x30 */
-} DobboMoverVars;
 
 /* The fields of a moby this function touches. They are written as members: a store through a
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
@@ -46,7 +38,7 @@ extern Moby *g_moby_pool_start_l09 MACRO_ADDR; /* the level's mobys, 0x100 bytes
    the target over `time` frames with a cosine curve. State 3 sets flag 2 of the moby when there
    is no linked moby or the linked one is not armed. */
 void target_mover_update(Moby *moby) {
-    DobboMoverVars *vars = moby->pvars;
+    TargetMoverVars *vars = moby->pvars;
     float v[4];
     float blend;
     int id;

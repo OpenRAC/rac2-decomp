@@ -9,7 +9,7 @@
 #include "game/hero.h"
 #include "structs/space_mission.h"
 
-extern void UpdateFeltzinMissionReward_us2(u8 *a0, s32 a1);
+extern void feltzin_mission_reward_update_us2(u8 *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern SpaceMissionState g_space_mission_state_l05;
 extern s32 g_level_frame_count_l05;
@@ -43,5 +43,5 @@ void feltzin_mission_three_update_us2(u8 *moby) {
         }
     }
     if (g_space_mission_state_l05.enemies == 0 && g_level_frame_count_l05 >= 6)
-        UpdateFeltzinMissionReward_us2(moby, 2);
+        feltzin_mission_reward_update_us2(moby, 2);
 }

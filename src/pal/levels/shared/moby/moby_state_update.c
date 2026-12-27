@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "missions.h"
 #include "structs/vector.h"
 #include "pal_units.h"
@@ -15,11 +16,7 @@
 #include "structs/moby.h"
 #include "globals/camera_position_data.h"
 #include "globals/particle_template.h"
-typedef struct {
-    int table_index; u8 pad04[12]; float origin[4];
-    float angle, angular_speed; int counter, timer; u8 pad30[16];
-    int flags, sound; float amount;
-} ObjectState;
+#include "pvars/moby_state.h"
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
@@ -52,7 +49,7 @@ void moby_state_update_pal(Moby *object)
 {
     float point[4],step[4],normal[4];
     char message[128];
-    ObjectState *state=object->pvars;
+    MobyStateVars *state=object->pvars;
     float amount,rate;
     char *string;
     int count,i;
@@ -139,13 +136,13 @@ void moby_state_update_pal(Moby *object)
             if (count!=0) {
                 char *format=g_str_moby_format;
                 char *text=message;
-                string=GetLocalizedString(0xe5f);
+                string=GetLocalizedString(TEXT_TRANSPONDERS_REMAINING);
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
                 ui_show_help_short_l00_pal(string,150);
             } else {
-                string=GetLocalizedString(0xe60);
+                string=GetLocalizedString(TEXT_SPHERE_DISABLED_MISSION_COMPLETE);
                 ui_show_help_short_l00_pal(string,150);
                 moby_set_state(object,5,-1);
             }

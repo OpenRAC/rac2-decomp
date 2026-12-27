@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -17,9 +18,9 @@ int widescreen_screen_update_pal(UiToggleScreen *object, int mask)
     char *text, *second;
 
     child = &object->prompts;
-    text = GetLocalizedString(0x10FC);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_16_9_WIDESCREEN);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     position = object->position;
     prompt_bar_set_position(child, position[0], position[1]);

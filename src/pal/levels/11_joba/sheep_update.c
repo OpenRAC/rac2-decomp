@@ -9,9 +9,9 @@
 #include "game/particles.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
-/* sheep_update_l11_pal, the PAL copy of sheep_update: the same C, where rename explosion_effect_update becomes explosion_effect_update_pal; rename anim_start_blended becomes anim_start_blended_pal; scale math_random_int_range(400,600); scale math_random_int_range(180,360); scale math_random_int_range(120,600); scale math_random_int_range(400,600). */
-/* sheep_update_l11_pal is the level programs' copy of wandering_creature_update
- * (src/game/gameplay/wandering_creature_update.c). It has its own unit for its jump table and
+/* sheep_update_l11_pal, the PAL copy of sheep_update_l00: the same C, where rename explosion_effect_update becomes explosion_effect_update_pal; rename anim_start_blended becomes anim_start_blended_pal; scale math_random_int_range(400,600); scale math_random_int_range(180,360); scale math_random_int_range(120,600); scale math_random_int_range(400,600). */
+/* sheep_update_l11_pal is the level programs' copy of sheep_update
+ * (src/game/gameplay/sheep_update.c). It has its own unit for its jump table and
  * -frac2-hazard-labels, without which it does not match.
  *
  * MobySpringTurn is void (see src/game/gameplay/creature_update_target_seeking.c). With a float

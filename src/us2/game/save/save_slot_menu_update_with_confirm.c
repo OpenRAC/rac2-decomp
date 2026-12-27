@@ -11,15 +11,8 @@
 #include "game/gameplay.h"
 #include "structs/pad.h"
 #include "globals/page_title_save_question.h"
+#include "structs/save_menu.h"
 
-/* save_slot_menu_update_with_confirm_us2, the USA v2.00 copy of save_slot_menu_update_with_confirm (src/game/save/save_slot_menu_update_with_confirm.c): the word
-   g_map_state_flag becomes the accessors pending_request_get_us2/68, the field offset 0x3CAA8 becomes 0x3CEA0 and
-   the delay 0x2DFC becomes 0x2C92. The save-slot menu's handler. -O2 -G32 -Wa,-G32 like its siblings (config/cflags.txt). The screen for the
-   cross button is one store of a conditional value, so its base address is formed once before
-   the test. The empty-slot arm tests the 0x2000 flag as the other arm does; jump2's cross-jumping
-   merges its two identical outcomes after life analysis, which leaves retail's dead
-   `andi 0x2000` there. */
-typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 
 extern PadState g_pad_state;
 extern PageTitleSaveQuestion g_page_title_save_question;

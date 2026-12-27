@@ -159,7 +159,7 @@ int arena_launch_fighter_toward_target(Moby *object, float *target)
 /* Returns the state's 0x200 halfword. */
 /* Returns how many fighters of one kind the arena counted. */
 s16 arena_get_fighter_count(Moby *obj) {
-    return *(s16 *)(obj->pvars + 0x200);
+    return ((JobaArenaVars *)obj->pvars)->frames;
 }
 
 /* The weight word (+0x20) of OTHER's state. */
@@ -376,7 +376,7 @@ s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
 /* Returns the state's 0xC0 word. */
 /* Returns the number of the arena's main group. */
 s32 arena_get_group_index(Moby *obj) {
-    return *(s32 *)(obj->pvars + 0xC0);
+    return ((JobaArenaVars *)obj->pvars)->crowd_list;
 }
 
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */

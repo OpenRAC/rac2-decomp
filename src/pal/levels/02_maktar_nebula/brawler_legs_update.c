@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* brawler_legs_update_pal, the PAL copy of brawler_legs_update: the same C at 50 Hz. Most animation
  * blend times are rescaled (10 to 8, 15 to 12), the attack timer takes ((s32)(x) * 5 + 2) / 6, and
@@ -71,7 +72,7 @@ extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern void anim_start_blended_pal(Moby *, int, int, int);
 extern void arena_set_current_boss(Moby *, Moby *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void walker_boss_update_damage_pal(Moby *);
 extern float *arena_get_camera_point(Moby *);
 extern void boss_rebuild_joint_widgets(Moby *);
@@ -469,7 +470,7 @@ void brawler_legs_update_pal(Moby *self)
             if (!state->forced && !g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT]) {
                 g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_pal(0x1233, -1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l02 = 1;
             }
             self->anim_speed = 0.0f;

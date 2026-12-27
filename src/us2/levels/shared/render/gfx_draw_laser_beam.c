@@ -3,9 +3,10 @@
 #include "units.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* gfx_draw_laser_beam_us2, the v2.00 copy of gfx_draw_laser_beam (levels 12 and 17), unchanged. */
+/* gfx_draw_laser_beam_l12_us2, the v2.00 copy of gfx_draw_laser_beam_l12 (levels 12 and 17), unchanged. */
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "structs/levels/gfx_draw_laser_beam.h"
 
 extern float g_laser_beam_width_a __attribute__((sda));
 extern float g_laser_beam_width_b __attribute__((sda));
@@ -46,16 +47,9 @@ extern float g_laser_base_length_c[];
 extern void effect_init_transform_record(void *);
 
 
-typedef struct {
-    float direction[4];
-    float pad10[3];
-    float angle;
-    float pad20[2];
-    float scroll;
-} BeamState;
 
 /* Draws a laser beam as a textured quad from the previous hero position to the moby (v2.00 copy). */
-void gfx_draw_laser_beam_us2(int unused0, int unused1, int unused2, int unused3,
+void gfx_draw_laser_beam_l12_us2(int unused0, int unused1, int unused2, int unused3,
                       int unused4, Moby *moby)
 {
     WorldQuad quad;

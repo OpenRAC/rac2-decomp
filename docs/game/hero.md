@@ -16,7 +16,7 @@ the running game. A name that is rac1-decomp's is used only where the code of bo
 
 Speeds in the code are per frame. Times are in frames, 60 a second. Lengths are world units.
 
-How they move is in [hero_motion.md](hero_motion.md).
+How they move is in [hero_motion.md](hero_motion.md), and what they hold and wear in [hero_items.md](hero_items.md).
 
 ## One frame
 

@@ -70,9 +70,9 @@ void UpdateBoldanClock_pal(Moby *moby) {
             Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];
             int collision;
 
-            a->flags=(a->flags&0xFFBE)|0x1000;
+            a->flags=(a->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             collision=a->pclass->collision;
-            a->flags&=0xFFFD;
+            a->flags&=~MOBY_NO_UPDATE;
             a->collision=collision;
         } else {
             Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];

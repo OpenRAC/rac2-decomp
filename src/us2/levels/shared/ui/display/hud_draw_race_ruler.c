@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/ui_us2.h"
@@ -228,7 +228,7 @@ s32 hud_draw_race_ruler_us2(void)
                       (float)(g_screen_width - 0xAF));
         {
             int x, y, len;
-            do { s = GetLocalizedString(TEXT_HOW_FAST_WAS_THAT); x = g_screen_width / 2; y = hud_label_y_with((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
+            do { s = GetLocalizedString(TEXT_WRONG_WAY); x = g_screen_width / 2; y = hud_label_y_with((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (vars->is_wrong_way == 0) {
@@ -446,23 +446,23 @@ s32 hud_draw_race_ruler_us2(void)
                         }
                         v = OM(racer_vars)->m1CC;
                         if (v == none) {
-                            OM(racer_vars)->m1CC = screen_x;
+                            racer_vars->marker_x = screen_x;
                         } else {
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_x_speed, (float)screen_x, PER_SEC_SQ(500), PER_SEC_SQ(500),
                                           PER_SEC(350));
-                            OM(racer_vars)->m1CC = tmp;
+                            racer_vars->marker_x = tmp;
                         }
-                        v = OM(racer_vars)->m1D0;
+                        v = racer_vars->marker_y;
                         if (v == none) {
-                            OM(racer_vars)->m1D0 = screen_y;
+                            racer_vars->marker_y = screen_y;
                         } else {
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_y_speed, (float)screen_y, PER_SEC_SQ(500), PER_SEC_SQ(500),
                                           PER_SEC(350));
-                            OM(racer_vars)->m1D0 = tmp;
+                            racer_vars->marker_y = tmp;
                         }
-                        vD0.f[1] = OM(racer_vars)->m1D4;
+                        vD0.f[1] = racer_vars->marker_angle;
                         vD0.f[0] = 0.0f;
                         vD0.f[2] = 0.0f;
                         euler_to_matrix(arrow_matrix, &vD0);
@@ -471,12 +471,12 @@ s32 hud_draw_race_ruler_us2(void)
                         DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->m1CC, (float)hud_label_y_with(racer_vars, (float)OM(racer_vars)->m1D0, g_hud_scale_l04, half, one2),
                                       mcol, 0.0f, arrow_matrix);
                     } else {
-                        OM(racer_vars)->m1D0 = none;
-                        OM(racer_vars)->m1D4 = -1.0f;
-                        OM(racer_vars)->m1CC = none;
-                        OM(racer_vars)->m1E0 = 0;
-                        OM(racer_vars)->m1D8 = 0;
-                        OM(racer_vars)->m1DC = 0;
+                        racer_vars->marker_y = none;
+                        racer_vars->marker_angle = -1.0f;
+                        racer_vars->marker_x = none;
+                        racer_vars->marker_turn_speed = 0;
+                        racer_vars->marker_x_speed = 0;
+                        racer_vars->marker_y_speed = 0;
                     }
                     GetAnimationPathPoint(psy, psy2, racer_vars->course_path, racer_vars->course_point, &racer_vars->marker_path, &racer_vars->marker_segment,
                                       vars);

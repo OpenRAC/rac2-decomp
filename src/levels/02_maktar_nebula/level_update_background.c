@@ -94,7 +94,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     do {
         entity = &g_moby_pool_start_l02[*entry & 0x7FFF];
         if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
-            entity->behavior == 6 && *(short *)(entity->pvars + 0x2F6) == 1)
+            entity->behavior == 6 && ((ArmedEnemyVars *)entity->pvars)->partner_state == 1)
             return 1;
     } while (*(short *)entry++ >= 0);
     return 0;
@@ -169,7 +169,7 @@ void armed_enemy_find_partner(Moby *self) {
             if (entity->state != MOBY_FREE) {
                 if (entity->state != MOBY_DELETED && entity != (unsigned char *)self && entity->state >= 3 &&
                     entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
-                    *(short *)(entity->pvars + 0x2F6) == 0) {
+                    ((ArmedEnemyVars *)entity->pvars)->partner_state == 0) {
                     if (vec_distance_xy(self->position, entity->position) < nearestDist) {
                         nearestEntity = entity;
                         nearestDist = vec_distance_xy(self->position, entity->position);

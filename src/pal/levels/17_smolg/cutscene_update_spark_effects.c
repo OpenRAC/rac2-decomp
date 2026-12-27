@@ -28,7 +28,7 @@ typedef struct SmolgGfxDrawVars {
     /* 0x140 */ s32 unk_140;
 } SmolgGfxDrawVars;
 
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern void part_emit_sparkle_pal(void *);
@@ -45,7 +45,7 @@ typedef struct { char pad0[4]; int state; char pad1[2]; unsigned char opacity, a
 typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[0x14]; EffectTail tail; } CutsceneParticle;
 /* Each register bank keeps the callee's order (a0-t0: position, spin, axis, colour, count;
    f12-f15: jitter, lo, hi, size); the interleaving gives retail's argument setup order. */
-extern CutsceneParticle *part_spawn_spinning_spark_pal(void *, int, float, float, void *, float, unsigned int, float, int);
+extern CutsceneParticle *SpawnSpinningSparkParticle_pal(void *, int, float, float, void *, float, unsigned int, float, int);
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
    scene actor during two frame windows of phases 4 and 5. */
@@ -84,7 +84,7 @@ void cutscene_update_spark_effects_pal(Moby *self) {
                 amount = math_random_int_below(16);
                 if (math_random_int_below(2))
                     amount = -amount;
-                first = part_spawn_spinning_spark_pal(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
+                first = SpawnSpinningSparkParticle_pal(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
                 if (first) {
                     first->life = 13;
                     first->size = FloatToInt(4.0f) + 64;
@@ -93,7 +93,7 @@ void cutscene_update_spark_effects_pal(Moby *self) {
                     detail->state = state;
                     detail->age = (unsigned char)first->life;
                 }
-                second = part_spawn_spinning_spark_pal(&point, 16, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
+                second = SpawnSpinningSparkParticle_pal(&point, 16, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
                 /* Retail tests the first spark again before writing the second. */
                 if (first) {
                     detail = &second->tail;
@@ -117,7 +117,7 @@ void cutscene_update_spark_effects_pal(Moby *self) {
                 amount = math_random_int_below(16);
                 if (math_random_int_below(2))
                     amount = -amount;
-                first = part_spawn_spinning_spark_pal(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
+                first = SpawnSpinningSparkParticle_pal(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
                 if (first) {
                     first->life = 13;
                     first->size = FloatToInt(4.0f) + 64;
@@ -126,7 +126,7 @@ void cutscene_update_spark_effects_pal(Moby *self) {
                     detail->state = state;
                     detail->age = (unsigned char)first->life;
                 }
-                second = part_spawn_spinning_spark_pal(&point, 16, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
+                second = SpawnSpinningSparkParticle_pal(&point, 16, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
                 if (first) {
                     detail = &second->tail;
                     second->size = FloatToInt(4.0f) + 64;
@@ -216,7 +216,7 @@ void bomb_glove_shot_update_l17_pal(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0xF1) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l00.normal);
@@ -287,7 +287,7 @@ void bomb_glove_shot_update_plain_l17_pal(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0xF2) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;

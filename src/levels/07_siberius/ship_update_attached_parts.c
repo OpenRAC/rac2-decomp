@@ -10,10 +10,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-typedef struct { f32 v[4]; } Vec;
+#include "structs/levels/ship_update_attached_parts.h"
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
-typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} ShipAttachedPartsState;
 /* Creates the two side parts and the top attachment of a Siberius ship and keeps them attached to its body every frame. */
 void ship_update_attached_parts(Moby *moby)
 {

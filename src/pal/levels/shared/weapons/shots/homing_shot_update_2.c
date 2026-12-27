@@ -24,7 +24,7 @@ extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern unsigned char *g_part_tex_ground_effect_l00;
 extern unsigned char *g_part_tex_drifting_l00;
 extern int g_level_frame_count_l00 __attribute__((sda));
-extern char homing_shot_draw_trail[];
+extern char gfx_draw_projectile_trail_l00[];
 
 /* Updates the homing shot: it steers toward its target, hits things, leaves a trail and explodes (PAL: 50 Hz timers). */
 void homing_shot_update_2_l00_pal(Moby *obj)
@@ -130,14 +130,14 @@ target_done:
             spark = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (spark) spark->texture = *g_part_tex_drifting_l00;
         }
-        gfx_register_overlay_draw_callback(homing_shot_draw_trail, obj);
+        gfx_register_overlay_draw_callback(gfx_draw_projectile_trail_l00, obj);
         break;
     case 1:
         if (fast_dec_word_timer(&state->timer)) {
             DeleteMoby(obj);
             return;
         }
-        gfx_register_overlay_draw_callback(homing_shot_draw_trail, obj);
+        gfx_register_overlay_draw_callback(gfx_draw_projectile_trail_l00, obj);
         break;
     }
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||

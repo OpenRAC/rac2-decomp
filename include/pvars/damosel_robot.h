@@ -18,7 +18,7 @@ enum DamoselRobotState {
 
 /*
  * The small robots of Damosel, that walk about, hunt other mobys and attack in turns.
- * Their updates: robot_update_behavior, flying_enemy_update_state.
+ * Their updates: flying_enemy_update_state_l18, flying_enemy_update_state_l19.
  */
 typedef struct DamoselRobotVars {
     /* 0x000 */ MobyBlocks blocks;

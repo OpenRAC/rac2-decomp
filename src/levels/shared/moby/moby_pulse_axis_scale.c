@@ -760,6 +760,14 @@ void vaporizer_draw_effects(Moby *moby)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x12];
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} VaporizerUpdateTimedRecordsVars;
+
 /* Walks 120 records of 64 bytes from a base resolved through two descriptor lookups; for each live record it calls an update helper and, when that reports zero, counts it and advances a float pair by one step, clearing the record's live flag otherwise. */
 /* Updates up to 120 timed records of the Vaporizer and returns how many are still running. */
 int vaporizer_update_timed_records(int *moby)
@@ -777,12 +785,12 @@ int vaporizer_update_timed_records(int *moby)
     entry = base;
 
     for (i = 119; i >= 0; i--) {
-        if (*(short *)(entry + 0x12) != 0) {
+        if (((VaporizerUpdateTimedRecordsVars *)entry)->unk_12 != 0) {
             if (FastDecTimer(timer) != 0) {
-                *(short *)(entry + 0x12) = 0;
+                ((VaporizerUpdateTimedRecordsVars *)entry)->unk_12 = 0;
             } else {
                 count++;
-                *(float *)(entry + 0x18) = FastAddRotations(*(float *)(entry + 0x18), *(float *)(entry + 0x1C));
+                ((VaporizerUpdateTimedRecordsVars *)entry)->unk_18 = FastAddRotations(((VaporizerUpdateTimedRecordsVars *)entry)->unk_18, ((VaporizerUpdateTimedRecordsVars *)entry)->unk_1C);
             }
         }
         timer += 64;

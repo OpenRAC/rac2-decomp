@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
@@ -58,14 +59,14 @@ void shop_step_message_states_l00_pal(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[0].rac1_save == 1) {
-                    shop_set_message_text(GetLocalizedString(0x1B72));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_NO_WEAPONS));
                 } else if (g_memcard_state.card[0].rac1_save >= 3) {
-                    shop_set_message_text(GetLocalizedString(0x1B70));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPONS));
                 } else {
-                    shop_set_message_text(GetLocalizedString(0x1B71));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPON));
                 }
             } else {
-                shop_set_message_text(GetLocalizedString(0x1B6F));
+                shop_set_message_text(GetLocalizedString(TEXT_NO_RAC1_SAVE));
             }
             shop_mark_bought_special_items_owned();
             if (g_vendor_menu_state.special_step != 0) {
@@ -88,14 +89,14 @@ void shop_step_message_states_l00_pal(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[1].rac1_save == 1) {
-                    shop_set_message_text(GetLocalizedString(0x1B72));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_NO_WEAPONS));
                 } else if (g_memcard_state.card[1].rac1_save >= 3) {
-                    shop_set_message_text(GetLocalizedString(0x1B70));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPONS));
                 } else {
-                    shop_set_message_text(GetLocalizedString(0x1B71));
+                    shop_set_message_text(GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPON));
                 }
             } else {
-                shop_set_message_text(GetLocalizedString(0x1B6F));
+                shop_set_message_text(GetLocalizedString(TEXT_NO_RAC1_SAVE));
             }
             shop_mark_bought_special_items_owned();
             g_vendor_menu_state.special_step = 6;

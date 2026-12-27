@@ -5,6 +5,7 @@
 
 #include "structs/moby.h"
 #include "game/gameplay.h"
+
 extern void coll_clamp_movement_vector_pal(char *o, float *p, float *v);
 
 void moby_slide_along_hit_points_pal(Moby *moby)
@@ -44,5 +45,5 @@ void moby_slide_along_hit_points_pal(Moby *moby)
     multiply_matrix3x3(rotation, spin_matrix[0], rotation);
     matrix_mul_vec3(contact_after, contact_local, rotation);
     FastVecSub(drift, contact_after, contact_before);
-    FastVecSub((float *)moby->position, (float *)moby->position, drift);
+    FastVecSub(moby->position, moby->position, drift);
 }

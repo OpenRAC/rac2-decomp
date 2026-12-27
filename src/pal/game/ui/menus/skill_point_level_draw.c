@@ -1,7 +1,9 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/menu.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+
 extern s8 g_menu_source_entries[];
 extern void SetupGifPaging(s32);
 
@@ -14,7 +16,7 @@ s32 skill_point_level_draw_pal(s8 *menu) {
     entry_index = (*(s32 *)((s8 *)((*(s8 **)((s8 *)screen + 0x34)) + (*(s32 *)((s8 *)screen + 0x40)) * 12) + 4));
     SetupGifPaging(0);
     if (entry_index == -1) {
-        text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 2 - 8, 0x80FFA888ULL, GetLocalizedString(0xC75), -1);
+        text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 2 - 8, 0x80FFA888ULL, GetLocalizedString(TEXT_ALL_LEVELS), -1);
     } else {
         s32 entry_offset = entry_index * 12;
         text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 3 - 8, 0x80FFA888ULL, GetLocalizedString((*(s32 *)((s8 *)(g_menu_source_entries + entry_offset) + 0))), -1);

@@ -28,6 +28,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/camera/cam_moby_init_tracking.h"
 
 extern s32 stub_return_one_a(void *);
 extern s32 stub_return_one_b(void *);
@@ -50,7 +51,7 @@ s32 cam_moby_update(Moby *moby) {
         if ((*(u8 *)((s8 *)vars + 0x5D)) == 0) {
             (*(s8 *)((s8 *)vars + 0x58)) = coll_convert_packed_points_to_vectors(moby, buffer, 0x20);
         } else {
-            moby_get_joint_matrix(moby, buffer + 0x200, buffer, (*(s16 *)((s8 *)vars + 0x36)));
+            moby_get_joint_matrix(moby, buffer + 0x200, buffer, (((CamMobyVars *)(s8 *)vars)->joint));
         }
         (*(s8 **)((s8 *)vars + 0x30)) = buffer;
         result = target_seeker_update(moby);

@@ -104,6 +104,14 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
     return 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ s32 unk_0C;
+} PartUpdateFadingExtra;
+
 /* divides two sub-object measurements taken through the float accessor, scales the ratio by a fixed
    2*pi-scale constant, folds the result through two helpers and packs a colour byte into the object's
    high word */
@@ -112,7 +120,7 @@ void part_update_fading(Particle *particle)
 {
     float life_ratio;
     float wave;
-    char *extra;
+    PartUpdateFadingExtra *extra;
 
     if (particle == 0)
         return;
@@ -121,10 +129,10 @@ void part_update_fading(Particle *particle)
         part_kill(particle);
         return;
     }
-    life_ratio = IntToFloat(*(short *)(extra + 4)) / IntToFloat(*(short *)(extra + 6));
+    life_ratio = IntToFloat(extra->unk_04) / IntToFloat(extra->unk_06);
     wave = FastSin(life_ratio * DEG(360));
     particle->color = (particle->color & 0x00FFFFFF)
-                       + (FloatToInt(math_fabs(IntToFloat(*(int *)(extra + 0xC)) * wave)) << 24);
+                       + (FloatToInt(math_fabs(IntToFloat(extra->unk_0C) * wave)) << 24);
 }
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
@@ -299,7 +307,7 @@ void bomb_glove_shot_update_l17(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l17.moby;
-                    if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_projectile_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l17.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l17.normal);
@@ -366,7 +374,7 @@ void bomb_glove_shot_update_plain_l17(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l17.moby;
-                if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_projectile_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l17.point;
@@ -469,7 +477,7 @@ int ride_platform_is_carrying(Moby *moby)
 /* true when the level's shared record names the given sub-state; the shared word at
    0x34E closes the answer when the record is not the level's own */
 /* Returns 1 when the given object is the one the player is standing on or attached to. */
-int platform_is_object_under_player(int moby)
+int hero_is_on_moby_l17(int moby)
 {
 
     if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {

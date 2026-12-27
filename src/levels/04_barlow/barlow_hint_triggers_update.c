@@ -99,7 +99,7 @@ void barlow_hint_triggers_update(Moby *moby)
             }
         }
         if(pvars->linked_moby!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {
-            vendor=*(BarlowVendor **)(g_moby_pool_start_l04+(pvars->linked_moby<<8)+0x68);
+            vendor=((Moby *)(g_moby_pool_start_l04+(pvars->linked_moby<<8)))->pvars;
             if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_20)) {
                 if(!vendor->active && !g_barlow_vendor_hint_done) {
                     if(g_subtitle_history[52].count) {

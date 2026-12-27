@@ -12,27 +12,14 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/particle_burst.h"
 
 extern float g_explosion_inner_scale_l00 __attribute__((sda)), g_explosion_outer_scale_l00 __attribute__((sda));
 extern int g_explosion_particle_kind_l00 __attribute__((sda));
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 extern PartTexByType g_particle_texture_table_l00;
-typedef struct BurstPayload {
-    u8 pad00[4];
-    int kind;
-    u8 pad08[2];
-    u8 alpha, fade;
-    u8 pad0C[0x10];
-    float size;
-} BurstPayload;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-typedef struct BurstSettings {
-    u8 pad00[0x14];
-    float scale;
-    u8 pad18[8];
-    int count20, count24, count28, count2C, count30, enabled34;
-} BurstSettings;
 /* Makes an explosion burst at the object: a fireball, flying sparks, smoke puffs and a shock ring, all scaled by the object's settings. */
 void SpawnBurstEffects(Moby *object, void *up)
 {

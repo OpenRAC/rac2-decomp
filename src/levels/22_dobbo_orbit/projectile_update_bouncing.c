@@ -21,6 +21,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/bouncing_trail.h"
 
 extern Impact *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, f32 f12, f32 f13, f32 f14, f32 f15, u8 a3);
@@ -120,7 +121,7 @@ void bomb_glove_shot_update_l22(Moby *moby) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     reread = ((CollisionHit *)&g_collision_result_l22);
                     model = reread->moby;
-                    if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
+                    if (((int)model->update) != g_bouncing_projectile_model || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&work.velocity, vars->velocity, &reread->normal);
@@ -191,7 +192,7 @@ void bomb_glove_shot_update_plain_l22(Moby *moby) {
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 reread = ((CollisionHit *)&g_collision_result_l22);
                 model = reread->moby;
-                if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
+                if (((int)model->update) != g_bouncing_projectile_model || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         void *source = &reread->point;
@@ -293,16 +294,6 @@ void moby_steer_toward_target_l22(Moby *moby, s32 target, s32 use_offset, f32 sp
     moby_copy_vector_to_child((s32)moby, steer);
 }
 
-/* Spawns moby 0xF5D at pos moving along vel: copies both in, sets its colour and life
-   from *scale, and builds its three-point trail (vel, vel + offset from the pos's
-   reference point, and that again) with zeroed fourth components. */
-typedef struct {
-    float vel[4];
-    int life;
-    int f14;
-    int f18;
-    float scale;
-} TrailVars;
 
 /* Creates a trail effect object at a position moving along a velocity, and fills in its size, lifetime and three trail points. */
 Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
@@ -310,7 +301,7 @@ Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
     float ref[4];
     float scaled[4];
     Moby *moby;
-    TrailVars *vars;
+    BouncingTrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(MOBY_CLASS_TIMED_RECORD);
@@ -344,7 +335,7 @@ void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 size = size_arg;
 
-    if (g_space_ship_owner_moby[0] != 0 && *(f32 *)(((Moby *)g_space_ship_owner_moby[0])->pvars + 0x20) <= 0.0f) {
+    if (g_space_ship_owner_moby[0] != 0 && ((FlyingEnemyVars *)((Moby *)g_space_ship_owner_moby[0])->pvars)->info.health <= 0.0f) {
         return;
     }
     moby_transform_joint_to_world(moby, 2, joint_pos);

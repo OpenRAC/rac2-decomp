@@ -9,13 +9,13 @@ extern int path_find_touching_polygon_corners(int, int, int *, int *);
 
 /* One route node, as struct RouteNode in vec_subtract_vec4.c: polygon index, four neighbour
    slots (0xFF = free), the portal edge of each, and the polygon's centre and radius. */
-typedef struct L02RegionLink {
+typedef struct RegionLink {
     int index;
     unsigned char neighbors[4];
     unsigned char edges[4];
     int unused;
     VecQuad center;
-} L02RegionLink;
+} RegionLink;
 
 /* Builds the route nodes reachable from polygon START: a breadth-first walk over the
    polygons (up to 32 layers, CAPACITY nodes), then the links between the found nodes,
@@ -25,7 +25,7 @@ typedef struct L02RegionLink {
    address unhoisted and its loop-start alignment nop, which a for loop does not give.
    The neighbour reset indexes the node array as flat bytes, which gives retail's
    address grouping. */
-int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int capacity) {
+int path_build_route_nodes(void *unused, int start, RegionLink *regions, int capacity) {
     unsigned char visited[256];
     struct {
         VecQuad center;
@@ -67,7 +67,7 @@ int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int 
             int none = 0xFF;
             /* Flat byte index over the region array (same bytes as regions[node].neighbors[slot]);
              * gives retail's address order. Allowed by owner ruling, 8 November 2026. */
-            for (slot = 0; slot < 4; slot++) regions->neighbors[node * sizeof(L02RegionLink) + slot] = none;
+            for (slot = 0; slot < 4; slot++) regions->neighbors[node * sizeof(RegionLink) + slot] = none;
         }
     }
     {

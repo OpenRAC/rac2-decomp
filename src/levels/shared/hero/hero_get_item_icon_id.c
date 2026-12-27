@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/hero_state.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -12,6 +13,7 @@
 #include "game/moby.h"
 #include "globals/item_matrix_buffers.h"
 #include "structs/hero.h"
+#include "structs/held_animation_slot.h"
 extern Hero g_hero;
 
 extern unsigned char g_hero_state_target_view[];
@@ -21,20 +23,6 @@ extern unsigned char g_hero_state_target_view[];
  * (OpenRAC/rac1-decomp src/overlays/shared/hero_animation_slots.c at 9bf26d62, GPL-3.0; the
  * first credits Lombyte's ui_help_0020c758.c, FUN_L00_0020e4c8). The RAC2 offsets, item rules,
  * timings and matrix buffers are measured from the retail code. */
-/* One of the hero's two held-item animation slots. */
-typedef struct {
-    char reserved00[5];
-    unsigned char state;            /* bit 1 is tested by update_hero_held_items_and_orientation */
-    char reserved06[2];
-    float weight;
-    char reserved0C[0x17];
-    unsigned char animation;
-    int reserved24;
-    int loopCount;
-    char reserved2C[0xC];
-    unsigned char *firstMatrices;
-    unsigned char *secondMatrices;
-} HeldAnimationSlot;
 typedef struct {
     char reserved00[0x80];
     float position[4];
@@ -101,9 +89,9 @@ void start_equipped_item_animation(void)
         duration = 11;
     else if (primary == 0x36)
         duration = 2;
-    else if (item == 0x24 || item == 0x1A)
+    else if (item == ITEM_DYNAMO || item == ITEM_BLITZ_GUN)
         duration = 2;
-    else if (item == 0x1E || item == 0x19 || item == 0x46)
+    else if (item == ITEM_LANCER || item == ITEM_HOVERBOMB_GUN || item == 0x46)
         duration = 5;
     blendDuration = duration;
     if (blendDuration < 0)

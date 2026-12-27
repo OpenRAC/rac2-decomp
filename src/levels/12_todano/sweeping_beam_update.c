@@ -15,20 +15,11 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "pvars/sweeping_beam.h"
 
 extern CheckpointState g_level_checkpoint_l12;
 
 
-typedef struct {
-    int index;
-    float phase;
-    u8 *objects[2];
-    float start[4], end[4];
-    float f30;
-    float heights[3];
-    float width, length;
-    int sound;
-} BeamState;
 
 extern u8 g_moby_kill_counts[];
 extern CollisionHit g_collision_hit_l12;
@@ -50,7 +41,7 @@ void sweeping_beam_update(Moby *self)
     float start[4], end[4], delta[4], local[4];
     float matrix[12], inverse[16];
     HitInfo event;
-    BeamState *state = self->pvars;
+    SweepingBeamVars *state = self->pvars;
 
     helper_clear_states(self);
     switch (self->state) {
@@ -75,7 +66,7 @@ Destroy:
         state->sound = -1;
         self->state = 1;
         state->phase = math_random_float_range(0.0f, 1.0f);
-        state->f30 = -10.0f;
+        state->unk_30 = -10.0f;
         {
             float length = FastVecLength(g_cuboids_l12[state->index].axes[1]);
 
@@ -259,7 +250,7 @@ Destroy:
         u8 *candidate = g_hud_timer_a_state_l12;
 
         qcopy(delta, candidate + 0x10);
-        if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
+        if (math_fabs(((Moby *)candidate)->position[2] - g_cuboids_l12[state->index].position[2]) < 2.0f)
             delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
             tracked_moby_set_state(1, -1);
@@ -268,7 +259,7 @@ Destroy:
         u8 *candidate = g_second_tracked_object;
 
         qcopy(delta, candidate + 0x10);
-        if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
+        if (math_fabs(((Moby *)candidate)->position[2] - g_cuboids_l12[state->index].position[2]) < 2.0f)
             delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
             spider_bot_start(1, -1);

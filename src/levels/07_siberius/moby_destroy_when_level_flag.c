@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "moby_classes.h"
+#include "structs/ballistic_moby.h"
 
 extern int g_moby_destroy_flag __attribute__((sda));
 
@@ -26,13 +27,6 @@ extern float g_debris_scale_factor_l07 __attribute__((sda));
 
 /* The spawned object and its state block, as far as SpawnBallisticMoby uses them. */
 
-typedef struct {
-    float offset[4];       /* 0x00 */
-    float vel[4];          /* 0x10 */
-    char *owner;           /* 0x20 */
-    char pad24[0x10];
-    float x34;             /* 0x34 */
-} F43E0Vars;
 
 /* Spawn an object of class 0xE1D at POS with a random rotation and the class scale, then aim it
    at TARGET: velocity toward the target at the configured speed, with the vertical component of
@@ -43,7 +37,7 @@ char *SpawnBallisticMoby(char *parent, char *owner, char *spawn_pos, char *targe
     Moby *obj = CreateMoby(MOBY_CLASS_SPARK_TRAIL_SHOT);
 
     if (obj != 0) {
-        F43E0Vars *vars;
+        BallisticMobyVars *vars;
         float speed, gravity;
         float buf[16];
 
@@ -53,7 +47,7 @@ char *SpawnBallisticMoby(char *parent, char *owner, char *spawn_pos, char *targe
         obj->rot[0] = math_random_angle();
         euler_rotation_basis(obj->rot_rows[0], obj->rot);
         obj->flags |= MOBY_OWN_MATRIX;
-        vars = (F43E0Vars *)(char *)obj->pvars;
+        vars = (BallisticMobyVars *)(char *)obj->pvars;
         obj->scale = obj->pclass->scale * g_debris_scale_factor_l07;
         speed = g_debris_speed * (1.0f / 60.0f);
         gravity = g_debris_gravity_l07 * (1.0f / 3600.0f);

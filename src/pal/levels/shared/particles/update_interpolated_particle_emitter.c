@@ -16,7 +16,7 @@ extern float g_vars_drift_rate_a __attribute__((sda)), g_vars_drift_rate_b __att
 
 extern void part_spawn_emitter_pair_pal(void *,void *,void *);
 extern int fast_dec_word_timer(void *);
-extern void gfx_add_draw_callback_first(void *,void *),gfx_draw_glowing_beam_l03(void *);
+extern void gfx_add_draw_callback_first(void *,void *),gfx_draw_fading_beam_pair_l03(void *);
 
 /* Interpolates the emitter position, keeps it relative to its attachment,
  * emits particles while active, and releases its sound and object after fading. */
@@ -104,5 +104,5 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     beam->scroll_b += g_vars_drift_rate_b * (0.020000001f);
     if (beam->scroll_b > 1)
         beam->scroll_b -= 1;
-    gfx_add_draw_callback_first(gfx_draw_glowing_beam_l03, moby);
+    gfx_add_draw_callback_first(gfx_draw_fading_beam_pair_l03, moby);
 }

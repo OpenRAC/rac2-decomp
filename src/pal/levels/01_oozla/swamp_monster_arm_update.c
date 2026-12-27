@@ -76,7 +76,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
     Moby *partner_to_swing = 0;
     Cuboid *patrol_record = 0;
     u8 *goal_point = 0;
-    u8 *unused_target = 0;
+    u8 *tgt7 = 0;
     LevelPath *path = 0;
     LevelPath *fallback_path = 0;
     u8 *track_position = 0;
@@ -384,7 +384,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
                 forward_speed = math_random_float_range(-(g_swamp_arm_spin_y_speed * PAL_SPEED(PER_SEC(1))), g_swamp_arm_spin_y_speed * PAL_SPEED(PER_SEC(1)));
                 vec_scale_to_length(vec_g, moby->rot_rows, forward_speed);
                 FastVecAdd(vec_e, vec_f, vec_g);
-                upward_speed = math_random_float_range(0.0f, g_swamp_arm_rise_speed * PAL_SPEED(PER_SEC(1)));
+                upward_speed = math_random_float_range(PAL_SPEED(0.0f), g_swamp_arm_rise_speed * PAL_SPEED(PER_SEC(1)));
                 vec_e[2] = upward_speed;
                 vec_e[3] = g_swamp_arm_vec_e_w;
                 color_a_value = math_random_float_range(g_swamp_arm_random_min_a, g_swamp_arm_random_max_a);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -13,14 +14,14 @@ void linked_effect_update(Moby *m)
     RangedEnemyVars *v = m->pvars;
 
     if (v->path_timer == 0) {
-        if (v->attached_moby != 0 && ((u16)v->attached_moby->oclass == 0xA20 /* moby class 2592 */ || (u16)v->attached_moby->oclass == 0xA21 /* moby class 2593 */)) DeleteMoby(v->attached_moby);
+        if (v->attached_moby != 0 && ((u16)v->attached_moby->oclass == MOBY_CLASS_LINKED_EFFECT || (u16)v->attached_moby->oclass == MOBY_CLASS_LINKED_EFFECT_2)) DeleteMoby(v->attached_moby);
         DeleteMoby(m);
         return;
     }
     fast_dec_word_timer(&v->path_timer);
-    if (v->attached_moby != 0 && !((u16)v->attached_moby->oclass == 0xA20 /* moby class 2592 */ || (u16)v->attached_moby->oclass == 0xA21 /* moby class 2593 */)) {
-        if (v->unk_310 == 0) v->attached_moby = CreateMoby(0xA20 /* moby class 2592 */);
-        else v->attached_moby = CreateMoby(0xA21 /* moby class 2593 */);
+    if (v->attached_moby != 0 && !((u16)v->attached_moby->oclass == MOBY_CLASS_LINKED_EFFECT || (u16)v->attached_moby->oclass == MOBY_CLASS_LINKED_EFFECT_2)) {
+        if (v->unk_310 == 0) v->attached_moby = CreateMoby(MOBY_CLASS_LINKED_EFFECT);
+        else v->attached_moby = CreateMoby(MOBY_CLASS_LINKED_EFFECT_2);
         if (v->attached_moby == 0) {
             DeleteMoby(m);
             return;

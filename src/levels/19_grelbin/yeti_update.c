@@ -20,8 +20,8 @@ extern void moby_update_timers_attachment(void *);
 
 
 #define H(p) (((GrelbinObjectFlags *)(p))->flags)
-#define SOLID() obj->flags=(obj->flags&0xFFBE)|0x1000; obj->collision=obj->pclass->collision
-#define HIDE() { obj->in_view=1; obj->flags&=0xFFFE; obj->collision=obj->pclass->collision; obj->flags|=0x1000; }
+#define SOLID() obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000; obj->collision=obj->pclass->collision
+#define HIDE() { obj->in_view=1; obj->flags&=~MOBY_HIDDEN; obj->collision=obj->pclass->collision; obj->flags|=MOBY_IS_TARGET; }
 /* Written out in both state 2 and state 3: jump2 cross-jumps the two copies, which is what
  * shares the animation 13 and 2 calls while leaving the animation 6 call alone. */
 #define PICK_FLEE_TARGET() { \
@@ -32,7 +32,7 @@ extern void moby_update_timers_attachment(void *);
     FastVecAdd(data->walk_goal,data->walk_goal,vec); \
     { int timer=math_random_int_range(580,600); int active=g_active_yeti_count; \
       data->hit_delay=timer; g_active_yeti_count=active-1; } }
-#define DISABLE_COLLISION() { obj->in_view=1; obj->flags&=0xFFFE; obj->collision=obj->pclass->collision; SOLID(); }
+#define DISABLE_COLLISION() { obj->in_view=1; obj->flags&=~MOBY_HIDDEN; obj->collision=obj->pclass->collision; SOLID(); }
 
 /* Updates a Y.E.T.I. every frame. It waits in hiding, runs toward the player, and attacks up close or with a leap. It runs away to a new spot when it is hurt. */
 void yeti_update(Moby *obj)
@@ -45,7 +45,7 @@ void yeti_update(Moby *obj)
     if (!moby_is_in_selected_zone(obj->position) || g_hero.state.current==HERO_STATE_STAND_STILL) return;
     data=obj->pvars;
     if (yeti_init_stats(obj)) { DeleteMoby(obj); return; }
-    if(obj->state==YETI_STANDS) obj->flags&=0xEFFF;
+    if(obj->state==YETI_STANDS) obj->flags&=~MOBY_IS_TARGET;
     ai_mode=obj->behavior;
     switch(ai_mode) {
     case 0:

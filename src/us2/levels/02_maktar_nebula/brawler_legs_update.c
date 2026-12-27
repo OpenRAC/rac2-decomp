@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -84,7 +85,7 @@ extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
 extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern void arena_set_current_boss(Actor *, Actor *);
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern void walker_boss_update_damage(Actor *);
 extern float *arena_get_camera_point(Actor *);
 extern void boss_rebuild_joint_widgets(Actor *);
@@ -482,7 +483,7 @@ void brawler_legs_update_us2(Actor *self)
             if (!state->forced && !g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT]) {
                 g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_us2(0x1233, -1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l02 = 1;
             }
             self->x48 = 0.0f;

@@ -8,7 +8,7 @@ typedef struct {
     u8  pad00[0x10];
     f32 field10;
     f32 field14;
-} L04Table;
+} Table;
 
 /* the level's lighting values; the fields are reached as symbol+offset, which this
    compiler keeps out of delay slots */
@@ -27,10 +27,10 @@ typedef struct {
     f32 dir[3];
     u8  f38;
     u8  f39;
-} L04Lighting;
+} Lighting;
 
-extern L04Table g_water_light_heading_source;
-extern L04Lighting g_water_lighting_values MACRO_ADDR;
+extern Table g_water_light_heading_source;
+extern Lighting g_water_lighting_values MACRO_ADDR;
 extern f32 g_water_ripple_offset_x __attribute__((sda));
 extern f32 g_fog_far_distance __attribute__((sda));
 extern f32 g_fog_near_value __attribute__((sda));

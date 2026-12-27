@@ -21,6 +21,7 @@
 #include "game/particles.h"
 #include "game/ui.h"
 #include "game/animation.h"
+#include "pvars/blast_effect.h"
 
 extern void add_vectors(void *, void *, void *);
 extern void reflect_vector(void *, void *, void *);
@@ -570,13 +571,6 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
 /* ---- The blast ---- */
 
 /* The own data of the blast. */
-typedef struct {
-    u8 unk_00[0x70];
-    /* 0x70 */ f32 growth; /* of its radius, each frame */
-    /* 0x74 */ Moby *owner;
-    /* 0x78 */ s32 timer; /* 0 until it starts to end */
-    /* 0x7C */ f32 age; /* in frames */
-} BlastVars;
 
 #define ANGLE_42_5 DEG_PER_SEC(2550) /* 42.5 degrees */
 #define ANGLE_30 DEG(30) /* 30 degrees */
@@ -590,7 +584,7 @@ extern Moby *g_nearby_mobys_l04[]; /* what coll_process_hit found */
    meets the level. */
 void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
 {
-    BlastVars *vars = vars_arg;
+    BlastEffectVars *vars = vars_arg;
     float radius = vars->growth * vars->age;
     /* KEPT: the start values of these and the variables for plain numbers. They leave no code, but without them the
        compiler gives the variables other places on the stack. */
@@ -675,7 +669,7 @@ extern int g_shield_dome_sound_handle __attribute__((sda)); /* -1: none */
    sound stops and it is deleted. */
 void blast_effect_update(Moby *moby)
 {
-    BlastVars *vars = moby->pvars;
+    BlastEffectVars *vars = moby->pvars;
     int slot;
     VoicePoolRow *sound;
 

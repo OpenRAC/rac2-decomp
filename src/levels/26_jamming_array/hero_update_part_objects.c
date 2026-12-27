@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -25,7 +26,7 @@
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_thrown_model_id_l26 __attribute__((sda));
+extern int g_shot_model_id_l26 __attribute__((sda));
 extern int g_ripple_surfaces_l26 __attribute__((sda)), g_ripple_surface_count_l26 __attribute__((sda));
 extern CollisionHit g_collision_hit_l26;
 extern WeaponRow g_weapon_table_l26[];
@@ -70,7 +71,7 @@ void hero_update_part_objects(void) {
         hero = &g_scene_playback_state_l26;
         slot = (char * *)&hero->objects[i];
         object = *slot;
-        if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
+        if (object && ((Moby *)object)->oclass == MOBY_CLASS_SCENE_ACTOR) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts(object);
@@ -198,7 +199,7 @@ void bomb_glove_shot_update_l26(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l26.moby;
-                    if (((int)model->update) != g_thrown_model_id_l26 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l26 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l26.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l26.normal);
@@ -265,7 +266,7 @@ void bomb_glove_shot_update_plain_l26(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l26.moby;
-                if (((int)model->update) != g_thrown_model_id_l26 || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l26 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l26.point;

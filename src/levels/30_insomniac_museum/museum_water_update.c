@@ -207,7 +207,7 @@ void museum_info_stand_update(Moby *object) {
 }
 
 /* Spawns two puffs of dust at the object's position, each with a random size. */
-void part_spawn_dust_puff_pair(Moby *object) {
+void gfx_draw_two_glow_sprites_l30(Moby *object) {
     int value;
     int value2;
     float scale;

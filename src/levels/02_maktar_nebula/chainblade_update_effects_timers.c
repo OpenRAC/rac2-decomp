@@ -197,12 +197,12 @@ void chainblade_spawn_chain_links(Moby *self) {
 
         *slots = (char *)link;
         if (link != 0) {
-            *(unsigned char *)(*slots + 0x30) = 0;
-            *(unsigned short *)(*slots + 0x32) = (u16)self->draw_dist;
-            *(unsigned long long *)(*slots + 0x38) =
+            ((Moby *)(*slots))->update_dist = 0;
+            ((Moby *)(*slots))->draw_dist = (u16)self->draw_dist;
+            ((Moby *)(*slots))->light =
                 self->light;
-            *(unsigned short *)(*slots + 0x34) |= 1;
-            *(unsigned char *)(*slots + 0x31) = 0;
+            ((Moby *)(*slots))->flags |= 1;
+            ((Moby *)(*slots))->in_view = 0;
         }
         slots++;
     }
@@ -378,22 +378,22 @@ void chainblade_release_held_actors(Moby *self) {
     matrix_mul_vec3(anchor, anchor, self->rot_rows);
     FastVecAdd(anchor, anchor, self->position);
     if (state->actor_10 != 0) {
-        *(float *)((state->actor_10) + 0x10) = anchor[0] - 2.0f;
-        *(float *)((state->actor_10) + 0x14) = anchor[1];
-        *(float *)((state->actor_10) + 0x18) = anchor[2];
-        *(float *)((state->actor_10) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_10)->position[0] = anchor[0] - 2.0f;
+        ((Moby *)state->actor_10)->position[1] = anchor[1];
+        ((Moby *)state->actor_10)->position[2] = anchor[2];
+        ((Moby *)state->actor_10)->position[3] = anchor[3];
     }
     if (state->actor_14 != 0) {
-        *(float *)((state->actor_14) + 0x10) = anchor[0];
-        *(float *)((state->actor_14) + 0x14) = anchor[1] + 1.0f;
-        *(float *)((state->actor_14) + 0x18) = anchor[2];
-        *(float *)((state->actor_14) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_14)->position[0] = anchor[0];
+        ((Moby *)state->actor_14)->position[1] = anchor[1] + 1.0f;
+        ((Moby *)state->actor_14)->position[2] = anchor[2];
+        ((Moby *)state->actor_14)->position[3] = anchor[3];
     }
     if (state->actor_18 != 0) {
-        *(float *)((state->actor_18) + 0x10) = anchor[0];
-        *(float *)((state->actor_18) + 0x14) = anchor[1] - 1.0f;
-        *(float *)((state->actor_18) + 0x18) = anchor[2];
-        *(float *)((state->actor_18) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_18)->position[0] = anchor[0];
+        ((Moby *)state->actor_18)->position[1] = anchor[1] - 1.0f;
+        ((Moby *)state->actor_18)->position[2] = anchor[2];
+        ((Moby *)state->actor_18)->position[3] = anchor[3];
     }
     actor = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
@@ -539,22 +539,22 @@ void turret_spawn_beam_hits(Moby *self) {
 void turret_update_linked_joints(Moby *self) {
     boss_draw_joint_glow_facing_cam(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)), 0);
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)), 0);
     boss_draw_joint_glow_facing_cam(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)), 1);
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)), 1);
     boss_draw_joint_glow(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)), 5);
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)), 5);
     boss_draw_joint_glow(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)), 6);
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)), 6);
     boss_draw_joint_four_glow(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)));
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)));
     boss_draw_joint_four_glow_facing_cam(
         (char *)(g_moby_pool_start_l02 +
-                 (*(int *)(self->pvars + 0x244) << 8)));
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)));
 }
 
 /* boss_draw_joint_four_glow uses its dedicated G16 vector unit. */

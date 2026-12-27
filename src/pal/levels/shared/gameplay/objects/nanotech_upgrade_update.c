@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "pvars/nanotech_upgrade.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -19,7 +19,6 @@ extern s32 g_current_map_index __attribute__((section(".sdata")));
 /* One done flag per slot. `sda` on an unsized array makes cc1 emit the `la` macro, so the
    `lui`/`addiu` pair stays together, as in retail. */
 extern u8 g_collection_progress_flags[] __attribute__((sda));
-
 
 extern u8 g_nanotech_upgrade_flag __attribute__((nosda));
 
@@ -47,7 +46,7 @@ extern f32 g_nanotech_bob_scale __attribute__((sda));
 extern void moby_init_random_colors_pal(u8 *);
 extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 
-/* nanotech_upgrade_update_l03_pal, the PAL copy of nanotech_upgrade_update: the same C with the spin and speed
+/* nanotech_upgrade_update_pal, the PAL copy of nanotech_upgrade_update: the same C with the spin and speed
    constants scaled to 50 Hz, the particle lifetime as well, and its callees the PAL copies.
    The loop counts up over the table: reversed by loop.c, its counter and pointer are compiler
    pseudos, not user variables that lose their equivalence, so the hoisted divisor is the one
@@ -55,7 +54,7 @@ extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 /* A three-state object: state 0 arms it (and on level 5 finds the entity of class 0xFBF),
    state 1 spins its four angles and throws four particles each frame until the player (or that
    entity on level 5) comes near, state 2 marks its slot done and removes it. */
-void nanotech_upgrade_update_l03_pal(Moby *moby) {
+void nanotech_upgrade_update_pal(Moby *moby) {
     NanotechUpgradeVars *vars = moby->pvars;
     f32 matrix[12];
     f32 drift[4];
@@ -75,7 +74,7 @@ void nanotech_upgrade_update_l03_pal(Moby *moby) {
         moby->state = NANOTECH_UPGRADE_WAITS;
         moby->command = 0;
         moby->scale = moby->pclass->scale * 1.1f;
-        if (g_collection_progress_flags[*(s32 *)vars] == 1) {
+        if (g_collection_progress_flags[vars->flag_index] == 1) {
             DeleteMoby(moby);
             return;
         }
@@ -92,7 +91,7 @@ void nanotech_upgrade_update_l03_pal(Moby *moby) {
         moby_init_random_colors_pal(moby);
         return;
     case NANOTECH_UPGRADE_WAITS:
-        /* Retail keeps the position in two registers (the first test's and a copy for the
+        /* Retail keeps the position in two registers (the first test's and posPtr copy for the
            rest); with this unit's -fno-gcse the copy after the first call gives both. */
         pos_ptr = moby->position;
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.03f);
@@ -126,8 +125,8 @@ void nanotech_upgrade_update_l03_pal(Moby *moby) {
         gfx_draw_glow_ring_sprites_pal(moby);
         return;
     case NANOTECH_UPGRADE_IS_TAKEN:
-        g_collection_progress_flags[*(s32 *)vars] = 1;
-        if (*(s32 *)vars == 0)
+        g_collection_progress_flags[vars->flag_index] = 1;
+        if (vars->flag_index == 0)
             g_nanotech_upgrade_flag = 1;
         if (g_nanotech_upgrade_flag_2 == 0)
             hud_queue_hint_message(TEXT_NANOTECH_BOOST_HELP, 0x88);

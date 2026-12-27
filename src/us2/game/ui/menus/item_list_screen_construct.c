@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/hero.h"
 #include "game/particles.h"
@@ -69,7 +70,7 @@ void item_list_screen_init_us2(UiItemListScreen *self, UiPool *argument)
     sprite_set_image(&self->frame, g_ui[0]->images, 0x9B);
     label_set_text(&self->title_label, self->title);
     label_set_text(&self->text_label, self->text);
-    label_set_text(&self->hint, (void *)GetLocalizedString(0x2BE5));
+    label_set_text(&self->hint, (void *)GetLocalizedString(TEXT_EXIT));
     label_set_alignment(&self->hint, 2);
     item_list_screen_set_title_mode_us2((u8 *)self, 0);
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);

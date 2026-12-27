@@ -49,9 +49,9 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         child->update_dist = 255;
         child->draw_dist = 255;
         child->in_view = 1;
-        if (*(int *)(*(u8 * *)&child->pclass + 0x40) != 0)
+        if (((MobyClass *)(*(u8 * *)&child->pclass))->glow_color != 0)
             child->flags |= MOBY_GLOWS;
-        if (*(u8 *)(*(u8 * *)&child->pclass + 0xf) != 0)
+        if (((MobyClass *)(*(u8 * *)&child->pclass))->has_shadow != 0)
             child->flags |= MOBY_HAS_SHADOW;
         child->occlusion = 0x7f80;
         child->bounds_frame = 255;

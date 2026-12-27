@@ -1,0 +1,209 @@
+#include "common.h"
+#include "structs/collision.h"
+#include "pal_frames.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/collision.h"
+/* UpdateSteeredMoby_pal, the PAL copy of UpdateSteeredMoby: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal; scale (*(u16 *)(object+0x34) | 0x41); wrap (vertical*maximum-F(state,0x4C)) (({e}) * 1.2f); lit 6 becomes 5; lit 5 becomes 2; rewrap object; rewrap g_hover_state_flags. */
+/* UpdateSteeredMoby_pal: the update of a moby steered with the stick, by its state byte at +0x20.
+ * State 0 copies the yaw at +0x18 to +0x44 and starts animation 1. State 1 turns and moves the
+ * moby, probes the move with collision lines and slides along what they hit; on Circle it spawns
+ * an explosion, damages the mobys in range and starts the timer at +0x40 (state 2). State 2 waits
+ * for the timer, then calls cam_set_mode_state and SetHeroMoveState_pal and deletes the moby, as state 1
+ * does when the moby leaves the 2..1021 box. */
+#include "structs/weapon_row.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
+#include "pvars/steered.h"
+#include "pal_units.h"
+
+/* The private data of the object, as far as this file uses it. */
+
+extern float g_hover_turn_rate_scale __attribute__((sda));
+extern float g_hover_collision_radius __attribute__((sda));
+extern int g_hover_state_flags __attribute__((sda));
+extern float g_moby_probe_length __attribute__((sda));
+extern float g_hover_vertical_smoothing __attribute__((sda));
+extern float g_hover_adjust_length __attribute__((sda));
+extern float g_hover_edge_length_a __attribute__((sda));
+extern float g_hover_edge_length_b __attribute__((sda));
+extern float g_hover_path_length __attribute__((sda));
+extern float g_hover_offset_length __attribute__((sda));
+extern float g_hover_shift_speed __attribute__((sda));
+extern float g_hover_max_step_speed __attribute__((sda));
+extern float g_hover_push_strength __attribute__((sda));
+extern float g_hover_max_angle_degrees __attribute__((sda));
+extern float g_debris_velocity_vector[] MACRO_ADDR;
+extern WeaponRow g_weapon_table_l01[];
+extern CollisionHit g_collision_hit_l01;
+extern u8 g_nearby_mobys_l01[];
+extern int g_underwater_l01;
+extern void anim_start_blended_pal(void *,int,int,int);
+extern void hero_get_clamped_stick_tilt(float *,float *);
+extern void moby_move_with_collision(void *);
+extern void gfx_draw_vehicle_beam(void *,void *);
+extern void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
+    float radius, float damage, int sparks, int flashes, int smoke,
+    float glow, float white, float cutoff, float scale, int sound, float blast,
+    int shake, int debris, int quality, unsigned char channels, int flags);
+extern int coll_process_hit(void *,int,void *,void *,float);
+extern int SetHeroMoveState_pal(int,int);
+/* Updates a moby the player steers with the stick: it moves, slides along walls, and explodes on Circle (PAL version). */
+void UpdateSteeredMoby_pal(Moby *moby)
+{
+    float previous[4], velocity[4], position[4];
+    float horizontal, vertical;
+    float maximum, speed, progress, sign, angle, half;
+    SteeredVars *state = moby->pvars;
+    int collision, count;
+    /* Arguments named for the callees' parameters. They are set before the switch and read
+       in its cases, so gcse folds them; they bring the RTL count to the 536 insns (269 hash
+       buckets) that give retail's spill-slot order at 0x1B8-0x1C8. */
+    int line_flags = 0;          /* CollLine flags */
+    void *line_packet = 0;       /* CollLine result packet: none */
+    int detonate = 0x20;        /* PAD_CIRCLE in the pressed mask */
+    int sphere_flags = 0x10;     /* coll_process_hit flags */
+    void *sphere_hit = 0;        /* coll_process_hit result: none */
+    int spared = 0;             /* moby_queue_knockback_for_nodes: no moby is left out */
+    float *explosion_at = 0;     /* SpawnExplosionEffects position: the owner's */
+    int sparks = 10, flashes = 3, smoke = 16;
+
+    qcopy(previous, moby->position);
+    switch (moby->state) {
+    case 0:
+        state->turn = state->lean;
+        moby->state = 1;
+        if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
+        break;
+    case 1:
+        /* The vectors' block closes inside the matrices' block, so both sets of slots are freed
+           and merged; the displacement block below then reuses them from the rotation matrix
+           on (retail: displacement 0x50, inverse 0x60, center 0xA0). */
+        {
+            float rotation[16], basis[4][4], matrix[16];
+            {
+                float start[4], angles[4], finish[4], shift[4], offset[4], hit[4], normal[4], force[4], adjustment[4], edge[4];
+
+                hero_get_clamped_stick_tilt(&horizontal,&vertical);
+                state->lean = state->turn = FastAddRotations(state->turn,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
+                maximum = (&g_weapon_table_l01[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
+                state->speed += (((vertical*maximum-state->speed)) * 1.2f)*g_hover_vertical_smoothing;
+                speed = state->speed/maximum;
+                moby->anim_speed = speed+speed+horizontal;
+                vec_scale_to_length(velocity,g_debris_velocity_vector,state->speed);
+                matrix_mul_vec3(velocity,velocity,moby->rot_rows);
+                velocity[2] += state->fall_speed;
+                FastVecAdd(position,moby->position,velocity);
+                qcopy(moby->position, position);
+                moby_move_with_collision(moby);
+                if (state->speed < 0.0f) state->speed = -FastVecLength(velocity);
+                else state->speed = FastVecLength(velocity);
+                gfx_draw_vehicle_beam(moby,state);
+                *(VecQuad *)angles = 0;
+                angles[2] = g_hover_turn_rate_scale*(horizontal*PAL_SPEED(DEG_PER_SEC(1)));
+                vec_copy(start, angles);
+                qzero_nc(rotation);
+                qzero_nc(basis[0]);
+                qzero_nc(matrix);
+                euler_to_matrix(rotation,start);
+                progress = 0.0f;
+                collision = 0;
+                while (progress <= g_hover_path_length && !collision) {
+                    sign = vertical < 0.0f ? -1.0f : 1.0f;
+                    vec_scale_to_length(angles,moby->rot_rows[2],g_moby_probe_length);
+                    FastVecAdd(angles,angles,moby->position);
+                    vec_scale_to_length(shift,moby->rot_rows,g_hover_shift_speed*progress*sign);
+                    FastVecAdd(angles,angles,shift);
+                    vec_scale_to_length(offset,moby->rot_rows[2],g_hover_offset_length);
+                    FastVecSub(finish,moby->position,offset);
+                    FastVecScale(normal,velocity,math_fabs(vertical));
+                    half = g_hover_path_length*0.5f;
+                    FastVecScale(shift,normal,(g_hover_push_strength*(half-progress))/half);
+                    FastVecAdd(finish,finish,shift);
+                    collision = CollLine(angles,finish,line_flags,moby,line_packet);
+                    progress += 1.0f;
+                }
+                if (collision) {
+                    qcopy(hit, ((unsigned char *)g_collision_hit_l01.point.i));
+                    vec_scale_to_length(normal,moby->rot_rows[2],1.0f);
+                    vec_scale_to_length(force,(unsigned char *)g_collision_hit_l01.normal.i,1.0f);
+                    angle = 1.5707964f-FastArcSin(FastVecDot(normal,force));
+                    if (g_hover_max_angle_degrees*0.017453294f < angle) {
+                        qcopy(moby->position, previous);
+                    } else {
+                        vec_scale_to_length(adjustment,(unsigned char *)g_collision_hit_l01.normal.i,g_hover_adjust_length);
+                        vec_scale_to_length(angles,moby->rot_rows[2],g_moby_probe_length);
+                        FastVecSub(finish,moby->position,angles);
+                        FastVecAdd(angles,angles,moby->position);
+                        if (CollLine(angles,finish,line_flags,moby,line_packet)) {
+                            vec_scale_to_length(edge,(unsigned char *)g_collision_hit_l01.normal.i,g_hover_edge_length_a);
+                            FastVecAdd(adjustment,adjustment,edge);
+                        }
+                        vec_scale_to_length(edge,moby->rot_rows[2],g_hover_edge_length_b);
+                        FastVecAdd(adjustment,adjustment,edge);
+                        copy_matrix_rotation(basis[0],moby->rot_rows);
+                        vec_scale_to_length(basis[2],adjustment,-1.0f);
+                        FastVecCross(basis[1],basis[2],basis[0]);
+                        FastVecCross(basis[0],basis[1],basis[2]);
+                        multiply_matrix(matrix,basis[0],rotation);
+                        mat_get_euler_angles(matrix,moby->rot);
+                        FastVecSub(edge,hit,moby->position);
+                        vec_scale_to_length(edge,edge,
+                            g_hover_max_step_speed*0.020000001f < FastVecLength(edge)
+                            ? g_hover_max_step_speed*0.020000001f : FastVecLength(edge));
+                        FastVecAdd(moby->position,moby->position,edge);
+                        state->fall_speed = 0.0f;
+                    }
+                } else {
+                    qcopy(moby->position, previous);
+                    copy_matrix_rotation(basis[0],moby->rot_rows);
+                    copy_matrix3x4(moby->rot_rows,matrix);
+                    multiply_matrix(matrix,basis[0],rotation);
+                    copy_matrix3x4(moby->rot_rows,matrix);
+                }
+            }
+        }
+        moby_move_with_collision(moby);
+        {
+            float displacement[4], inverse[16], center[4];
+
+            matrix_from_basis_rows(inverse,moby->rot_rows);
+            FastVecSub(displacement,moby->position,previous);
+            transform_vector(displacement,displacement,inverse);
+            clamp_vec_length_xy(displacement,displacement,math_fabs(state->speed));
+            matrix_mul_vec3(displacement,displacement,moby->rot_rows);
+            FastVecAdd(moby->position,previous,displacement);
+            if (g_pad_state.pressed & detonate) {
+                SpawnExplosionEffects_pal((char *)moby,velocity,explosion_at,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
+                count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
+                vec_copy(center, moby->position);
+                moby_queue_knockback_for_nodes(moby,center,g_nearby_mobys_l01,count,spared,0x830000,3,2,(&g_weapon_table_l01[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
+                state->timer = PAL_FRAMES(g_hover_state_flags);
+                moby->collision = 0;
+                moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+                g_underwater_l01 = 0;
+                moby->state = 2;
+            }
+        }
+        if (moby->position[0]<2.0f || moby->position[0]>1021.0f || moby->position[1]<2.0f || moby->position[1]>1021.0f || moby->position[2]<2.0f || moby->position[2]>1021.0f) {
+            DeleteMoby(moby);
+            return;
+        }
+        break;
+    case 2:
+        if (fast_dec_word_timer(&state->timer)) {
+            cam_set_mode_state(0);
+            SetHeroMoveState_pal(0,1);
+            DeleteMoby(moby);
+            return;
+        }
+        break;
+    }
+    part_queue_ground_shadow(moby,g_moby_probe_length);
+}

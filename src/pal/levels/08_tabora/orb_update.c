@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "kill_counts.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
@@ -16,6 +17,7 @@ extern CheckpointState g_level_checkpoint_l08;
 /* orb_update_pal, the PAL copy of orb_update: the same C, where 1/60 becomes 0.02, the 180-tick
    limit becomes 150, and the fall-through speed and the shrink rate gain their 6/5 scale. */
 #include "pvars/orb.h"
+
 extern char g_saved_mission_flags[];
 extern char g_moby_kill_counts[];
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
@@ -27,7 +29,7 @@ extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings_pal(void *);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag (PAL: 50 Hz timings). */
 void orb_update_pal(Moby *moby) {
     OrbVars *vars;
@@ -96,7 +98,7 @@ void orb_update_pal(Moby *moby) {
             if (!level_get_saved_count() && !g_skill_points[SKILL_POINT_HEAL_YOUR_CHI]) {
                 g_skill_points[SKILL_POINT_HEAL_YOUR_CHI] = 1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_pal(0x1233,-1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l08 = 1;
             }
         } else gfx_draw_glowing_spark_rings_pal(moby);

@@ -9,13 +9,8 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "globals/d001abb80_gp.h"
+#include "structs/ui/save_question_draw.h"
 
-typedef struct { short s[12]; } PromptTextBox;
-typedef struct { int words[4]; } PromptCornerColors;
-typedef struct {
-    char reserved00[0x18];
-    int left, top, width, height;
-} PromptMenuPrefix;
 extern unsigned char g_prompt_box_text[];
 extern int g_prompt_box_initialized SDATA(D_001B1E10) __attribute__((sda));
 extern int g_menu_panel_fill_color SDATA(D_001AA43C) __attribute__((sda));

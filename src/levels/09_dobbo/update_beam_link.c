@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "structs/dobbo_link.h"
 
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
 extern float g_beam_blend_rate __attribute__((sda)), g_beam_scale_factor_l09 __attribute__((sda));
@@ -25,19 +26,6 @@ extern void moby_rescale_vector(unsigned char *);
 extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
-/* State block of a beam link (class 0xD09), at its +0x68. */
-typedef struct {
-    float direction[4];
-    float velocity[4];
-    Moby *owner;
-    Moby *partner;
-    float radius;
-    float f2c;
-    int timer;
-    float max_distance;
-    float duration_f;
-    int hit_timer;
-} DobboLinkState;
 
 /* Fields shared by the beam link and its owner. */
 

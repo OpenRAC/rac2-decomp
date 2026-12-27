@@ -8,6 +8,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "enums/hero_anim.h"
 
 
 extern CollisionHit g_collision_hit_l16;
@@ -56,7 +57,7 @@ void hero_read_command_start_action(void)
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
             if (g_hero.health.hp) { hero_set_move_state_l16(HERO_STATE_BURN_JUMP,1); return; }
             if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l16) { hero_set_move_state_l16(HERO_STATE_ELECTRIC_DEATH,1); return; }
-            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_set_move_state_l16(HERO_STATE_BURN_DEATH,1); return; }
+            if ((int)g_hero.moby->pclass->seqs[HERO_ANIM_QUICKSAND]) { hero_set_move_state_l16(HERO_STATE_BURN_DEATH,1); return; }
             hero_set_move_state_l16(HERO_STATE_DYING,1); return;
         }
     }

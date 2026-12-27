@@ -14,6 +14,14 @@ extern struct {
 } D_L00_001B8C80_A508;
 extern void anim_start_blended_pal(void *obj, int a, int b, int c);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 pad_68[0xE];
+    /* 0x76 */ s16 unk_76;
+} HeroSetupAttachedObjectTransformVars;
+
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
    and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.
@@ -23,7 +31,8 @@ void hero_setup_attached_object_transform_pal(void)
     float scratch[4];
     u8 transform[48], level_transform[48], composed[64];
     Moby *object;
-    char *record, *matrix;
+    HeroSetupAttachedObjectTransformVars *record;
+    char *matrix;
     int special;
 
     if (g_hero.items[0].thrown)
@@ -54,9 +63,9 @@ void hero_setup_attached_object_transform_pal(void)
     record = object->pvars;
     if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > DEG(38)
         && !g_hero.wall_is_crate)
-        *(short *)(record + 0x76) = 1;
+        record->unk_76 = 1;
 
-    matrix = record + 0x40;
+    matrix = (u8 *)record + 0x40;
     vec_clear_128(matrix);
     if (!special)
         cam_offset_point_by_side_direction(matrix, matrix, 1.0f);
@@ -77,8 +86,8 @@ void hero_setup_attached_object_transform_pal(void)
     copy_matrix_rotation(composed, transform);
     mat_get_euler_angles(composed, object->rot);
 
-    *(int *)(record + 0x64) = 0;
-    *(float *)(record + 0x60) = 0.46000004f;
+    record->unk_64 = 0;
+    record->unk_60 = 0.46000004f;
     if (g_hero.motion.platform_speed < PAL_SPEED(PER_SEC(20))) {
         moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);

@@ -4,9 +4,10 @@
 #include "structs/camera.h"
 #include "pal_frames.h"
 #include "vector_math.h"
-/* part_spawn_spark_burst_away_from_camera_pal, the PAL copy of part_spawn_spark_burst_away_from_camera: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale g_spark_burst_life; wrap g_spark_ring_radius_l00 / IntToFloat(angle) (({e}) * 1.2f). */
+/* part_spawn_spark_burst_away_from_camera_pal, the PAL copy of part_spawn_spark_burst_away_from_camera: the same C, where rename SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal; scale g_spark_burst_life; wrap g_spark_ring_radius_l00 / IntToFloat(angle) (({e}) * 1.2f). */
 #include "structs/vector.h"
-extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
+
+extern char *SpawnSpinningSparkParticle_pal(char *, float, float, float, float, int, char *, int, int);
 extern CameraSystem g_camera_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern float g_spark_burst_glow_size __attribute__((sda));
@@ -38,25 +39,26 @@ void part_spawn_spark_burst_away_from_camera_pal(char *object)
     angle = PAL_FRAMES(g_spark_burst_life);
     speed = ((g_spark_ring_radius_l00 / IntToFloat(angle)) * 1.2f);
     vec_scale_to_length(velocity, offset, -speed);
-    particle = part_spawn_spinning_spark_pal((char *)spawn_pos, 0.5f, 1.0f, 0.99f, g_spark_burst_glow_size * 210000.0f, spin_speed, (char *)velocity, g_spark_burst_color, 0);
+    particle = SpawnSpinningSparkParticle_pal((char *)spawn_pos, 0.5f, 1.0f, 0.99f, g_spark_burst_glow_size * 210000.0f, spin_speed, (char *)velocity, g_spark_burst_color, 0);
     if (particle) {
         char *puff = particle->data;
         particle->timer = angle;
-        *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
+        ((FadingPuff *)puff)->state = PUFF_FADES_IN_TO_MAX;
         puff[0xA] = 0x7F;
         puff[0xB] = *(unsigned char *)((u8 *)particle + 0xA);
     }
     if (math_random_int_below(3) == 0) {
         vec_scale_to_length(to_camera, to_camera, -0.5f);
         FastVecAdd(spawn_pos, object + 0x10, to_camera);
-        particle = part_spawn_spinning_spark_pal((char *)spawn_pos, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * 210000.0f, spin_speed, &g_zero_vector_l00, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
+        particle = SpawnSpinningSparkParticle_pal((char *)spawn_pos, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * 210000.0f, spin_speed, &g_zero_vector_l00, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
         if (particle) {
-            char *puff = particle->data;
+            FadingPuff *puff = (FadingPuff *)particle->data;
+
             particle->timer = 0x32;
-            particle->blend = 0x44;
-            *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
-            puff[0xA] = g_spark_second_alpha;
-            puff[0xB] = *(unsigned char *)((u8 *)particle + 0xA);
+            particle->blend = PARTICLE_BLENDS;
+            puff->state = PUFF_FADES_IN_TO_MAX;
+            puff->max_alpha = g_spark_second_alpha;
+            puff->max_timer = particle->timer;
         }
     }
 }

@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/attachment_entry.h"
 
 extern void moby_transform_joint_point(void *, int, void *);
 extern int g_moby_group_count_l00;
@@ -18,14 +19,6 @@ extern char *g_tie_matrix_table_l00;
 extern int g_shrub_group_count __attribute__((sda));
 extern short **g_shrub_group_table;
 extern char *g_shrub_matrix_table;
-typedef struct {
-    char transform[48];
-    float position[4];
-    void *offset;
-    void *attachment;
-    short index;
-    unsigned char end, joint, type, copy_matrix, period, phase;
-} AttachmentEntry;
 /* Fills the list of mobys, ties and shrubs that follow an object, storing each one's position
    and rotation relative to it (and, when a jointed moby is given, relative to its closest
    joint). A group of -1 is left out; period makes ties update only every few frames, staggered,

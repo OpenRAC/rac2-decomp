@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -11,7 +12,7 @@
 
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void part_spawn_spark_burst_l07_pal(void *);
-extern void value_set_entry_by_index_pal(s32, s32);
+extern void msg_box_show_short_text_id_pal(s32, s32);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_c[8] __attribute__((sda));
@@ -61,7 +62,7 @@ void siberius_trigger_update_pal(Moby *moby)
         if (!D_001A7A70_read[0]) {
             g_skill_points_from_16 = 1;
             snd_play_from_global_bank(1, 0, 0);
-            value_set_entry_by_index_pal(0x1233, -1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_l07[0] = 1;
         }
         if (g_trigger_explode_sound_slot >= 0) moby->parts_left = (1 << g_trigger_explode_sound_slot) | 0x8000;

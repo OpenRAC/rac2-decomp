@@ -37,7 +37,7 @@ extern int stub_empty_6(int);
 extern int stub_empty_5(int, int);
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
-extern void InitializeElectricWaterBoltEffect(char *), lock_on_update_tether_chain(char *), beam_draw_ribbons(void *);
+extern void InitializeElectricWaterBoltEffect(char *), lock_on_tether_update(char *), beam_draw_ribbons(void *);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 void tesla_claw_update_us2(Moby *actor) {
@@ -130,7 +130,7 @@ void tesla_claw_update_us2(Moby *actor) {
                 FastVecAdd(&beam->end, &beam->start, &beam->end);
             }
             InitializeElectricWaterBoltEffect(actor);
-            lock_on_update_tether_chain(actor);
+            lock_on_tether_update(actor);
             gfx_register_overlay_draw_callback(beam_draw_ribbons, actor);
             } else {
                 beam->target = 0;

@@ -29,10 +29,10 @@ typedef struct {
     u8 pad21[0x68-0x21]; BarlowEnemyMoveVars *data;
     u8 pad6c[0x95-0x6c]; u8 animation;
     u8 pad96[0xf0-0x96]; union { VecQuad q; f32 f[4]; } rotation;
-} D428Object;
+} Object;
 
 /* Turns the enemy toward its target while it walks and keeps it on the ground each frame, riding moving ground if there is any. */
-void barlow_enemy_update_movement(D428Object *object) {
+void barlow_enemy_update_movement(Object *object) {
     union { VecQuad q; f32 f[4]; } angles;
     VecQuad rotation;
     BarlowEnemyMoveVars *data = object->data;

@@ -2,9 +2,18 @@
 #include "pal_units.h"
 #include "vector_math.h"
 #include "structs/particle.h"
+#include "pal_frames.h"
 
-extern char *part_spawn_spinning_spark_pal(float fa, float fb, float fc, float fd, char *p, int z,
+extern char *SpawnSpinningSparkParticle_pal(float fa, float fb, float fc, float fd, char *p, int z,
                      char *direction, unsigned int color, int one);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} PartSpawnSparkShowerExtra;
 
 /* Runs 20 direction iterations; the first two calls each pass integer 2 to the same bound target; on each non-null final result, stores a short at +10, an int at +36, and bytes at +42 and +43. */
 void part_spawn_spark_shower_l00_pal(char *unused, char *origin)
@@ -29,14 +38,14 @@ void part_spawn_spark_shower_l00_pal(char *unused, char *origin)
         shade = color_bits | shade;
         vec_random_direction(direction, PAL_SPEED(0.000016666669f),
                 0.008f);
-        particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, speed, origin, 0, direction, shade, 1);
+        particle = SpawnSpinningSparkParticle_pal(0.3f, 1.0f, 1.01f, speed, origin, 0, direction, shade, 1);
         if (particle != 0) {
-            char *extra = particle->data;
+            PartSpawnSparkShowerExtra *extra = particle->data;
 
-            particle->timer = 100;
-            *(int *)(extra + 4) = 2;
-            *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+            particle->timer = PAL_FRAMES(120);
+            extra->unk_04 = 2;
+            extra->unk_0A = 127;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
     } while (i >= 0);
 }

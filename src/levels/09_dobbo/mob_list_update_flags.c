@@ -27,6 +27,7 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/dobbo_link.h"
 
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
@@ -84,7 +85,7 @@ void mob_list_update_flags(void) {
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *mob = g_scene_playback_state.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
@@ -169,7 +170,7 @@ void bomb_glove_shot_update_l09(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
                     model = g_collision_hit_l09.moby;
-                    if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l09.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l09.normal);
@@ -236,7 +237,7 @@ void bomb_glove_shot_update_plain_l09(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l09.moby;
-                if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l09.point;
@@ -276,7 +277,7 @@ void bomb_glove_shot_update_plain_l09(Moby *obj) {
    record flips to state 1. In state 1 the sub-object's first float is scaled by
    2*pi/21600 (a per-frame 1/100 s turn rate) and folded into the record's own
    angle before its track block is stepped again. */
-void turn_record_update(unsigned char *moby) {
+void turn_record_update_l09(unsigned char *moby) {
     Moby *self = moby;
     RecordVars *vars = self->pvars;
     switch (self->state) {
@@ -288,7 +289,7 @@ void turn_record_update(unsigned char *moby) {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), vars->tie_group,
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, ((Vec2i *)vars)->y, vars->tie_group,
                           -1, 7, 0);
         vars->unk_C5A = 1;
         self->state = 1;
@@ -518,19 +519,6 @@ void UpdateBeamLinkEmitter(Moby *object)
     counter_tick_release_sounds(object);
 }
 
-/* State block of a beam link (class 0xD09), at its +0x68. */
-typedef struct {
-    float direction[4];
-    float velocity[4];
-    Moby *owner;
-    Moby *partner;
-    float radius;
-    float f2c;
-    int timer;
-    float max_distance;
-    float duration_f;
-    int hit_timer;
-} DobboLinkState;
 
 /* Fields shared by the beam link and its owner. */
 

@@ -10,18 +10,13 @@
 #include "game/gameplay.h"
 #include "game/vehicles.h"
 #include "globals/ship_path_entry.h"
+#include "structs/gameplay/walk_path_update.h"
 
 /* The private data of the object, as far as this file uses it. */
 
-typedef union F32Bits {
-    float f;
-    unsigned int u;
-} F32Bits;
 
 extern ShipPathEntry *g_ship_path_table[];
 
-typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
-typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
 extern void lane_store_nearest_point_as_current(void *, int);
 extern void WalkPathPickNext(Moby *, int, int, float);
 /* Steers the ship along its flight lanes toward a target point. It picks a lane, moves from point to point and goes around anything in the way. */

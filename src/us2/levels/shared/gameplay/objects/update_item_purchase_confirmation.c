@@ -1,3 +1,4 @@
+#include "enums/text_id_us2.h"
 #include "names.h"
 /* UpdateItemPurchaseConfirmation_us2, the USA v2.00 copy of UpdateItemPurchaseConfirmation: the same C, where rename PrepareVendorSelectionPreview becomes PrepareVendorSelectionPreview_us2. */
 #include "common.h"
@@ -52,7 +53,7 @@ void UpdateItemPurchaseConfirmation_us2(int *confirmed) {
     } else if (state == 4) {
         if (*confirmed != 0) {
         if (count_free_platinum_bolts() >= cost) {
-            shop_set_message_text((void *)GetLocalizedString(0x2c61));
+            shop_set_message_text((void *)GetLocalizedString(TEXT_THANK_YOU));
             PlayMobySound(7, 17, (&g_vendor_menu_state_l00)->moby);
             spend_platinum_bolts(cost);
             level_spawn_on_second_mode(g_spawn_second_mode_table[g_vendor_menu_state_l00.selected]);
@@ -85,7 +86,7 @@ void UpdateItemPurchaseConfirmation_us2(int *confirmed) {
             }
             BuildShopChannelList();
         } else {
-            shop_set_message_text((void *)GetLocalizedString(0x2c62));
+            shop_set_message_text((void *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
             PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);
         }
         } else PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);

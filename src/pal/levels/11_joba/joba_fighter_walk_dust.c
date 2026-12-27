@@ -8,7 +8,7 @@
 extern int moby_turn_toward_target_l01_pal(char *, float *);
 extern float g_fighter_dust_scale_curve[];
 extern int moby_step_at_own_position_factor_pal(char *, float);
-extern char *part_spawn_spinning_spark_pal(float *, float, float, float, int, float *, float, int, int);
+extern char *SpawnSpinningSparkParticle_pal(float *, float, float, float, int, float *, float, int, int);
 
 /* Steps along the vector at +0xC0, weighted by the walk table at the animation frame, and
    turns toward the target; on frames 5 and 15 it scatters ten dust particles at a joint
@@ -50,7 +50,7 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
             pos[0] = origin[0] + math_random_signed_float_range(0, 0.3f);
             pos[1] = origin[1] + math_random_signed_float_range(0, 0.3f);
             pos[2] = origin[2] + math_random_signed_float_range(0, 0.3f);
-            particle = part_spawn_spinning_spark_pal(pos, 0, 1.0f, 1.01f, type, velocity, scale, 0x406080, 0);
+            particle = SpawnSpinningSparkParticle_pal(pos, 0, 1.0f, 1.01f, type, velocity, scale, 0x406080, 0);
             if (particle != 0) {
                 particle->timer = lifetime;
                 particle->blend = 0x44;

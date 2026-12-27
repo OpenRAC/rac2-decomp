@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/mob_list.h"
@@ -18,7 +19,7 @@ void boldan_init_level_objects_us2(void) {
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *mob = g_scene_playback_state.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);

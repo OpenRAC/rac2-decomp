@@ -222,7 +222,7 @@ void megarocket_cannon_update_pal(Moby *moby)
                             continue;
                         if (hit->oclass == MOBY_CLASS_DECAYING_ENEMY)
                             continue;
-                        if (hit->oclass == 0xECC /* moby class 3788 */)
+                        if (hit->oclass == MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS)
                             continue;
                         if (hp == 0)
                             continue;

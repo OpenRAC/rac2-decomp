@@ -30,7 +30,7 @@ void enemy_move_along_path(Moby *object)
         qcopy(endpoint, (char *)((u8 *)path + (path->count) * 16));
         FastVecSub(endpoint, endpoint, path->points);
         FastVecAdd(endpoint, endpoint, g_hero.motion.pos);
-        data = *(char **)(object->pvars + 0x18);
+        data = ((TrooperVars *)object->pvars)->blocks.move;
         vec_spring_to_target(object->position, endpoint, &state->step_velocity, state->move.accel,
             state->move.braking, state->move.max_speed);
         coll_move_resolve_collisions(object, data, before, &g_zero_vector_l09, 0);

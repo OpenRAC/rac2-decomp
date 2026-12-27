@@ -10,7 +10,7 @@
 
 extern int fast_dec_word_timer(void *);
 
-/* moby_apply_hit_damage_pal, level 00's copy of moby_apply_hit_damage_game_pal: the same C. */
+/* moby_apply_hit_damage_l00_pal, level 00's copy of moby_apply_hit_damage_pal: the same C. */
 extern Impact *moby_get_hit(char *, int, int);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -18,7 +18,7 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern void gfx_update_color_fade_pal(char *, char *);
 
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out (PAL). */
-void moby_apply_hit_damage_pal(Moby *object)
+void moby_apply_hit_damage_l00_pal(Moby *object)
 {
     DecoyVars *vars = object->pvars;
     Impact *hit = moby_get_hit(object, 0x30001, 0);

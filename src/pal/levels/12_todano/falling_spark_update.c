@@ -19,8 +19,9 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/crate_burst.h"
 
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern void part_emit_sparkle_pal(void *);
@@ -101,7 +102,7 @@ void bomb_glove_shot_update_l12_pal(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0xF1) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l00.normal);
@@ -172,7 +173,7 @@ void bomb_glove_shot_update_plain_l12_pal(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0xF2) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;
@@ -206,18 +207,11 @@ void bomb_glove_shot_update_plain_l12_pal(Moby *moby) {
     }
 }
 
-/* todano_crate_update_pal: per-frame update of a crate, after RAC1's crate_update
+/* crate_update_l12_pal: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
 
-/* The hit message moby_get_hit returns. */
-typedef struct {
-    char pad00[0x24];
-    int flags;                  /* 0x24: 0x1000000 a touch, 0x20000 detonates at once */
-    char pad28[4];
-    float f2C;                  /* 0x2C */
-} CrateHit;
 
 typedef struct {
     char pad00[0x1E];
@@ -249,15 +243,6 @@ typedef struct {
     int f100;                   /* 0x100 */
 } CrateVars;
 
-typedef struct {
-    float position[4];          /* 0x00 */
-    Moby *moby;            /* 0x10 */
-    int f14;                    /* 0x14 */
-    char pad18[4];
-    float f1C;                  /* 0x1C */
-    int f20;                    /* 0x20 */
-    char pad24[0xC];
-} __attribute__((aligned(16))) CrateBurst;
 
 extern int g_level_frame_count MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
@@ -269,7 +254,7 @@ extern void DestroyCrate_pal(Moby *, int, CrateHit *);
 extern void crate_drop_loot_pal(Moby *);
 extern int coll_process_hit(void *, int, Moby *, void *, float);
 
-void todano_crate_update_pal(Moby *moby)
+void crate_update_l12_pal(Moby *moby)
 {
     CrateBurst burst;
     float position[4] __attribute__((aligned(16)));

@@ -18,7 +18,7 @@ typedef struct {
     float len;
     float back;
     float width;
-} L23BeamVars;
+} BeamVars;
 
 extern float g_fading_beam_side_length_a __attribute__((sda));
 extern float g_fading_beam_side_length_b __attribute__((sda));
@@ -76,7 +76,7 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     float *tip;
     float *side;
     float *base;
-    L23BeamVars *vars;
+    BeamVars *vars;
     u8 *pos;
     s32 fade_value;
     float angle;

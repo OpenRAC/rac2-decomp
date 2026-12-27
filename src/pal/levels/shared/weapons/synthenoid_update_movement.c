@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+
 extern float g_synthenoid_yaw_rate __attribute__((sda));
 extern float g_synthenoid_pitch_rate __attribute__((sda));
 extern float g_synthenoid_turn_rate __attribute__((sda));
@@ -17,7 +18,7 @@ extern float g_synthenoid_turn_scale __attribute__((sda));
 extern void moby_turn_toward_target_l00(void *, void *, void *, float, float, float);
 
 /* Moves a Synthenoid: it follows the player, keeps its distance and bobs up and down (PAL). */
-void synthenoid_update_movement_l00_pal(Moby *object, SynthenoidVars *vars)
+void synthenoid_update_movement_pal(Moby *object, SynthenoidVars *vars)
 {
     float difference[4], offset[4];
     float distance, angle, correction, speed;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -18,9 +19,9 @@
 #include "pvars/bomb_glove_shot.h"
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_shell_model_pointer __attribute__((sda));
-extern int g_water_ripple_surface_l23 __attribute__((sda)), g_water_ripple_data __attribute__((sda));
-extern CollisionHit g_last_ray_hit;
+extern int g_shot_model_id_l23 __attribute__((sda));
+extern int g_ripple_surfaces_l23 __attribute__((sda)), g_ripple_surface_count_l23 __attribute__((sda));
+extern CollisionHit g_collision_hit_l23;
 extern WeaponRow g_weapon_table_l23[];
 
 /* A Bomb Glove bomb in the air: it falls, leaves a trail and goes off when it hits something or its time is up. In water it makes a splash and sinks. */
@@ -64,14 +65,14 @@ void bomb_glove_shot_update_l23(Moby *obj) {
         if (!GetCollHitMaterial() && ctx->velocity[2] < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_water_ripple_surface_l23, g_water_ripple_data, 1,
+            RippleDisturb(g_ripple_surfaces_l23, g_ripple_surface_count_l23, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->flight = 1;
             vec_clear_128(ctx->velocity);
             ctx->velocity[2] = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
-            frame.position.f[2] = g_last_ray_hit.point.f[2];
+            frame.position.f[2] = g_collision_hit_l23.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -88,30 +89,30 @@ void bomb_glove_shot_update_l23(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_last_ray_hit record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l23 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_last_ray_hit.moby;
+            hit = g_collision_hit_l23.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
-                    model = g_last_ray_hit.moby;
-                    if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
+                    model = g_collision_hit_l23.moby;
+                    if (((int)model->update) != g_shot_model_id_l23 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
-                        qcopy(obj->position, &g_last_ray_hit.point);
-                        reflect_vector(&frame.velocity, ctx->velocity, &g_last_ray_hit.normal);
+                        qcopy(obj->position, &g_collision_hit_l23.point);
+                        reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l23.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l23.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_last_ray_hit.surface >= 1) {
+                if (g_collision_hit_l23.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &g_last_ray_hit.point);
-                    reflect_vector(&frame.velocity, ctx->velocity, &g_last_ray_hit.normal);
+                    qcopy(obj->position, &g_collision_hit_l23.point);
+                    reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l23.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l23.normal, 1.0f);
                 }
             }
         }

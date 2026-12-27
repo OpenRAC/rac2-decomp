@@ -30,15 +30,8 @@
 #include "structs/collision.h"
 #include "game/camera.h"
 #include "globals/screen_width.h"
+#include "structs/ui/menu_enter_pause_state.h"
 
-typedef struct {
-    int a;
-    int b;
-    int *c;
-    u8 pad[0x8C - 0xC];
-    void (*init)(int);
-    void (*upd)(void);
-} Cutscene;
 
 extern CollisionHit g_collision_hit;
 extern MenuSystem g_menu_system;

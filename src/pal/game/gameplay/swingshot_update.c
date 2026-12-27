@@ -37,6 +37,8 @@ void swingshot_update_pal(Moby *moby)
     swingshot_vars = moby->pvars;
     if (swingshot_vars == 0)
         return;
+    /* The float at offset 4 of the hook's private data is the speed it travels at, in world
+       units per frame. */
     hook_vars = 0;
     if (swingshot_vars->target == 0) {
         swingshot_vars->target = (u8 *)swingshot_hook_spawn_pal(moby, 0.96000004f);

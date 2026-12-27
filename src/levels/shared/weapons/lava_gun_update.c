@@ -19,10 +19,8 @@
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/lava_gun_effects.h"
 
-typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
-typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
-typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));

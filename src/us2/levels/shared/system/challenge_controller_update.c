@@ -1,6 +1,7 @@
 /* challenge_controller_update_us2, the USA v2.00 copy of challenge_controller_update: the same C, where the sound id 0x27BD becomes
    0x130F, entering state 9 saves fovScale and sets it to tan(0.56217057f), and leaving state 6 by the button restores it. */
 #include "common.h"
+#include "enums/item_id.h"
 #include "pvars/challenge_controller.h"
 #include "kill_counts.h"
 #include "structs/cuboid.h"
@@ -31,9 +32,9 @@
 #include "game/particles.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
-extern Hero g_hero;
+#include "structs/gameplay/gate_move_along_path.h"
+
 typedef struct { Vec4 row[4]; } Matrix;
-typedef void (*DrawCallback)(void *);
 
 typedef struct {
     u8 unknown00[0x80];
@@ -42,7 +43,7 @@ typedef struct {
     u8 unknown9C[0x100 - 0x9C];
     Vec4 velocity;
     u8 unknown110[0x222 - 0x110];
-    u16 control_mode;
+    u16 controlMode;
     u8 unknown224[0xC28 - 0x224];
     u32 flags;
     u8 unknownC2C[0x1248 - 0xC2C];
@@ -50,8 +51,13 @@ typedef struct {
     u8 unknown124C[0x2290 - 0x124C];
     u8 *object;
     u8 unknown2294[0x22C8 - 0x2294];
-    int camera_request;
+    int cameraRequest;
 } PlayerView;
+
+typedef struct { u8 unknown00[0x380]; Matrix transform; } ChallengeGlobals;
+
+extern Hero g_hero;
+typedef void (*DrawCallback)(void *);
 
 extern u8 g_moby_kill_counts[];
 extern int g_current_map_index;
@@ -67,7 +73,6 @@ extern Vec4 g_challenge_row_vector __attribute__((sda));
 extern Vec4 g_challenge_axis_vector __attribute__((sda));
 extern float g_challenge_height_offset __attribute__((sda));
 extern CollisionHit g_collision_hit_l02 __attribute__((nosda));
-typedef struct { u8 unknown00[0x380]; Matrix transform; } ChallengeGlobals;
 extern ChallengeGlobals g_directional_lights_l02;
 extern CameraSystem g_camera_l02;
 extern float g_fog_near_intensity_l02, g_fog_far_intensity_l02;
@@ -84,6 +89,15 @@ extern void moby_flip_element_turn_directions(void *);
 extern int hero_set_move_state_l00_us2(int, int);
 extern void menu_draw_challenge_us2(void *);
 extern void part_update_pulsing_glow_tint(char *), spark_emitter_update(char *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 *unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 *unk_18;
+} ChallengeControllerVars2;
 
 void challenge_controller_update_us2(Moby *object)
 {
@@ -137,13 +151,13 @@ void challenge_controller_update_us2(Moby *object)
                     gfx_pack_render_command_fields(actor, 0x505010, 14, 14, 14);
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED && state->gate_count < 20) {
                     state->gates[state->gate_count] = actor;
-                    *(float *)(actor->pvars + 0x10) = (float)state->turn_speed * 0.016666668f;
+                    *(float *)((actor->pvars) + 0x10) = (float)state->turn_speed * 0.016666668f;
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->gate_count++;
                 }
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED_B && state->platform_count < 20) {
                     state->platforms[state->platform_count] = actor;
-                    *(float *)(actor->pvars + 4) = (float)state->turn_speed * 0.016666668f;
+                    *(float *)((actor->pvars) + 4) = (float)state->turn_speed * 0.016666668f;
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->platform_count++;
                 }
@@ -196,7 +210,7 @@ void challenge_controller_update_us2(Moby *object)
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].moby_class[0]);
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 state->saved_item = g_hero.items[0].item_id;
-                g_hero.pending_item[0] = 0x26;
+                g_hero.pending_item[0] = ITEM_ELECTROLYZER;
                 moby_show_angles_debug(object);
                 moby_set_state(object, 4, -1);
             }
@@ -289,7 +303,7 @@ void challenge_controller_update_us2(Moby *object)
             *(int *)(g_camera_l02.current->state_buf + 0xE0) = 0x1C2;
             cam_set_pose_position(&target);
             cam_set_pose_rotation(&rotation);
-            state->decoration = CreateMoby(0xB12);
+            state->decoration = CreateMoby(0xB12 /* moby class 2834 */);
             if (state->decoration != 0) {
                 state->decoration->update_dist = 0x80;
                 state->decoration->draw_dist = 0x80;
@@ -337,7 +351,7 @@ void challenge_controller_update_us2(Moby *object)
                         actor = (char *)&actors->bsphere[((*list & 0x7FFF)) * 64];
                         actor->flags &= ~MOBY_HIDDEN_BY_SCENE;
                         if (actor->oclass == MOBY_CLASS_ROTATING_PIECE) {
-                            *(u16 *)(*(char **)(actor->pvars + 0x1C) + 0x34) &= 0xFF7F;
+                            *(u16 *)(*(char **)((actor->pvars) + 0x1C) + 0x34) &= 0xFF7F;
                         }
                     } while (*(short *)list++ >= 0);
                 }
@@ -361,7 +375,7 @@ void challenge_controller_update_us2(Moby *object)
         Moby *other;
         char *data;
         Moby *actor;
-        char *vars;
+        Gate2Vars *vars;
         int i1, i2, i3, m;
         int status;
         if (g_current_game_mode_l02 == 7) {
@@ -424,11 +438,11 @@ void challenge_controller_update_us2(Moby *object)
                 case 3:
                     vars = ((char **)state->gates[i3]->pvars);
                     actor = &g_moby_pool_start_l02[*(int *)vars];
-                    if (*(int *)(*(char **)(vars + 8) + 8) != 0) {
+                    if (*(int *)(vars->controller + 8) != 0) {
                         qcopy(&position, actor->position);
                         position.f[2] += 1.0f;
                         SpawnOpposedParticles(&position, 6, 0x88FF1010, 4, 0x7F6F6FFF);
-                        --*(int *)(*(char **)(vars + 8) + 8);
+                        --*(int *)(vars->controller + 8);
                     }
                     break;
                 case 1:
@@ -573,13 +587,12 @@ void challenge_controller_update_us2(Moby *object)
             for (i = 0; i < state->gate_count; i++) {
                 actor = state->gates[i];
                 vars = actor->pvars;
-                if (*(int *)(*(char **)(vars + 8) + 4) != 1) {
-                    if (*(int *)(vars + 0x14) >= **(int **)(vars + 0x18) - 1) {
+                if (*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 4) != 1) {
+                    if (((ChallengeControllerVars2 *)vars)->unk_14 >= *((ChallengeControllerVars2 *)vars)->unk_18 - 1) {
                         position.q = *(VecQuad *)actor->position;
                         SpawnOpposedParticles(&position, 6, 0x5026A883, 4, 0x7F6F6FFF);
                         if (object->state_time < 2) {
-                            SpawnExplosion(state->gates[i]->position, 0, 0, 0, 0, 0, 0, 1,
-                                         1.0f, 20.0f, 0, 0, 0, 0);
+                            SpawnExplosion(state->gates[i]->position, 0, 0, 0, 0, 0, 0, 1, 1.0f, 20.0f, 0, 0, 0, 0);
                             part_spawn_ripple(state->gates[i]->position, 0, 0x5026A883, 2.0f, 10500.0f);
                         }
                     } else {
@@ -626,7 +639,7 @@ void challenge_controller_update_us2(Moby *object)
         completed = 0;
         for (i1 = 0; i1 < state->rotator_count; i1++) {
             vars = ((char *)state->rotators[i1]->pvars);
-            angle = FastDiffRots(*(float *)(vars + 0x10), state->rotators[i1]->rot[2]);
+            angle = FastDiffRots(((ChallengeControllerVars2 *)vars)->unk_10, state->rotators[i1]->rot[2]);
             if (math_fabs(angle) >= 0.08f) {
                 state->rotators[i1]->rot[2] = FastAddRotations(state->rotators[i1]->rot[2], 0.052359883f);
                 euler_rotation_basis(state->rotators[i1]->rot_rows, state->rotators[i1]->rot);
@@ -637,7 +650,7 @@ void challenge_controller_update_us2(Moby *object)
         if (completed == state->rotator_count) {
             for (i2 = 0; i2 < state->rotator_count; i2++) {
                 vars = ((char *)state->rotators[i2]->pvars);
-                state->rotators[i2]->rot[2] = *(float *)(vars + 0x10);
+                state->rotators[i2]->rot[2] = ((ChallengeControllerVars2 *)vars)->unk_10;
                 euler_rotation_basis(state->rotators[i2]->rot_rows, state->rotators[i2]->rot);
             }
             moby_set_state(object, 6, -1);

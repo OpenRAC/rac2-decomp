@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "kill_counts.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -305,7 +306,7 @@ int PickAmmoDropItem(struct Moby *unused, int *out)
     for (i = 0; i < 0x38; i++) {
         if (g_item_owned_flags[i] != 0) {
             cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
-            if (cls->max_ammo != 0 && i != 0x1F && i != 0x3D && i != 0x2D && i != 0x4D) {
+            if (cls->max_ammo != 0 && i != ITEM_SYNTHENOID && i != 0x3D && i != ITEM_SHIELD_CHARGER && i != 0x4D) {
                 total++;
                 if (g_item_ammo_counts[i] < cls->max_ammo)
                     sum++;
@@ -317,7 +318,7 @@ int PickAmmoDropItem(struct Moby *unused, int *out)
         for (j = 0; j < 0x38; j++) {
             if (g_item_owned_flags[j] != 0) {
                 cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[j]].is_weapon;
-                if (cls->max_ammo != 0 && g_item_ammo_counts[j] < cls->max_ammo && j != 0x1F && j != 0x3D) {
+                if (cls->max_ammo != 0 && g_item_ammo_counts[j] < cls->max_ammo && j != ITEM_SYNTHENOID && j != 0x3D) {
                     if (pick == 0) {
                         *out = j;
                         break;
@@ -331,7 +332,7 @@ int PickAmmoDropItem(struct Moby *unused, int *out)
         for (k = 0; k < 0x38; k++) {
             if (g_item_owned_flags[k] != 0) {
                 cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[k]].is_weapon;
-                if (cls->max_ammo != 0 && k != 0x1F && k != 0x3D && k != 0x2D && k != 0x4D) {
+                if (cls->max_ammo != 0 && k != ITEM_SYNTHENOID && k != 0x3D && k != ITEM_SHIELD_CHARGER && k != 0x4D) {
                     if (pick == 0) {
                         *out = k;
                         break;

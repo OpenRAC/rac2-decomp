@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/menu_vtable.h"
 
 /* The 23-word descriptor DrawItemGrid takes, filled from the object: the defaults
    first, then the object's own fields. The same shape as item_grid_draw_third_mode, in the -G8
@@ -189,7 +190,6 @@ extern float g_centered_rows_alt_y_base[] MACRO_ADDR;
 extern float g_centered_rows_alt_y_step __attribute__((sda));
 
 typedef struct { float x, y, w, h; } ListRect;
-typedef struct { short pad[4]; short offset; short pad2; void (*call)(char *); } ListVtable;
 typedef struct {
     ListRect *position;
     ListRect *scale;

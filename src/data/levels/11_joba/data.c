@@ -17,7 +17,7 @@ f32 g_fighter_dust_scale_curve[24] DATA_SECTION(D_L11_002B6C10) = {
 #include "data_inc/D_L11_002B6C10.inc"
 };
 
-s16 **g_trigger_entry_lists_by_map[26] DATA_SECTION(D_L11_002B7800) = {
+s16 **D_L11_002B7800[26] DATA_SECTION(D_L11_002B7800) = {
 #include "data_inc/D_L11_002B7800.inc"
 };
 
@@ -29,6 +29,6 @@ char g_str_debug_lieutenant[88] DATA_SECTION(D_L11_002BADF8) = {
 #include "data_inc/D_L11_002BADF8.inc"
 };
 
-char g_str_debug_trigger[80] DATA_SECTION(D_L11_002BBE70) = {
+char D_L11_002BBE70[80] DATA_SECTION(D_L11_002BBE70) = {
 #include "data_inc/D_L11_002BBE70.inc"
 };

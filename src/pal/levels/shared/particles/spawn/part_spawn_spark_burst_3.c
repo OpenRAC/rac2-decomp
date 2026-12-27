@@ -8,7 +8,7 @@
 extern unsigned char *g_part_tex_ground_effect_l00; /* a picture */
 extern CameraSystem g_camera_l00;
 extern char g_zero_vector_l00[] __attribute__((sda));
-extern char *part_spawn_spinning_spark_pal(float *, float, float, int, float *, float, float, unsigned, int);
+extern char *SpawnSpinningSparkParticle_pal(float *, float, float, int, float *, float, float, unsigned, int);
 extern char *part_spawn_cloud_pal(float *, float *, int, int, unsigned, int, float, float, float, float, float);
 #include "structs/hero.h"
 
@@ -31,7 +31,7 @@ void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = part_spawn_spinning_spark_pal(point, 0.0f, 1.0f, spin_speed, velocity, 1.01f, size, 0x7F202020, 1);
+        particle = SpawnSpinningSparkParticle_pal(point, 0.0f, 1.0f, spin_speed, velocity, 1.01f, size, 0x7F202020, 1);
         if (particle) {
             particle->blend = 68;
             particle->timer = 75;

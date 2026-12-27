@@ -38,7 +38,7 @@ extern void cancel_hero_item_animation_pal(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void AdjustPlayerHealth_pal(int);
 extern void hero_play_footstep_sound_dust_pal(int, int, int, int);
-extern void part_emit_hero_dust_and_debris_pal(int, int, int);
+extern void part_emit_hero_splash_pal(int, int, int);
 extern void hero_create_item_slot_objects_pal(int, int);
 extern void hero_setup_attached_object_transform_pal(void);
 extern int hero_try_start_grab_pal(void);
@@ -183,12 +183,12 @@ s32 hero_set_move_state_l12_pal(s32 action, s32 animate) {
     case HERO_STATE_WATER_SURFACE_ENTRY:
         g_hero.state.control_mode = HERO_MODE_WATER_SURFACE; g_hero.item_select_blocked = 1; g_hero.camera_id = HERO_CAMERA_FOLLOW; g_hero.splash_effect_timer = 0;
         if (g_hero.state.prev_control_mode == HERO_MODE_SWIM) {
-            part_emit_hero_dust_and_debris_pal(3, 10, 0);
+            part_emit_hero_splash_pal(3, 10, 0);
             if (g_ripple_surfaces_l12) RippleDisturb(g_ripple_surfaces_l12, g_ripple_surface_count_l12, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.3f);
         } else if (g_hero.motion.displacement[2] < -PAL_SPEED(PER_SEC_SQ(30))) {
             dust_count = FloatToInt(math_fabs(g_hero.motion.displacement[2]) * 300.0f);
             if (dust_count > 40) dust_count = 40;
-            part_emit_hero_dust_and_debris_pal(3, dust_count, 1);
+            part_emit_hero_splash_pal(3, dust_count, 1);
             if (g_ripple_surfaces_l12) RippleDisturb(g_ripple_surfaces_l12, g_ripple_surface_count_l12, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.5f, -0.4f);
             g_hero.splash_effect_timer = 62;
         }
@@ -527,7 +527,7 @@ s32 hero_set_move_state_l12_pal(s32 action, s32 animate) {
         }
         vec_copy(g_hero.motion.velocity, g_hero.motion.resolved_velocity);
         if (g_hero.state.current != HERO_STATE_WATER_JUMP && g_hero.in_water && g_hero.motion.pos[2] < g_hero.water_surface_z + 0.5f)
-            part_emit_hero_dust_and_debris_pal(3, 0x10, 0);
+            part_emit_hero_splash_pal(3, 0x10, 0);
         if (g_hero.state.current == HERO_STATE_QUICKSAND_JUMP) hero_play_sound(8, 0);
         {
         f32 c504, c514, c4A4;
@@ -588,7 +588,7 @@ s32 hero_set_move_state_l12_pal(s32 action, s32 animate) {
                 g_hero.sink_jump_count++;
                 if (g_hero.sink_jump_count > 2 || g_hero.health.hp == 0) {
                     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l12) hero_set_move_state_l12_pal(HERO_STATE_ELECTRIC_DEATH, 1);
-                    else if (*(s32 *)(((u8 *)g_hero.moby->pclass) + 0x1F0) != 0) hero_set_move_state_l12_pal(HERO_STATE_BURN_DEATH, 1);
+                    else if ((s32)g_hero.moby->pclass->seqs[106] != 0) hero_set_move_state_l12_pal(HERO_STATE_BURN_DEATH, 1);
                     else hero_set_move_state_l12_pal(HERO_STATE_DYING, 1);
                     return 0;
                 }

@@ -43,6 +43,14 @@ extern int coll_process_hit(void *, float, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 timer;
+} PatrolDroneUpdateExtra;
+
 /* State 1 patrols and picks a target (hero or classes 0xCB, 0x76C, 0xEB0), state 2 falls or lands,
  * state 3 chases, state 4 starts breaking up, state 6 is falling debris that vanishes out of
  * bounds and explodes on timeout or contact. */
@@ -324,12 +332,12 @@ void patrol_drone_update(Moby *obj)
             particle = SpawnSpinningSparkParticle(obj->position, 0.025f, 1.0f, 1.0f, spin, &g_zero_vector_l09,
                                    energy, colour, 0);
             if (particle) {
-                char *extra = particle->data;
+                PatrolDroneUpdateExtra *extra = particle->data;
                 particle->blend = 0x44;
                 particle->timer = 60;
-                *(int *)((u8 *)extra + 4) = 2;
-                *(u8 *)((u8 *)extra + 0xA) = 0x60;
-                *(u8 *)((u8 *)extra + 0xB) = particle->timer;
+                extra->unk_04 = 2;
+                extra->unk_0A = 0x60;
+                extra->timer = particle->timer;
             }
         }
         moby_rebuild_frame_if_visible(obj);

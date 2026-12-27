@@ -124,7 +124,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
         }
         held = st->held;
         if (held != 0) {
-            float h = *(float *)(*(char **)(held + 0x68) + 0x20);
+            float h = *(float *)(((Moby *)held)->pvars + 0x20);
 
             if (h >= 0.0f) {
                 total += h;

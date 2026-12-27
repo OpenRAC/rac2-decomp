@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -12,15 +13,8 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "globals/ship_trail_state.h"
+#include "structs/levels/oozla_intro_scene_update.h"
 
-/* The clear proves an 80-byte state span; this view covers that span. */
-typedef struct TrailCamera {
-    float target[4];
-    float position[4];
-    float unused20;
-    float distance;
-    unsigned char tail[0x28];
-} TrailCamera;
 
 extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
@@ -42,7 +36,7 @@ void oozla_intro_scene_update(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l01.count; ++i) {
         actor = (s32 *)g_scene_playback_state_l01.objects[i];
-        if (actor && actor->oclass == 0xE29 /* moby class 3625 */) {
+        if (actor && actor->oclass == MOBY_CLASS_SCENE_ACTOR) {
             actor->flags |= 0x800;
         }
         if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)

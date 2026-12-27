@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "pvars/dynamo.h"
 
 /* The moby fields this unit reads. */
 
@@ -36,7 +37,7 @@ Moby *FindNearestEligibleTarget(Moby *self)
 
             qcopy(sphere, moby->position);
             sphere[3] = 0.5f;
-            if (fast_bsphere_check(sphere, *(float *)((moby->pvars) + 8)) != -1) {
+            if (fast_bsphere_check(sphere, ((DynamoVars *)moby->pvars)->unk_08) != -1) {
                 accept = 1;
                 if (CollLine((char *)g_camera.pos, moby->position, 6, moby, 0)) {
                     Moby *hit = (Moby *)g_collision_hit.moby;

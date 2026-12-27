@@ -5,12 +5,12 @@
 #include "globals/ref_l000030cfe001.h"
 
 extern UiState *g_ui;
-extern int menu_choice_list_update_widgets_us2(void *, int);
+extern int choice_list_update_us2(void *, int);
 
 /* Passes a value to a resident menu panel and returns its answer; returns 0 if the resident data does not exist. */
 int resident_menu_update_us2(int value) {
     if (g_ui != 0)
-        return menu_choice_list_update_widgets_us2(&g_ui->choice_list, value);
+        return choice_list_update_us2(&g_ui->choice_list, value);
     return 0;
 }
 

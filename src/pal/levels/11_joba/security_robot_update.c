@@ -34,7 +34,7 @@ extern int moby_turn_toward_target_and_step_pal(char *,void *,float);
 extern int coll_check_move_to_point_pal(char *,void *);
 extern int moby_step_at_own_position_factor_pal(char *,float);
 extern void part_spawn_masked_debris_pal(char *,int,void *,float,float,float,float,int);
-extern int moby_call_helper_with_blocks_pal(char *);
+extern int moby_update_collision_controller_pal(char *);
 extern int moby_step_at_own_position_pal(char *);
 
 /* Per-frame update of the Joba security robot: picks its target (held item or hero), turns and
@@ -216,7 +216,7 @@ void security_robot_update_pal(Moby *self)
         if (vec_normalized_direction_dot(self,target)> -0.01f) {
             moby_set_state(self,SECURITY_ROBOT_CIRCLES,-1);
             if (self->next_seq!=6) anim_start_blended_pal(self,6,0,8);
-            if (state->active) moby_call_helper_with_blocks_pal(self);else moby_step_at_own_position_pal(self);
+            if (state->active) moby_update_collision_controller_pal(self);else moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self)>5.0f) {
             old=state->move.walk_angle;state->move.walk_angle=DEG(1);
             if (state->active) coll_check_move_to_point_pal(self,target);else moby_step_at_own_position_factor_pal(self,angle);
@@ -227,7 +227,7 @@ void security_robot_update_pal(Moby *self)
         if (vec_normalized_direction_dot(self,target)<0.01f) {
             moby_set_state(self,SECURITY_ROBOT_CIRCLES,-1);
             if (self->next_seq!=6) anim_start_blended_pal(self,6,0,8);
-            if (state->active) moby_call_helper_with_blocks_pal(self);else moby_step_at_own_position_pal(self);
+            if (state->active) moby_update_collision_controller_pal(self);else moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self)>5.0f) {
             old=state->move.walk_angle;state->move.walk_angle=DEG(1);
             if (state->active) coll_check_move_to_point_pal(self,target);else moby_step_at_own_position_factor_pal(self,angle);

@@ -41,7 +41,7 @@ f32 g_spark_burst_first_value DATA_SECTION(D_L13_001AEBF8) = {
 #include "data_inc/D_L13_001AEBF8.inc"
 };
 
-s32 g_level_effect_param DATA_SECTION(D_L13_001AEC30) = {
+s32 D_L13_001AEC30 DATA_SECTION(D_L13_001AEC30) = {
 #include "data_inc/D_L13_001AEC30.inc"
 };
 
@@ -371,7 +371,7 @@ f32 g_ring_vertex_z DATA_SECTION(D_L13_001B1720) = {
 #include "data_inc/D_L13_001B1720.inc"
 };
 
-char g_str_reward_switch_debug_l13[56] DATA_SECTION(D_L13_001B1910) = {
+char D_L13_001B1910[56] DATA_SECTION(D_L13_001B1910) = {
 #include "data_inc/D_L13_001B1910.inc"
 };
 

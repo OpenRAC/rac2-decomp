@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "game/text.h"
@@ -58,7 +58,7 @@ void arena_draw_info_panel_us2(Moby *actor) {
     arena_draw_menu_help_prompts(actor, 0);
     half = 0.5f;
     state = actor->pvars;
-    text = (char *)GetLocalizedString(0x2DDB);
+    text = (char *)GetLocalizedString(TEXT_CONGRATULATIONS);
     one = 1;
     scale = g_text_layout_scale_2_l02;
     x = (float)g_text_x_by_mode_2_l02[g_display_mode_index];
@@ -72,15 +72,15 @@ void arena_draw_info_panel_us2(Moby *actor) {
     FontSetWindow(rect, boxX, boxY, g_font_window_param_a_2_l02, g_font_window_param_b_2_l02, g_font_window_flags_a_2_l02, boxHeight,
                   g_font_window_param_c_2_l02, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
-        text = (char *)GetLocalizedString(TEXT_WEAPONS_HELP);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_AN_ELECTROLYZER);
         text_draw_window_large(rect, g_text_window_large_param_2_l02, text, strlen(text));
     } else {
-        text = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION_PAL);
-        msg = (char *)GetLocalizedString(TEXT_FORMAT_CARD_QUESTION);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_WON);
+        msg = (char *)GetLocalizedString(TEXT_BOLTS);
         sprintf(lineBuf, g_str_text_format, text, state->score, msg);
         text_draw_window_large(rect, g_text_window_large_param_2_l02, lineBuf, strlen(lineBuf));
     }
-    text = (char *)GetLocalizedString(TEXT_GADGETS_HELP);
+    text = (char *)GetLocalizedString(TEXT_EXIT_THE_ARENA_OR_CONTINUE_FIGHTING_TO_EARN);
     {
         float half = 0.5f;
         int one = 1;

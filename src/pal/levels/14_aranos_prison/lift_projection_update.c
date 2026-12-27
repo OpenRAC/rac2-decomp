@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pvars/elevator_platform.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct LiftL14ProjectionUpdateVars {
+typedef struct LiftProjectionUpdateVars {
     /* 0x00 */ u8 pad_00[0x60];
     /* 0x60 */ s32 cuboid_index;
     /* 0x64 */ u8 pad_64[0x8];
@@ -23,7 +24,7 @@ typedef struct LiftL14ProjectionUpdateVars {
     /* 0x74 */ f32 unk_74;
     /* 0x78 */ s32 sound;
     /* 0x7C */ s32 unk_7C;
-} LiftL14ProjectionUpdateVars;
+} LiftProjectionUpdateVars;
 
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders_pal(char *);
@@ -36,7 +37,7 @@ extern Vec4 g_zero_vector_l14 __attribute__((sda));
  * the collision displacement and keeping the movement sound active. */
 void lift_projection_update_l14_pal(Moby *self) {
     Vec4 delta, velocity;
-    LiftL14ProjectionUpdateVars *state = self->pvars;
+    LiftProjectionUpdateVars *state = self->pvars;
     float target, speed;
     int active, blocked;
 
@@ -59,7 +60,7 @@ void lift_projection_update_l14_pal(Moby *self) {
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             lift_clamp_group_riders_pal(self);
             if (!state->unk_6C || group_is_linked_to_owner(self) || group_is_misaligned(self)) {
-                TryClaimNotice(4, 0x12EC, 1);
+                TryClaimNotice(4, TEXT_ACTIVATE_ELEVATOR, 1);
                 {
                     int flags = g_pad_state.pressed & PAD_TRIANGLE;
                     active = flags != 0;

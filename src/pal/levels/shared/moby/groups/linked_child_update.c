@@ -38,8 +38,8 @@ int linked_child_update_pal(Moby *obj) {
             data->reaction.height=0.5f; data->reaction.burn_particles=0xfe; data->reaction.bounce=0.4f;
             data->reaction.min_height=obj->position[2]-6.0f; data->reaction.area_path=data->unk_330;
             data->reaction.air_anim=19; data->info.weight=3; data->info.aim_height=1.25f;
-            if (!data->unk_310) data->attached_moby=CreateMoby(0xa20);
-            else data->attached_moby=CreateMoby(0xa21);
+            if (!data->unk_310) data->attached_moby=CreateMoby(MOBY_CLASS_LINKED_EFFECT);
+            else data->attached_moby=CreateMoby(MOBY_CLASS_LINKED_EFFECT_2);
             child=data->attached_moby;
             if (!child) return 1;
             moby_init_child_from_parent(child,obj);
@@ -51,7 +51,7 @@ int linked_child_update_pal(Moby *obj) {
             data->move.max_step_down=0.4f; data->move.max_slope=DEG(90); data->move.walk_angle=DEG(30);
             data->move.area_path=data->path; data->move.body_turns[1]=&data->joint1_turn;
             data->info.morph=1;
-            if (math_random_int_below(2)) obj->flags|=0x8000; else obj->flags&=0x7fff;
+            if (math_random_int_below(2)) obj->flags|=MOBY_MIRRORED; else obj->flags&=0x7fff;
             if (data->unk_312) {
                 moby_set_state(obj,23,BRUTE_ARRIVES);
                 obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;

@@ -15,21 +15,8 @@
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/levels/update_feltzin_gate_course.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 pad20[0x10];
-    u8 opacity;
-    u8 pad31;
-    s16 mode;
-    u16 flags;
-    u8 pad36[0x8A];
-    Vec4 forward;
-    Vec4 right;
-    Vec4 up;
-} GateMoby;
-typedef struct { s32 count; s32 pad04[3]; Vec4 points[1]; } GatePath;
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern GateMoby *g_feltzin_record_a __attribute__((sda));
 extern GateMoby *g_feltzin_record_b __attribute__((sda));

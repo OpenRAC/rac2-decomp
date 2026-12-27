@@ -6,8 +6,8 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "structs/checkpoint.h"
+#include "pvars/capture_lift.h"
 
-typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
 /* capture_lift_update_pal, the PAL copy of capture_lift_update: the same C, where the anim_start_blended
    argument 7 becomes 6 and a child taken by moby_is_state_six also has its flag bytes and its nibble
@@ -21,13 +21,13 @@ extern u8 g_moby_kill_counts[];
 /* Updates a lift that carries one object up, drops it and tracks its height. */
 void capture_lift_update_pal(Moby *object)
 {
-    CaptureState *state=object->pvars;
+    CaptureLiftVars *state=object->pvars;
     if (state->child && moby_is_state_six(state->child)) {
         unsigned short id;
         u8 *bits;
-        g_level_state_l02.mobys.gone[*(short *)(state->child+0xB2)]=0;
-        g_level_checkpoint_l02.mobys.gone[*(short *)(state->child+0xB2)]=0;
-        id=*(unsigned short *)(state->child+0xB2);
+        g_level_state_l02.mobys.gone[((Moby *)state->child)->uid]=0;
+        g_level_checkpoint_l02.mobys.gone[((Moby *)state->child)->uid]=0;
+        id=((Moby *)state->child)->uid;
         bits=&KILL_COUNT_BYTE(id);
         {
             u8 value=*bits;

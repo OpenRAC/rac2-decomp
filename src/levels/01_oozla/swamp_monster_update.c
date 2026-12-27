@@ -78,6 +78,14 @@ extern u8 g_saved_mission_flags[] NOT_SDA;
 extern Moby *g_moby_pool_start_l01;
 extern Cuboid *g_cuboids_l01;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} SwampMonsterVars2;
+
 /* Updates the Swamp Monster II. It chases and attacks the player, can grab him and throw him, and is removed when it is defeated. */
 void swamp_monster_update(Moby *moby) {
     float scratch[20] __attribute__((aligned(16)));
@@ -128,7 +136,7 @@ void swamp_monster_update(Moby *moby) {
     u8 *held_position;
     u8 *held_velocity;
     u8 *throw_velocity_ptr;
-    u8 *held_vars;
+    SwampMonsterVars2 *held_vars;
     SwampMonsterVars *vars;
     Moby *target_moby;
     u8 *arena_row;
@@ -669,10 +677,10 @@ block_149:
             effect_position = vars->grab_camera->position;
             FastVecAdd(effect_position, effect_position, g_hero.motion.pos);
             held_vars = vars->grab_camera->pvars;
-            held_velocity = held_vars + 0x10;
+            held_velocity = &held_vars->unk_10;
             FastVecSub(held_velocity, moby->position, g_hero.motion.pos);
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);
-            *(f32 *)(held_vars + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(held_vars + 0x10), *(f32 *)(held_vars + 0x14)), 3.1415927f);
+            held_vars->unk_1C = FastAddRotations(fast_arc_tan(held_vars->unk_10, held_vars->unk_14), 3.1415927f);
             FastVecAdd(held_velocity, held_velocity, g_hero.motion.pos);
             refresh_moby_spatial_bounds((vars->grab_camera));
             vars->target[3] = pull_progress;

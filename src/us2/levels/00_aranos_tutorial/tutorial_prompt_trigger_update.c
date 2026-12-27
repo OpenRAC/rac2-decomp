@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "enums/message_mode.h"
 #include "globals/subtitle_state.h"
 #include "structs/usage_stat.h"
@@ -53,7 +53,7 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
             if(is_challenge_mode() && !g_subtitle_history[120].count) {
                 int first,second;
                 g_subtitle_history[120].count=1;
-                first=GetLocalizedString(0x31B7);second=GetLocalizedString(TEXT_BOLT_MULTIPLIER_HELP);
+                first=GetLocalizedString(TEXT_TO_CONTINUE);second=GetLocalizedString(TEXT_BOLT_MULTIPLIER_HELP);
                 settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,MESSAGE_NOTICE,0,0);
             } else if(!is_challenge_mode() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/usage_stat.h"
 #include "structs/cuboid.h"
 #include "pal_frames.h"
@@ -45,7 +46,7 @@ extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_skill_points[] __attribute__((sda));
 extern s32 g_scene_trigger_flag_alt[] __attribute__((sda));
 extern s32 g_hint_index;
-extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
+extern void msg_box_show_short_text_id_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
 
 /* trigger_hint_update_pal, the PAL copy of trigger_hint_update: the same C, where the frame counter is scaled to 50 Hz and 0x69780 becomes 0x57E40. */
@@ -75,7 +76,7 @@ void trigger_hint_update_pal(Moby *moby)
         } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08) != 0 && g_skill_points[SKILL_POINT_NO_SHOCKING_DEVELOPMENTS] == 0) {
             g_skill_points[SKILL_POINT_NO_SHOCKING_DEVELOPMENTS] = 1;
             snd_play_from_global_bank(1, 0, 0);
-            value_set_entry_by_index_pal(0x1233, -1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_alt[0] = 1;
         }
         break;

@@ -80,11 +80,11 @@ extern int g_enemy_random_chance_range __attribute__((sda));
 
 /*
  * Updates the actor's animation, movement phases and hit response.
- * prison_actor_state_update_pal, the PAL copy of UpdatePrisonActorState: the same C, where the animation blend
+ * UpdatePrisonActorState_pal, the PAL copy of UpdatePrisonActorState: the same C, where the animation blend
  * of 10 frames becomes 8, the four rates passed to moby_set_controller_speed_limits are rescaled for 50 Hz, and the
  * idle timer's limit g_enemy_random_timer_max is scaled by 5/6.
  */
-void prison_actor_state_update_pal(Moby *moby)
+void UpdatePrisonActorState_pal(Moby *moby)
 {
     PrisonActorStateUpdateVars *vars = moby->pvars;
     float target[4];

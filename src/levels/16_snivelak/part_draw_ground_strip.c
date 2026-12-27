@@ -30,11 +30,11 @@ typedef struct {
     long long q;
     long long r;
     long long s;
-} L16_004182A8_rec;
+} Rec;
 
 /* The record, a 64-bit word, a matrix, a vector and a direction. */
 typedef struct {
-    L16_004182A8_rec rec;
+    Rec rec;
     long long t;
     float mat[12];
     float vec[4];

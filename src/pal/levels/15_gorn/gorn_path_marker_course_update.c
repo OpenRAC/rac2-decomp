@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "game/text.h"
@@ -110,10 +111,10 @@ void gorn_path_marker_course_update_pal(Moby *moby)
     if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 200; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
-        else ui_show_help_short_l00_pal(GetLocalizedString(0x10F6), -1);
+        else ui_show_help_short_l00_pal(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
     } else if (misses >= 12) {
         waiting = 1;
-        if (!fast_dec_word_timer((int *)&vars->timer_64)) ui_show_help_short_l00_pal(GetLocalizedString(0x10F6), -1);
+        if (!fast_dec_word_timer((int *)&vars->timer_64)) ui_show_help_short_l00_pal(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
         else { waiting = 0; vars->timer_64 = 200; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
     }
     if (waiting) return;

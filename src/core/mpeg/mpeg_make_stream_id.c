@@ -205,6 +205,13 @@ int sceMpegAddStrCallback(VideoDec *mpeg, int stream_type, int stream_index, int
     return old;
 }
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u32 unk_04;
+    /* 0x08 */ u32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+} MpegReadPackHeaderHdr;
+
 /* rac1-decomp src/core/0012AC80.c: func_0012B100 */
 /*
  * _pack_header (libmpeg.a:pack.o): ISO/IEC 11172-1 2.4.3.3 pack_header().
@@ -223,7 +230,7 @@ int sceMpegAddStrCallback(VideoDec *mpeg, int stream_type, int stream_index, int
  */
 /* Reads a movie stream pack header and stores the timing values. Returns 1. */
 int mpeg_read_pack_header(void *stream, void *header) {
-    char *hdr = (char *)header;
+    MpegReadPackHeaderHdr *hdr = (char *)header;
     unsigned int time_high, time_mid, time_low, stuffing;
     unsigned int i;
 
@@ -234,22 +241,22 @@ int mpeg_read_pack_header(void *stream, void *header) {
     mpeg_get_bit_from_stream(stream);
     time_low = mpeg_get_bits_from_stream(stream, 0xF);
     mpeg_get_bit_from_stream(stream);
-    *(int *)(hdr + 0x0) = mpeg_get_bits_from_stream(stream, 9);
+    hdr->unk_00 = mpeg_get_bits_from_stream(stream, 9);
     mpeg_get_bits_from_stream(stream, 0x1E);
     stuffing = mpeg_get_bits_from_stream(stream, 3);
 
-    *(unsigned int *)(hdr + 0x8) = (time_high >> 2) & 1;
-    *(unsigned int *)(hdr + 0x4) = (time_high << 30) | (time_mid << 15) | time_low;
+    hdr->unk_08 = (time_high >> 2) & 1;
+    hdr->unk_04 = (time_high << 30) | (time_mid << 15) | time_low;
 
     for (i = 0; i < stuffing; i++) {
         mpeg_get_bits_from_stream(stream, 8);
     }
 
     if (mpeg_peek_top_bits64(stream, 0x20) == MPEG_SYSTEM_HEADER_START_CODE) {
-        *(int *)(hdr + 0xC) = 1;
+        hdr->unk_0C = 1;
         mpeg_skip_system_header(stream, hdr);
     } else {
-        *(int *)(hdr + 0xC) = 0;
+        hdr->unk_0C = 0;
     }
     return 1;
 }

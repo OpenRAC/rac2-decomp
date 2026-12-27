@@ -65,7 +65,7 @@ extern float g_trail_width_c __attribute__((sda));
 typedef struct {
     float turn;
     s32 alpha;
-} L23Spin3;
+} Spin3;
 
 extern s32 g_effect_link_active_flags[];
 
@@ -78,7 +78,7 @@ extern VecQuad g_camera_eye_l23[];
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */
 void hero_draw_trail_ribbons(Moby *moby) {
-    L23Spin3 *pvars;
+    Spin3 *pvars;
     WorldQuad quad;
     struct { VecQuad rows[4]; } matrix;
     VecQuad *mp;

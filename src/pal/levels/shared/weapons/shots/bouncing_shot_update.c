@@ -19,12 +19,8 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/weapons.h"
+#include "structs/weapons/bouncing_shot_update.h"
 
-typedef struct EffectParticleExtension {
-    int color, mode;
-    short spin;
-    unsigned char alpha, life;
-} EffectParticleExtension;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
@@ -42,14 +38,6 @@ extern int g_bouncing_shot_timer __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern unsigned char g_bouncing_shot_excluded_ids[8] NOT_SDA;
 
-typedef struct EffectWorkspace {
-    Vec4 normal, old;
-    union { Vec4 point; int excluded[2]; } params;
-    Vec4 tmp;
-    MoveQuery query;
-    HitInfo hit;
-    Vec4 offset, step;
-} EffectWorkspace;
 
 /* bouncing_shot_update_l00_pal, the PAL copy of bouncing_shot_update_l00: the same C at 50 Hz, where the life 50
    becomes 42, the steps 0.004055556f, 0.05235989f and 0.10471977f become 0.00584f, 0.062831864f and

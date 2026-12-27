@@ -10,20 +10,18 @@
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned char BatchA_A18_u8;
-typedef int BatchA_A18_s32;
-extern void anim_start_blended_pal(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2,
-                          BatchA_A18_s32 a3);
-extern void set_hero_animation_pal(BatchA_A18_u8 *a0, BatchA_A18_s32 a1);
+extern void anim_start_blended_pal(u8 *a0, s32 a1, s32 a2,
+                          s32 a3);
+extern void set_hero_animation_pal(u8 *a0, s32 a1);
 
 /* Starts an animation on the object, or passes the request on when it is in another mode (PAL). */
-void moby_start_or_forward_anim_pal(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A18_s32 start_frame, float blend_frames) {
+void moby_start_or_forward_anim_pal(Moby *moby, s32 anim_id, s32 start_frame, float blend_frames) {
     if (moby->command == 0) {
         if (moby->next_seq != anim_id) {
-            anim_start_blended_pal(moby, anim_id, start_frame, (BatchA_A18_s32)blend_frames);
+            anim_start_blended_pal(moby, anim_id, start_frame, (s32)blend_frames);
         }
     } else {
-        set_hero_animation_pal((BatchA_A18_u8 *)anim_id, start_frame);
+        set_hero_animation_pal((u8 *)anim_id, start_frame);
     }
 }
 

@@ -8,6 +8,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "structs/pad.h"
+#include "structs/hero/hero_update_effect_slot.h"
 
 extern char g_hero[];
 extern void weapon_wheel_init_pal(void);
@@ -22,23 +23,7 @@ extern int DrawRadialSelectorPanel_pal(void);
 extern void keyed_object_place_any(void *, void *, int);
 extern void homing_projectile_spawn_any(void *, void *, int, int, int);
 
-typedef struct {
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-} Counts;
 
-typedef struct {
-    char pad0[5];
-    unsigned char flags;
-    char pad6[2];
-    float fade;
-    char padC[0x21 - 0xC];
-    unsigned char state;
-    char pad22[0x28 - 0x22];
-    float unk28;
-} Effect;
 
 typedef struct {
     char pad0[0x1E0];

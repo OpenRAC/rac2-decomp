@@ -16,6 +16,7 @@
 #include "game/collision.h"
 #include "structs/collision.h"
 #include "game/enemies.h"
+#include "pvars/aranos_prison_guard.h"
 
 /* A 0x80-byte record of the level table at g_cuboids_l13; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
@@ -70,7 +71,7 @@ void guard_update_l13(Moby *moby)
                 if (pvars->on_vehicle != 0) {
                     Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                     other_moby->state = 3;
-                    *(u8 **)(other_moby->pvars + 0xC) = moby;
+                    ((AranosPrisonGuardVars *)other_moby->pvars)->blocks.aim = moby;
                 }
                 if (pvars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -116,7 +117,7 @@ void guard_update_l13(Moby *moby)
                 if (pvars->on_vehicle != 0) {
                     Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                     other_moby->state = 3;
-                    *(u8 **)(other_moby->pvars + 0xC) = moby;
+                    ((AranosPrisonGuardVars *)other_moby->pvars)->blocks.aim = moby;
                 }
                 if (pvars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -229,7 +230,7 @@ void guard_update_l13(Moby *moby)
             if (pvars->on_vehicle != 0) {
                 Moby *other_moby = &g_moby_pool_start_l13[pvars->vehicle_moby];
                 other_moby->state = 3;
-                *(u8 **)(other_moby->pvars + 0xC) = moby;
+                ((AranosPrisonGuardVars *)other_moby->pvars)->blocks.aim = moby;
             }
         }
         break;
@@ -739,7 +740,7 @@ void guard_update_l13(Moby *moby)
             hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
             if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
                              || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == MOBY_CLASS_EXPLODING_ENEMY
-                             || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == 0x10CE
+                             || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_SNIVELAK_REMAINS
                              || ((Moby *)hit_moby)->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_AMMO_CRATE)) {
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, math_random_int_below(0xF));
@@ -829,7 +830,7 @@ void guard_update_l13(Moby *moby)
                 hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == MOBY_CLASS_EXPLODING_ENEMY
-                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == 0x10CE
+                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_SNIVELAK_REMAINS
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, math_random_int_below(0xF));

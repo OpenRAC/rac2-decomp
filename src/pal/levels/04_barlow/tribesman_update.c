@@ -31,7 +31,7 @@ extern void enemy_update_wander_heading_pal(void *, void *, void *);
 extern int path_follow_nodes_pal(char *, char *);
 struct family_27f9_object;
 extern int moby_turn_toward_target_l01_pal(char *, char *);
-extern int enemy_walk_toward_target_pal(u8 *, void *, float, float, float, float);
+extern int enemy_walk_toward_target_l04_pal(u8 *, void *, float, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern void enemy_tick_timers_blend_pal(char *);
@@ -207,20 +207,20 @@ void tribesman_update_l04_pal(Moby *object)
             part_spawn_explosion_with_sparks_pal(object, state->child_288->position, -1, 0.5f, 3.0f);
             if (state->child_288) { DeleteMoby(state->child_288); state->child_288 = 0; }
             DeleteMoby(state->child_290);
-            *(u8 **)(state->linked->pvars + 0x2AC) = 0;
+            ((BarlowTribesmanVars *)state->linked->pvars)->child_2AC = 0;
             moby_set_state(object, BARLOW_TRIBESMAN_JUMPS_OFF, BARLOW_TRIBESMAN_FALLS_OFF);
         } else if (linked_part_consume_timer(object)) {
             part_spawn_explosion_with_sparks_pal(object, state->child_288->position, -1, 0.5f, 3.0f);
             if (state->child_288) { DeleteMoby(state->child_288); state->child_288 = 0; }
             DeleteMoby(state->child_290);
-            *(u8 **)(state->linked->pvars + 0x2AC) = 0;
+            ((BarlowTribesmanVars *)state->linked->pvars)->child_2AC = 0;
             if (object->next_seq != 9) anim_start_blended_pal(object, 9, 0, 0);
             moby_set_state(object, BARLOW_TRIBESMAN_IS_THROWN_OFF, BARLOW_TRIBESMAN_FALLS_OFF);
         }
         break;
     case BARLOW_TRIBESMAN_FALLS_OFF:
         if (moby_enters_behavior(object)) {
-            state->child_2AC = CreateMoby(0x9AC /* moby class 2476 */);
+            state->child_2AC = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if (!(void *)state->child_2AC) { DeleteMoby(object); return; }
             (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; state->child_2AC->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)state->child_2AC))[0x31] = 1; *(unsigned long *)(((u8 *)(void *)state->child_2AC) + 0x38) = object->light;
@@ -304,7 +304,7 @@ void tribesman_update_l04_pal(Moby *object)
             if (state->timer > 17)
                 ApproachValue((float *)(&state->wander_speed), 0.060000002f, PAL_ACCEL(PER_SEC_SQ(3)));
             else
-                ApproachValue((float *)(&state->wander_speed), 0.0f, PAL_ACCEL(PER_SEC_SQ(3)));
+                ApproachValue((float *)(&state->wander_speed), PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(3)));
             if (object->next_seq == 13) {
                 if (state->timer == 0) anim_start_blended_pal(object, 10, 0, 10);
                 enemy_update_wander_heading_pal(object, state->wander, &state->move.radius);
@@ -331,7 +331,7 @@ void tribesman_update_l04_pal(Moby *object)
         if ((u32)(object->seq - 26) < 2 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             if (object->next_seq != 29) anim_start_blended_pal(object, 29, 0, 25);
             if (state->mount->oclass == MOBY_CLASS_TRIBESMAN) {
-                *(int *)(state->mount->pvars + 0x564) = 1; state->seat = 2;
+                ((BarlowTribesmanVars *)state->mount->pvars)->seat = 1; state->seat = 2;
             }
         }
         if (object->seq == 29 && (object->anim_flags & MOBY_ANIM_ENDED)) {
@@ -342,7 +342,7 @@ void tribesman_update_l04_pal(Moby *object)
                 for (;;) {
                     entity = &g_moby_pool_start_l04[*ids & 0x7FFF];
                     if ((s8)entity->state >= 0 && entity->oclass == MOBY_CLASS_TRIBESMAN &&
-                        *(int *)(g_moby_pool_start_l04[*ids & 0x7FFF].pvars + 0x564) == 1) {
+                        ((BarlowTribesmanVars *)(g_moby_pool_start_l04[*ids & 0x7FFF].pvars))->seat == 1) {
                         state->mount = &g_moby_pool_start_l04[*ids & 0x7FFF];
                         break;
                     }
@@ -451,7 +451,7 @@ void tribesman_update_l04_pal(Moby *object)
             break;
         }
         if (state->uses_route != 0) {
-            if (enemy_walk_toward_target_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin) &&
+            if (enemy_walk_toward_target_l04_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin) &&
                 object->group <= g_moby_group_count_l04 && moby_count_group_not_in_state(object->group, -1) > 1) {
                 u16 *list = g_moby_group_lists_l04[object->group];
                 do {
@@ -509,7 +509,7 @@ void tribesman_update_l04_pal(Moby *object)
         break;
     case BARLOW_TRIBESMAN_COMES_CLOSER:
         if (state->uses_route != 0) {
-            if (enemy_walk_toward_target_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin)) {
+            if (enemy_walk_toward_target_l04_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin)) {
                 if (object->next_seq != 20) anim_start_blended_pal(object, 20, 0, 8);
                 moby_set_state(object, BARLOW_TRIBESMAN_WATCHES, -1);
             }

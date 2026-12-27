@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "game/gameplay.h"
@@ -83,7 +84,7 @@ void coin_gated_door_update_us2(Moby *moby)
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x1320,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_TRANSMISSION,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
         }
         break;
@@ -96,7 +97,7 @@ void coin_gated_door_update_us2(Moby *moby)
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x1321,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            text_print_localized_formatted(TEXT_BUY_TRANSMISSION_FOR_BOLTS,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
             if(g_pad_state.pressed&PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l06,0x4b);req_push_queue(&g_request_queue_l06,7);req_push_queue(&g_request_queue_l06,0x4c);req_launch_queued(&g_request_queue_l06);moby_set_state(moby,5,-1);

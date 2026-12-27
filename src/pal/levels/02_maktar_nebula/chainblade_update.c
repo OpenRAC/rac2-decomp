@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/vector.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -14,7 +15,6 @@
 #include "pvars/chainblade.h"
 #include "structs/hero.h"
 #include "enums/skill_point.h"
-typedef unsigned long DispatchFlags;
 extern CameraSystem g_camera_l02;
 #define EFFECT (&D_L02_001BA3C0)
 extern float g_chainblade_angle_step __attribute__((sda));
@@ -42,7 +42,7 @@ extern void chainblade_record_trail_sample_pal(char *, int);
 extern int chainblade_should_take_off_pal(char *);
 extern int chainblade_is_helper_ready(char *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void chainblade_reset_to_idle(char *);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern void chainblade_pick_wander_goal(char *);
@@ -60,7 +60,7 @@ void chainblade_update_pal(Moby *self)
     float position[4] __attribute__((aligned(16)));
     float distance, yaw, frame, value, scale;
     int result;
-    DispatchFlags events, animFlags;
+    u64 events, animFlags;
     unsigned char flags;
 
     g_chainblade_angle_step=(PI / 4);
@@ -184,7 +184,7 @@ void chainblade_update_pal(Moby *self)
             int storyActive = g_chainblade_story_active;
             self->anim_speed=1.0f;
             if (storyActive && !g_skill_points[SKILL_POINT_WRENCH_NINJA_BLADE_TO_BLADE]) {
-                g_skill_points[SKILL_POINT_WRENCH_NINJA_BLADE_TO_BLADE]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(0x1233,-1); g_scene_trigger_flag_l02=1;
+                g_skill_points[SKILL_POINT_WRENCH_NINJA_BLADE_TO_BLADE]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1); g_scene_trigger_flag_l02=1;
             }
             part_queue_moby_for_glow(self,0,chainblade_reset_to_idle);
             if (((char *)state->boss) && (u8)((char *)state->boss)[0x20]!=254 && (u8)((char *)state->boss)[0x20]!=253 && (u8)((char *)state->boss)[0x20]>2) {

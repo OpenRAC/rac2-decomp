@@ -12,14 +12,14 @@
 typedef struct {
     VecQuad v0, v1, v2, v3;
     char pad[0x20];
-} Local51C0;
+} MiniNukeBlastCreateLocal;
 
 extern char *g_mini_nuke_blast_moby __attribute__((sda));
 
 /* Creates the Mini-Nuke blast object at a position, turns it to face along the given direction, and replaces any earlier blast. */
 char *mini_nuke_blast_create(VecQuad *position, VecQuad *direction)
 {
-    Local51C0 local;
+    MiniNukeBlastCreateLocal local;
     Moby *blast = CreateMoby(MOBY_CLASS_MINI_NUKE_BLAST);
     char *data = blast->pvars;
     char *basis;

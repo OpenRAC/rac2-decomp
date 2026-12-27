@@ -3,7 +3,7 @@
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/sheepinator.h"
+#include "pvars/sheepinator_gun.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -20,7 +20,7 @@ extern CollisionHit g_collision_hit_l00;
 char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player,target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
-    SheepinatorVars *ctx=obj->pvars;
+    SheepinatorGunVars *ctx=obj->pvars;
     Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
@@ -70,7 +70,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->owner) || distance>g_sheepinator_beam_range) continue;
+        if((distance>best && candidate!=ctx->target) || distance>g_sheepinator_beam_range) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -86,7 +86,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
                 hit=(Moby *)g_collision_hit_l00.moby;
                 if(!hit || hit!=candidate) visible=0;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->owner) break; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->target) break; }
         }
     }
     return (char *)selected;

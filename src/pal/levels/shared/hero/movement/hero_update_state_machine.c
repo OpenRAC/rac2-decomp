@@ -62,10 +62,10 @@ extern void *part_spawn_bubble_pal(void *, void *, f32, f32);
 extern void pad_clamp_stick_to_unit_range(void *, f32 *, f32);
 extern float AdjustHeroAnimationSpeedForTargetFrame(f32, f32, f32, f32);
 extern void hero_start_pose_offset(f32, f32, f32);
-extern void part_emit_hero_side_particles_pal(s32, s32);
-extern void part_emit_hero_trail_spark_pal(s32, s32);
+extern void part_emit_hero_bow_wave_pal(s32, s32);
+extern void part_emit_hero_water_drop_pal(s32, s32);
 extern void EmitHeroRandomizedMotionEffects_pal(s32, s32, s32);
-extern void part_emit_hero_dust_and_debris_pal(s32, s32, s32);
+extern void part_emit_hero_splash_pal(s32, s32, s32);
 extern void EmitHeroTimedEffects_pal(void);
 extern void ProbeHeroAirborneWallContact_pal(void);
 extern s32 hero_find_ledge_grab_pal(f32 *, f32 *, void *);
@@ -114,6 +114,13 @@ extern s32 g_level_chunks;
 extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_8_l00();
 extern void moby_raise_state_to_eight_copy();
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineVecC;
 
 /* Runs the hero's state machine once per frame. It picks the code for the current state (walk, jump,
  * swing, swim, hurt and so on) and moves, animates and steers the hero accordingly (PAL version). */
@@ -646,7 +653,7 @@ void hero_update_state_machine_l00_pal(void) {
         value52 = g_hero.state.step;
         if (value52 == 1) {
             if (g_hero.state_timer == value52) {
-                part_emit_hero_dust_and_debris_pal(3, 0x10, 0);
+                part_emit_hero_splash_pal(3, 0x10, 0);
                 if (g_ripple_surfaces_l20 != 0) {
                     RippleDisturb(g_ripple_surfaces_l20, g_ripple_surface_count_l20, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, -0.3f);
                 }
@@ -937,10 +944,10 @@ block_224:
             part_spawn_jittered_after_delay(0xF, 0x1E);
         }
         if (g_hero.motion.flat_speed > 0.030000001f) {
-            part_emit_hero_trail_spark_pal(4, 0xC);
+            part_emit_hero_water_drop_pal(4, 0xC);
         }
         if ((g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) && (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC(1)))) {
-            part_emit_hero_side_particles_pal(0, 1);
+            part_emit_hero_bow_wave_pal(0, 1);
         }
         if (g_hero.splash_effect_timer != 0) {
             g_hero.splash_effect_timer -= 1;
@@ -1345,9 +1352,9 @@ block_224:
             vec_scale_to_length(vec_e, &g_hero, 2.0f);
             make_hit_descriptor(vec_b, g_hero.moby, 0x10000, 2.0f, vec_e);
             vec_b[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec_c+9)) = 1;
-            (*(u16*)((u8*)vec_c+0xA)) = 0x47;
-            (*(u8*)((u8*)vec_c+8)) = 0;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_09) = 1;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_0A) = 0x47;
+            (((HeroUpdateStateMachineVecC *)vec_c)->unk_08) = 0;
             coll_process_hit(0.4f, vec_a, 0x10, g_hero.moby, vec_b);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1716,10 +1723,10 @@ block_224:
         }
         if ((g_hero.wading != 0) || (value55 != 0)) {
             if (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC(1))) {
-                part_emit_hero_side_particles_pal(0, 2);
+                part_emit_hero_bow_wave_pal(0, 2);
             }
             if (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC_SQ(30))) {
-                part_emit_hero_trail_spark_pal(2, 4);
+                part_emit_hero_water_drop_pal(2, 4);
             }
             EmitHeroRandomizedMotionEffects_pal(5, 2, 0);
         }
@@ -2012,7 +2019,7 @@ block_224:
         temp_a1_6 = g_hero.items[0].item_id;
         flag_a = 0;
         value27 = ((&g_weapon_table_l20[g_item_slot_to_record[(s32)temp_a1_6]])->hold_type != 0);
-        if ((s32)temp_a1_6 == 0xD) {
+        if ((s32)temp_a1_6 == ITEM_SWINGSHOT) {
             value27 = 0;
         }
         if (value27 != 0) {
@@ -2569,7 +2576,7 @@ block_807:
         }
         if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
             if (g_hero.state_timer == 0x11) {
-                part_emit_hero_dust_and_debris_pal(3, 0x10, 1);
+                part_emit_hero_splash_pal(3, 0x10, 1);
                 if (g_ripple_surfaces_l20 != 0) {
                     RippleDisturb(g_ripple_surfaces_l20, g_ripple_surface_count_l20, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.35f);
                 }

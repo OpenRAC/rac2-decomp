@@ -15,7 +15,7 @@ extern int ref_US2_L00_00345740_11[];
 extern int level_is_mode_twenty_five(void), level_is_mode_in_set(void), level_run_mode_update_zero(void), level_is_special_global_value(void), level_is_special_mode_active(void), hero_get_state(void), stub_return_one_l00(void);
 extern int ref_US2_L00_00345740_07(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
-extern int menu_choice_list_update_widgets_us2(char *, int);
+extern int choice_list_update_us2(char *, int);
 void ConfigureMenuChoiceList_l00_us2(void)
 {
     if (!g_ui[0]) return;
@@ -99,5 +99,5 @@ void ConfigureMenuChoiceList_l00_us2(void)
         if (g_hero.vehicle_mode == HERO_AS_CLANK) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
         else { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 0; }
     }
-    menu_choice_list_update_widgets_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
+    choice_list_update_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
 }

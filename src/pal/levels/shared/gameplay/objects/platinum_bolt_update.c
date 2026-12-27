@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -9,7 +10,7 @@
 /* platinum_bolt_update_pal, the PAL copy of platinum_bolt_update: the same C, where
    0.00029088825f becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal;
    part_draw_bolt_glow_rings becomes gold_bolt_glow_rings_update_pal; part_spawn_sparkle_trail_above_ground becomes
-   part_spawn_sparkle_trail_above_ground_pal; 180 becomes 150; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
+   part_spawn_sparkle_trail_above_ground_pal; 180 becomes 150; msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal;
    teleporter_start_arrival becomes hero_enter_from_pad_pal; bobbing_moby_update_l01 becomes
    gold_bolt_update_pal; anim_start_blended becomes anim_start_blended_pal; set_hero_animation becomes
    set_hero_animation_pal; 30.0f becomes 25.0f; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal. */
@@ -33,7 +34,7 @@ extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_cutscene_active_flag_l01 __attribute__((sda));
 extern void moby_init_randomized_vars_pal(void*),gold_bolt_glow_rings_update_pal(void*),part_spawn_sparkle_trail_above_ground_pal(void*),hero_enter_from_pad_pal(void*),cam_blend_moby_update(void*),gold_bolt_update_pal(void*);
-extern void value_set_entry_by_index_pal(int,int), anim_start_blended_pal(void*,int,int,int);
+extern void msg_box_show_short_text_id_pal(int,int), anim_start_blended_pal(void*,int,int,int);
 extern void set_hero_animation_pal(int,int,float),hero_reset_position_and_direction_pal(void*,void*,int,int);
 
 void platinum_bolt_update_pal(Moby *moby)
@@ -88,7 +89,7 @@ void platinum_bolt_update_pal(Moby *moby)
             ((unsigned char)player[0x22B4]==3 || !player[0x22B4])) {
             if (!vars->is_visible && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=150;
-            value_set_entry_by_index_pal(0x124B,-1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_PLATINUM_BOLT,-1);
             g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
@@ -135,7 +136,7 @@ void platinum_bolt_update_pal(Moby *moby)
         if (player->anim_flags&2) set_hero_animation_pal(HERO_ANIM_IDLE,0,25.0f);
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=150;
-            value_set_entry_by_index_pal(0x124B,-1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_PLATINUM_BOLT,-1);
             g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_cutscene_active_flag_l01=0;

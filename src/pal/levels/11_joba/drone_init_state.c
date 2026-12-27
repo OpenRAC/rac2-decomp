@@ -52,7 +52,7 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     if (vars->flash != 0) {
         vars->flash = 0;
         set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
-        *(s16 *)((u8 *)vars + 0x52) = 1;
+        ((JobaFighterVars *)vars)->reaction.fade.goes_back = 1;
     }
 }
 

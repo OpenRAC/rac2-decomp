@@ -12,22 +12,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/weapons.h"
-typedef struct {
-    char pad00[0x14];
-    float life;
-    float fade;
-    char pad1C[0x26 - 0x1C];
-    s16 timer;
-    char pad28[0x34 - 0x28];
-    s32 stuck;
-} Shard;
+#include "structs/museum_shard.h"
 extern CollisionHit g_collision_hit_l00;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 
 /* Moves a shard projectile; it explodes on hitting something, leaving the arena or when its timer runs out. */
 void shard_projectile_update_pal(Moby *obj)
 {
-    Shard *st;
+    ShardVars *st;
     Vec4 from, dir, at;
 
     st = obj->pvars;

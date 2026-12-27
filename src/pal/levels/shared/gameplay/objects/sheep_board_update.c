@@ -23,26 +23,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/weapons.h"
+#include "structs/gameplay/sheep_board_update.h"
 
-typedef struct {
-    char pad00[0x24];
-    char *cls;
-    char pad28[0x34 - 0x28];
-    u16 flags;
-} Tile;
 
-typedef struct {
-    char pad00[0x50];
-    float x;
-    float y;
-    float pad58;
-    float sway;
-    char pad60[0x6C - 0x60];
-    s32 liftTimer;
-    s32 rounds;
-    float drop;
-    s32 timer;
-} Board;
 
 extern char *g_sheep_board_tiles[24];
 extern float g_sheep_board_base_vector[4] SDATA(D_L00_001AED40);

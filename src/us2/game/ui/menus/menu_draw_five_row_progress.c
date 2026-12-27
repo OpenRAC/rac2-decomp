@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -37,12 +37,12 @@ int menu_draw_five_row_progress_us2(void) {
     sprite = image_table_find(g_ui->images, 0xDA);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
     gfx_disable_screen_flag();
-    text_draw_centered_small(0xB9, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0x2CA6), -1);
-    text = GetLocalizedString(TEXT_MISSIONS);
+    text_draw_centered_small(0xB9, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SKILL_POINTS), -1);
+    text = GetLocalizedString(TEXT_OF_SKILL_POINTS);
     sprintf(buf, text, count_skill_points(), 30);
     text_draw_small(0x92, 0x177, 0x80F0F0F0ULL, buf, -1);
     gfx_enable_screen_flag();
-    text_draw_centered_small(0x1AD, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0x2BE5), -1);
+    text_draw_centered_small(0x1AD, 0x177, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     AppendScreenRectPacket(0x15E, 0xDA, 0x1E6, 0xDC, 0x55F0C070ULL, 0);
     if (g_skill_text_entries[g_skill_points_cursor][2] != -1) {
         gfx_disable_screen_flag();

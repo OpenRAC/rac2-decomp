@@ -1,9 +1,10 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "game/text.h"
 #include "game/render.h"
 /* draw_race_timer_hud_pal (PAL, levels 04 and 11): the timer box, the PAL copy of v2.00's
-   race_timer_hud_draw_us2 (src/us2/levels/shared/vehicles/race_timer_hud_draw.c). It formats the elapsed time from
+   DrawRaceTimerHud_us2 (src/us2/levels/shared/vehicles/draw_race_timer_hud.c). It formats the elapsed time from
    the 50 Hz frame counter (hours / 180000, minutes / 3000, seconds / 50, tenths / 5), then draws the
    box (corners through hud_scale_y_with) and the centred text, whose y goes through hud_label_y_with. For language
    byte 4 the box is larger (124 by 154, 35-pixel margins, text at 130); otherwise it is v2.00's
@@ -33,11 +34,11 @@ void draw_race_timer_hud_pal(void) {
     int x1, y1, x4;
     float top_f, bottom_f;
     char text[64], prefix[64];
-    sprintf(prefix, GetLocalizedString(0xEA7), g_current_lap);
+    sprintf(prefix, GetLocalizedString(TEXT_LAP_COMPLETED), g_current_lap);
     if (D_L04_001B0920_gp / 50 % 60 < 10)
-        sprintf(text, g_str_race_time_label_format, prefix, GetLocalizedString(0xEA8), D_L04_001B0920_gp / 180000, D_L04_001B0920_gp / 3000 % 60, D_L04_001B0920_gp / 50 % 60, D_L04_001B0920_gp / 5 % 10);
+        sprintf(text, g_str_race_time_label_format, prefix, GetLocalizedString(TEXT_TIME), D_L04_001B0920_gp / 180000, D_L04_001B0920_gp / 3000 % 60, D_L04_001B0920_gp / 50 % 60, D_L04_001B0920_gp / 5 % 10);
     else
-        sprintf(text, g_str_race_time_label_format_alt, prefix, GetLocalizedString(0xEA8), D_L04_001B0920_gp / 180000, D_L04_001B0920_gp / 3000 % 60, D_L04_001B0920_gp / 50 % 60, D_L04_001B0920_gp / 5 % 10);
+        sprintf(text, g_str_race_time_label_format_alt, prefix, GetLocalizedString(TEXT_TIME), D_L04_001B0920_gp / 180000, D_L04_001B0920_gp / 3000 % 60, D_L04_001B0920_gp / 50 % 60, D_L04_001B0920_gp / 5 % 10);
     if (g_language_settings[4] == 4) {
         float top_base = 124.0f;
         float half = 0.5f;

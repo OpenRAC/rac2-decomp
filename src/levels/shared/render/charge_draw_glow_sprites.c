@@ -3,14 +3,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/render/charge_draw_glow_sprites.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct ChargeVars {
-    /* 0x00 */ u8 pad_00[0x1A];
-    /* 0x1A */ s16 alpha;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-} ChargeVars;
 
 extern float g_charge_glow_size_start __attribute__((sda));
 extern float g_charge_glow_size_end __attribute__((sda));

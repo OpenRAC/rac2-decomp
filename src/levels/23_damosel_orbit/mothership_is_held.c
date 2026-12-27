@@ -54,7 +54,7 @@ extern void snd_stop_both_looping(void);
 /* Reports whether a word of the object reached through the pointer global is set. */
 /* Says whether the boss has its "held" flag set. */
 int mothership_is_held(void) {
-    return *(int *)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x604) != 0;
+    return ((MothershipVars *)((Moby *)(u8 *)g_mothership_boss_moby)->pvars)->was_active != 0;
 }
 
 extern float g_joint_turn_speed_a __attribute__((sda));

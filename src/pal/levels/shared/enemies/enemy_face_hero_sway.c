@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/enemies/enemy_face_hero_sway.h"
 
 /* enemy_face_hero_sway_pal, the PAL copy of enemy_face_hero_sway: the same C, where the frame time
  * 0.016666668f becomes 0.020000001f, the three int cooldown settings are scaled by 5/6 and the
@@ -29,7 +30,6 @@ extern float g_enemy_sway_blend_divisor __attribute__((sda));
 extern float g_enemy_sway_ease_rate __attribute__((sda));
 extern float g_enemy_sway_ease_limit __attribute__((sda));
 
-typedef union { u8 pad[0x318]; struct { u8 pad0[0x298]; float yaw; u8 pad1[0x314 - 0x29C]; float pitch; } aim; } AimState;
 
 /* Tracks a shot direction in active states and drives the two aim channels.
  * The joint transform is a complete 64-byte matrix, not one vector.

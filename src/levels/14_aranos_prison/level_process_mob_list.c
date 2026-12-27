@@ -35,6 +35,7 @@
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/projectile_collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosMobyGetVars {
@@ -45,7 +46,6 @@ typedef struct AranosMobyGetVars {
     /* 0x7C */ s32 unk_7C;
 } AranosMobyGetVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_model_ptr_l14 __attribute__((sda));
@@ -73,7 +73,7 @@ void level_process_mob_list(void) {
     for (i = 0; i < g_mob_list_l14.count; i++) {
         Moby *mob = g_mob_list_l14.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
@@ -203,7 +203,7 @@ void bomb_glove_shot_update_l14(Moby *moby) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     reread = &g_collision_hit_l14;
                     model = reread->moby;
-                    if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, reread->point.i);
                         reflect_vector(&frame.velocity, vars->velocity, reread->normal.i);
@@ -274,7 +274,7 @@ void bomb_glove_shot_update_plain_l14(Moby *moby) {
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 reread = &g_collision_hit_l14;
                 model = reread->moby;
-                if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = reread->point.i;
@@ -540,7 +540,7 @@ int lift_is_moving(Moby *moby) {
 
 /* Marks the object so that it will start moving. */
 void lift_request_start(Moby *moby) {
-    *(int *)((int)moby->pvars + 0x84) = 1;
+    ((AranosPrisonLiftVars *)moby->pvars)->only_for_clank = 1;
 }
 
 /* Puts the object into state 2. */
@@ -619,7 +619,7 @@ void moby_init_with_callback(Moby *moby) {
 
 /* Stores a value into the object state block. */
 void moby_set_state_value_l14(Moby *moby, int value) {
-    *(int *)((int)moby->pvars + 0x7C) = value;
+    ((ElevatorPlatformVars *)moby->pvars)->goes_up = value;
 }
 
 /* Builds a position from the object and passes it, with a target, to another routine. */
@@ -747,11 +747,6 @@ extern void moby_set_child_fade_colors(Moby *self);
    and after loop.c has hoisted the invariants it is short enough for the second pass, which
    copies it (retail's entry test ahead of the loop, the hoisted values before it). A cast store
    instead leaves nothing to hoist and the walk stays in the `b test` form. */
-typedef struct {
-    unsigned char pad[0x14];
-    unsigned short cur;
-    unsigned short index;
-} L14Key;
 
 /* Steps the object by its state byte: 0 copies the six halfwords at +0x40 of its state into the
    state of every class-0xB19 entity of its group and calls moby_store_pos_lookup_links; 1 and 2 test
@@ -812,7 +807,7 @@ void keyed_group_update(Moby *self)
                 if (entity == 0)
                     break;
                 if (entity->oclass == MOBY_CLASS_KEYED_GROUP)
-                    *(unsigned short *)(entity->pvars + 0x16) = 0;
+                    ((KeyedGroupVars *)entity->pvars)->key_index = 0;
             }
         }
         for (copy_entry = g_moby_group_lists_l14[self->group];
@@ -823,7 +818,7 @@ void keyed_group_update(Moby *self)
             if (entity == 0)
                 break;
             if (entity->oclass == MOBY_CLASS_KEYED_GROUP)
-                ((L14Key *)((unsigned char *)entity->pvars))->cur = vars->timer;
+                ((KeyedGroupVars *)((unsigned char *)entity->pvars))->timer = vars->timer;
         }
     }
     AdvanceRingState(self);
@@ -863,14 +858,14 @@ void moby_send_colors_to_linked(Moby *moby) {
     if (linked != 0) {
         char *linked_vars = linked->pvars;
 
-        *(int *)(linked_vars + 0x48) = ((unsigned int)vars->blue_a << 16)
+        ((TimedEffectVars *)linked_vars)->look.sway_core_color = ((unsigned int)vars->blue_a << 16)
                               | ((unsigned int)vars->green_bits_42 << 8)
                               | (unsigned int)vars->red_a;
-        *(int *)(linked_vars + 0x4C) = ((unsigned int)vars->blue_b << 16)
+        ((TimedEffectVars *)linked_vars)->look.sway_glow_color = ((unsigned int)vars->blue_b << 16)
                               | ((unsigned int)vars->green_bits_48 << 8)
                               | (unsigned int)vars->red_b;
-        *(int *)(linked_vars + 0x3C) = 1;
-        *(int *)(linked_vars + 0x34) = vars->key;
+        ((TimedEffectVars *)linked_vars)->flags = 1;
+        ((TimedEffectVars *)linked_vars)->paths[3] = vars->key;
     }
 }
 

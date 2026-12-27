@@ -8,7 +8,7 @@
 extern CameraSystem g_camera_l00;
 extern float g_ribbon_uv_scroll_l00 __attribute__((sda)), g_ribbon_normal_scale_l00 __attribute__((sda));
 extern int g_ribbon_simple_core_texture_id __attribute__((sda)), g_ribbon_simple_halo_texture_id __attribute__((sda));
-extern u32 g_ribbon_simple_core_color __attribute__((sda)), g_ribbon_halo_color_l00 __attribute__((sda));
+extern u32 g_ribbon_core_end_color_l00 __attribute__((sda)), g_ribbon_halo_color_l00 __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI independently orders integer and FP arguments: count is a3,
  * unused is f12, width is f13, and extend is f14. */
@@ -51,8 +51,8 @@ void gfx_draw_ribbon_with_halo_simple(Vec4 *points, u32 color, u32 outerColor, f
         FastVecScale(&normal, &normal, g_ribbon_normal_scale_l00 * length);
         FastVecAdd(core.corners[2], points + i, &normal);
         FastVecSub(core.corners[3], points + i, &normal);
-        if (i == 1) { core.colors[1] = g_ribbon_simple_core_color; core.colors[0] = g_ribbon_simple_core_color; }
-        else if (i == count - 2) { core.colors[3] = g_ribbon_simple_core_color; core.colors[2] = g_ribbon_simple_core_color; }
+        if (i == 1) { core.colors[1] = g_ribbon_core_end_color_l00; core.colors[0] = g_ribbon_core_end_color_l00; }
+        else if (i == count - 2) { core.colors[3] = g_ribbon_core_end_color_l00; core.colors[2] = g_ribbon_core_end_color_l00; }
         else if (i == 2) { core.colors[1] = coreColor; core.colors[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
         qcopy(core.corners, core.corners[2]); qcopy(core.corners[1], core.corners[3]);

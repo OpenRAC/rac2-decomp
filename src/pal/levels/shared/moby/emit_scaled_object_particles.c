@@ -13,7 +13,7 @@ typedef struct {
     unsigned char alpha_copy;
 } ParticlePayload;
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
-extern Particle *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
+extern Particle *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, float, unsigned int, int);
 
 /* Emits two particle groups scaled by the object's transformed basis length. */
 void emit_scaled_object_particles_pal(Moby *object)
@@ -52,7 +52,7 @@ void emit_scaled_object_particles_pal(Moby *object)
             spin = math_random_int_below(16);
             if (math_random_int_below(2))
                 spin = -spin;
-            particle = part_spawn_spinning_spark_pal(point, radius, 1.0f, 0.75f, spin, &g_zero_vector_l03, energy, 0x503030FF, 0);
+            particle = SpawnSpinningSparkParticle_pal(point, radius, 1.0f, 0.75f, spin, &g_zero_vector_l03, energy, 0x503030FF, 0);
             if (particle != 0) {
                 ParticlePayload *payload = &particle->data;
 
@@ -86,7 +86,7 @@ void emit_scaled_object_particles_pal(Moby *object)
             do {
                 Particle *particle;
 
-                particle = part_spawn_spinning_spark_pal(point, radius, 1.0f, 1.0f, 16, &g_zero_vector_l03, energy, 0x7FFFFFFF, 0);
+                particle = SpawnSpinningSparkParticle_pal(point, radius, 1.0f, 1.0f, 16, &g_zero_vector_l03, energy, 0x7FFFFFFF, 0);
                 if (particle != 0) {
                     ParticlePayload *payload = &particle->data;
 

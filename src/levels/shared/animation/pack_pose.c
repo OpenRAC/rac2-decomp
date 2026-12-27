@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 
-typedef unsigned long PackedVector;
 typedef struct {
     unsigned short reserved0, reserved2, reserved4, qwc;
     unsigned short baseBytes, scaleCount, scaleBytes, positionCount;
-    PackedVector initial;
-    PackedVector entries[0];
+    u64 initial;
+    u64 entries[0];
 } PackedTransformPacket;
 extern void compute_moby_joint_matrices_spr(unsigned char *);
-extern PackedVector pack_vector_s16(const void *, float);
+extern u64 pack_vector_s16(const void *, float);
 
 /* Adapted from RAC1 pack_pose in overlays/shared/hero_idle_and_animation.c
  * (OpenRAC/rac1-decomp, GPL-3.0). */
@@ -17,11 +16,11 @@ extern PackedVector pack_vector_s16(const void *, float);
 /* Saves the current pose of the hero joints into a compact packet, keeping only what differs from the default pose. */
 void PackPose(int *indices, PackedTransformPacket *out, unsigned char *baseline,
                        int padding, unsigned char *object) {
-    PackedVector *entry;
-    PackedVector value;
+    u64 *entry;
+    u64 value;
     int count, scales, positions, i, ordinal, firstBytes;
     if (!object) object = g_hero.moby;
-    entry = (PackedVector *)(out + 1);
+    entry = (u64 *)(out + 1);
     compute_moby_joint_matrices_spr(object);
     out->initial = 0x7FFF000000000000UL;
     /* 0x70000000 is the EE scratchpad, not a level address. */

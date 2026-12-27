@@ -83,6 +83,15 @@ void hero_check_hit_by_object(Moby *self)
     }
 }
 
+typedef struct {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x24];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 self;
+} PartClaimSparkRecord;
+
 /* Claims a free spark record for the owner and gives it a random direction. */
 void part_claim_spark_record(Moby *self)
 {
@@ -91,15 +100,15 @@ void part_claim_spark_record(Moby *self)
     int i;
 
     for (i = 0; i < 100; i++) {
-        if (*(int *)(record + 0x34) != 0) {
+        if (((PartClaimSparkRecord *)record)->self != 0) {
             record += 0x40;
             continue;
         }
-        *(int *)(record + 0x34) = (int)self;
-        *(int *)(record + 0x30) = 0;
-        *(float *)(record + 0x0) = math_random_float_range(-1.0f, 1.0f);
-        *(float *)(record + 0x4) = math_random_float_range(-1.0f, 1.0f);
-        *(float *)(record + 0x8) = math_random_float_range(-1.0f, 1.0f);
+        ((PartClaimSparkRecord *)record)->self = (int)self;
+        ((PartClaimSparkRecord *)record)->unk_30 = 0;
+        ((PartClaimSparkRecord *)record)->unk_00 = math_random_float_range(-1.0f, 1.0f);
+        ((PartClaimSparkRecord *)record)->unk_04 = math_random_float_range(-1.0f, 1.0f);
+        ((PartClaimSparkRecord *)record)->unk_08 = math_random_float_range(-1.0f, 1.0f);
         vec_scale_to_length((float *)record, (float *)record, 0.1275f);
         vars->player++;
         break;

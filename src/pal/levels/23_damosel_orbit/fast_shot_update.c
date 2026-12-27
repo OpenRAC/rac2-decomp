@@ -13,7 +13,7 @@
 #include "game/render.h"
 
 extern float g_fast_shot_spin_degrees __attribute__((sda));
-extern u8 g_last_ray_hit[];
+extern u8 g_collision_hit_l23[];
 extern s32 coll_process_hit(float, void *, s32, u8 *, void *);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
 extern void part_draw_sign_band_sparkles(u8 *);
@@ -41,7 +41,7 @@ void fast_shot_update_pal(Moby *moby) {
             make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->radius);
             hit1.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
-                u8 *base = g_last_ray_hit;
+                u8 *base = g_collision_hit_l23;
 
                 if (*(u8 **)(base + 0x18) != 0) {
                     s16 hitClass = ((Moby *)(*(u8 **)(base + 0x18)))->oclass;

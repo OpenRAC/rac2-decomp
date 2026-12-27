@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "globals/scene_playback_state.h"
+#include "structs/class_model.h"
 
 extern void FlushCache(int);
 
@@ -37,31 +38,10 @@ void register_moby_class(MobyClassFile *file, void *textures, u8 *class_textures
     }
 }
 
-/* The part list a moby hangs its parts from. */
-typedef struct PartList {
-    u8 pad00[6];
-    u8 flag;             /* 0x06 */
-    u8 pad07[5];
-    u8 used;             /* 0x0C */
-    u8 pad0D[0x3B];
-    u32 entries[1];      /* 0x48 */
-} PartList;
 
 
 /* A moby: the engine's object. */
 
-/* The model record of a chunk: its parts, in the order the record lists them. */
-typedef struct ModelRec {
-    u16 flags;        /* 0x00 */
-    u8 pad02[2];
-    u32 part_count;   /* 0x04 */
-    u16 pad08;        /* 0x08 */
-    u8 pad0A[2];
-    u16 num_parts;    /* 0x0C */
-    u8 pad0E[2];
-    u32 end_off;      /* 0x10 */
-    int part_off[1];  /* 0x14 */
-} ModelRec;
 
 extern ScenePlaybackState g_scene_playback_state;
 extern Moby *g_moby_spare_start __attribute__((sda));

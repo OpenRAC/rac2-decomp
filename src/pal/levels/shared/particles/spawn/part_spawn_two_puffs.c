@@ -9,14 +9,14 @@
 typedef struct {
     s32 a;
     s32 b;
-} L02Range_CF1B8;
+} Range;
 extern Vec2f g_puff_speed_pair;
 extern Vec2f g_puff_size_pair;
-extern L02Range_CF1B8 g_puff_kind_range;
+extern Range g_puff_kind_range;
 typedef struct {
-    L02Range_CF1B8 r[2];
-} L02Ranges_CF1B8;
-extern L02Ranges_CF1B8 g_puff_count_ranges;
+    Range r[2];
+} Ranges;
+extern Ranges g_puff_count_ranges;
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Spawns two smoke puffs at the object: one at its position and one at a random point near it
@@ -25,8 +25,8 @@ void part_spawn_two_puffs_pal(Moby *self)
 {
     Vec2f speed = g_puff_speed_pair;
     Vec2f size = g_puff_size_pair;
-    L02Range_CF1B8 kind = g_puff_kind_range;
-    L02Ranges_CF1B8 count = g_puff_count_ranges;
+    Range kind = g_puff_kind_range;
+    Ranges count = g_puff_count_ranges;
     f32 vel[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
     s32 i;

@@ -2,10 +2,10 @@
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "structs/menu_vtable.h"
 
 extern void label_draw(char *target);
 
-typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 
 
 
@@ -47,7 +47,7 @@ void prompt_bar_draw(UiPromptBar *object)
 
     for (i = 4; i >= 0; i--) {
         if (*(short *)slotFlag != 0) {
-            ENTRY *vtable = *(ENTRY **)slotVtable;
+            MenuVtable *vtable = *(MenuVtable **)slotVtable;
             vtable->fn(slotRecord + vtable->n);
         }
         slotRecord += 76;

@@ -7,6 +7,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "structs/effects/beam_spawn_particle.h"
 extern float g_beam_particle_spin_min __attribute__((sda));
 extern float g_beam_particle_spin_max __attribute__((sda));
 extern float g_beam_particle_scale_max __attribute__((sda));
@@ -19,13 +20,6 @@ extern float g_beam_particle_drift_min __attribute__((sda));
 extern float g_beam_particle_drift_high_a __attribute__((sda));
 extern float g_beam_particle_drift_high_b __attribute__((sda));
 
-/* The pool's measured stride is 112 bytes, including both nine-float arrays. */
-typedef struct {
-    VecQuad position;
-    short duration, active;
-    float angle, spin, scale, reciprocal, drift;
-    float phase[9], speed[9];
-} BeamParticle;
 
 /* Takes a free slot in the beam particle pool and gives it a random angle, spin, size, lifetime and drift (PAL: lifetimes at 50 Hz). */
 void beam_spawn_particle_pal(VecQuad *position, int index)

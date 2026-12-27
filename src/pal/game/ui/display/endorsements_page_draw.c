@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 
 #include "structs/pad.h"
 #include "structs/ui_pal.h"
@@ -34,7 +35,7 @@ s32 endorsements_page_draw_pal(void) {
             arrow_color = highlight_color;
         }
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4B), arrow_color, 216.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
-        text_draw_small(0x40, 0x171, 0x80F0F0F0, GetLocalizedString(0xE65), -1);
+        text_draw_small(0x40, 0x171, 0x80F0F0F0, GetLocalizedString(TEXT_PREV), -1);
     }
     if (g_scroll_list_repeat_timer < 6) {
         arrow_color = 0x80F0F0F0;
@@ -42,10 +43,10 @@ s32 endorsements_page_draw_pal(void) {
             arrow_color = highlight_color;
         }
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4A), arrow_color, 295.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
-        text_draw_right_aligned_small(0x1C1, 0x171, 0x80F0F0F0, GetLocalizedString(0xE66), -1);
+        text_draw_right_aligned_small(0x1C1, 0x171, 0x80F0F0F0, GetLocalizedString(TEXT_NEXT), -1);
     }
-    text_draw_centered_small(g_screen_width / 2, 0x1D, 0x80F0F0F0, GetLocalizedString(0x1B62), -1);
-    text_draw_centered_small(g_screen_width / 2, 0x173, 0x80F0F0F0, GetLocalizedString(0xB60), -1);
+    text_draw_centered_small(g_screen_width / 2, 0x1D, 0x80F0F0F0, GetLocalizedString(TEXT_ENDORSEMENT_DEALS), -1);
+    text_draw_centered_small(g_screen_width / 2, 0x173, 0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

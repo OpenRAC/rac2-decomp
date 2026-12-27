@@ -1,3 +1,4 @@
+#include "enums/item_id.h"
 #include "names.h"
 /* cam_update_blend_angles_pal, the PAL copy of cam_update_blend_angles: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
@@ -65,7 +66,7 @@ void cam_update_blend_angles_pal(void)
 
     yaw_angle = 0.0f;
     item_id = hero_slot_item_id(0);
-    if (item_id == 27 || item_id == 44) {
+    if (item_id == ITEM_MINIROCKET_TUBE || item_id == ITEM_RYNO_II) {
         float max_yaw = 40.0f * DEG(1);
 
         yaw_angle = strength * max_yaw;

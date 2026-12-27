@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "units.h"
 #include "structs/ship_item.h"
@@ -13,8 +14,7 @@
 
 typedef struct { u8 r, g, b, a; } Rgba;
 
-
-/* DrawWupashCombatHud_pal, the PAL copy of DrawWupashCombatHud: the same C, where rename hud_draw_fading_icon_pairs becomes hud_draw_fading_icon_pairs_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
+/* DrawWupashCombatHud_pal, the PAL copy of DrawWupashCombatHud: the same C, where rename hud_draw_fading_icon_pairs becomes hud_draw_fading_icon_pairs_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes ui_draw_help_box_pal. */
 
 extern SpaceMissionState g_space_mission_state_l25 __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_hud_ammo_format_l25[] __attribute__((nosda));
@@ -36,7 +36,7 @@ extern ShipItem g_ship_items_l25[] __attribute__((nosda));
 extern void hud_draw_fading_icon_pairs_pal(int,int,int,int);
 extern int sprintf(char *,char *,...);
 extern void level_set_counter_plus_one_pal(int);
-extern void menu_draw_top_panel_pal(void);
+extern void ui_draw_help_box_pal(void);
 
 /* DrawWupashCombatHud_pal draws this level's HUD: two counters, the gauges of the selected item, its
    icon panels and the last three sprites. A unit of its own: its .rodata holds the panel colours.
@@ -88,11 +88,11 @@ int DrawWupashCombatHud_pal(void)
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs_pal(0,selection,selection,selection);
-    message=GetLocalizedString(0x10e9);
+    message=GetLocalizedString(TEXT_ENEMY_SHIPS);
     sprintf(text,fmt=g_str_hud_message_format,message,hud->enemies);
     textX=g_hud_text_x_left-60;
     text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
-    message=GetLocalizedString(0x10ea);
+    message=GetLocalizedString(TEXT_WAVE);
     sprintf(text,fmt,message,hud->wave+1);
     textX2=g_hud_text_x_right-60;
     text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
@@ -182,7 +182,7 @@ int DrawWupashCombatHud_pal(void)
         }
         gfx_draw_scaled_object(g_hud_icon_c,icon_x,icon_y,0x80f0f0f0,1.0f,0.0f);
     }
-    menu_draw_top_panel_pal();
+    ui_draw_help_box_pal();
     {
     char *dark_sprite, *light_sprite;
     int sprite_y;

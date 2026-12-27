@@ -20,16 +20,9 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/weapons.h"
+#include "structs/levels/lava_gun_update.h"
 
 extern WeaponRow g_weapon_table_l18[];
-typedef struct DamoselHitRecord {
-    float direction[4];
-    u8 pad10[8];
-    u8 type, active;
-    u16 classId;
-    int pad1C, flag;
-    u8 pad24[12];
-} __attribute__((aligned(16))) DamoselHitRecord;
 
 extern u8 *g_lava_gun_ring_entries_l18 __attribute__((sda));
 extern u8 *g_lava_gun_beam_slots_l18 __attribute__((sda));

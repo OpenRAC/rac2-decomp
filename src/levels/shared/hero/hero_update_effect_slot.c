@@ -12,6 +12,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/hero.h"
+#include "structs/hero/hero_update_effect_slot.h"
 extern Hero g_hero;
 
 /* Loads the level's tuning constants and starts the two subsystems. */
@@ -20,23 +21,7 @@ extern Hero g_hero;
 extern void keyed_object_place_any(void *, void *, int);
 extern void homing_projectile_spawn_any(void *, void *, int, int, int);
 
-typedef struct {
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-} Counts;
 
-typedef struct {
-    char pad0[5];
-    unsigned char flags;
-    char pad6[2];
-    float fade;
-    char padC[0x21 - 0xC];
-    unsigned char state;
-    char pad22[0x28 - 0x22];
-    float unk28;
-} Effect;
 
 typedef struct {
     char pad0[0x1E0];
@@ -212,6 +197,13 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     hero_set_move_state_l22(entryId, 2);
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x258];
+    /* 0x258 */ f32 unk_258;
+    /* 0x25C */ f32 unk_25C;
+    /* 0x260 */ f32 unk_260;
+} HeroUpdateSpeedTargetsG;
+
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
 void hero_update_speed_targets_l22(void) {
     Hero *g = &g_hero;
@@ -263,10 +255,10 @@ void hero_update_speed_targets_l22(void) {
     }
     {
         float *speeds = (float *)((u8 *)&g_hero + 0x250);
-        char *g = (char *)speeds - 0x250;
-        ApproachValue(speeds, *(float *)(g + 0x258), 0.02f);
-        ApproachValue(speeds + 1, *(float *)(g + 0x25C), 0.02f);
-        math_spring_float_to_goal(speeds + 5, speeds + 6, *(float *)(g + 0x260), 0.02f, 0.3f, PER_SEC(4));
+        HeroUpdateSpeedTargetsG *g = (char *)speeds - 0x250;
+        ApproachValue(speeds, g->unk_258, 0.02f);
+        ApproachValue(speeds + 1, g->unk_25C, 0.02f);
+        math_spring_float_to_goal(speeds + 5, speeds + 6, g->unk_260, 0.02f, 0.3f, PER_SEC(4));
     }
 }
 

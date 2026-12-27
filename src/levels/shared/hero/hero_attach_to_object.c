@@ -12,9 +12,7 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/save.h"
-typedef struct SmallSlotReset128Owner {
-    unsigned char prefix_00[0x120]; void *slots_120[10]; int count_148; int active_14c;
-} SmallSlotReset128Owner;
+#include "structs/hero/hero_attach_to_object.h"
 extern void hero_update_speed_targets_l18(void);
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
 void hero_attach_to_object(s32 mode, s32 index, Moby *object)

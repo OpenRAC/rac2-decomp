@@ -101,6 +101,13 @@ extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineVec20_;
+
 /* Runs the hero's per-frame state machine, switching on the current state and updating movement, animation and effects (USA v2.00 copy). */
 void hero_update_state_machine_l18_us2(void) {
     f32 accel_factor;
@@ -1249,9 +1256,9 @@ block_224:
             vec_scale_to_length(vec40, &g_hero, 2.0f);
             make_hit_descriptor(vec10, g_hero.moby, 0x10000, 2.0f, vec40);
             vec10[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec20+9)) = 1;
-            (*(u16*)((u8*)vec20+0xA)) = 0x47;
-            (*(u8*)((u8*)vec20+8)) = 0;
+            (((HeroUpdateStateMachineVec20_ *)vec20)->unk_09) = 1;
+            (((HeroUpdateStateMachineVec20_ *)vec20)->unk_0A) = 0x47;
+            (((HeroUpdateStateMachineVec20_ *)vec20)->unk_08) = 0;
             coll_process_hit(0.4f, vec0, 0x10, g_hero.moby, vec10);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1880,7 +1887,7 @@ block_224:
         object_ptr_10 = g_hero.items[0].item_id;
         rail_steer_enabled = 0;
         use_aim_pose = ((&g_weapon_table_l18[g_item_slot_to_record[(s32)object_ptr_10]])->hold_type != 0);
-        if ((s32)object_ptr_10 == 0xD) {
+        if ((s32)object_ptr_10 == ITEM_SWINGSHOT) {
             use_aim_pose = 0;
         }
         if (use_aim_pose != 0) {

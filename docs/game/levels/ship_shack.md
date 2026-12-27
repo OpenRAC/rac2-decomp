@@ -14,7 +14,7 @@ The code is in [`src/levels/24_ship_shack/`](../../../src/levels/24_ship_shack) 
 
 | File | What is in it |
 |---|---|
-| [`hero_select_aim_target.c`](../../../src/levels/24_ship_shack/hero_select_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/24_ship_shack/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_update_lock_on_tether.c`](../../../src/levels/24_ship_shack/hero_update_lock_on_tether.c) | Updates the lock-on tether: picks up to two targets, bends the chain of points from the hand toward them, and makes the glow spots and sparks |
-| [`menu_build_owner_rows.c`](../../../src/levels/24_ship_shack/menu_build_owner_rows.c) | Fills the menu rows from the level list and selects the entry that matches the current owner |
+| [`menu_build_level_rows.c`](../../../src/levels/24_ship_shack/menu_build_level_rows.c) | Fills the menu rows from the level list and selects the entry that matches the current owner |
 | [`bomb_glove_shot_update.c`](../../../src/levels/24_ship_shack/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |

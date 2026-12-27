@@ -20,6 +20,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/voice.h"
+#include "structs/levels/endako_boss_update.h"
 
 extern u8 g_hero_position_l03[], g_request_queue_l03[], g_camera_eye_l03[];
 extern Hero g_hero_l03;
@@ -41,14 +42,6 @@ extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,f
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern void SetDeathBits_us2(void *,int,int);
 extern void endako_boss_update_parts(void *);
-typedef struct {
-    u8 pad[0x80];
-    int paths[3], activation[2], trigger, ready[2];
-    u8 padA0[0x2A0-0xA0];
-    float angles[4];
-    u8 pad2B0[0x2E8-0x2B0];
-    float blend[4], target[2];
-} AttackState;
 
 /* Runs one frame of the Endako boss: waits for the hero, flies along its paths, picks attacks (fire shots, throw bombs, spin up) and plays its death. */
 void endako_boss_update_us2(Moby *moby) {
@@ -63,7 +56,7 @@ void endako_boss_update_us2(Moby *moby) {
         if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
             LevelPath *path;
             moby_set_state(moby,ENDAKO_BOSS_FLIES_ALONG_PATH,-1);
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
+            moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             moby->collision=moby->pclass->collision;
             path=g_paths_l03[((AttackState *)vars)->paths[vars->area]];
             vars->path_target=0; vars->path=path; vars->path_point=0;
@@ -78,7 +71,7 @@ void endako_boss_update_us2(Moby *moby) {
     case ENDAKO_BOSS_FLIES_ALONG_PATH:
         if(IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->ready[vars->area])) {
             g_endako_boss_flags[0]=1; moby_set_state(moby,ENDAKO_BOSS_ENDS_PATH,-1);
-            vars->path_point=*(s32 *)((u8 *)(vars->path))-1;
+            vars->path_point=vars->path->count-1;
         }
         break;
     case ENDAKO_BOSS_ENDS_PATH:
@@ -104,16 +97,16 @@ void endako_boss_update_us2(Moby *moby) {
         if(moby->state_time>=21 && g_current_game_mode_l03!=GAME_MODE_CUTSCENE) {
             LevelPath *path;
             moby_set_state(moby,ENDAKO_BOSS_STANDS,2);
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
+            moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             moby->collision=moby->pclass->collision;
             path=g_paths_l03[vars->entry_path];
             vars->path_point=vars->path_stops[3]; vars->path=path; vars->path_target=vars->path_stops[3];
             qcopy(vars->base_position,&path->points[vars->path_stops[3]]); qcopy(moby->position,vars->base_position);
             vars->base_rotation[2]=fast_arc_tan(g_hero_l03.motion.pos[0]-moby->position[0],g_hero_l03.motion.pos[1]-moby->position[1]);
             moby->rot[2]=vars->base_rotation[2];
-            {u8 *linked=g_moby_pool_start_l03+(vars->linked_moby_2<<8);
+            {u8 *linked_moby=g_moby_pool_start_l03+(vars->linked_moby_2<<8);
             vars->blend=PER_SEC(10); vars->timer_2E0=60; vars->base_position[2]-=7.0f;
-            moby_switch(linked,0);}
+            moby_switch(linked_moby,0);}
             script_queue_keyed_request(vars->request_key_B0,-1);
         }
         break;
@@ -139,6 +132,8 @@ void endako_boss_update_us2(Moby *moby) {
         }
         break;
     }
+    /* Swings the two angles back past their targets, firing a spark shot from each moving side
+       every 8 frames. */
     case ENDAKO_BOSS_SHOOTS: {
         int done=1,n;
         for(i=0;i<2;i++) {
@@ -181,6 +176,7 @@ void endako_boss_update_us2(Moby *moby) {
         if((moby->anim_flags&MOBY_ANIM_ENDED) && fast_dec_word_timer(&vars->timer_33C)) moby_set_state(moby,ENDAKO_BOSS_STANDS,2);
         break;
     }
+    /* Lobs shots from alternating sides until the timer runs out. */
     case ENDAKO_BOSS_FIRES_BEAM: {
         int n;
         if(fast_dec_word_timer(&vars->timer_2E4)) {moby_set_state(moby,ENDAKO_BOSS_STANDS,2);break;}
@@ -204,13 +200,14 @@ void endako_boss_update_us2(Moby *moby) {
         if(moby_enters_state(moby) && moby->next_seq!=8) anim_start_blended(moby,8,0,5);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {moby_set_state(moby,ENDAKO_BOSS_PREPARES_THROW,4);endako_boss_pick_pose(moby,1);vars->blend=0;}
         break;
+    /* States 14 and 15 are the death sequence: explosions, then the boss sinks and is removed. */
     case ENDAKO_BOSS_FALLS:
         if(moby_enters_state(moby)) {if(moby->next_seq!=8)anim_start_blended(moby,8,0,5);}
         else if(moby->next_seq!=0)anim_start_blended(moby,0,0,5);
         if(moby->state_time%45==0) {
             *(VecQuad *)(b)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-4,4);b[2]=math_random_float_range(-1,3);
             vec_copy(a, b);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(a,0,25,20,20,20,45,1,0,0,0,0,1,20);
+            SpawnExplosion(a, 0, 25, 20, 20, 20, 45, 1, 0, 0, 0, 0, 1, 20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,DEG_PER_SEC(900),PER_SEC(DEG(5)));
         vars->base_rotation[1]=vars->base_rotation[0];vars->path_point=vars->path_target;
@@ -221,18 +218,18 @@ void endako_boss_update_us2(Moby *moby) {
         break;
     case ENDAKO_BOSS_DIES: {
         int n;
-        float x;
+        float state_time;
         if(moby->state_time%15==0) {
             *(VecQuad *)(b)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-2,2);b[2]=math_random_float_range(0,3);
             vec_copy(a, b);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(a,0,25,20,20,20,45,0,0,0,0,0,1,20);
+            SpawnExplosion(a, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, 1, 20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,DEG(45),PER_SEC(DEG(90)));StepAngleTowardTarget(&vars->base_rotation[1],0,DEG(90),PER_SEC(DEG(90)));
-        x=IntToFloat(moby->state_time);vars->blend-=x*0.0000925926f;vars->base_position[2]+=vars->blend;
+        state_time=IntToFloat(moby->state_time);vars->blend-=state_time*0.0000925926f;vars->base_position[2]+=vars->blend;
         if(!vars->has_fallen && vars->base_position[2]<vars->start_position[2]-1) {vars->has_fallen=1;SetDeathBits_us2(moby,0,3);}
         if(vars->base_position[2]<vars->start_position[2]-12) {
             cam_end_override(vars->camera_override);moby_switch(g_moby_pool_start_l03+(vars->linked_moby<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
-            if((s32)vars->eased_child)DeleteMoby((void *)(s32)vars->eased_child);
+            if((s32)vars->eased_child)DeleteMoby(vars->eased_child);
             g_endako_boss_flags[1]=1;mission_set_done(moby->mission);n=vars->sound;
             if(n!=-1) {if(g_sound_state.voices[n].moby==moby && g_sound_state.voices[n].state)snd_stop_voice(n);}
             vars->sound=-1;DeleteMoby(moby);return;

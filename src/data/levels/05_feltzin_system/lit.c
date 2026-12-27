@@ -105,7 +105,7 @@ f32 g_tether_wave_b_step_l05 DATA_SECTION(D_L05_001AF03C) = {
 #include "data_inc/D_L05_001AF03C.inc"
 };
 
-f32 g_tether_wave_c_amp_l05 DATA_SECTION(D_L05_001AF040) = {
+f32 D_L05_001AF040 DATA_SECTION(D_L05_001AF040) = {
 #include "data_inc/D_L05_001AF040.inc"
 };
 
@@ -121,13 +121,13 @@ f32 g_tether_wave_c_step_l05 DATA_SECTION(D_L05_001AF050) = {
 #include "data_inc/D_L05_001AF050.inc"
 };
 
-f32 g_tether_height_jitter_min_l05 DATA_SECTION(D_L05_001AF064) = 0;
+f32 D_L05_001AF064 DATA_SECTION(D_L05_001AF064) = 0;
 
-f32 g_tether_height_jitter_max_l05 DATA_SECTION(D_L05_001AF068) = {
+f32 D_L05_001AF068 DATA_SECTION(D_L05_001AF068) = {
 #include "data_inc/D_L05_001AF068.inc"
 };
 
-f32 g_tether_direction_scale_l05 DATA_SECTION(D_L05_001AF0A8) = {
+f32 D_L05_001AF0A8 DATA_SECTION(D_L05_001AF0A8) = {
 #include "data_inc/D_L05_001AF0A8.inc"
 };
 

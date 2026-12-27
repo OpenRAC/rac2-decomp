@@ -103,6 +103,12 @@ typedef struct {
 void debug_print_stub(void *fmt, ...) {
 }
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} PadInitSocketTableP;
+
 /* rac1-decomp src/core/001236F0.c: func_00124B88 */
 /* Clears the table of controller ports and marks it ready. */
 int pad_init_socket_table(void) {
@@ -113,9 +119,9 @@ int pad_init_socket_table(void) {
     p = (int)pad2_sockets;
     end = p + 0x3300;
     do {
-        *(int *)(p + 0) = 0;
-        *(int *)(p + 4) = 0;
-        *(int *)(p + 8) = 0;
+        ((PadInitSocketTableP *)p)->unk_00 = 0;
+        ((PadInitSocketTableP *)p)->unk_04 = 0;
+        ((PadInitSocketTableP *)p)->unk_08 = 0;
         p += 0x330;
     } while (p < end);
     return 1;

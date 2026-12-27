@@ -10,7 +10,7 @@ typedef struct {
     float f264;
     u8 pad268[0x334 - 0x268];
     float f334;
-} ResidentState_A220;
+} ResidentState;
 extern int g_current_map_index __attribute__((sda));
 
 /* Emit ten particles radially around the hero, using the saved height outside level 6. */
@@ -18,7 +18,7 @@ void part_emit_hero_radial_particles_pal(void)
 {
     float position[4], velocity[4];
     char *hero_position = &g_hero.motion;
-    ResidentState_A220 *hero = (ResidentState_A220 *)(hero_position - 0x80);
+    ResidentState *hero = (ResidentState *)(hero_position - 0x80);
     int i;
     int size_start, size_gain;
     float speed, yaw, pitch, radius;

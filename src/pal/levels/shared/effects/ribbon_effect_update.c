@@ -14,21 +14,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/ribbon_effect.h"
 typedef struct {
     char x[10];
 } Sequence;
 extern int g_current_map_index;
 extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
-typedef struct {
-    float radius;
-    int count;
-    float step;
-    int valid;
-    u8 order[0x20];
-    int effect;
-    int timer;
-} RibbonEffectData;
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
 extern Sequence g_ribbon_variant_sequence;
 extern float g_ripple_fade_duration __attribute__((sda));
@@ -37,7 +29,7 @@ extern void gfx_draw_ribbon_effect_l06_pal(void);
 /* Updates a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near (PAL). */
 void ribbon_effect_update_pal(Moby *obj) {
     Moby *moby = (Moby *)obj;
-    RibbonEffectData *data = moby->pvars;
+    RibbonEffectVars *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;

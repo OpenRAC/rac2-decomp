@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/levels/trigger_phase_update.h"
 
 extern CheckpointState g_level_checkpoint_l03;
 extern CheckpointState g_level_state_l03;
@@ -16,13 +17,6 @@ extern u8 g_mission_flags_l03[] __attribute__((sda));
 extern u8 g_moby_kill_counts[], g_saved_mission_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int actor_is_in_states_two_to_four(void *);
-typedef struct {
-    int source, handle, active, first, second;
-    int handles[4];
-    int actions[4];
-    int pad[3];
-    int phase;
-} TriggerState;
 
 /* Runs the two trigger phases and records completion in the level tables. */
 void trigger_phase_update_pal(Moby *obj)

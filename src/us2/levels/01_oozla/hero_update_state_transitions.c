@@ -106,7 +106,7 @@ void hero_start_move_state_walk_or_run(s32 a0);
 s32 hero_try_start_transition(void);
 s32 hero_try_start_ledge_move(void);
 s32 hero_check_fall_transition(void);
-s32 hero_process_item_action_input_us2(void);
+s32 ProcessHeroItemActionInput_us2(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
 void hero_end_fidget(void);
@@ -173,7 +173,7 @@ void hero_update_state_transitions_l01_us2(void) {
             goto end;
         }
     }
-    if (hero_process_item_action_input_us2() != 0 || hero_try_start_transition() != 0) goto end;
+    if (ProcessHeroItemActionInput_us2() != 0 || hero_try_start_transition() != 0) goto end;
     if (((g_pad_state.pressed & PAD_TRIANGLE) || (g_pad_state.pressed_unmasked & PAD_TRIANGLE)) && (g_hero.items[0].switch_lock != 2) && (g_notice_owner_l01 == 0) && (g_vibration_option[1] == 0) && (g_level_loop_count_l01 >= 8)) {
         if (((g_hero.item_use_locked == 0) || (g_hero.vehicle_mode == HERO_AS_CLANK) || (g_hero.item_select_unlock_timer != 0))
             && ((g_hero.item_select_blocked == 0) || (g_hero.vehicle_mode == HERO_AS_CLANK) || (FLD((char *)&g_hero, s16, 0x1D2) != 0))) {

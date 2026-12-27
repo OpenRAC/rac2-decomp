@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "structs/hoverbike_item_box.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -13,14 +14,7 @@ typedef struct ShieldDomeVars {
     /* 0x284 */ f32 unk_284;
 } ShieldDomeVars;
 
-typedef struct {
-    float jitter[28];
-    float scale;
-    unsigned char *owner;
-    int timer;
-    float age;
-} L04_FBD80Vars;
-extern void moby_damage_in_firing_cone_pal(unsigned char *object, L04_FBD80Vars *vars);
+extern void moby_damage_in_firing_cone_pal(unsigned char *object, HoverbikeItemBoxVars *vars);
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* Spawns a kind-0xABE object for an entity of kind 0xBBC: it takes the entity's 8-byte
@@ -33,7 +27,7 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *pos_in)
     float spawn_pos[4] __attribute__((aligned(16)));
     Moby *dome;
     ShieldDomeVars *owner_vars;
-    L04_FBD80Vars *dome_vars;
+    HoverbikeItemBoxVars *dome_vars;
     int handle;
     long owner_word;
     int i;
@@ -41,7 +35,7 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *pos_in)
     *(VecQuad *)spawn_pos = *pos_in;
     if (entity == 0 || entity->oclass != MOBY_CLASS_HOVERBIKE_RACE)
         return 0;
-    dome = CreateMoby(0xABE);
+    dome = CreateMoby(MOBY_CLASS_BLAST_EFFECT);
     if (dome != 0) {
         owner_vars = entity->pvars;
         dome->update_dist = 0x7F;

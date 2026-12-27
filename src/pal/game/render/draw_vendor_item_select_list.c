@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* DrawVendorItemSelectList_pal, the PAL copy of DrawVendorItemSelectList: the same C, where rename draw_large_text_edge_faded becomes draw_large_text_edge_faded_pal. */
 #include "common.h"
@@ -60,11 +61,11 @@ void DrawVendorItemSelectList_pal(void)
             colors[3] = colors[1] = alpha1 | color;
             hud_draw_sprite_gradient(icon,y+4,screen_y(329),40,(int)(g_pal_aspect_scale[0]*40.0f+0.5f),colors);
             if (g_vendor_menu_state.rows.items[index].is_upgrade) {
-                char *text = GetLocalizedString(0x1b2d);
+                char *text = GetLocalizedString(TEXT_MEGA);
                 int tx = (text_measure_width_small_scaled(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_pal((float)(y - tx),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             } else if (g_vendor_menu_state.rows.items[index].is_ammo == 1) {
-                char *text = GetLocalizedString(0xbda);
+                char *text = GetLocalizedString(TEXT_AMMO);
                 int tx = (text_measure_width_small_scaled(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_pal((float)(y - tx),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             }

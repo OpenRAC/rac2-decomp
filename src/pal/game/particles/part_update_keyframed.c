@@ -102,31 +102,39 @@ typedef struct {
     float scale;
 } ParticleKeyframes;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *keyframes;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ u8 pad_16[0x2];
+    /* 0x18 */ u8 unk_18;
+} PartUpdateKeyframedMotion;
+
 /* Keyframed particle: moves with drag, then blends its colour and size between the keyframes
    by elapsed time. (PAL: 1.2f scaled drag) */
 void part_update_keyframed_pal(Particle *particle)
 {
-    char *motion = particle->data;
-    ParticleKeyframes *keyframes = *(ParticleKeyframes **)(motion + 0x10);
+    PartUpdateKeyframedMotion *motion = particle->data;
+    ParticleKeyframes *keyframes = motion->keyframes;
     short elapsed;
     float duration, factor;
     FastVecScale(motion, motion, (((keyframes->scale - 1.0f)) * 1.2f) + 1.0f);
     FastVecAdd(particle->position, particle->position, motion);
-    particle->spin += *(unsigned char *)(motion + 0x18);
+    particle->spin += motion->unk_18;
     elapsed = keyframes->lifetime - particle->timer;
-    if (keyframes->times[*(short *)(motion + 0x14) + 1] < elapsed &&
-        *(short *)(motion + 0x14) < keyframes->last_index)
-        ++*(short *)(motion + 0x14);
-    duration = IntToFloat(keyframes->times[*(short *)(motion + 0x14) + 1] -
-        keyframes->times[*(short *)(motion + 0x14)]);
+    if (keyframes->times[motion->unk_14 + 1] < elapsed &&
+        motion->unk_14 < keyframes->last_index)
+        ++motion->unk_14;
+    duration = IntToFloat(keyframes->times[motion->unk_14 + 1] -
+        keyframes->times[motion->unk_14]);
     factor = (float)(elapsed -
-        keyframes->times[*(short *)(motion + 0x14)]) / duration;
+        keyframes->times[motion->unk_14]) / duration;
     particle->color = color_tween(
-        keyframes->colors[*(short *)(motion + 0x14)],
-        keyframes->colors[*(short *)(motion + 0x14) + 1], factor);
+        keyframes->colors[motion->unk_14],
+        keyframes->colors[motion->unk_14 + 1], factor);
     particle->size =
-        ((float)keyframes->sizes[*(short *)(motion + 0x14)] +
-         factor * (float)(keyframes->sizes[*(short *)(motion + 0x14) + 1] - keyframes->sizes[*(short *)(motion + 0x14)])) * 1000.0f;
+        ((float)keyframes->sizes[motion->unk_14] +
+         factor * (float)(keyframes->sizes[motion->unk_14 + 1] - keyframes->sizes[motion->unk_14])) * 1000.0f;
     if (FastDecTimer(&particle->timer))
         part_kill(particle);
 }

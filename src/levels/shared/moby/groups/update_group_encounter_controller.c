@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "missions.h"
 #include "enums/progress_flag.h"
@@ -22,7 +23,7 @@
 extern u16 *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_moby_group_count_l19[] __attribute__((sda));
-extern s32 g_random_range_limit __attribute__((sda));
+extern s32 g_state_random_range_l19 __attribute__((sda));
 extern s32 g_warp_sequence_state __attribute__((sda));
 extern u8 g_hero_reset_position_l19[] SDATA(D_L19_001B0A70);
 extern u8 g_hero_reset_direction_l19[] SDATA(D_L19_001B0A80);
@@ -95,7 +96,7 @@ void UpdateGroupEncounterController(Moby *object)
         state->is_started = 1;
         object->state = 1;
         state->mode = -1;
-        state->random_delay = math_random_int_below(g_random_range_limit);
+        state->random_delay = math_random_int_below(g_state_random_range_l19);
         state->chosen = -1;
         state->is_active = 0;
         protopet_reset_group_members(object);
@@ -142,8 +143,8 @@ void UpdateGroupEncounterController(Moby *object)
                 hero_start_loader_state(0);
                 g_warp_sequence_state = 0;
                 if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
-                    give_item(5);
-                    hero_equip_item(5);
+                    give_item(ITEM_MAPPER);
+                    hero_equip_item(ITEM_MAPPER);
                     msg_box_show_short_text_id(TEXT_YOU_GOT_THE_MAPPER, -1);
                 }
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
@@ -158,7 +159,7 @@ void UpdateGroupEncounterController(Moby *object)
                 } else if (*StreamFlag(state, i) > 0) {
                     if (FastDecTimer((s16 *)(&state->random_delay)) &&
                         SelectGroupMembersAndTarget(object, i))
-                        state->random_delay = math_random_int_below(g_random_range_limit);
+                        state->random_delay = math_random_int_below(g_state_random_range_l19);
                 }
             }
         }

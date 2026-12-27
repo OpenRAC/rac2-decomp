@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -58,7 +59,7 @@ void UpdateHeroPitchAndYawEasingTargets(void)
 
     status = hero_slot_item_id(0);
     applyBlend = 1;
-    if (status == 30 || status == 24)
+    if (status == ITEM_LANCER || status == ITEM_SEEKER_GUN)
         applyBlend = 0;
     if (g_hero_state_base.state.current)
         return;

@@ -10,6 +10,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/dobbo_link.h"
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
 extern float g_beam_blend_rate __attribute__((sda)), g_beam_scale_factor_l09 __attribute__((sda));
@@ -24,18 +25,6 @@ extern void moby_blend_pos_toward_target(unsigned char *, float);
 extern void moby_rescale_vector(unsigned char *);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-typedef struct {
-    float direction[4];
-    float velocity[4];
-    Moby *owner;
-    Moby *partner;
-    float radius;
-    float f2c;
-    int timer;
-    float max_distance;
-    float duration_f;
-    int hit_timer;
-} DobboLinkState;
 extern LevelChunks g_level_chunks_l09;
 
 /* Steps a beam link (class 0xD09) once per frame: spins it, runs its state (ramp up, hold, fade

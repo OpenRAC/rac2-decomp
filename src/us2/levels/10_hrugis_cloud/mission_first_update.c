@@ -9,7 +9,7 @@
 #include "moby_classes.h"
 #include "structs/space_mission.h"
 /* mission_first_update_us2 and mission_second_update_us2, the v2.00 copies of mission_first_update and
- * mission_second_update: the same C, plus destroying the two path markers gate_course_update_us2 may
+ * mission_second_update: the same C, plus destroying the two path markers UpdateGateCourse_us2 may
  * have left behind (as mission_third_update_us2 does). mission_first_update_us2 also drops the
  * g_feltzin_challenge_data_l10 / mission_store_completion_counts / MemcardSave block and calls level_set_visited first.
  * Their own unit for -G8. */

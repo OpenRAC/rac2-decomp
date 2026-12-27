@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
@@ -41,8 +42,8 @@ void charge_boots_pickup_update(Moby *arg)
         if (vec_distance_xy(arg->position, g_hero.motion.pos) < 2.0f) {
             if (math_fabs(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
-                give_item(54);
-                hero_equip_item(54);
+                give_item(ITEM_CHARGE_BOOTS);
+                hero_equip_item(ITEM_CHARGE_BOOTS);
                 if (object->message != 0) {
                     DeleteMoby((char *)object->message);
                     DeleteMoby(arg);

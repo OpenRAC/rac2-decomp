@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "pvars/ribbon.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
 extern int g_ribbon_core_texture_l14 __attribute__((sda));
 extern int g_ribbon_halo_texture_l14 __attribute__((sda));
@@ -16,22 +17,6 @@ extern float g_ribbon_uv_scroll_l14 __attribute__((sda));
 extern CameraSystem g_camera_l14;
 typedef float RibbonVector[4] __attribute__((aligned(16)));
 typedef struct { float v[4]; } RibbonPoint;
-typedef struct {
-    VecQuad pos;          /* 0x00 */
-    VecQuad next;         /* 0x10 */
-    float height;       /* 0x20 */
-    int handle;         /* 0x24 */
-    int pad28;          /* 0x28 */
-    int count;          /* 0x2C */
-    int mode;           /* 0x30 */
-    int shape;          /* 0x34 */
-    int row;            /* 0x38 */
-    int dirty;          /* 0x3C */
-    float f40;          /* 0x40 */
-    float f44;          /* 0x44 */
-    int coreColor;      /* 0x48 */
-    int haloColor;      /* 0x4C */
-} RibbonOwnerState;
 typedef struct {
     int color[4];
     float uv[8];
@@ -54,7 +39,7 @@ extern char g_ribbon_row_table_l14[][0x280];
    the shape table and queues the draw callback. On the first update it resets the state. */
 void ribbon_update(Moby *self)
 {
-    RibbonOwnerState *st = self->pvars;
+    RibbonVars *st = self->pvars;
     float v[4] __attribute__((aligned(16)));
     LevelPath *src;
     int count;
@@ -87,10 +72,10 @@ void ribbon_update(Moby *self)
         st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
         self->state = 1;
         st->count = g_lightning_point_count_l14;
-        st->coreColor = g_ribbon_core_color_l14;
-        st->haloColor = g_ribbon_halo_color_l14;
-        st->f40 = g_ribbon_core_width_l14;
-        st->f44 = g_ribbon_halo_width_l14;
+        st->core_color = g_ribbon_core_color_l14;
+        st->halo_color = g_ribbon_halo_color_l14;
+        st->unk_40 = g_ribbon_core_width_l14;
+        st->unk_44 = g_ribbon_halo_width_l14;
         st->mode = -1;
     }
 }
@@ -106,20 +91,20 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     int i, coreColor, haloColor;
     float length, initialLength, haloLength, firstLength, lastLength;
     /* Each pass declares its own 0.0f constant; one shared constant changes the code. */
-    RibbonOwnerState *state = object->pvars;
+    RibbonVars *state = object->pvars;
     long texture = GetEffectTextureDescriptor(g_ribbon_core_texture_l14);
 
     core.flags = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.mode = GS_TEX1_SMOOTH;
     core.texture = texture;
     core.primitive = 0;
-    coreColor = state->coreColor | (alpha << 24);
+    coreColor = state->core_color | (alpha << 24);
     core.color[3] = coreColor;
     core.color[2] = coreColor;
     core.color[1] = coreColor;
     core.color[0] = coreColor;
     halo.texture = GetEffectTextureDescriptor(g_ribbon_halo_texture_l14);
-    haloColor = state->haloColor | (outerAlpha << 24);
+    haloColor = state->halo_color | (outerAlpha << 24);
     halo.flags = core.flags;
     halo.mode = core.mode;
     halo.primitive = core.primitive;

@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "pvars/timed_child_effects.h"
 
 extern float g_glow_effect_params __attribute__((sda));
 extern float g_glow_approach_rate[] __attribute__((sda));
@@ -18,13 +19,13 @@ void UpdateTimedChildEffects(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (*(float *)(sub + 8) < 1.0f) {
+        if (((TimedChildEffectsVars *)sub)->unk_08 < 1.0f) {
             ApproachValue((float *)(sub + 8), 1.0f, g_glow_effect_params * (1.0f / 60.0f));
         } else {
             list = (char **)(sub + 0x10);
-            if (*(float *)(sub + 0xC) < 1.0f) {
-                if (*(int *)(sub + 4) == 0) {
-                    *(int *)(sub + 4) = 1;
+            if (((TimedChildEffectsVars *)sub)->blend < 1.0f) {
+                if (((TimedChildEffectsVars *)sub)->unk_04 == 0) {
+                    ((TimedChildEffectsVars *)sub)->unk_04 = 1;
                     SpawnEffectParticleRing(obj);
                 }
                 moby_position_effect_children(obj);

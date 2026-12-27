@@ -17,18 +17,8 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "globals/target_lock_aim_angles.h"
+#include "structs/gameplay/target_lock_on_update.h"
 
-typedef struct {
-    unsigned char *target;
-    short targetId, delay;
-    union { int bits; float value; } height;
-    unsigned char *candidate;
-    int timer, special, mode;
-    unsigned char pad1c[4];
-    Vec4 origin, direction;
-    union { int bits; float value; } charge;
-    int charge2, held, handle;
-} AimState;
 
 extern TargetLockAimAngles g_target_lock_aim_angles;
 extern HeroEase g_hero_joint_eases[];
@@ -72,7 +62,7 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
     special_mobys_collision_off();
     range=g_target_lock_range; cone=g_target_lock_cone;
     g_target_lock_range=35.0f;
-    if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
+    if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&MOBY_HIDDEN)) {
         qcopy(&state->origin,(Vec4 *)g_camera_l00.pos); qcopy(&origin,(Vec4 *)g_camera_l00.pos);
         g_target_lock_cone=DEG(6); angle=DEG(5);
         if (!state->special) state->target=0;

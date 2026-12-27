@@ -16,21 +16,9 @@
 #include "game/save.h"
 #include "structs/moby_blocks.h"
 #include "game/gameplay.h"
+#include "pvars/shot_moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ShotMobyVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 timer;
-    /* 0x14 */ u8 pad_14[0x8];
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 sound;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x10];
-    /* 0x38 */ void *target;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-} ShotMobyVars;
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
@@ -161,7 +149,7 @@ void shot_moby_update(Moby *moby)
                 FastVecAdd(moby->position, temp.v, (pvars->target) + 0x10);
             }
         }
-        if (!pvars->unk_1C) {
+        if (!pvars->unk_1_c) {
             spark_destroy_moby_free_slot(moby);
             if (!pvars->target) {
                 part_spawn_hit_sparks(moby->position, 10, 1);
@@ -185,7 +173,7 @@ void shot_moby_update(Moby *moby)
     }
     spark_update_targeted(moby);
     glow_ring_update_entries(moby);
-    if (!save_is_record_value(pvars->unk_40, pvars->unk_3C)) {
+    if (!save_is_record_value(pvars->unk_40, pvars->unk_3_c)) {
         effect_slot_free(pvars->unk_44);
         DeleteMoby(moby);
     } else {

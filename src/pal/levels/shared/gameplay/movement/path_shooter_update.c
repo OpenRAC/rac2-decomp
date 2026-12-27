@@ -26,7 +26,7 @@ void path_shooter_update_pal(Moby *obj) {
     int attack_index;
     if(g_robot_kill_counter==13) {
         if(g_current_game_mode_l12!=2) {
-            obj->flags=(obj->flags&0xFFBE)|0x1000;
+            obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             obj->collision=obj->pclass->collision;
         } else {
             obj->collision=0;

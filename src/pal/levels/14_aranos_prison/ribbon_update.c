@@ -7,24 +7,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
+#include "pvars/ribbon.h"
 extern int g_ribbon_core_color_l14 __attribute__((sda));
 extern int g_ribbon_halo_color_l14 __attribute__((sda));
-typedef struct {
-    VecQuad pos;           
-    VecQuad next;          
-    float height;        
-    int handle;          
-    int pad28;           
-    int count;           
-    int mode;            
-    int shape;           
-    int row;             
-    int dirty;           
-    float f40;           
-    float f44;           
-    int coreColor;       
-    int haloColor;       
-} RibbonOwnerState;
 extern void part_rebuild_lightning_bolt(void *self);
 extern void gfx_draw_ribbon_pair_pal(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
@@ -39,7 +24,7 @@ extern char g_ribbon_row_table_l14[][0x280];
    the shape table and queues the draw callback. On the first update it resets the state. */
 void ribbon_update_pal(Moby *self)
 {
-    RibbonOwnerState *st = self->pvars;
+    RibbonVars *st = self->pvars;
     float v[4] __attribute__((aligned(16)));
     LevelPath *src;
     int count;
@@ -72,10 +57,10 @@ void ribbon_update_pal(Moby *self)
         st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
         self->state = 1;
         st->count = g_lightning_point_count_l14;
-        st->coreColor = g_ribbon_core_color_l14;
-        st->haloColor = g_ribbon_halo_color_l14;
-        st->f40 = g_ribbon_core_width_l14;
-        st->f44 = g_ribbon_halo_width_l14;
+        st->core_color = g_ribbon_core_color_l14;
+        st->halo_color = g_ribbon_halo_color_l14;
+        st->unk_40 = g_ribbon_core_width_l14;
+        st->unk_44 = g_ribbon_halo_width_l14;
         st->mode = -1;
     }
 }

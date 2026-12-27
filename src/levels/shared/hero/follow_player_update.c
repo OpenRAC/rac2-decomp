@@ -42,7 +42,7 @@ void follow_player_update(Moby *object)
         if (!g_spherical_world_l16) return;
         object->scale=object->pclass->scale;
         gravity_get_up_direction((char *)object+0x10,position,0);
-        object->flags|=0x100;
+        object->flags|=MOBY_OWN_MATRIX;
         vec_negate_and_forward(object->rot_rows[0],position,0);
         vec_negate_and_forward(object->rot_rows[0],position,0);
         qcopy(state->last_position,((u8 *)object)+0x10);
@@ -128,7 +128,7 @@ active:
         if (value<=ground) {
             state->ground=ground;
             if (math_fabs(state->bounce_speed)>0.0016666668f) state->bounce_speed*=-0.333f;
-            else object->flags|=2;
+            else object->flags|=MOBY_NO_UPDATE;
         }
         vec_scale_to_length(position,object->rot_rows[2],state->ground);
         FastVecAdd(((u8 *)object)+0x10,position,state->last_position);

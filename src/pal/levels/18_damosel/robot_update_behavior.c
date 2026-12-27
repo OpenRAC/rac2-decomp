@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-/* robot_update_behavior_pal, the PAL copy of robot_update_behavior: the same C with PAL's 50 Hz values.
+/* robot_update_behavior_pal, the PAL copy of flying_enemy_update_state_l18: the same C with PAL's 50 Hz values.
  * Own unit for the same reasons as the USA one: -G8 and -frac2-gcse-unsplit-edges.
  */
 #include "structs/moby.h"

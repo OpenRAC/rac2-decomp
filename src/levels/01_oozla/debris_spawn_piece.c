@@ -5,15 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-typedef struct L01DebrisHeader {
-    char pad[0x20];
-    unsigned char initialized;
-    char pad21[3];
-    char *definition;
-    int field28;
-    float scale;
-    unsigned char alpha, flags;
-} L01DebrisHeader;
+#include "structs/levels/debris_spawn_piece.h"
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position. */
 char *debris_spawn_piece_l01(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
 {
@@ -26,7 +18,7 @@ char *debris_spawn_piece_l01(Moby *parent,int kind,void *position,void *rotation
     if(piece) {
         float scale=parent->scale / parent->pclass->scale;
         vars=piece->pvars;
-        piece->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
+        piece->scale=*(float *)(((DebrisHeader *)piece)->definition+0x24)*scale;
         piece->in_view=1;
         piece->light=(long long)parent->light;
         piece->state=1;

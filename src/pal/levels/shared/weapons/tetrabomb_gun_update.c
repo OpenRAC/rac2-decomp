@@ -1,4 +1,4 @@
-/* tetrabomb_gun_update_l00_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
+/* tetrabomb_gun_update_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
  * timers scaled to 50 Hz, and the same function as tetrabomb_gun_update_l02_pal. */
 #include "common.h"
 #include "pal_frames.h"
@@ -16,6 +16,7 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "pvars/tetrabomb_gun.h"
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_current_game_mode_l00;
@@ -39,11 +40,11 @@ extern void part_spawn_linked_effect_with_sparks_pal(char *, void *, void *, int
 
 typedef struct { float timer; s16 delay; s16 repeat; int index; int pad0C; char *list[0]; } BeamState;
 
-void tetrabomb_gun_update_l00_pal(Moby *object) {
+void tetrabomb_gun_update_pal(Moby *object) {
     float origin[4];
     float destination[4];
     WeaponRow *entry;
-    BeamState *state = object->pvars;
+    TetrabombGunVars *state = object->pvars;
     char **list;
     Moby *member;
     u32 color;
@@ -72,11 +73,11 @@ void tetrabomb_gun_update_l00_pal(Moby *object) {
             else color = 0x600FFF0F;
             hud_add_moby_marker(1.0f, 0.0f, 90.0f, object, color, 0, 31, -1, 4);
         }
-    } else g_hero.weapon_cooldown = 33;
+    } else g_hero.weapon_cooldown = PAL_FRAMES(40);
     phase = (u8)object->state;
     if (phase == 1) {
         if (g_current_game_mode_l00 != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
-            (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19) return;
+            (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < PAL_FRAMES(23)) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_tetrabomb_fire_held = phase;

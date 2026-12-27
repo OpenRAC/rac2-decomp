@@ -28,22 +28,22 @@ void chainblade_release_held_actors_pal(Moby *self) {
     matrix_mul_vec3(anchor, anchor, self->rot_rows);
     FastVecAdd(anchor, anchor, self->position);
     if (state->actor_10 != 0) {
-        *(float *)((state->actor_10) + 0x10) = anchor[0] - 2.0f;
-        *(float *)((state->actor_10) + 0x14) = anchor[1];
-        *(float *)((state->actor_10) + 0x18) = anchor[2];
-        *(float *)((state->actor_10) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_10)->position[0] = anchor[0] - 2.0f;
+        ((Moby *)state->actor_10)->position[1] = anchor[1];
+        ((Moby *)state->actor_10)->position[2] = anchor[2];
+        ((Moby *)state->actor_10)->position[3] = anchor[3];
     }
     if (state->actor_14 != 0) {
-        *(float *)((state->actor_14) + 0x10) = anchor[0];
-        *(float *)((state->actor_14) + 0x14) = anchor[1] + 1.0f;
-        *(float *)((state->actor_14) + 0x18) = anchor[2];
-        *(float *)((state->actor_14) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_14)->position[0] = anchor[0];
+        ((Moby *)state->actor_14)->position[1] = anchor[1] + 1.0f;
+        ((Moby *)state->actor_14)->position[2] = anchor[2];
+        ((Moby *)state->actor_14)->position[3] = anchor[3];
     }
     if (state->actor_18 != 0) {
-        *(float *)((state->actor_18) + 0x10) = anchor[0];
-        *(float *)((state->actor_18) + 0x14) = anchor[1] - 1.0f;
-        *(float *)((state->actor_18) + 0x18) = anchor[2];
-        *(float *)((state->actor_18) + 0x1C) = anchor[3];
+        ((Moby *)state->actor_18)->position[0] = anchor[0];
+        ((Moby *)state->actor_18)->position[1] = anchor[1] - 1.0f;
+        ((Moby *)state->actor_18)->position[2] = anchor[2];
+        ((Moby *)state->actor_18)->position[3] = anchor[3];
     }
     actor = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
@@ -64,16 +64,16 @@ void chainblade_release_held_actors_pal(Moby *self) {
                           g_hero.motion.pos[1] - actor->position[1]);
         actor->rot[3] = 0;
         switch (actor->oclass) {
-        case MOBY_CLASS_MEGACORP_GLADIATOR:
+        case MOBY_CLASS_MEGACORP_GLADIATOR: /* moby class 2506 */
             armed_enemy_setup(actor, 0);
             break;
-        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL: /* moby class 2850 */
             actor_revive(actor, 0);
             break;
-        case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
+        case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER: /* Megacorp Security Robot - Flamethrower */
             flamethrower_robot_wake(actor, 0);
             break;
-        case MOBY_CLASS_PX6_BLADEBALL:
+        case MOBY_CLASS_PX6_BLADEBALL: /* PX6 BladeBall */
             actor->position[2] = actor->position[2] + 0.5f;
             blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;

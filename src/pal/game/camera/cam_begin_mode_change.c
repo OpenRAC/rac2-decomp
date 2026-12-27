@@ -10,6 +10,22 @@
 #include "game/moby.h"
 extern CameraSystem g_camera;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} CamBeginModeChangeBlend;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 count;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+} CamBeginModeChangeTrans;
+
 /* Applies a new camera matrix to the active camera for its current mode and starts the mode change
    (PAL copy of cam_begin_mode_change). */
 void cam_begin_mode_change_pal(char *from)
@@ -54,19 +70,19 @@ void cam_begin_mode_change_pal(char *from)
     g_camera.blend.phase = 3;
     cam[2] = cam[3];
     if (cam[2] == 0) {
-        unsigned char *blend = cam + 0x10;
+        CamBeginModeChangeBlend *blend = cam + 0x10;
 
-        *(float *)(blend + 0x10) = *(float *)(blend + 0x14);
-        *(int *)(blend + 0xC) = 0;
+        blend->unk_10 = blend->unk_14;
+        blend->unk_0C = 0;
         qcopy(cam + 0x40, cam + 0x50);
         *(int *)(cam + 0x10) = 0;
-        *(float *)(blend + 0x4) = *(float *)(blend + 0x8);
+        blend->unk_04 = blend->unk_08;
         qcopy(cam + 0x30, cam + 0x60);
     } else {
-        unsigned char *trans = cam + 0x70;
-        int count = PAL_FRAMES(++*(int *)(trans + 0x14));
+        CamBeginModeChangeTrans *trans = cam + 0x70;
+        int count = PAL_FRAMES(++trans->unk_14);
 
-        *(int *)(trans + 0xC) = count;
-        *(float *)(trans + 0x10) = 1.0f / IntToFloat(count);
+        trans->count = count;
+        trans->unk_10 = 1.0f / IntToFloat(count);
     }
 }

@@ -10,11 +10,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "structs/hero/advance_hero_animation.h"
 
-typedef struct {
-    u8 pad0[0x10]; u8 count; u8 sound; u8 triggers; u8 pad1[9]; s32 frames[1];
-} AnimEntry;
-typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
 extern u8 g_hero_current_anim_buffer_l00[];
 extern u8 g_hero_next_anim_buffer[];

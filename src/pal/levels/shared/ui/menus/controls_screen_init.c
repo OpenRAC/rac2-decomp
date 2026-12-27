@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -31,9 +32,9 @@ void controls_screen_init_l00_pal(UiToggleScreen *object, UiPool *parent)
     (*(float **)((u8 *)object + 0x2DC))[1] = 195.0f;
     child = &object->prompts.position;
     prompt_bar_init_pal(child, parent, g_prompt_bar_params_a);
-    text_a = GetLocalizedString(0xB72);
-    text_b = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
+    text_a = GetLocalizedString(TEXT_CONTROLS);
+    text_b = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     *(int *)((u8 *)object + 0x2D8) = 0;
@@ -53,22 +54,22 @@ void single_toggle_d_init_l00_pal(UiToggleScreen *object, UiPool *argument)
     *(void **)object = argument;
     if (argument) {
         allocation = ui_use_cell(16, pool_alloc_cell(argument));
-        *(int **)((u8 *)object + 0x2DC) = allocation;
+        object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    **(float **)((u8 *)object + 0x2DC) = 255.0f;
-    (*(float **)((u8 *)object + 0x2DC))[1] = 195.0f;
+    *object->position = 255.0f;
+    (object->position)[1] = 195.0f;
     child = &object->prompts.position;
     prompt_bar_init_pal(child, argument, g_prompt_bar_params_b);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
-    *(int *)((u8 *)object + 0x2D8) = 0;
+    object->selected = 0;
     single_toggle_d_update_l00_pal(object, 0);
 }
 
@@ -85,21 +86,21 @@ void single_toggle_e_init_l00_pal(UiToggleScreen *object, UiPool *argument)
     *(void **)object = argument;
     if (argument) {
         allocation = ui_use_cell(16, pool_alloc_cell(argument));
-        *(int **)((u8 *)object + 0x2DC) = allocation;
+        object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    **(float **)((u8 *)object + 0x2DC) = 255.0f;
-    (*(float **)((u8 *)object + 0x2DC))[1] = 195.0f;
+    *object->position = 255.0f;
+    (object->position)[1] = 195.0f;
     child = &object->prompts.position;
     prompt_bar_init_pal(child, argument, g_level_child_params_c);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
-    *(int *)((u8 *)object + 0x2D8) = 0;
+    object->selected = 0;
     single_toggle_e_update_l00_pal(object, 0);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -12,29 +13,14 @@
 #include "structs/cam_override.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "structs/levels/update_aranos_vertical_lift.h"
 
 /* A lift that eases its height between a home height and an endpoint. Its child moby (0xC16)
  * pulses until the hero triggers it; UpdateAranosVerticalLift is alone in this -G8 unit. */
 
-typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
 extern LiftCamera g_camera_l00;
 extern const int g_menu_toggle_option;
 
-typedef struct {
-    char head[0x20], transform[0x3C];
-    int flags;
-    Vec4 home;
-    char gap[0x10];
-    int direction, counter, sound;
-    float endpoint;
-    int initialDirection;
-    float target, otherTarget;
-    CamOverride *camera;
-    char *child;
-    int release;
-    float phase, velocity;
-    int trigger;
-} LiftContext;
 
 #define STOP_SOUND() {                                                                  \
         handle = ctx->sound;                                                            \
@@ -87,7 +73,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
         }
         ctx->counter = 0;
         ctx->sound = -1;
-        created = CreateMoby(0xC16 /* moby class 3094 */);
+        created = CreateMoby(MOBY_CLASS_ARANOS_LIFT_TOP);
         ctx->child = created;
         if (!created) {
             DeleteMoby(obj);
@@ -99,7 +85,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
         {
             char *child = ctx->child;
             qcopy(((Moby *)child)->position, moby->position);
-            *(float *)(child + 0x18) += 0.25f;
+            ((Moby *)child)->position[2] += 0.25f;
         }
         refresh_moby_spatial_bounds(ctx->child);
         ctx->phase = math_random_angle();
@@ -207,7 +193,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
     {
         char *child = ctx->child;
         qcopy(child + 0x10, moby->position);
-        *(float *)(child + 0x18) += 0.25f;
+        ((Moby *)child)->position[2] += 0.25f;
     }
     if (*(short *)(g_camera_l00.camera + 0x86) == 5) {
         frame.camera.f[0] = 246.85f;

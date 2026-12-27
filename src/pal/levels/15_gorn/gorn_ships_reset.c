@@ -8,20 +8,12 @@
 #include "structs/vector.h"
 #include "structs/flight_motion.h"
 #include "pvars/gorn_ship.h"
+#include "structs/gorn_path.h"
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
     vec_copy(dst, src);
 }
-typedef struct GornPathPoint {
-    float position[3];
-    float action;
-} GornPathPoint;
-typedef struct GornPath {
-    int count;
-    int pad[3];
-    GornPathPoint points[1];
-} GornPath;
 extern GornSlotEntry g_gorn_slot_table[];
 extern u16 *g_moby_group_lists_l15[];
 extern int g_paths_l15[];

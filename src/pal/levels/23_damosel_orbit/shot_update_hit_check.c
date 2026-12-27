@@ -17,24 +17,24 @@ typedef struct ShotUpdateHitCheckVars {
     /* 0x1C */ f32 unk_1C;
 } ShotUpdateHitCheckVars;
 
-extern CollisionHit g_last_ray_hit;
+extern CollisionHit g_collision_hit_l23;
 typedef struct {
     float v[4];
-} L23Vec __attribute__((aligned(16)));
-extern void make_hit_descriptor(float, HitInfo *, u8 *, s32, L23Vec *);
+} Vec __attribute__((aligned(16)));
+extern void make_hit_descriptor(float, HitInfo *, u8 *, s32, Vec *);
 extern void part_start_random_scale_effect(void *, s32, s32);
 
 /* the object's first record is set up against the table entry, then its marker byte is set */
 void shot_update_hit_check_pal(Moby *shot, void *origin) {
     ShotUpdateHitCheckVars *payload = shot->pvars;
-    L23Vec dir;
+    Vec dir;
     HitInfo hit;
     Moby *hitMoby;
 
     if (CollLine(origin, shot->position, 0, shot, 0) == 0) {
         return;
     }
-    hitMoby = g_last_ray_hit.moby;
+    hitMoby = g_collision_hit_l23.moby;
     if (hitMoby != 0) {
         if (hitMoby->oclass == MOBY_CLASS_STATE_MACHINE_ENEMY) {
             return;
@@ -44,8 +44,8 @@ void shot_update_hit_check_pal(Moby *shot, void *origin) {
         hit.kind = 5;
         hit.strength = 3;
         hit.source_class = (u16)shot->oclass;
-        if (g_last_ray_hit.moby == g_hero.moby) {
-            QueueMobyImpact(g_last_ray_hit.moby, &hit);
+        if (g_collision_hit_l23.moby == g_hero.moby) {
+            QueueMobyImpact(g_collision_hit_l23.moby, &hit);
             actuator_play_pattern(0x2B);
         }
         part_start_random_scale_effect(shot->position, 0xA, 1);

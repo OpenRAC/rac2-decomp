@@ -1,0 +1,58 @@
+#include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
+#include "structs/moby.h"
+#include "structs/impact.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyApplyHitDamageGameVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ s32 timer_28;
+    /* 0x2C */ s32 timer_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+} MobyApplyHitDamageGameVars;
+
+extern void gfx_start_color_fade_pal(char *, char *);
+extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
+                         float, float, float, float, int, float, int, int, int, int, int);
+extern void gfx_update_color_fade_pal(char *, char *);
+
+/* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out (PAL copy). */
+void moby_apply_hit_damage_pal(Moby *object)
+{
+    MobyApplyHitDamageGameVars *state = object->pvars;
+    Impact *hit = moby_get_hit(object, 0x30001, 0);
+    float direction[4];
+
+    fast_dec_word_timer((int *)&state->timer_28);
+    fast_dec_word_timer((int *)&state->timer_2C);
+    if (hit != 0 && (hit->source != state->unk_34 ||
+                     state->timer_28 == 0)) {
+        state->unk_34 = hit->source;
+        state->timer_28 = 25;
+        if (state->timer_2C == 0) {
+            if (*(unsigned short *)(&hit->kind) == 0x101 && state->unk_30 == 0) {
+                state->timer_2C = 83;
+                state->unk_30 = 1;
+            } else {
+                state->unk_30 = 0;
+            }
+        }
+        PlayMobySound(0, 0, object);
+        state->unk_24 -= hit->damage;
+        gfx_start_color_fade_pal(object, state);
+        if (state->unk_24 < 0.0f) {
+            vec_add_random_offset(direction, 0.6f);
+            SpawnExplosionEffects_pal(object, direction, 0, 0.0f, 0.0f, 0, 0, 0,
+                         4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
+            object->state = 6;
+        }
+    }
+    ((unsigned char *)object)[0xA8] = 0xFF;
+    gfx_update_color_fade_pal(object, state);
+}

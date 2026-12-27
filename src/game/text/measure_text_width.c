@@ -528,10 +528,10 @@ void gfx_query_display_buffer(void) {
 void gfx_append_draw_list_header(void)
 {
     if (g_dma_packet_cursor_l02 != 0) {
-        *(int *)g_dma_packet_cursor_l02 = DMA_REF(9);
-        *(int *)((char *)g_dma_packet_cursor_l02 + 4) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
-        *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(9);
+        DMA_WORD_TAG(g_dma_packet_cursor_l02) = DMA_REF(9);
+        DMA_WORD_ADDR(g_dma_packet_cursor_l02) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
+        DMA_WORD_VIF0(g_dma_packet_cursor_l02) = 0;
+        DMA_WORD_VIF1(g_dma_packet_cursor_l02) = VIF_DIRECT(9);
         g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
     } else {
         g_gfx_draw_list_init((void *)(g_fs_aa_buffer_table + 48));

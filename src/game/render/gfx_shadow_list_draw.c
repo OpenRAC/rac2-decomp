@@ -8,7 +8,7 @@ typedef struct {
     float depth, radius;
     float xyz[4];
     float params[4];
-} RenderDFBB0;
+} Render;
 
 /* Header offsets use the shared byte packet cursor. */
 extern unsigned char *g_dma_packet_cursor MACRO_ADDR;
@@ -19,17 +19,17 @@ extern void shadow_set_volume_bounds(float *, float *);
 extern void shadow_draw_outline_batch(int, void *, int);
 
 /* Draws all shadows in the list: for each group it sets up the direction, builds each shadow and draws it, then resets the drawing state. */
-void gfx_shadow_list_draw(RenderDFBB0 *data) {
-    RenderDFBB0 *next = data;
-    RenderDFBB0 *current;
+void gfx_shadow_list_draw(Render *data) {
+    Render *next = data;
+    Render *current;
     int i;
     float a[4], b[4];
     gfx_shadow_buffer_init_strips_draw();
     current = next;
-    *(int *)g_dma_packet_cursor = DMA_REF(7);
-    *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_shadow_packet;
-    *(int *)(g_dma_packet_cursor + 8) = 0x13000000;
-    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);
+    DMA_WORD_TAG(g_dma_packet_cursor) = DMA_REF(7);
+    DMA_WORD_ADDR(g_dma_packet_cursor) = (int)g_gfx_shadow_packet;
+    DMA_WORD_VIF0(g_dma_packet_cursor) = 0x13000000;
+    DMA_WORD_VIF1(g_dma_packet_cursor) = VIF_DIRECT(7);
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     while (current->count) {
         next = next + 1;

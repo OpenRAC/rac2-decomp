@@ -28,7 +28,7 @@ void moby_apply_active_effect_pal(AnalysisOwner *owner)
 #include "structs/moby.h"
 
 /* Per-frame update of an object that follows attached transforms and spins about one axis (PAL: 50 Hz rate). */
-void tracked_state_update_pal(unsigned char *moby) {
+void turn_record_update_l00_pal(unsigned char *moby) {
     Moby *self = moby;
     TrackedVars *vars = self->pvars;
     switch (self->state) {

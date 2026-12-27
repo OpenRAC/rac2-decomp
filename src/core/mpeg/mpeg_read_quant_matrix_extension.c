@@ -294,23 +294,23 @@ int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
         record = PP_(0x1E0);
         break;
     }
-    *(int *)(record + 0x28) = 0;
+    ((MpegRefImage *)record)->status = 0;
     *(long *)(record + 0x18) = p->pts;
-    *(int *)(record + 0x2C) = p->picture_coding_type;
-    *(long *)(record + 0x20) = GS_VALUE(p, 262);
-    *(int *)(record + 0x30) = p->picture_structure;
-    *(int *)(record + 0x34) = p->progressive_sequence;
-    *(int *)(record + 0x38) = p->progressive_frame;
-    *(int *)(record + 0x3C) = p->top_field_first;
-    *(int *)(record + 0x40) = p->repeat_first_field;
-    *(int *)(record + 0x44) = p->frame_centre_horizontal_offset[0];
-    *(int *)(record + 0x48) = p->frame_centre_horizontal_offset[1];
-    *(int *)(record + 0x4C) = p->frame_centre_horizontal_offset[2];
-    *(int *)(record + 0x50) = p->frame_centre_vertical_offset[0];
-    *(int *)(record + 0x54) = p->frame_centre_vertical_offset[1];
-    *(int *)(record + 0x58) = p->frame_centre_vertical_offset[2];
-    *(int *)(record + 0x5C) = p->display_horizontal_size;
-    *(int *)(record + 0x60) = p->display_vertical_size;
+    ((MpegRefImage *)record)->picture_coding_type = p->picture_coding_type;
+    ((MpegRefImage *)record)->dts = GS_VALUE(p, 262);
+    ((MpegRefImage *)record)->picture_structure = p->picture_structure;
+    ((MpegRefImage *)record)->progressive_sequence = p->progressive_sequence;
+    ((MpegRefImage *)record)->progressive_frame = p->progressive_frame;
+    ((MpegRefImage *)record)->top_field_first = p->top_field_first;
+    ((MpegRefImage *)record)->repeat_first_field = p->repeat_first_field;
+    ((MpegRefImage *)record)->frame_centre_horizontal_offset[0] = p->frame_centre_horizontal_offset[0];
+    ((MpegRefImage *)record)->frame_centre_horizontal_offset[1] = p->frame_centre_horizontal_offset[1];
+    ((MpegRefImage *)record)->frame_centre_horizontal_offset[2] = p->frame_centre_horizontal_offset[2];
+    ((MpegRefImage *)record)->frame_centre_vertical_offset[0] = p->frame_centre_vertical_offset[0];
+    ((MpegRefImage *)record)->frame_centre_vertical_offset[1] = p->frame_centre_vertical_offset[1];
+    ((MpegRefImage *)record)->frame_centre_vertical_offset[2] = p->frame_centre_vertical_offset[2];
+    ((MpegRefImage *)record)->display_horizontal_size = p->display_horizontal_size;
+    ((MpegRefImage *)record)->display_vertical_size = p->display_vertical_size;
     return ready;
 }
 

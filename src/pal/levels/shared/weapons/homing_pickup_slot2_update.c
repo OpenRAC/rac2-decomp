@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"

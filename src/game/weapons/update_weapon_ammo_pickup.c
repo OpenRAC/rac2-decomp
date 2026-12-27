@@ -12,6 +12,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "pvars/weapon_ammo_pickup.h"
 
 /* Weapon-definition fields used by the ammo pickup (0xE0 bytes per entry). */
 typedef struct {
@@ -26,21 +27,6 @@ typedef struct {
 } PickupWeapon;
 
 /* Per-pickup data: velocity vector, target weapon and collection state. */
-typedef struct {
-    float velocity[4];
-    char f10[0x38];
-    float speedLimit;
-    char pad4c[0x10];
-    unsigned char f5C;
-    char pad5d[3];
-    int amount;
-    char pad64[4];
-    int weapon;
-    char pad6c[8];
-    float pull;
-    float groundZ;
-    int f7C;
-} PickupData;
 
 /* The pickup's definition: only the rate used to fade its lifetime. */
 typedef struct {
@@ -65,7 +51,7 @@ void UpdateWeaponAmmoPickup(Moby *object)
     float old[4], move[4], delta[4], angle[4];
     float before[4], after[4], offset[4], pivot[4], rotation[12];
     float speed, time, target;
-    PickupData *data = object->pvars;
+    WeaponAmmoPickupVars *data = object->pvars;
     HeroMotion *heroPos;
     int i, changed, allow, item, previous, count;
 
@@ -80,20 +66,20 @@ void UpdateWeaponAmmoPickup(Moby *object)
         }
         break;
     case 1:
-        if (data->f5C == 3 && (g_level_frame_count & 15) == (((int)object >> 8) & 15)) {
+        if (data->f5_c == 3 && (g_level_frame_count & 15) == (((int)object >> 8) & 15)) {
             qzero(data);
-            vec_store_helper(data->f10);
-            data->f5C = 0;
+            vec_store_helper(data->unk_10);
+            data->f5_c = 0;
         }
 
         qcopy(old, data);
         cam_moby_update(object);
         changed = 0;
-        if (fast_vec_dist(old, data) > data->speedLimit * 2.0f)
+        if (fast_vec_dist(old, data) > data->speed_limit * 2.0f)
             changed = 1;
         allow = 1;
-        if (data->f5C || changed) {
-            if (fast_dec_word_timer(&data->f7C)) {
+        if (data->f5_c || changed) {
+            if (fast_dec_word_timer(&data->f7_c)) {
                 if (math_fabs(object->position[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
                     vec_distance_xy(object->position, g_hero.motion.pos) > g_hero.reach_distance)
                     allow = 0;
@@ -102,14 +88,14 @@ void UpdateWeaponAmmoPickup(Moby *object)
             allow = 0;
             if (math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
                 vec_distance_xy(object->position, g_hero.motion.pos) < g_hero.reach_distance)
-                data->f7C = 3;
+                data->f7_c = 3;
         }
         if (g_item_ammo_counts[data->weapon] >= g_weapon_table[g_item_slot_to_record[data->weapon]].max_ammo)
             allow = 0;
         if (g_spherical_world) {
-            if (gravity_get_center_distance(object->position) < data->groundZ - 2.0f)
+            if (gravity_get_center_distance(object->position) < data->ground_z - 2.0f)
                 goto permit;
-        } else if (object->position[2] < data->groundZ - 2.0f) {
+        } else if (object->position[2] < data->ground_z - 2.0f) {
             goto permit;
         }
         if (g_hero.quick_drops) {

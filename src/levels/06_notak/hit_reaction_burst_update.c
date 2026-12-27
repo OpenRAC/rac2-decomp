@@ -18,12 +18,12 @@
 #include "structs/impact.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "structs/levels/hit_reaction_burst_update.h"
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
 extern CameraSystem g_camera_l06;
 
 extern unsigned char *g_part_tex_trail_l06;
-typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
 /* Updates an object (moby class 2232) that waits to be hit, then either floats up trailing smoke or bursts with a blast, and goes away. */
 void hit_reaction_burst_update(char *moby) {
     struct { Vec4 pos, direction, random; } frame;

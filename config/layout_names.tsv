@@ -141,8 +141,8 @@ func_0029DCD0	menu_test_negative_subtitle_pending	if (g_subtitle_pending_word[0]
 func_0029DD00	menu_test_both_status_flags	if (g_menu_status_flag_2) { if (g_status_flag_b) return 1;
 func_00300618	data_relocate_header_and_pack_rows	Converts offsets to pointers and scales the header float at 0x0C
 func_00301F18	bolt_pickup_update_anchor	Keeps a bolt pickup attached to what it sits on, spins it and works out its drawn position and angle.
-func_00309718	weapon_update_dual_beam_targets	Maintains two beam targets, their acquisition delays, ammunition and the light/sound state.
-func_0033FB98	quick_select_screen_update	Updates the eight item rows, their colors and the current menu selection.
+func_00309718	tesla_claw_update	Maintains two beam targets, their acquisition delays, ammunition and the light/sound state.
+func_0033FB98	radial_menu_update	Updates the eight item rows, their colors and the current menu selection.
 func_00351A38	mpeg_is_decoder_drained	Returns 1 when the video decoder has no queued bytes left and reports no decoded pictures, otherwise 0; probably the test that playback has drained.
 func_L00_0030C710	hud_show_bolts_for_l00	Calls the handler with the module base plus 36808 and the incoming argument
 func_L00_0030D1B0	module_call_with_offset	Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset.
@@ -179,7 +179,7 @@ func_L05_004170C8	moby_follow_point_route	Moves the object along a route of poin
 func_L05_00417730	moby_reset_counters_and_flag	Resets the object's counters and a global flag to zero.
 func_L05_00418200	moby_start_forward_light	Starts a light effect a few units in front of the object.
 func_L05_0041D570	space_pickup_home_and_reward_b	Flies the pickup toward the player and gives a reward when it arrives.
-func_L05_00421908	space_drop_random_bonus	Drops a random reward where the object was, with a possible bonus drop.
+func_L05_00421908	space_drop_random_bonus_l05	Drops a random reward where the object was, with a possible bonus drop.
 func_L05_004260B8	space_pickup_home_and_reward_a	Flies the pickup toward the player and gives a reward when it arrives.
 func_L05_00426658	space_pickup_home_and_reward_c	Flies the pickup toward the player and gives a reward when it arrives.
 func_L05_00426BE0	space_pickup_home_and_reward_d	Flies the pickup toward the player and gives a reward when it arrives.
@@ -708,7 +708,7 @@ ref_L00_003DC1C0_02	g_weapon_arc_throw_min_distance	lower bound of the two-float
 ref_L00_003DC1C0_03	g_weapon_arc_throw_gravity	passed to the arc call times 1/3600 (PAL 1/2500), a per-second-squared acceleration made per frame
 ref_L00_003DC2D0_00	g_owner_effect_slots	table of ten 16-byte entries; entry with b == owner key and finished timer in c has a and b cleared; key passed is a projectile moby
 ref_L00_003DC3E0_05	g_ring_burst_particle_colors	EmitRingAndDirectionalParticles copies this pair of ints to a local and picks one at random as the color of every ring and directional particle
-ref_L00_003DD2B8_13	g_bounce_surface_normal	UpdateRotatingBouncingEffect normalizes it after the collision probe hits, dots the velocity with it and reflects the velocity off it
+ref_L00_003DD2B8_13	g_bounce_surface_normal	rotating_bouncing_effect_update normalizes it after the collision probe hits, dots the velocity with it and reflects the velocity off it
 ref_L00_003E2180_01	g_moving_effect_hero_state	player block: mode at 0x24ec, flag at 0x1500 and aim vector at 0x760 steer the new effect
 ref_L00_003E2180_02	g_moving_effect_weapon_id	byte that indexes the 224-byte weapon records to pick the effect speed
 ref_L00_003E2180_03	g_moving_effect_weapon_table	array of 224-byte records; float at 0x50 divided by the frame rate is the effect speed
@@ -791,8 +791,8 @@ ref_L02_00332900_05	g_timer_frame_counter	volatile word at 0x1B30C8, the level f
 ref_L02_00385E18_00	g_fade_level_sda	float returned by fade_get_value and set to 40 by fade_set_level, whose other branch stores 100 in g_fade_level; the file comment calls it the same state word reached through $gp
 ref_L02_003C0890_00	g_str_rotating_piece_spawn_failed	STUB_printf format used when CreateMoby of the linked helper returns NULL, with moby halfword 0xB2
 ref_L02_003CC7B0_00	g_linked_child_frame_counter	int read via gp and compared as (x&15)==((obj>>8)&15) to stagger a per-moby check every 16 frames, the frame-counter idiom used elsewhere
-ref_L02_003CE9A8_00	g_chickenbot_group_lists_l02	chickenbot_alert_group indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
-ref_L02_003CE9A8_01	g_chickenbot_moby_base_l02	chickenbot_alert_group adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
+ref_L02_003CE9A8_00	g_chickenbot_group_lists_l02	moby_set_group_alert_flag_l02 indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
+ref_L02_003CE9A8_01	g_chickenbot_moby_base_l02	moby_set_group_alert_flag_l02 adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
 ref_L02_003E2150_00	g_pulsing_ring_colors	the two colors passed to PulseColor for the first pair of quads
 ref_L02_003E2150_01	g_pulsing_ring_base_uvs	uv pairs given to FillQuadPacket for the first two quads, drawn 32 times round
 ref_L02_003E2150_02	g_pulsing_ring_base_vertices	vertices of the first two quads (second at +0x40), filled by FillQuadPacket
@@ -895,7 +895,7 @@ ref_L04_003A1868_01	g_water_lighting_values	filled with constants and a unit lig
 ref_L04_003A1868_07	g_water_lighting_setup_args	three words stored from the arguments; water_init_object passes the patch array, setup+0xC and the patch count
 ref_L04_003A21F8_00	g_water_first_blend_state	a,b,c,d and alpha are packed into GS register 0x42 (ALPHA_1); its alpha is the fade target
 ref_L04_003A21F8_01	g_water_second_blend_state	packed into GS register 0x43 (ALPHA_2); b and alpha are set from the fade each draw
-ref_L04_003B3168_00	g_bouncing_shot_model_ptr	compared with hit moby +0x64, same test as g_bounce_model_ptr in projectile_bounce_update.c
+ref_L04_003B3168_00	g_bouncing_shot_model_ptr	compared with hit moby +0x64, same test as g_shot_model_id_l15 in projectile_bounce_update.c
 ref_L04_003B3168_01	g_bouncing_shot_ripple_x	first argument of RippleDisturb on a water hit, like g_ripple_l15_x in projectile_bounce_update.c
 ref_L04_003B3168_02	g_bouncing_shot_ripple_y	second argument of RippleDisturb on a water hit, like g_ripple_l15_y in projectile_bounce_update.c
 ref_L04_003B3168_03	g_bouncing_shot_coll_result	read after CollLine: hit moby +0x18, count +0x1C, point, normal; z of point places the splash

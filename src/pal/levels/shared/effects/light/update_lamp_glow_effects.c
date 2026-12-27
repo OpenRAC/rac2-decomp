@@ -8,24 +8,9 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "pvars/lamp_glow_effects.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct UpdateLampGlowEffectsVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 sound;
-    /* 0x1C */ u8 pad_1C[0x14];
-    /* 0x30 */ f32 lamp_point_a[4];
-    /* 0x40 */ f32 lamp_point_b[4];
-    /* 0x50 */ f32 lamp_point_c[4];
-    /* 0x60 */ u8 pad_60[0x14];
-    /* 0x74 */ s16 timer;
-    /* 0x76 */ u8 pad_76[0x2];
-    /* 0x78 */ f32 glow_size;
-    /* 0x7C */ u8 pad_7C[0x10];
-    /* 0x8C */ s32 is_blinking;
-    /* 0x90 */ s32 to_camera_90;
-    /* 0x94 */ s32 to_camera_94;
-} UpdateLampGlowEffectsVars;
 
 extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l02;
@@ -34,7 +19,7 @@ extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, f
 /* Keeps a lamp or glowing prop alive: plays its hum, blinks some kinds, and while the camera is
    near spawns the glow effects that follow the object. */
 void update_lamp_glow_effects_pal(Moby *object) {
-    UpdateLampGlowEffectsVars *data = object->pvars;
+    LampGlowEffectsVars *data = object->pvars;
     short kind = object->oclass;
     float distance;
     if (kind == MOBY_CLASS_SCENERY_SHIP || kind == MOBY_CLASS_LAMP_CONTROLLER || kind == MOBY_CLASS_LAMP_CONTROLLER_4 || kind == MOBY_CLASS_TRAIN_WITH_RAIL) {

@@ -8,33 +8,16 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "structs/levels/process_object_collision_damage.h"
 
-/* A colour flash: gfx_start_color_fade starts it, gfx_update_color_fade plays it. */
-typedef struct {
-    u8 pad00[0x04];
-    u8 baseColor[3];            /* 0x04: the moby's own colour */
-    u8 flashColor[3];           /* 0x07: 0 leaves a channel alone */
-} ColorFlash;
 
-/* The instance data of the mobies this callback serves. */
-typedef struct {
-    f32 *health;                /* 0x00 */
-    u8 pad04[0x10 - 0x04];
-    ColorFlash *flash;          /* 0x10: 0 when it has none */
-} TargetVars;
 
 /* The moby, as far as ProcessObjectCollisionDamage reads it. */
 
 /* The hit moby_get_hit reports for a moby. */
-typedef struct {
-    u8 pad00[0x20];
-    Moby *source;               /* 0x20: the moby that hit it */
-    u8 pad24[0x2C - 0x24];
-    f32 damage;                 /* 0x2C */
-} MobyHit;
 
-/* Defined with (object, bonus) in hrugis_drop_reward.c; this call also passes 10. */
-extern void hrugis_drop_reward(Moby *moby, s32 bonus, s32 a2);
+/* Defined with (object, bonus) in space_drop_random_bonus_l10.c; this call also passes 10. */
+extern void space_drop_random_bonus_l10(Moby *moby, s32 bonus, s32 a2);
 
 /* Counted down by fast_dec_word_timer on each hit: class 0xF8E plays its hit sound when it has
    run out, and sets it to 10 to 20 again. */
@@ -60,7 +43,7 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
     if (*health <= 0.0f)
         return 0;
 
-    if ((MobyHit *)hit != 0) {
+    if ((Moby *)hit != 0) {
         if (moby->oclass == MOBY_CLASS_HRUGIS_BEAM) {
             if (hit->source == 0 || hit->source->oclass != MOBY_CLASS_FLYING_ENEMY_4)
                 return 0;
@@ -79,7 +62,7 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
         if (*health <= 0.0f) {
             *health = 0.0f;
             part_spawn_shockwave_burst(moby->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.5f);
-            hrugis_drop_reward(moby, 0, 0xA);
+            space_drop_random_bonus_l10(moby, 0, 0xA);
             if (moby_is_in_use(moby) != 0)
                 moby_release_from_group(moby);
             if (keep == 0)

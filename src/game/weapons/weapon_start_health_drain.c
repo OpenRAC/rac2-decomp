@@ -43,6 +43,13 @@ static __inline__ int IsEffect3_1271(int id)
     if(weapon->is_weapon) active=weapon->level==3;
     return active;
 }
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05;
+    /* 0x06 */ u8 unk_06;
+} WeaponStartHealthDrainTint;
+
 /* Starts a slow health drain on a target hit by a weapon. If the target runs out of health, it deals the final hit to it. */
 int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
 {
@@ -78,8 +85,8 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     {
                     int colored=0;
                     if(((Moby *)slot->object)->flags&0x20) {
-                        char *tint=*(char **)((u8 *)((Moby *)slot->object)->pvars + 0x10);
-                        if(tint && *(short *)(tint)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
+                        WeaponStartHealthDrainTint *tint=*(char **)((u8 *)((Moby *)slot->object)->pvars + 0x10);
+                        if(tint && *(short *)(tint)) {red=tint->unk_04;green=tint->unk_05;blue=tint->unk_06;colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&red,&green,&blue);
                     }

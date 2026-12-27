@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/quad_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LargeSparkVars {
@@ -16,13 +17,6 @@ typedef struct LargeSparkVars {
     /* 0x50 */ f32 unk_50[4];
 } LargeSparkVars;
 
-typedef struct {
-    u8 pad[0x70];
-    long f70;
-    long f78;
-    long f80;
-    long f88;
-} QuadPacket;
 typedef union {
     QuadPacket header;
     struct {

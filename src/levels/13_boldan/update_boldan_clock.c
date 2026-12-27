@@ -67,13 +67,13 @@ void UpdateBoldanClock(Moby *moby) {
             Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];
             int collision;
 
-            a->flags=(a->flags&0xFFBE)|0x1000;
+            a->flags=(a->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             collision=a->pclass->collision;
-            a->flags&=0xFFFD;
+            a->flags&=~MOBY_NO_UPDATE;
             a->collision=collision;
         } else {
             Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];
-            a->collision=0; a->flags=(a->flags&0xEFFF)|0x43;
+            a->collision=0; a->flags=(a->flags&~MOBY_IS_TARGET)|0x43;
         }
         if(hour==3) {
             if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(!*(int *)((char *)a + 0x38)) *(int *)((char *)a + 0x38)=1; }

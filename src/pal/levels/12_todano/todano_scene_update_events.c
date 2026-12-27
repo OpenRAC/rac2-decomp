@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -46,7 +47,7 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void todano_refresh_scene_tuning(void);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
@@ -63,11 +64,11 @@ void todano_scene_update_events_pal(void)
     anim_start_startup_animations();
     for (obj_index = 0; obj_index < g_scene_playback_state_l12.count; obj_index++) {
         obj = ((TrailSliceState *)((char *)&g_scene_playback_state_l12 + obj_index * 4))->objects[0];
-        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_SCENE_ACTOR) {
             ((Moby *)obj)->flags |= 0x800;
         }
         if (((Moby *)obj)->oclass == MOBY_CLASS_PLAYER_SHIP) {
-            update_equipment_pieces_pal(obj);
+            ship_update_parts_pal(obj);
         }
         if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 0x33) {
             char *anim_state = ((Moby *)obj)->pvars;

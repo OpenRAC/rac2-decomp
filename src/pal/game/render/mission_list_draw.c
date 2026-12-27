@@ -1,19 +1,13 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/map_overlay.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "structs/render/mission_list_draw.h"
 
-typedef struct { u16 top, bottom, left, right, x, y, width, height, line, flags, extra0, extra1; } TextBox;
-typedef struct {
-    char pad0[0x18];
-    int x, y, width, height;       
-    char pad1[0x30 - 0x28];
-    int selected[29];              
-    int scroll;                    
-} Menu;
 extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
 extern MapOverlay g_map_overlay_state;
@@ -41,7 +35,7 @@ int mission_list_draw_pal(Menu *menu)
         x = menu->x;
         y = menu->y;
     }
-    text_draw_small(x, y, 0x80FFA888, (signed char *)GetLocalizedString(0xBD6), -1);
+    text_draw_small(x, y, 0x80FFA888, (signed char *)GetLocalizedString(TEXT_MISSIONS), -1);
     y += 20;
     memset(&initial_box, 0, 24);
     initial_box.bottom = menu->height;

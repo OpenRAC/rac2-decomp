@@ -67,7 +67,7 @@ void hero_play_footstep_effect_pal(void);
 void hero_play_footstep_sound_dust_pal(s32 kind, s32 side, s32 play_sound, s32 duration);
 void hero_stop_slot_sounds(void);
 float AdjustHeroAnimationSpeedForTargetFrame(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void part_emit_hero_dust_and_debris_pal(s32 dust, s32 debris, s32 model);
+void part_emit_hero_splash_pal(s32 dust, s32 debris, s32 model);
 s32 hero_test_reach_blend(f32 *out, f32 scale, f32 amount);
 s32 ProbeLedgeGrab_pal(s8 *, s8 *, s8 *);
 s32 hero_slot_item_id(s32 index);
@@ -101,7 +101,7 @@ void hero_set_linked_objects_anim_pal(void);
 void set_hero_animation_pal(s32 a0, s32 a1, f32 f12);
 void hero_clear_queued_anim(void);
 void hero_set_anim_mode_pal(s32 value);
-f32 hero_find_collision_time(f32 time, f32 acceleration, f32 height);
+f32 hero_find_collision_time_l00(f32 time, f32 acceleration, f32 height);
 void hero_set_dust(s16, u8, u8, u8, f32, f32);
 void matrix_mul_vec3(f32 *p, s32 flag, f32 x, f32 y, f32 z);
 f32 cam_get_view_space_height(s8 *in);
@@ -591,7 +591,7 @@ void hero_update_state_decider_pal(void) {
         HeroAttack *rec;
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
-            s32 n = FloatToInt(hero_find_collision_time(60.0f, 0.052f, -1.0f));
+            s32 n = FloatToInt(hero_find_collision_time_l00(60.0f, 0.052f, -1.0f));
             f32 c00 = g_hero.slam_descending;
             s32 top = 0x1A;
             if (c00 == 0.0f) {
@@ -1302,7 +1302,7 @@ void hero_update_state_decider_pal(void) {
             } else if ((g_hero.past_jump_apex != 0) && (g_hero.frames_since_landing == 0)) {
                 g_hero.past_apex_frames = 0x19;
                 if (g_hero.rail_off_frames == 0) {
-                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time(60.0f, g_hero.jump_gravity, g_hero.rail_point[2]));
+                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time_l00(60.0f, g_hero.jump_gravity, g_hero.rail_point[2]));
                 }
                 if (g_hero.past_apex_frames != 0) {
                     AdjustHeroAnimationSpeedForTargetFrame(g_hero.target_anim_frame, (f32)g_hero.past_apex_frames, 0.5f, PAL_ACCEL(0.25f));
@@ -1762,7 +1762,7 @@ void hero_update_state_decider_pal(void) {
         }
         if (g_hero.in_water_frames == 1) {
             hero_play_sound(0xC, 0);
-            part_emit_hero_dust_and_debris_pal(3, 0x18, 1);
+            part_emit_hero_splash_pal(3, 0x18, 1);
         }
         {
             u8 c = g_hero.frames_since_landing;
@@ -1792,7 +1792,7 @@ void hero_update_state_decider_pal(void) {
                 if ((g_hero.state.current == HERO_STATE_DOUBLE_JUMP) && (g_hero.anim_frame < 37.0f)) {
                     ApproachValue(&g_hero.anim_speed, 1.0f, PAL_ACCEL(0.15f));
                 } else {
-                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time(60.0f, g_hero.jump_gravity, -1.0f));
+                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time_l00(60.0f, g_hero.jump_gravity, -1.0f));
                     AdjustHeroAnimationSpeedForTargetFrame(g_hero.target_anim_frame, (f32)g_hero.past_apex_frames, g_hero.jump_anim_retime_scale, PAL_ACCEL(0.2f));
                 }
                 if (near == 0) {
@@ -2023,7 +2023,7 @@ void hero_update_state_decider_pal(void) {
                 s32 a;
                 if ((s32)hero_moby->next_frame < FloatToInt(g_hero.jump_land_anim_frame)) {
                     s32 k;
-                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time(60.0f, g_hero.jump_gravity, -1.0f));
+                    g_hero.past_apex_frames = FloatToInt(hero_find_collision_time_l00(60.0f, g_hero.jump_gravity, -1.0f));
                     AdjustHeroAnimationSpeedForTargetFrame(g_hero.target_anim_frame, (f32)g_hero.past_apex_frames, 0.5f, -1.0f);
                     k = FloatToInt(g_hero.jump_land_anim_frame) + 1;
                     if (g_hero.anim_speed > 1.8f) {

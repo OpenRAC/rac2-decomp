@@ -18,12 +18,9 @@
 #include "structs/weapon_row.h"
 #include "game/system.h"
 #include "globals/hero_moby_default.h"
+#include "structs/gameplay/prepare_vendor_selection_preview.h"
 
 typedef struct PreviewMoby PreviewMoby;
-typedef struct {
-    char pad[0x10]; unsigned char frames, unused11, unused12, triggers;
-    char pad14[8]; unsigned int data[1];
-} PreviewAnimation;
 struct PreviewMoby {
     char pad00[0x20];
     unsigned char state, unk21, unk22, unk23;

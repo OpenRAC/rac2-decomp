@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/map_overlay.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -92,10 +93,10 @@ void popup_set_row_pal(UiPopup *popup, s32 row) { popup->row = row; }
 /* Sets the pop-up's three texts and resets its scale, then clears its flag. */
 void popup_init_texts_hidden_pal(UiPopup *popup)
 {
-    int first = GetLocalizedString(2991);
-    int second = GetLocalizedString(2989);
+    int first = GetLocalizedString(TEXT_SAVE_GAME);
+    int second = GetLocalizedString(TEXT_SELECT_FILE);
 
-    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(2912));
+    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_spacing(&popup->prompts, 0.0f);
     popup->unk_2FC = 0;
 }

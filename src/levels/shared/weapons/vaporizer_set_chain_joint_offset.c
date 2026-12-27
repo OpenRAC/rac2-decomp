@@ -3,23 +3,16 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "structs/chain_joint.h"
 
 extern s32 g_vaporizer_joint_use_local_up MACRO_ADDR;
 extern float g_vaporizer_joint_offset_w __attribute__((sda));
 
-typedef struct {
-    float offset[4];
-    float position[4];
-    float angle;
-    float length;
-    float f28;
-    float f2c;
-} L00Joint;
 
 /* Sets one joint of a chain of 0x30-byte joints: its offset is the up axis (optionally
    transformed) or, past the first joint, the direction from the previous joint's position
    rotated by the joint's angle, scaled by the joint's length. */
-void vaporizer_set_chain_joint_offset(L00Joint *joints, int index)
+void vaporizer_set_chain_joint_offset(ChainJoint *joints, int index)
 {
     float up[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));

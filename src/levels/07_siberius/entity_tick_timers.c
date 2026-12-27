@@ -124,7 +124,7 @@ void entity_set_group_alert_b(Moby *moby)
         member = &g_moby_pool_start_l07[0][*member_list & 0x7FFF];
         if (member == 0)
             break;
-        *(int *)(member->pvars + 0x2D0) = 1;
+        ((SiberiusEntityActionsVars *)member->pvars)->was_hit = 1;
         member_list++;
     }
 }
@@ -176,7 +176,7 @@ void RideMobyBelow(Moby *moby)
             vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
             rayStart[2] = state->floor_height;
             matrix_mul_vec3((VecQuad *)rayStart, rayStart, (state->platform) + 0xC0);
-            state->reaction.min_height = rayStart[2] + *(float *)((state->platform) + 0x18);
+            state->reaction.min_height = rayStart[2] + ((Moby *)state->platform)->position[2];
         }
     }
 }
@@ -262,7 +262,7 @@ void entity_set_group_alert_c(Moby *moby)
         member = &g_moby_pool_start_l07[0][*member_list & 0x7FFF];
         if (member == 0)
             break;
-        *(int *)(member->pvars + 0x2D0) = 1;
+        ((SiberiusShooterEntityVars *)member->pvars)->was_hit = 1;
         member_list++;
     }
 }

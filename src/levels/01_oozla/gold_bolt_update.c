@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "units.h"
 #include "structs/hero.h"
@@ -94,7 +95,7 @@ void GoldBoltUpdate(Moby *moby) {
         if (vars->unk_0C != 0) {
             g_platinum_bolt_timer = 180;
             msg_box_show_short_text_id(TEXT_BOX_BREAKER, -1);
-            give_item(50);
+            give_item(ITEM_BOX_BREAKER);
             PlayMobySound(1, 0, moby);
         remove:
             DeleteMoby(moby);
@@ -136,7 +137,7 @@ void GoldBoltUpdate(Moby *moby) {
         g_hero.hide_item = 1;
         g_cutscene_active_flag_l01 = 1;
         moby->state = 2;
-        (*(s32 *)((u8 *)vars + 0x6C)) = 60;
+        (((GoldBolt4688Vars *)vars)->unk_6C) = 60;
         break;
     case 2:
         g_weapon_wheel_slot_six_l01.busy = 1;
@@ -162,12 +163,12 @@ void GoldBoltUpdate(Moby *moby) {
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
         }
-        if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
+        if (moby->seq != 0 || !fast_dec_word_timer(&(((GoldBolt4688Vars *)vars)->unk_6C))) {
             break;
         }
         g_platinum_bolt_timer = 180;
         msg_box_show_short_text_id(TEXT_YOU_GOT_THE_BOX_BREAKER, -1);
-        give_item(50);
+        give_item(ITEM_BOX_BREAKER);
         g_camera_lock_flag_gp = 0;
         hero_reset_position_and_direction((Vec4A *)&g_hero.motion, (Vec4A *)g_hero.motion.rot, 0, 0);
         cam_set_mode_state(0);

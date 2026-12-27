@@ -39,7 +39,7 @@ void moby_push_nearby_sideways(Moby *self)
             qcopy(seen, obj->position);
             pos = obj->position;
             if (obj->flags & MOBY_HAS_BLOCKS) {
-                SndEmitterVars *other = (SndEmitterVars *)(*(u8 **)(obj->pvars + 0x18));
+                SndEmitterVars *other = (SndEmitterVars *)(((SndEmitterVars *)obj->pvars)->unk_18);
 
                 if (other != 0 && other->voice_index == 0)
                     continue;

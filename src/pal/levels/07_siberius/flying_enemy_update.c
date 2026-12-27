@@ -14,7 +14,7 @@ extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-/* flying_l00_enemy_update_l07_pal, the PAL copy of flying_enemy_update_l00: the same C, with rates per frame scaled by 6/5 (per frame
+/* flying_enemy_update_l07_pal, the PAL copy of flying_enemy_update_l00: the same C, with rates per frame scaled by 6/5 (per frame
  * squared by 36/25), tick counts rescaled, and math_random_int_range's timers through the 50 Hz scale.
  */
 #include "structs/voice.h"
@@ -22,7 +22,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct FlyingL07L00EnemyUpdateVars {
+typedef struct FlyingEnemyUpdateVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ u8 pad_24[0x2];
@@ -58,7 +58,7 @@ typedef struct FlyingL07L00EnemyUpdateVars {
     /* 0x2C0 */ s32 sound;
     /* 0x2C4 */ u8 pad_2C4[0xBC];
     /* 0x380 */ f32 unk_380[4];
-} FlyingL07L00EnemyUpdateVars;
+} FlyingEnemyUpdateVars;
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
@@ -79,11 +79,11 @@ extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
 extern void robot_update_timers_limbs_pal(char *);
 
 /* Per-frame update of a flying enemy (PAL: 50 Hz timings). It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. */
-void flying_l00_enemy_update_l07_pal(Moby *moby)
+void flying_enemy_update_l07_pal(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    FlyingL07L00EnemyUpdateVars *vars = moby->pvars;
+    FlyingEnemyUpdateVars *vars = moby->pvars;
 
     if (robot_init_check_health_pal(moby) != 0) {
         DeleteMoby(moby);
@@ -141,7 +141,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         effect_slot = moby_get_hit(vars->child, 0x10000, 0);
         if (effect_slot != 0 && vars->unk_26 <= 0) {
             vars->unk_20 -= effect_slot->damage;
-            *(u8 *)((vars->child) + 0xA8) = 0xFF;
+            ((Moby *)vars->child)->hit_slot = 0xFF;
             vars->unk_26 = 0xC;
             if (vars->unk_2B0 == 0) {
                 moby_set_state(moby, 5, -1);
@@ -379,8 +379,8 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
             gfx_add_draw_callback_third(robot_draw_joint_flash, moby);
         target = vars->target;
         moby_step_controller_pal(moby, moby->position,
-                      fast_arc_tan(*(float *)((u8 *)target + 0x10) - moby->position[0],
-                                    *(float *)((u8 *)target + 0x14) - moby->position[1]));
+                      fast_arc_tan(((Moby *)target)->position[0] - moby->position[0],
+                                    ((Moby *)target)->position[1] - moby->position[1]));
         break;
     }
     case 14:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -24,9 +25,9 @@ void popup_init_texts_shown_pal(UiPopup *popup)
     void *thirdText;
     UiPromptBar *box = &popup->prompts;
 
-    firstText = GetLocalizedString(2990);
-    secondText = GetLocalizedString(2989);
-    thirdText = GetLocalizedString(2912);
+    firstText = GetLocalizedString(TEXT_LOAD_GAME);
+    secondText = GetLocalizedString(TEXT_SELECT_FILE);
+    thirdText = GetLocalizedString(TEXT_EXIT);
 
     prompt_bar_set_texts_pal(box, firstText, secondText, thirdText);
     prompt_bar_set_spacing_pal(box, 0.0f);

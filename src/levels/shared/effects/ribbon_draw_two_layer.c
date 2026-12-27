@@ -10,7 +10,7 @@ extern float g_ribbon_u_step __attribute__((sda));
 extern void gfx_init_small_sprite_packet_b_any_2(char *);
 
 /* Draws a fixed-UV ribbon and a scaled scrolling layer along a point chain. */
-void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
+void ribbon_draw_two_layer_l11(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
     Vec4 basis[4];
     WorldQuad mainQuad, innerQuad;
     Vec4 template0, template1;

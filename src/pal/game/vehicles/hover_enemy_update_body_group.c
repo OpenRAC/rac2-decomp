@@ -81,8 +81,8 @@ void hover_enemy_update_body_group_pal(Moby *self)
             list=g_moby_group_lists[self->group];
             do {
                 other=&g_moby_pool_start[*list&0x7FFF];
-                if(other->oclass==MOBY_CLASS_SHOOTING_ENEMY && *(int *)((u8 *)(other->pvars) + 0x2A4)==0) {
-                    *(int *)((u8 *)(other->pvars) + 0x2A4)=1;
+                if(other->oclass==MOBY_CLASS_SHOOTING_ENEMY && ((HoverEnemyVars *)other->pvars)->is_alert==0) {
+                    ((HoverEnemyVars *)other->pvars)->is_alert=1;
                     break;
                 }
             } while(*list++>=0);

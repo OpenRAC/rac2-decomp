@@ -4,14 +4,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern int text_measure_width_small_scaled(u8 *, int, float);
-extern u64 tex_get_effect_descriptor_us2(int);
-extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
+extern u64 GetEffectTextureDescriptor_us2(int);
+extern void FontPrintScaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small_l08[];
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. text_draw_scaled_us2 is declared with its
+ * the text is drawn with font texture 1. FontPrintScaled_us2 is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 void text_draw_centered_small_scaled_us2(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -20,8 +20,8 @@ void text_draw_centered_small_scaled_us2(int x, int y, u64 color, u8 *text, int 
 
     draw_x = x - (text_measure_width_small_scaled(text, length, scale) >> 1);
     draw_y = y;
-    texture = tex_get_effect_descriptor_us2(1);
-    text_draw_scaled_us2(draw_x, draw_y, color, text, length, scale, texture, g_font_glyphs_small_l08);
+    texture = GetEffectTextureDescriptor_us2(1);
+    FontPrintScaled_us2(draw_x, draw_y, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }
 
 /* Returns the scale (at most 1.0, at least the minimum) that makes the text fit within the width limit. */

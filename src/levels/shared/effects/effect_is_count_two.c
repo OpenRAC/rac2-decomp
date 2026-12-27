@@ -158,14 +158,6 @@ typedef struct {
     char pad[0x24];
     UiHistoryPoint origin;
 } UiTrailState;
-typedef struct {
-    unsigned char prefix[2];
-    unsigned char texture;
-    unsigned char flags;
-    int color;
-    int unused;
-    float size;
-} UiTrailParticle;
 extern void gfx_draw_ribbon_strip_any(void *, int, int, int, int, int, int, int,
                               int, int, int, float, float, float);
 

@@ -3,36 +3,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "globals/camera_def_entry.h"
+#include "structs/lancer_path.h"
+#include "structs/camera/cam_set_from_trigger_model.h"
 
-typedef struct {
-    char pad0[0x10];
-    float m10[4];
-    char pad20[0xC0 - 0x20];
-    float mC0[4];
-    char padD0[0x10];
-    float mE0[4];
-} Model;
 
-typedef struct {
-    char pad0[0x20];
-    Model *model;
-    int f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    char pad38[0x60 - 0x38];
-    float v60[4];
-} CamTriggerModelEntry;
 
-typedef struct {
-    float m0[4];
-    float m10[4];
-    float m20[4];
-    float m30[4];
-    char pad40[0x84 - 0x40];
-    short idx;
-} CamTriggerModelVars;
 
 extern CameraDef *g_camera_defs_l00;
 extern float g_cam_trigger_model_param_a __attribute__((sda));
@@ -40,7 +15,7 @@ extern float g_cam_trigger_model_param_b __attribute__((sda));
 extern int g_cam_trigger_model_flags __attribute__((sda));
 
 /* Sets the camera's position and direction from the trigger's model and fixed offsets. */
-void cam_set_from_trigger_model(CamTriggerModelVars *camera)
+void cam_set_from_trigger_model(MobyPathVars *camera)
 {
     float back_offset[4];
     float rise_offset[4];

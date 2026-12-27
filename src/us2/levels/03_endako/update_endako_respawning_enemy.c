@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "moby_classes.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
@@ -37,7 +38,7 @@ extern void sweeper_bot_update_core_us2(void *);
 extern void moby_set_state(void *,int,int);
 extern int moby_update_hit_reaction(void *,void *);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 extern void SetDeathBits_us2(void *,int,int);
 extern void DeleteMoby(void *);
 extern int moby_turn_toward_target_l01(void *,void *);
@@ -63,8 +64,8 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
     case ENDAKO_BOT_IS_CALM:
         if(vars->cuboid_index!=-1) {
             hit=IsPointInCuboid(g_camera_l03.pos,vars->cuboid_index);
-            if(!hit) { moby->in_view=0; moby->flags|=1; return; }
-            moby->in_view=1; moby->flags&=0xfffe;
+            if(!hit) { moby->in_view=0; moby->flags|=MOBY_HIDDEN; return; }
+            moby->in_view=1; moby->flags&=~MOBY_HIDDEN;
         }
         if(vars->aim.found!=1) {
             if(vars->was_hit) {
@@ -103,7 +104,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
                 if(g_bot_hit_count>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
-                    g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(0x1233,-1); g_scene_trigger_flag_l03[0]=1;
+                    g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1); g_scene_trigger_flag_l03[0]=1;
                 }
             }
             SetDeathBits_us2(moby,0,3);
@@ -205,7 +206,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
                 coll_test_point(&b,0,moby,vars->move.radius);
                 if(!(u8 *)g_collision_hit_l03.moby || g_collision_hit_l03.moby->oclass!=MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                     moby_switch(moby,0); vars->move.area_path=-1; sweeper_bot_reset_delays(moby);moby_set_state(moby,ENDAKO_BOT_LEAVES_START,-1);
-                    moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
+                    moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended(moby,0,0,0);
                     vars->reaction.flags=0;
                     coll_sweep_from_object(moby,&b,0x10001,0,1,0,vars->move.radius,2.0f,1.0f);
@@ -214,7 +215,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             } else if(vec_distance_xy(g_hero.motion.pos,vars->home)>5.0f) {
                 moby_switch(moby,0);sweeper_bot_reset_delays(moby); vars->reaction.flags=0;vars->info.health=(float)vars->info.max_health;
                 moby_set_state(moby,ENDAKO_BOT_LEAVES_START,-1);
-                moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;
+                moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;moby->collision=moby->pclass->collision;
                 if(moby->next_seq)anim_start_blended(moby,0,0,0);
                 b.q=0;b.f[2]=math_random_angle();a.q=(VecQuad)b.q;
                 moby_fuse_linked_objects(moby,vars->home,&a,0,0);

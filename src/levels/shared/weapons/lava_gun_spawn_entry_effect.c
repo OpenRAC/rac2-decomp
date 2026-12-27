@@ -7,6 +7,7 @@
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/view_recoil.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -20,15 +21,6 @@ extern float g_weapon_anim_blend_b_end __attribute__((sda));
 extern float g_weapon_anim_blend_a_start __attribute__((sda));
 extern float g_weapon_anim_blend_b_start __attribute__((sda));
 
-/* The parts of an object state (object +0x70) that weapon_reset_view_state resets. */
-typedef struct {
-    short h0, h2;                 /* 0x00 */
-    char pad4[0x1C - 0x4];
-    float f1C, f20;               /* 0x1C */
-    char pad24[0x28 - 0x24];
-    float f28, f2C, f30;          /* 0x28 */
-    float f34, f38;               /* 0x34 */
-} Recoil;
 
 typedef struct {
     char pad0[0xB0];
@@ -82,7 +74,7 @@ typedef struct {
     char pad0[0x10];
     short h10;                    /* 0x10 */
     char pad12[0x20 - 0x12];
-    Recoil recoil;                /* 0x20 */
+    ViewRecoil recoil;                /* 0x20 */
     char pad5C[0x60 - 0x5C];
     WeaponViewStateView view;                    /* 0x60 */
     char pad150[0x160 - 0x150];
@@ -126,11 +118,19 @@ void lava_gun_spawn_entry_effect(Moby *object, void *entry)
     g_lava_gun_entry_effect_counter = g_lava_gun_entry_effect_counter + 1;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC4];
+    /* 0xC4 */ u8 unk_C4;
+    /* 0xC5 */ u8 unk_C5;
+    /* 0xC6 */ s16 blend_timer;
+    /* 0xC8 */ f32 unk_C8;
+} WeaponUpdateAnimBlendAnim;
+
 /* Updates the type byte and interpolates the two values passed to the helper. */
 void weapon_update_anim_blend(Camera *moby, char *context)
 {
     char *mobyVars;
-    char *anim;
+    WeaponUpdateAnimBlendAnim *anim;
     short blendTimer;
     float scale;
     float valueA;
@@ -142,17 +142,17 @@ void weapon_update_anim_blend(Camera *moby, char *context)
     anim = mobyVars + 0x60;
 
     if (FastDecTimer((short *)(mobyVars + 0x126)) != 0) {
-        *(unsigned char *)(anim + 0xC5) = *(unsigned char *)(anim + 0xC4);
+        anim->unk_C5 = anim->unk_C4;
     }
-    blendTimer = *(short *)(anim + 0xC6);
-    scale = (float)blendTimer * *(float *)(anim + 0xC8);
-    cam_offset_point_by_vector(moby, context, local, *(unsigned char *)(anim + 0xC4));
+    blendTimer = anim->blend_timer;
+    scale = (float)blendTimer * anim->unk_C8;
+    cam_offset_point_by_vector(moby, context, local, anim->unk_C4);
 
-    if (*(unsigned char *)(anim + 0xC4) == 3 ||
-        *(unsigned char *)(anim + 0xC4) == 5 ||
-        *(unsigned char *)(anim + 0xC4) == 6 ||
-        *(unsigned char *)(anim + 0xC4) == 7 ||
-        *(unsigned char *)(anim + 0xC4) == 1) {
+    if (anim->unk_C4 == 3 ||
+        anim->unk_C4 == 5 ||
+        anim->unk_C4 == 6 ||
+        anim->unk_C4 == 7 ||
+        anim->unk_C4 == 1) {
         valueA = g_weapon_anim_blend_a_start + (g_weapon_anim_blend_a_end - g_weapon_anim_blend_a_start) * scale;
         valueB = g_weapon_anim_blend_b_start + (g_weapon_anim_blend_b_end - g_weapon_anim_blend_b_start) * scale;
     } else {
@@ -160,7 +160,7 @@ void weapon_update_anim_blend(Camera *moby, char *context)
         valueB = g_weapon_anim_blend_b_end;
     }
     valueC = 0.0f;
-    cam_ease_vector_toward(moby, (float *)(anim + 0x90), local, valueA, valueB, valueC);
+    cam_ease_vector_toward(moby, (float *)((u8 *)anim + 0x90), local, valueA, valueB, valueC);
 }
 
 /* Resets the state of object +0x70: eases the motion and view values toward their
@@ -172,7 +172,7 @@ void weapon_reset_view_state(StateOwner *object)
     float viewDefaultX, viewDefaultY, aim0, aim1, aim2;
     WeaponViewStateMotion *motion, *defaults;
     WeaponViewStateView *view, *defaultView;
-    Recoil *recoil;
+    ViewRecoil *recoil;
     char *temporary;
     Aim *aim;
     Sway *sway;

@@ -13,6 +13,13 @@ extern char g_visibomb_script_data[];
 
 extern void tether_release(char *a, char *b);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 cuboid;
+} VisibombMissileWatcherUpdateSlot;
+
 /* Marks the object not drawable, finds the first object of the global list with id 0xAC and
    counts one more frame in the object's state; checks the sixteen-byte regions of the state
    against the target's position and releases the count as soon as one holds. */
@@ -45,15 +52,15 @@ reset:
     state->frames = state->frames + 1;
     slot = state;
     do {
-        if (*(int *)slot != none && target->position[2] > *(float *)(slot + 4) &&
-            target->position[2] < *(float *)(slot + 8)) {
+        if (*(int *)slot != none && target->position[2] > ((VisibombMissileWatcherUpdateSlot *)slot)->unk_04 &&
+            target->position[2] < ((VisibombMissileWatcherUpdateSlot *)slot)->unk_08) {
             LevelPath *other = g_paths_alt[*(int *)slot];
             if (point_in_path_xy(pos, other->points, other->count) != 0) {
                 state->frames = 0;
                 break;
             }
         }
-        if (IsPointInCuboid(pos, *(int *)(slot + 0xC)) != 0) {
+        if (IsPointInCuboid(pos, ((VisibombMissileWatcherUpdateSlot *)slot)->cuboid) != 0) {
             state->frames = 0;
             break;
         }

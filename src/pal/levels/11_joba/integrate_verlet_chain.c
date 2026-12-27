@@ -7,11 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/moby.h"
-typedef struct RotorPath {
-    int count;
-    char pad04[12];
-    float points[0][4];
-} RotorPath;
+#include "structs/rotor_path.h"
 
 typedef struct RotorState {
     /* 0x000 */ char pad00[0x35];

@@ -26,6 +26,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "pvars/ranged_enemy.h"
 
 /* Picks a random sideways direction and speed, then turns it to match the object facing and stores it as a velocity. */
 void moby_set_random_spread_velocity(Moby *moby, void *out_velocity) {
@@ -44,7 +45,7 @@ void moby_set_random_spread_velocity(Moby *moby, void *out_velocity) {
     (*(s32 *)((s8 *)out_velocity + 8)) = 0;
     (*(f32 *)((s8 *)out_velocity + 4)) = vel_y;
     FastVecAdd(out_velocity, out_velocity, vars + 0x340);
-    home_raw = *(VecQuad *)((char *)vars + 0x340);
+    home_raw = *(VecQuad *)((RangedEnemyVars *)vars)->target;
     home_copy = home_raw;
     path_clamp_move_to_area(&home_copy, out_velocity, out_velocity, (*(s32 *)((s8 *)vars + 0x318)), (*(f32 *)((s8 *)vars + 0x100)));
 }

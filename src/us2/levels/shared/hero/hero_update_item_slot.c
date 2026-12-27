@@ -1,3 +1,4 @@
+#include "enums/item_id.h"
 #include "names.h"
 /* hero_update_item_slot_us2, the USA v2.00 copy of ApplyHeroEquipmentRequest: the same C, where the slot 1 section
    is skipped on the `disabled` test also written in src/levels/shared/hero/hero_update_items_frame.c. */
@@ -32,47 +33,47 @@ void hero_update_item_slot_us2(int slot) {
     int changed, keepHelmet, keepSuit, combo, sound, cur, disabled;
     u8 *pose;
     if (slot == 0) {
-        if (g_hero.item_select_blocked && g_hero.items[slot].item_id != 10)
+        if (g_hero.item_select_blocked && g_hero.items[slot].item_id != ITEM_WRENCH)
             g_hero.force_wrench = 1;
     }
-    if (slot == 0 && g_hero.item_select_blocked && g_hero.items[slot].item_id == 10) {
-        if (g_hero.pending_item[slot] == 0x1F) {
+    if (slot == 0 && g_hero.item_select_blocked && g_hero.items[slot].item_id == ITEM_WRENCH) {
+        if (g_hero.pending_item[slot] == ITEM_SYNTHENOID) {
             qcopy(&point, g_hero.motion.pos);
             point.f[2] += 1.5f;
-            if ((&g_weapon_table_l00[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
+            if ((&g_weapon_table_l00[g_item_slot_to_record[(ITEM_SYNTHENOID)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
             else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
             g_hero.pending_item[slot] = 0;
         }
-        if (g_hero.pending_item[slot] == 9) {
-            if (weapon_spend_ammo(9, 1)) g_hero.beam_hit = 1;
+        if (g_hero.pending_item[slot] == ITEM_CLANK_ZAPPER) {
+            if (weapon_spend_ammo(ITEM_CLANK_ZAPPER, 1)) g_hero.beam_hit = 1;
             else g_hero.beam_hit = 0;
             g_hero.pending_item[slot] = 0;
         }
-        if (g_hero.pending_item[slot] == 0x2D) {
-            CreateTrailOwnerMoby((&g_weapon_table_l00[g_item_slot_to_record[(0x2D)]])->level != 0);
+        if (g_hero.pending_item[slot] == ITEM_SHIELD_CHARGER) {
+            CreateTrailOwnerMoby((&g_weapon_table_l00[g_item_slot_to_record[(ITEM_SHIELD_CHARGER)]])->level != 0);
             g_hero.pending_item[slot] = 0;
         }
     }
     if (g_hero.item_use_locked && slot == 0 &&
-        (!g_hero.force_wrench || g_hero.items[slot].item_id == 10)) {
+        (!g_hero.force_wrench || g_hero.items[slot].item_id == ITEM_WRENCH)) {
         g_hero.force_wrench = 0;
         return;
     }
     changed = 0;
 
     if (PadPressedWithin(PAD_SQUARE, 3, 0) || g_hero.force_wrench) {
-        if (slot == 0 && g_hero.items[slot].item_id != 10) {
+        if (slot == 0 && g_hero.items[slot].item_id != ITEM_WRENCH) {
             if (g_hero.force_wrench) {
-                if (g_hero.items[slot].item_id != 0 && g_hero.items[slot].item_id != 0x1F && g_hero.items[slot].item_id != 0x2D && g_hero.items[slot].item_id != 9)
+                if (g_hero.items[slot].item_id != 0 && g_hero.items[slot].item_id != ITEM_SYNTHENOID && g_hero.items[slot].item_id != ITEM_SHIELD_CHARGER && g_hero.items[slot].item_id != ITEM_CLANK_ZAPPER)
                     g_hero.saved_item[slot] = g_hero.items[slot].item_id;
             }
-            g_hero.selected_item[slot] = 10;
+            g_hero.selected_item[slot] = ITEM_WRENCH;
             changed = 1;
         }
     }
     if (slot == 0) {
         combo = 0;
-        if (g_hero.items[0].item_id == 10 && g_chosen_items[0] && (g_weapon_mods_owned[g_chosen_items[0]] & 0x20)) {
+        if (g_hero.items[0].item_id == ITEM_WRENCH && g_chosen_items[0] && (g_weapon_mods_owned[g_chosen_items[0]] & 0x20)) {
             if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 && (g_pad_state.pressed & (PAD_L2 | PAD_R2))) combo = 1;
         }
         if (((g_pad_state.pressed & PAD_CIRCLE) || ((g_pad_state.pressed & (PAD_L2 | PAD_L1)) && hero_is_action_allowed()) || combo) &&
@@ -90,8 +91,8 @@ void hero_update_item_slot_us2(int slot) {
         disabled = 1;
     if (slot == 1 && !disabled) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND && g_has_sheepinator[4]) {
-            if (g_chosen_items[1] != 0x14 || !ITEM_OF(slot).item_id) {
-                g_hero.pending_item[1] = 0x14;
+            if (g_chosen_items[1] != ITEM_GRINDBOOTS || !ITEM_OF(slot).item_id) {
+                g_hero.pending_item[1] = ITEM_GRINDBOOTS;
                 if (ITEM_OF(slot).item_id)
                     g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
                 else g_hero.saved_item[slot] = 0x77;
@@ -99,8 +100,8 @@ void hero_update_item_slot_us2(int slot) {
         }
         {
             if (g_hero.on_magnet_ground && g_has_sheepinator[3] &&
-                (g_chosen_items[1] != 0x13 || !g_hero.items[slot].item_id)) {
-                g_hero.pending_item[1] = 0x13;
+                (g_chosen_items[1] != ITEM_GRAVITY_BOOTS || !g_hero.items[slot].item_id)) {
+                g_hero.pending_item[1] = ITEM_GRAVITY_BOOTS;
                 if (ITEM_OF(slot).item_id)
                     g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
                 else g_hero.saved_item[slot] = 0x77;
@@ -118,27 +119,27 @@ void hero_update_item_slot_us2(int slot) {
     keepSuit = 0;
     if (slot == 3) {
         if (hero_is_in_water() || g_hero.state.current == HERO_STATE_WATER_JUMP) {
-            if (g_chosen_items[3] != 4 && g_hero.items[slot].item_id != 4) {
+            if (g_chosen_items[3] != ITEM_HYDRO_PACK && g_hero.items[slot].item_id != ITEM_HYDRO_PACK) {
                 g_hero.saved_item[slot] = g_hero.items[slot].item_id;
                 keepHelmet = 1;
-                g_hero.pending_item[slot] = 4;
+                g_hero.pending_item[slot] = ITEM_HYDRO_PACK;
             }
-        } else if (g_hero.items[slot].item_id == 4 && g_hero.saved_item[slot]) {
+        } else if (g_hero.items[slot].item_id == ITEM_HYDRO_PACK && g_hero.saved_item[slot]) {
             g_hero.restore_item[slot] = 1;
         }
         if (g_hero.state.current == HERO_STATE_LEVITATOR) {
-            if (g_chosen_items[slot] != 8 && g_hero.items[slot].item_id != 8) {
+            if (g_chosen_items[slot] != ITEM_LEVITATOR && g_hero.items[slot].item_id != ITEM_LEVITATOR) {
                 keepSuit = 1;
                 g_hero.saved_item[slot] = g_hero.items[slot].item_id;
-                g_hero.pending_item[slot] = 8;
+                g_hero.pending_item[slot] = ITEM_LEVITATOR;
             }
-        } else if (g_hero.items[slot].item_id == 8 && g_hero.saved_item[slot]) {
+        } else if (g_hero.items[slot].item_id == ITEM_LEVITATOR && g_hero.saved_item[slot]) {
             g_hero.restore_item[slot] = 1;
         }
         if (g_hero.state.current == HERO_STATE_PACK_GLIDE &&
-            (g_chosen_items[slot] == 4 || g_chosen_items[slot] == g_hero.state.current)) {
-            if (g_player_stats.has_thruster_pack) g_hero.pending_item[slot] = 3;
-            else g_hero.pending_item[slot] = 2;
+            (g_chosen_items[slot] == ITEM_HYDRO_PACK || g_chosen_items[slot] == g_hero.state.current)) {
+            if (g_player_stats.has_thruster_pack) g_hero.pending_item[slot] = ITEM_THRUSTER_PACK;
+            else g_hero.pending_item[slot] = ITEM_HELI_PACK;
         }
     }
     if (g_hero.restore_item[slot]) {
@@ -155,20 +156,20 @@ void hero_update_item_slot_us2(int slot) {
             changed = 1;
         }
     }
-    if (g_hero.pending_item[slot] == 0x1F || g_hero.pending_item[slot] == 0x3D) {
+    if (g_hero.pending_item[slot] == ITEM_SYNTHENOID || g_hero.pending_item[slot] == 0x3D) {
         qcopy(&point, g_hero.motion.pos);
         point.f[2] += 1.5f;
-        if ((&g_weapon_table_l00[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
+        if ((&g_weapon_table_l00[g_item_slot_to_record[(ITEM_SYNTHENOID)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
         else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
         g_hero.pending_item[slot] = 0;
     }
-    if (g_hero.pending_item[slot] == 9) {
-        if (weapon_spend_ammo(9, 1)) g_hero.beam_hit = 1;
+    if (g_hero.pending_item[slot] == ITEM_CLANK_ZAPPER) {
+        if (weapon_spend_ammo(ITEM_CLANK_ZAPPER, 1)) g_hero.beam_hit = 1;
         else g_hero.beam_hit = 0;
         g_hero.pending_item[slot] = 0;
     }
-    if (g_hero.pending_item[slot] == 0x2D) {
-        CreateTrailOwnerMoby((&g_weapon_table_l00[g_item_slot_to_record[(0x2D)]])->level != 0);
+    if (g_hero.pending_item[slot] == ITEM_SHIELD_CHARGER) {
+        CreateTrailOwnerMoby((&g_weapon_table_l00[g_item_slot_to_record[(ITEM_SHIELD_CHARGER)]])->level != 0);
         g_hero.pending_item[slot] = 0;
     }
     if (g_hero.pending_item[slot]) {
@@ -184,14 +185,14 @@ void hero_update_item_slot_us2(int slot) {
                 int item;
                 if (slot == 0) {
                     int item = g_chosen_items[0];
-                    if (item != 0x26 && item != 0x33 && item && g_hero.pending_item[0] != 0x26 &&
-                        g_hero.pending_item[0] != 0x33 && g_hero.pending_item[0] != item)
+                    if (item != 0x26 && item != 0x33 && item && g_hero.pending_item[0] != ITEM_ELECTROLYZER &&
+                        g_hero.pending_item[0] != ITEM_INFILTRATOR && g_hero.pending_item[0] != item)
                         g_player_stats.item_slot = item;
                 }
                 item = g_hero.pending_item[slot];
                 g_hero.selected_item[slot] = item;
                 if (!keepHelmet || item != 4) g_chosen_items[slot] = item;
-                if (!keepSuit || g_hero.selected_item[slot] != 8)
+                if (!keepSuit || g_hero.selected_item[slot] != ITEM_LEVITATOR)
                     g_chosen_items[slot] = g_hero.selected_item[slot];
                 if (slot == 0) (&g_weapon_table_l00[g_item_slot_to_record[g_hero.selected_item[0]]])->unk_24 = 0x20;
             }
@@ -227,11 +228,11 @@ void hero_update_item_slot_us2(int slot) {
         hero_start_timed_state_for_mode(g_hero.selected_item[slot]);
         if (g_hero.item_anim_active) cancel_hero_item_animation();
         if (slot == 0) {
-            if (g_hero.selected_item[0] == 10) g_player_stats.holds_wrench = 1;
+            if (g_hero.selected_item[0] == ITEM_WRENCH) g_player_stats.holds_wrench = 1;
             else g_player_stats.holds_wrench = 0;
         }
         if (slot == 3) {
-            if (g_hero.items[3].item_id == 3) g_player_stats.has_thruster_pack = 1;
+            if (g_hero.items[3].item_id == ITEM_THRUSTER_PACK) g_player_stats.has_thruster_pack = 1;
             else g_player_stats.has_thruster_pack = 0;
         }
         g_hero.items[slot].thrown = 0;
@@ -250,7 +251,7 @@ void hero_update_item_slot_us2(int slot) {
         ITEM_OF(slot).state = 3;
     }
     if (slot == 2 && !g_chosen_items[2] && !g_hero.items[2].moby)
-        g_hero.pending_item[2] = 0x2F;
+        g_hero.pending_item[2] = ITEM_MEGACORP_HELMET;
     if (slot == 1 && !g_chosen_items[1] && !g_hero.items[1].moby)
-        g_hero.pending_item[1] = 0x34;
+        g_hero.pending_item[1] = ITEM_GRINDBOOTS_52;
 }

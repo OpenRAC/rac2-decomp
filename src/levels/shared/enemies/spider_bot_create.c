@@ -18,13 +18,26 @@
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_object_effect_slot;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x48];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ u8 pad_60[0xC];
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ u8 pad_78[0x4];
+    /* 0x7C */ f32 unk_7C;
+} SpiderBotCreateVars;
+
 /* Looks the actor up, resets its two state fields, copies the two 16-byte vectors it was
    given, then sets the record's vector and flags. */
 /* Creates the Turret Spider Bot (moby class 3705) at the given position with the given starting speed, and returns it. */
 char *spider_bot_create(char *position, char *velocity)
 {
     Moby *obj = CreateMoby(MOBY_CLASS_TURRET_SPIDER_BOT);
-    char *rec;
+    SpiderBotCreateVars *rec;
     int iv;
     unsigned short v;
 
@@ -46,19 +59,19 @@ char *spider_bot_create(char *position, char *velocity)
         obj->rot[2] = g_hero.motion.rot[2];
         euler_rotation_basis(obj->rot_rows, obj->rot);
 
-        *(int *)(rec + 0x5C) = 0x7F000000;
+        rec->unk_5C = 0x7F000000;
         g_spider_bot_moby = obj;
         iv = slot_alloc_for_object(obj, 0);
-        *(int *)(rec + 0x6C) = iv;
-        *(int *)(rec + 0x70) = slot_alloc_for_object(obj, 4);
-        *(int *)(rec + 0x74) = slot_alloc_for_object(obj, 3);
+        rec->unk_6C = iv;
+        rec->unk_70 = slot_alloc_for_object(obj, 4);
+        rec->unk_74 = slot_alloc_for_object(obj, 3);
 
-        vec_clear_128(rec + 0x10);
-        *(float *)(rec + 0x10) = 1.0f;
-        vec_copy(rec + 0x20, rec + 0x10);
+        vec_clear_128(&rec->unk_10);
+        rec->unk_10 = 1.0f;
+        vec_copy((u8 *)rec + 0x20, &rec->unk_10);
 
         g_object_effect_slot = part_alloc_effect_slot(obj, 0, 1.0f, 1.0f, 1.0f);
-        *(float *)(rec + 0x7C) = 1.75f;
+        rec->unk_7C = 1.75f;
         refresh_moby_spatial_bounds(obj);
     }
     return obj;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
@@ -16,7 +17,7 @@ extern int g_debris_life_max_l16 __attribute__((nosda));
 /* Creates a new object (moby class 2688) at the given spot with a random size, spin and lifetime. */
 char *bouncing_debris_create(char *parent,char *position,char *rotation)
 {
-    Moby *object=CreateMoby(0xa80);
+    Moby *object=CreateMoby(MOBY_CLASS_BOUNCING_DEBRIS);
     BouncingDebris2Vars *state;
     float factor;
     if (object != 0) {

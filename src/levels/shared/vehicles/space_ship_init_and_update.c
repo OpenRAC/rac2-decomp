@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/space_ship_ammo.h"
 #include "units.h"
 #include "structs/hero.h"
@@ -14,149 +15,12 @@
 #include "game/save.h"
 #include "game/animation.h"
 #include "game/render.h"
-typedef struct Sub_15D0 {
-    char pad0[0x8];
-    signed char f8;
-    char pad9[0x1];
-    signed char fA;
-    char padB[0x1];
-    signed char fC;
-} Sub_15D0;
-typedef struct Cls_15D0 { char pad0[0x24]; float f24; } Cls_15D0;
-struct Vars_15D0;
-typedef struct Obj_15D0 {
-    char pad0[0x20];
-    unsigned char f20;
-    char pad21[0x3];
-    struct Cls_15D0 *f24;
-    char pad28[0x4];
-    float f2C;
-    unsigned char f30;
-    unsigned char f31;
-    short f32;
-    unsigned short f34;
-    char pad36[0x2];
-    unsigned long f38;
-    char pad40[0x8];
-    float f48;
-    char pad4C[0x1C];
-    struct Vars_15D0 *f68;
-    char pad6C[0x3];
-    unsigned char f6F;
-    char pad70[0x8];
-    int f78;
-    char pad7C[0x19];
-    unsigned char f95;
-    char pad96[0x14];
-    short fAA;
-} Obj_15D0;
-typedef struct Vars_15D0 {
-    char pad0[0x20];
-    float f20;
-    short f24;
-    short f26;
-    unsigned char f28;
-    char pad29[0x47];
-    unsigned char f70;
-    unsigned char f71;
-    unsigned char f72;
-    char pad73[0x3];
-    unsigned char f76;
-    unsigned char f77;
-    char pad78[0x4];
-    float f7C;
-    float f80;
-    float f84;
-    float f88;
-    float f8C;
-    float f90;
-    float f94;
-    char pad98[0x4];
-    float f9C;
-    char padA0[0x8];
-    int fA8;
-    char padAC[0xC];
-    float fB8;
-    float fBC;
-    char padC0[0xC];
-    unsigned char fCC;
-    unsigned char fCD;
-    unsigned char fCE;
-    unsigned char fCF;
-    char padD0[0x2];
-    signed char fD2;
-    signed char fD3;
-    char padD4[0x3];
-    unsigned char fD7;
-    char padD8[0x38];
-    float f110;
-    float f114;
-    float f118;
-    float f11C;
-    float f120;
-    char pad124[0xC];
-    float f130;
-    float f134;
-    float f138;
-    char pad13C[0x4];
-    float f140;
-    int f144;
-    int f148;
-    char pad14C[0xAC];
-    unsigned char f1F8;
-    unsigned char f1F9;
-    char pad1FA[0x12A];
-    short f324;
-    short f326;
-    char pad328[0x1C];
-    int f344;
-    char pad348[0x4];
-    short f34C;
-    short f34E;
-    short f350;
-    char pad352[0x6];
-    short f358;
-    short f35A;
-    short f35C;
-    short f35E;
-    char pad360[0x14];
-    int f374;
-    short f378;
-    short f37A;
-    int f37C;
-    short f380;
-    short f382;
-    short f384;
-    char pad386[0x2];
-    int f388;
-    char pad38C[0x58];
-    float f3E4;
-    float f3E8;
-    int f3EC;
-    char pad3F0[0x2E];
-    short f41E;
-    char pad420[0x1A];
-    short f43A;
-    char pad43C[0x4];
-    Obj_15D0 *f440;
-    Obj_15D0 *f444;
-    Obj_15D0 *f448;
-    char pad44C[0x14];
-    short f460;
-    char pad462[0x2];
-    int f464;
-    short f468;
-    short f46A;
-    void * f46C;
-    char pad470[0x74];
-    int f4E4;
-    char pad4E8[0x4];
-    int f4EC;
-} Vars_15D0;
+#include "structs/vehicles/space_ship_init_and_update.h"
+struct SpaceShipInitAndVars;
 extern int g_space_ship_difficulty __attribute__((sda)), g_space_ship_difficulty_threshold_b __attribute__((sda)), g_space_ship_difficulty_threshold_a __attribute__((sda));
 extern int g_space_ship_timer __attribute__((sda)), g_space_ship_active_flag __attribute__((sda)), g_lane_check_index __attribute__((sda));
-extern struct Obj_15D0 *g_player_ship_moby __attribute__((sda)); /* g_space_ship_owner_moby in level 22 */
-extern struct Obj_15D0 *g_space_ship_target_moby __attribute__((sda));
+extern struct SpaceShipInitAndObj *g_player_ship_moby __attribute__((sda)); /* g_space_ship_owner_moby in level 22 */
+extern struct SpaceShipInitAndObj *g_space_ship_target_moby __attribute__((sda));
 extern float g_space_ship_part_scale_b __attribute__((sda)), g_space_ship_part_scale_a __attribute__((sda));
 extern int g_lane_slot_list[5] __attribute__((sda));
 extern int g_space_ship_max_health, g_flying_enemy_spawn_count, g_flying_enemy_spawn_blocked;
@@ -175,10 +39,10 @@ extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
    block's order matters to the scheduler: f11C is the 34th memory reference after the
    call, so it flushes the pending list, and f1F8 and f1F9 precede the second health read. */
 /* Sets up the space combat ship on its first update. After that it keeps the attached parts, health and start-up controls up to date. */
-void space_ship_init_and_update(Obj_15D0 *moby) {
-    Vars_15D0 *vars = moby->f68;
-    Obj_15D0 *start_marker = 0;
-    Obj_15D0 *part;
+void space_ship_init_and_update(SpaceShipInitAndObj *moby) {
+    SpaceShipInitAndVars *vars = moby->f68;
+    SpaceShipInitAndObj *start_marker = 0;
+    SpaceShipInitAndObj *part;
     int i;
     char *moby_array;
     union { VecQuad q; float f[4]; } quad;
@@ -213,16 +77,16 @@ health_done:
         i=0; moby_array=g_ship_slot_array_start;
         if(moby_array<g_ship_slot_array_end) do {
             int id;
-            Obj_15D0 *part;
-            part=(Obj_15D0 *)(moby_array+i*256);
+            SpaceShipInitAndObj *part;
+            part=(SpaceShipInitAndObj *)(moby_array+i*256);
             id=part->fAA;
             if(id==MOBY_CLASS_PROXIMITY_EFFECT) start_marker=part;
             if(id==MOBY_CLASS_SPACE_SHIP) g_player_ship_moby=part;
             if(id==MOBY_CLASS_TIMER_TRIGGER) part->f34|=0x41;
             if(part->fAA==MOBY_CLASS_TRIGGER_ZONE) {
-                Sub_15D0 *sub;
+                SpaceShipInitAndSub *sub;
                 g_space_ship_target_moby=part; part->f30=255;
-                sub=(Sub_15D0 *)g_space_ship_target_moby->f68;
+                sub=(SpaceShipInitAndSub *)g_space_ship_target_moby->f68;
                 sub->f8=0; sub->fA=0; sub->fC=-1;
             }
             i++;
@@ -264,8 +128,8 @@ health_done:
         moby->f34|=0x4000;
         moby->f2C=moby->f24->f24*g_space_ship_part_scale_b;
         lane_build_connection_masks(moby); pickup_spawn_initial((char *)moby);
-        vars->f440=CreateMoby(0xE0A /* moby class 3594 */); set_identity_rotation_rows((char *)vars->f440+0xC0);
-        vars->f444=CreateMoby(0xE0C /* moby class 3596 */); vars->f448=CreateMoby(0xF8F /* moby class 3983 */);
+        vars->f440=CreateMoby(MOBY_CLASS_SPACE_SHIP_PART); set_identity_rotation_rows((char *)vars->f440+0xC0);
+        vars->f444=CreateMoby(MOBY_CLASS_SPACE_SHIP_PART_2); vars->f448=CreateMoby(MOBY_CLASS_SPACE_SHIP_PART_3);
         vars->f384=30; vars->f43A=0;
     }
     level_store_value_pair(level_call_helper_return_true,DrawSpaceCombatHud);

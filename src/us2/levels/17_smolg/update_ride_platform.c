@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "kill_counts.h"
 #include "missions.h"
 #include "pvars/ride_platform.h"
@@ -29,7 +30,7 @@ extern int ride_platform_is_carrying(void *);
 extern void ride_platform_select_entry(void *);
 extern int ride_platform_move_along_path(void *, int, void *);
 extern int platform_move_along_path_with_sound(void *, int, void *);
-extern int platform_is_object_under_player(void *);
+extern int hero_is_on_moby_l17(void *);
 extern void platform_attach_path_to_transform(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void platform_update_bob_sway(void *);
@@ -130,7 +131,7 @@ void UpdateRidePlatform_us2(u8 *object)
                      g_platform_turn_rate * DEG_PER_SEC_SQ(1),
                      g_platform_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
-            TryClaimNotice(10, 0x133F, 1);
+            TryClaimNotice(10, TEXT_TO_ACTIVATE, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 data->speed_squared = 0;
                 moby->state = RIDE_PLATFORM_STARTS;
@@ -143,7 +144,7 @@ void UpdateRidePlatform_us2(u8 *object)
         stop_sound(object, data);
         break;
     case RIDE_PLATFORM_CARRIES_HERO:
-        if (platform_is_object_under_player(object)) {
+        if (hero_is_on_moby_l17(object)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
         }
@@ -174,7 +175,7 @@ void UpdateRidePlatform_us2(u8 *object)
                      g_platform_turn_rate * DEG_PER_SEC_SQ(1),
                      g_platform_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
-            TryClaimNotice(10, 0x133F, 1);
+            TryClaimNotice(10, TEXT_TO_ACTIVATE, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 data->speed_squared = 0;
                 moby->state = RIDE_PLATFORM_STARTS_BACK;
@@ -190,7 +191,7 @@ updateSound:
         stop_sound(object, data);
         break;
     case RIDE_PLATFORM_CARRIES_HERO_BACK:
-        if (platform_is_object_under_player(object)) {
+        if (hero_is_on_moby_l17(object)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
         }

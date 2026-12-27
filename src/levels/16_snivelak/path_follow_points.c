@@ -167,9 +167,9 @@ void group_wake_members(Moby *moby)
         if (other == 0)
             break;
         if (other->oclass == MOBY_CLASS_SNIVELAK_ACTIVATION_AND_DEBRIS)
-            *(s32 *)(other->pvars + 0x244) = 1;
+            ((SnivelakActivationVars *)other->pvars)->was_hit = 1;
         else if (other->oclass == MOBY_CLASS_GUARD)
-            *(s32 *)(other->pvars + 0x24C) = 1;
+            ((SnivelakActivationVars *)other->pvars)->path = 1;
         group_ids++;
     }
 }

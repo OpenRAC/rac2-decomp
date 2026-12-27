@@ -13,6 +13,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "globals/conversation_entry_list.h"
+#include "pvars/gadgetron_hound.h"
 
 extern u8 *g_moby_group_lists_l04[];
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
@@ -39,7 +40,7 @@ void gadgetron_hound_flag_group(Moby *object) {
         other = (char *)&mobyPool->bsphere[((*idPtr & 0x7FFF)) * 64];
         if ((s8)(s8)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH) {
-                *(u16 *)((u32)other->pvars + 0x306) = 1;
+                ((GadgetronHoundVars *)other->pvars)->was_hit = 1;
             }
         }
         if ((s16)*idPtr < 0)

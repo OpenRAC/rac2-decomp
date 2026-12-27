@@ -14,9 +14,19 @@ typedef struct {
     unsigned char tile;
     union { short frames; unsigned char bytes[2]; } life;
 } ContactParticle;
-extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, float, unsigned int, int);
 extern char *part_spawn_cloud_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
 extern char *part_spawn_spark_pal(void *, void *, int, int, int, int, int, int, int, float);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ f32 unk_1C;
+} SpawnLayeredParticleBurstTail;
 
 /* Spawn layered particles and two falling streaks at the supplied position. */
 void SpawnLayeredParticleBurst_pal(void *owner, void *position)
@@ -50,17 +60,17 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         jitter[2] = origin[2] + math_random_signed_float_range(0.0f, 0.3f);
         spin = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.2f, 0.75f) * 210000.0f;
-        particle = part_spawn_spinning_spark_pal(jitter, 0.0f, 1.0f, 1.01f, spin,
+        particle = SpawnSpinningSparkParticle_pal(jitter, 0.0f, 1.0f, 1.01f, spin,
                                  *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
-            char *tail = (u8 *)particle + 0x20;
+            SpawnLayeredParticleBurstTail *tail = (u8 *)particle + 0x20;
             particle->flags = 0x44;
             particle->life.frames = 50;
             particle->tile = FloatToInt(4.0f) + 0x40;
-            *(float *)(tail + 0x1C) = IntToFloat(4);
-            *(int *)(tail + 4) = 3;
-            *(unsigned char *)(tail + 0xA) = 0x30;
-            *(unsigned char *)(tail + 0xB) = particle->life.bytes[0];
+            tail->unk_1C = IntToFloat(4);
+            tail->unk_04 = 3;
+            tail->unk_0A = 0x30;
+            tail->unk_0B = particle->life.bytes[0];
         }
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.6f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.6f);

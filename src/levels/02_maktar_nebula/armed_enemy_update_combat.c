@@ -12,16 +12,8 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "game/camera.h"
-/* The animation flag byte belongs to the incoming actor. All six measured
- * reads use this one field view, including the two snapshots taken before the
- * distance comparison even on its abandon path. This is a partial view, never
- * an owning allocation. */
-typedef struct {
-    unsigned char reserved[0x60];
-    volatile unsigned char animation_flags;
-} ActorAnimationFlags;
+#include "structs/levels/armed_enemy_update_combat.h"
 
-typedef struct { char pad[0x10]; Vec4f position; } ActorPosition;
 extern int g_armed_enemy_attack_counter __attribute__((sda));
 extern void armed_enemy_update(char *), armed_enemy_return_to_idle(char *), moby_start_anim_fast(char *), moby_start_anim_slow(char *), armed_enemy_finish_frame(char *), armed_enemy_update_attack_variant(char *);
 extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object(char *, VecQuad *), enemy_release_effect_record(char *);

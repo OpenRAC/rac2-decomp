@@ -22,6 +22,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "pvars/target_pad.h"
+#include "pvars/switch.h"
 
 extern CheckpointState g_level_checkpoint_l17;
 
@@ -227,13 +229,6 @@ extern LevelPath *g_paths_l17[];
 extern s32 hero_set_move_state_l13(s32, s32);
 
 /* target_pad_update's state record. */
-typedef struct {
-    s32 group;                  /* 0x0: handed to cam_start_path once, then -1 */
-    f32 phase;                  /* 0x4: colour pulse angle */
-    s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_pool_start_l17, -1 for none */
-    f32 speed;                  /* 0x10: given to the player block when nonzero */
-} L17PadVars;
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
@@ -243,7 +238,7 @@ typedef struct {
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
 void target_pad_update(Moby *obj)
 {
-    L17PadVars *pad_vars = obj->pvars;
+    TargetPadVars *pad_vars = obj->pvars;
     s32 shade, nibble;
     u16 id;
     u8 *counter;
@@ -303,12 +298,6 @@ void target_pad_update(Moby *obj)
 }
 
 /* switch_update_l17's state record. */
-typedef struct {
-    s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
-    f32 marker;                 /* 0x4: point w values equal to it are cleared */
-    s32 trigger;                /* 0x8: nonzero activates the object as well */
-    f32 phase;                  /* 0xC: colour pulse angle */
-} L17SwitchVars;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
@@ -319,7 +308,7 @@ typedef struct {
    its path. */
 void switch_update_l17(Moby *obj)
 {
-    L17SwitchVars *vars = obj->pvars;
+    SwitchVars *vars = obj->pvars;
     s32 shade;
 
     switch (obj->state) {

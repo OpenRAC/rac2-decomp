@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "pvars/sandfly.h"
 #include "structs/cuboid.h"
@@ -463,7 +464,7 @@ void glider_update(Moby *self) {
         self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
-        give_item(0x15);
+        give_item(ITEM_GLIDER);
         msg_box_show_short_text_id(TEXT_YOU_GOT_THE_GLIDER, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);

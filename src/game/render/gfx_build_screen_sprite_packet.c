@@ -40,9 +40,9 @@ void gfx_build_screen_sprite_packet(s32 width_log2, s32 height_log2, s32 vram_ad
     g_quad_texture = tex;
     FastMemZero16(g_dma_packet_cursor[0], 0xF0);
     *(u32 *)(g_dma_packet_cursor[0]) = DMA_CNT(14);
-    *(u32 *)(g_dma_packet_cursor[0] + 4) = 0;
-    *(u32 *)(g_dma_packet_cursor[0] + 8) = 0;
-    *(u32 *)(g_dma_packet_cursor[0] + 0xC) = VIF_DIRECT(14);
+    DMA_WORD_ADDR(g_dma_packet_cursor[0]) = 0;
+    DMA_WORD_VIF0(g_dma_packet_cursor[0]) = 0;
+    DMA_WORD_VIF1(g_dma_packet_cursor[0]) = VIF_DIRECT(14);
     register_list = 0x4410;
     prim_value = 0x106;
     {

@@ -15,8 +15,8 @@ second, so its timers and speeds are scaled.
 
 | Class | Enemy | Update | Pvars | Levels |
 |---|---|---|---|---|
-| 2484 | hovering enemy | `hover_enemy_update`, `shooting_enemy_update` | `HoverEnemyVars` | Aranos (both visits) |
-| 2826 | hovering robot | `hovering_robot_update` | `HoveringRobotVars` | Aranos (first visit) |
+| 2484 | hovering enemy | `hover_enemy_update`, `hover_enemy_update_l00` | `HoverEnemyVars` | Aranos (both visits) |
+| 2826 | hovering robot | `flying_enemy_update` | `HoveringRobotVars` | Aranos (first visit) |
 | 2827 | robot with two blades | `robot_update` | `RobotVars` | Aranos (first visit) |
 | 3007 | Megacorp Robot Guard | `robot_guard_update` | `RobotGuardVars` | Todano, Smolg |
 | 3343, 3342, 3430 | Megacorp Trooper: legs, torso, arms | `trooper_legs_update` | `TrooperVars`, `TrooperTorsoVars` | Dobbo, Yeedil |

@@ -7,7 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-typedef struct { s8 b00[0x10]; Vec3f v10; s32 p1c; Vec4f v20; Vec4f v30; } Fr;
+#include "structs/levels/drone_aim_head_at_hero.h"
 extern f32 g_drone_head_sway_limit __attribute__((sda));
 extern f32 g_drone_head_pitch_max __attribute__((sda));
 extern f32 g_drone_head_pitch_min __attribute__((sda));

@@ -25,7 +25,7 @@ extern int g_gorn_finished_stage_num, g_player_bolts;
 extern unsigned char g_challenge_mode_count;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_pal(int, void *);
-extern s32 gorn_reward_panel_draw_pal(void);
+extern s32 hud_draw_reward_panel_l15_pal(void);
 extern void ResetGornStageCounters(void *);
 
 /* Ends a Gorn challenge stage: stops the stage sound, pays the bolt reward, saves, and lets the player retry or leave. */
@@ -50,7 +50,7 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage_num)
     if (g_ui_l15 && !g_reward_active_flag_l15) {
         int times_done, reward;
         FadeToBlack(25);
-        level_store_value_pair_pal(0, gorn_reward_panel_draw_pal);
+        level_store_value_pair_pal(0, hud_draw_reward_panel_l15_pal);
         times_done = g_feltzin_challenge_data_l15[stage_num];
         reward = g_gorn_reward_table[stage_num][times_done < 3 ? times_done : 2];
         g_reward_active_flag_l15 = 1;

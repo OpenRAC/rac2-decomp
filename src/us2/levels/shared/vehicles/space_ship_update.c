@@ -1,3 +1,4 @@
+#include "enums/text_id_us2.h"
 #include "names.h"
 /* space_ship_update needs its own unit: -G8 (sda reads), -frac2-qcopy with
  * -frac2-qcopy-barrier, -frac2-keep-block-order, -frac2-gcse-unsplit-edges,
@@ -28,6 +29,7 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "enums/skill_point.h"
+#include "structs/vehicles/space_ship_update.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
@@ -42,22 +44,6 @@ extern void moby_switch(struct Moby *object, int enable);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
 extern void cam_set_pose_position(void *vec);
-typedef union { VecQuad q; float f[4]; unsigned char b[16]; unsigned short h[8]; } ScratchD708;
-typedef struct { ScratchD708 rows[4]; } MatrixD708;
-typedef struct { s32 count; s32 pad[3]; ScratchD708 points[1]; } PathD708;
-typedef struct {
-    ScratchD708 direction;
-    s32 owner, flags;
-    u8 first, second;
-    u16 objectId;
-    float amount;
-    s32 enabled;
-    u32 opaque;
-} QueryD708;
-typedef union {
-    MatrixD708 matrix;
-    struct { QueryD708 query; ScratchD708 direction; } query_view;
-} FirstD708;
 #define NULL (0)
 
 extern void level_store_value_pair_us2(int, int);
@@ -70,7 +56,7 @@ extern int coll_sweep_from_object(Moby *, void *, int, float, float, float, int,
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, float, float, int);
 extern int moby_anim_passes_us2(void *, float);
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern void * SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern int moby_update_collision_controller(void *);
 extern int hero_set_move_state_l22_us2(int, int);
@@ -158,9 +144,9 @@ void space_ship_update_us2(Moby *moby) {
      * Component stores must address their vectors, not unrelated scalar locals. */
     union {
         ScratchD708 vectors[8];
-        struct { FirstD708 first; MatrixD708 second; } pair;
+        struct { First first; MatrixD708 second; } pair;
         struct { ScratchD708 rotation; MatrixD708 basis; } shifted;
-        struct { MatrixD708 basis; ScratchD708 rotation; QueryD708 query; } collision;
+        struct { MatrixD708 basis; ScratchD708 rotation; Query query; } collision;
     } workspace;
 #define scratch workspace.vectors
     ScratchD708 hero_probe_start;
@@ -557,7 +543,7 @@ void space_ship_update_us2(Moby *moby) {
                 if ((vars->needs_levitator != 0) && (g_skill_points[SKILL_POINT_DUKES_UP] == 0)) {
                     g_skill_points[SKILL_POINT_DUKES_UP] = 1;
                     snd_play_from_global_bank(1, 0, NULL);
-                    value_set_entry_by_index_us2(0x1233, -1);
+                    msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                     g_trigger_event_flag = 1;
                 }
                 FadeToBlack(g_space_ship_fade_time);

@@ -13,24 +13,8 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "globals/part_tex_by_type.h"
+#include "structs/hero/hero_update_lock_on_weapon_fire.h"
 
-typedef struct {
-    char pad0[0x46];
-    short kind;
-} Type2318;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];
-    unsigned char state;
-    char pad1[3];
-    Type2318 *type;
-    char pad2[0x34 - 0x28];
-    unsigned short flags;
-    char pad3[0x78 - 0x36];
-    int colour;
-    char pad4[0xc0 - 0x7c];
-    float mat[16];
-} HeroLockOnObject;
 
 extern unsigned char g_has_levitator[] __attribute__((sda));
 extern HeroLockOnObject *g_target_list_l00[];

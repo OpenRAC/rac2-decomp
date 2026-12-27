@@ -72,7 +72,7 @@ void link_watcher_update(Moby *moby) {
             vars->timer=vars->duration;
             moby->state=2;
         }
-        moby_hit_inside_rectangle(moby,vars);
+        coll_hit_mobys_inside_box_l06(moby,vars);
         break;
     case 2:
         if(target && !(vars->flags&2)) {
@@ -82,7 +82,7 @@ void link_watcher_update(Moby *moby) {
         }
         if(!(vars->flags&4) && target && (signed char)vars->watched_state!=-1 && (unsigned char)(s8)target->state==(signed char)vars->watched_state) moby->state=3;
         if(!(vars->flags&8) && fast_dec_word_timer((int *)&vars->timer)) moby->state=3;
-        moby_hit_inside_rectangle(moby,vars);
+        coll_hit_mobys_inside_box_l06(moby,vars);
         break;
     case 3:
         if(target && !(vars->flags&1)) DeleteMoby(target);

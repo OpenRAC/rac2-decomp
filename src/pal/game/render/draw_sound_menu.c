@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -44,7 +45,7 @@ int DrawSoundMenu_pal(Menu *menu)
     /* Row 1: sound volume. */
     text_draw_right_aligned_small(label_right, row_height - 8,
                   menu->selection == 0 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0xE34), -1);
+                  (u8 *)GetLocalizedString(TEXT_SOUND_EFFECTS_VOLUME), -1);
     AppendScreenRectPacket(border_left, row_height - 8, menu->width - 0x3F, row_height + 8,
                   0x80696969, 0);
     AppendScreenRectPacket(slider_left, row_height - 6, menu->width - 0x41, row_height + 6,
@@ -58,7 +59,7 @@ int DrawSoundMenu_pal(Menu *menu)
     row_y = row_height + row_height;
     text_draw_right_aligned_small(label_right, row_y - 8,
                   menu->selection == 1 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0xE35), -1);
+                  (u8 *)GetLocalizedString(TEXT_MUSIC_VOLUME), -1);
     AppendScreenRectPacket(border_left, row_y - 8, menu->width - 0x3F, row_y + 8,
                   0x80696969, 0);
     AppendScreenRectPacket(slider_left, row_y - 6, menu->width - 0x41, row_y + 6,
@@ -72,7 +73,7 @@ int DrawSoundMenu_pal(Menu *menu)
     row_y += row_height;
     text_draw_right_aligned_small(label_right, row_y - 8,
                   menu->selection == 2 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0xE36), -1);
+                  (u8 *)GetLocalizedString(TEXT_TOGGLE_STEREO_MONO), -1);
     text_draw_small(center_x + 8, row_y - 8, 0x80FFA888,
                   (u8 *)GetLocalizedString(g_audio_mode_option != 0 ? 0xE38 : 0xE37), -1);
     DoGifPaging();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -32,7 +33,7 @@ void level_update_objects_us2(void)
     for (i = 0; i < g_scene_playback_state_l03.count; i++) {
         u8 *base = (unsigned char *)&g_scene_playback_state_l03;
         object = *(u8 **)(base + i * 4 + 0x18C);
-        if (object != 0 && object->oclass == 0xE29)
+        if (object != 0 && object->oclass == MOBY_CLASS_SCENE_ACTOR)
             object->flags |= 0x800;
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts_us2(object);

@@ -1,7 +1,7 @@
 #include "names.h"
 #include "missions.h"
 #include "structs/cuboid.h"
-/* item_trigger_update_l11_pal, the PAL copy of trigger_zone_update_l00: the same C, where game_set_slowdown_factor
+/* item_trigger_update_l11_pal, the PAL copy of item_trigger_update_l00: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
    becomes snd_play_indexed_pal. */
 #include "common.h"

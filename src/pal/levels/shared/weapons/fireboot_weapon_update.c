@@ -12,6 +12,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "globals/effect_path_node_entry.h"
+#include "structs/slot_entry.h"
 
 extern unsigned char g_trail_slot_head __attribute__((sda));
 
@@ -22,8 +23,6 @@ extern EffectPathNodeEntry g_effect_path_node_table[];
 extern int g_fireboot_debris_count_base __attribute__((sda));
 extern int g_fireboot_debris_kind_base __attribute__((sda));
 extern int g_level_frame_count_l00 MACRO_ADDR;
-/* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
-typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
 extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,float);
@@ -42,7 +41,7 @@ void fireboot_weapon_update_pal(Moby *moby)
     char *entry;
 
     while (!stop && g_trail_slot_tail != g_trail_slot_head) {
-        if (g_level_frame_count_l00 - ((SlotEntry1270 *)g_effect_path_node_table)[g_trail_slot_tail].used < 400)
+        if (g_level_frame_count_l00 - ((SlotEntry *)g_effect_path_node_table)[g_trail_slot_tail].used < 400)
             stop = 1;
         else
             node_free_slot(g_trail_slot_tail);

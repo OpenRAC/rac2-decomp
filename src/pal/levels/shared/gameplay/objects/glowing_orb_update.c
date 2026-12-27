@@ -10,15 +10,8 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "structs/moby.h"
+#include "pvars/glowing_orb.h"
 
-typedef struct UpdateContext {
-    int field0;
-    short timer4, timer6, timer8, timerA;
-    float rotC, rot10;
-    int timer14;
-    char pad18[8];
-    Vec4 saved, velocity;
-} UpdateContext;
 extern float g_orb_gravity __attribute__((sda));
 extern int g_orb_transition_frames __attribute__((sda));
 extern int g_effect_lifetime_frames __attribute__((sda));
@@ -37,19 +30,19 @@ extern void coll_object_with_walls(void *),jitter_trail_reset_slots_pal(void *),
 void glowing_orb_update_pal(Moby *object)
 {
     VecQuad previous;
-    UpdateContext *ctx=object->pvars;
+    GlowingOrbVars *ctx=object->pvars;
     Moby *hero_object=g_hero.items[0].moby;
     float fraction;
     if((!hero_object || hero_object->oclass!=MOBY_CLASS_BOMB_GLOVE) && !object->state) { DeleteMoby(object); return; }
     if(g_hero.vehicle_mode && !object->state) { DeleteMoby(object); return; }
-    if((g_hero.hide_hero || g_hero.hide_item) && !object->state) object->flags|=0x41;
-    else object->flags&=~0x41;
+    if((g_hero.hide_hero || g_hero.hide_item) && !object->state) object->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
+    else object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
     switch(object->state) {
     case 1:
         qcopy(&previous,object->position);
         FastVecAdd(object->position,object->position,&ctx->velocity);
         gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*PAL_ACCEL(PER_SEC_SQ(1)));
-        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rot_c);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         coll_object_with_walls(object);
         if(FastDecTimer(&ctx->timer4)) { DeleteMoby(object); return; }
@@ -57,19 +50,19 @@ void glowing_orb_update_pal(Moby *object)
         if(FastVecDot(g_hero.gravity_dir,&ctx->velocity)>0.0f && FastDecTimer(&ctx->timer6)) {
             object->state=2;
             ctx->timer8 = PAL_FRAMES(g_orb_duration_frames);
-            ctx->timerA = PAL_FRAMES(g_orb_transition_frames);
+            ctx->timer_a = PAL_FRAMES(g_orb_transition_frames);
             qcopy(&ctx->saved,&ctx->velocity);
             jitter_trail_reset_slots_pal(object);
         }
         return;
     case 2: {
         float duration;
-        fraction=IntToFloat(ctx->timerA);
+        fraction=IntToFloat(ctx->timer_a);
         duration=IntToFloat(PAL_FRAMES(g_orb_transition_frames));
         fraction/=duration;
         lerp_vector(&ctx->velocity,(float *)&g_zero_vector_l00,&ctx->saved,fraction);
         FastVecAdd(object->position,object->position,&ctx->velocity);
-        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rot_c);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);
         gfx_register_overlay_draw_callback(draw_timed_quad_effects_pal,object);
@@ -77,14 +70,14 @@ void glowing_orb_update_pal(Moby *object)
         if(object->position[0]<2.0f || object->position[0]>1021.0f || object->position[1]<2.0f || object->position[1]>1021.0f || object->position[2]<2.0f || object->position[2]>1021.0f) {
         DeleteMoby(object);return;
         }
-        if(FastDecTimer(&ctx->timerA) && !g_active_orb) {
+        if(FastDecTimer(&ctx->timer_a) && !g_active_orb) {
             object->state=3;ctx->timer14=PAL_FRAMES(g_effect_lifetime_frames);
             g_active_orb=(int)object;part_spawn_spark_ring_l00_pal(object);
         }
         return;
     }
     case 3:
-        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rot_c);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);update_timed_events_pal(object);
         if(ctx->timer8>=50) part_spawn_spark_burst_away_from_camera_pal(object);

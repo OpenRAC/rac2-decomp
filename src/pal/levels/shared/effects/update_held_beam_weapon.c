@@ -1,5 +1,5 @@
 #include "names.h"
-/* UpdateHeldBeamWeapon_pal, the PAL copy of UpdateHeldBeamWeapon: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_set_move_state_l07 becomes hero_set_move_state_l07_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f. */
+/* UpdateHeldBeamWeapon_pal, the PAL copy of UpdateHeldBeamWeapon: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_set_move_state_l07 becomes SetHeroMoveState_l07_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f. */
 #include "common.h"
 #include "pal_units.h"
 #include "enums/game_mode.h"
@@ -21,12 +21,10 @@
 #include "game/hero.h"
 #include "game/render.h"
 #include "game/weapons.h"
+#include "structs/effects/update_held_beam_weapon.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
-typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
-typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
-typedef struct { unsigned char pad[0x514]; int active; unsigned char tail[0x18]; } UpdateBeam;
 
 extern SoundVoices g_sound_state NOT_SDA;
 extern WeaponRow g_weapon_table_l07[] NOT_SDA;
@@ -40,7 +38,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
-extern s32 hero_set_move_state_l07_pal(int, int);
+extern s32 SetHeroMoveState_l07_pal(int, int);
 extern void lava_gun_update_blobs_pal(void *);
 extern void part_update_effect_slots_2_l00_pal(void *);
 
@@ -151,7 +149,7 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
         math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         data->fire_frames = 0;
     }
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l07_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) SetHeroMoveState_l07_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(object, 0, data);
     vec_clear_128(&vector);
     vector.f[1] = -1.0f;

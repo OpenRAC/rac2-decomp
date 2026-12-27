@@ -19,7 +19,7 @@ typedef struct {
     int sound;
     float turnSpeed;
     float targetAngle;
-} Private8010;
+} RotatingObjectGroupUpdatePrivate;
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern char g_str_debug_stub_message[];
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
@@ -30,7 +30,7 @@ extern void STUB_printf(void *);
 void rotating_object_group_update_pal(Moby *moby)
 {
     Moby *obj = (Moby *)moby;
-    Private8010 *vars = moby->pvars;
+    RotatingObjectGroupUpdatePrivate *vars = moby->pvars;
     unsigned char joint_pos[16] __attribute__((aligned(16))),
         old[16] __attribute__((aligned(16))),
         delta[16] __attribute__((aligned(16))),

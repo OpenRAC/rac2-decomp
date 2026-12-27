@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/map_overlay.h"
 #include "structs/vector.h"
 #include "structs/ui_us2.h"
@@ -45,10 +46,10 @@ void popup_set_row_us2(UiPopup *popup, s32 row) { popup->row = row; }
 /* Sets the pop-up's three texts and resets its scale, then clears its flag. */
 void popup_init_texts_hidden_us2(UiPopup *popup)
 {
-    int first = GetLocalizedString(11316);
-    int second = GetLocalizedString(11314);
+    int first = GetLocalizedString(TEXT_SAVE_GAME);
+    int second = GetLocalizedString(TEXT_SELECT_FILE);
 
-    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(11237));
+    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_spacing(&popup->prompts, 0.0f);
     popup->unk_2FC = 0;
 }
@@ -64,9 +65,9 @@ void popup_init_texts_shown_us2(UiPopup *popup)
     void *thirdText;
     UiPromptBar *box = &popup->prompts;
 
-    firstText = GetLocalizedString(11315);
-    secondText = GetLocalizedString(11314);
-    thirdText = GetLocalizedString(11237);
+    firstText = GetLocalizedString(TEXT_LOAD_GAME);
+    secondText = GetLocalizedString(TEXT_SELECT_FILE);
+    thirdText = GetLocalizedString(TEXT_EXIT);
 
     prompt_bar_set_texts_us2(box, firstText, secondText, thirdText);
     prompt_bar_set_spacing_us2(box, 0.0f);

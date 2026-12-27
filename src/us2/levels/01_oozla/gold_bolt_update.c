@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
 #include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -35,7 +37,7 @@ extern s32 g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
 extern void gold_bolt_cam_update(void *);
-extern void value_set_entry_by_index_us2(s32, s32);
+extern void msg_box_show_short_text_id_us2(s32, s32);
 extern void hero_reset_for_area_start(s32);
 #define SPIN DEG_PER_SEC(1)
 
@@ -90,8 +92,8 @@ void GoldBoltUpdate_us2(Moby *moby) {
         }
         if (vars->unk_0C != 0) {
             g_platinum_bolt_timer = 180;
-            value_set_entry_by_index_us2(0x3315, -1);
-            give_item(50);
+            msg_box_show_short_text_id_us2(TEXT_BOX_BREAKER, -1);
+            give_item(ITEM_BOX_BREAKER);
             PlayMobySound(1, 0, moby);
         remove:
             DeleteMoby(moby);
@@ -133,7 +135,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         g_hero.hide_item = 1;
         g_cutscene_active_flag_l01 = 1;
         moby->state = 2;
-        (*(s32 *)((u8 *)vars + 0x6C)) = 60;
+        (((GoldBolt4688Vars *)vars)->unk_6C) = 60;
         break;
     case 2:
         g_weapon_wheel_slot_six_l01.busy = 1;
@@ -159,12 +161,12 @@ void GoldBoltUpdate_us2(Moby *moby) {
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
         }
-        if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
+        if (moby->seq != 0 || !fast_dec_word_timer(&(((GoldBolt4688Vars *)vars)->unk_6C))) {
             break;
         }
         g_platinum_bolt_timer = 180;
-        value_set_entry_by_index_us2(0x129A, -1);
-        give_item(50);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_BOX_BREAKER, -1);
+        give_item(ITEM_BOX_BREAKER);
         g_camera_lock_flag_gp = 0;
         hero_reset_position_and_direction((Vec4A *)&g_hero.motion, (Vec4A *)g_hero.motion.rot, 0, 0);
         cam_set_mode_state(0);

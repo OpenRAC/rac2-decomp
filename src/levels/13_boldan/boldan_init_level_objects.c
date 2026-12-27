@@ -41,7 +41,7 @@ void boldan_init_level_objects(void) {
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *mob = g_scene_playback_state.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
@@ -62,7 +62,7 @@ void boldan_init_level_objects(void) {
     }
 }
 
-/* menu_build_level_list is in ../shared/menu_build_level_list.c; v2.00/PAL also use it in Notak. */
+/* menu_build_level_rows_l13 is in ../shared/menu_build_level_rows_l13.c; v2.00/PAL also use it in Notak. */
 
 /* Toggles between two states each time the player enters a trigger box, calling a switch action each time. */
 void toggle_switch_trigger_boxes_update(Moby *moby) {

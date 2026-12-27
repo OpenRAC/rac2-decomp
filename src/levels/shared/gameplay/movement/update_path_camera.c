@@ -85,8 +85,8 @@ void UpdatePathCamera(CameraSettings *settings) {
     look_ahead = *(float *)settings;
     angular_rate = 0.01f;
     position_rate = 0.01f;
-    path_index = *(int *)((u8 *)settings + 0x20);
-    mode = *(int *)((u8 *)settings + 0x30);
+    path_index = ((RailCameraInfo *)settings)->path;
+    mode = ((RailCameraInfo *)settings)->kind;
     if (mode == 0) {
         cursor_index = g_hero.rail_segment;
         cursor_distance = g_hero.rail_seg_frac;
@@ -110,9 +110,9 @@ void UpdatePathCamera(CameraSettings *settings) {
         CameraPath *route;
         CameraPath *positions;
         path2 = g_paths_l13[path_index];
-        route = g_rails_l13[*(int *)((u8 *)settings + 0x24)].path;
-        positions = g_paths_l13[*(int *)((u8 *)settings + 0x28)];
-        markers = g_paths_l13[*(int *)((u8 *)settings + 0x2C)];
+        route = g_rails_l13[((RailCameraInfo *)settings)->rail].path;
+        positions = g_paths_l13[((RailCameraInfo *)settings)->first_edge];
+        markers = g_paths_l13[((RailCameraInfo *)settings)->second_edge];
         previous = markers->count - 1;
         for (i = 0; i < markers->count; i++) {
             begin = FloatToInt(markers->point[previous].f[3]);
@@ -159,9 +159,9 @@ void UpdatePathCamera(CameraSettings *settings) {
         camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], point.f[2], *(float *)(private + 0x10), 0.175f, 0.0f);
     } else {
         other_path = g_paths_l13[path_index];
-        if (*(int *)((u8 *)settings + 0x24) < 0) {
+        if (((RailCameraInfo *)settings)->rail < 0) {
             find_nearest_path_point(other_path, g_hero.motion.pos, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
-            sample_distance = *(short *)((u8 *)settings + 0x36) == 1 ? -(settings->sample_distance * 4.0f) : settings->sample_distance;
+            sample_distance = ((RailCameraInfo *)settings)->ahead == 1 ? -(settings->sample_distance * 4.0f) : settings->sample_distance;
             Spline_AdvanceByDistance(other_path, &sampled, &cursor_index, &cursor_distance, 1, sample_distance);
             qcopy(&desired, &sampled);
         } else {
@@ -174,10 +174,10 @@ void UpdatePathCamera(CameraSettings *settings) {
         camera->pos[1] = math_step_spring_damper_clamped((float *)(private + 4), camera->pos[1], desired.f[1], position_rate, 0.175f, 0.0f);
         camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], desired.f[2], position_rate, 0.175f, 0.0f);
     }
-    if (*(int *)((u8 *)settings + 0x24) < 0) {
-        look_path = g_paths_l13[*(int *)((u8 *)settings + 0x20)];
+    if (((RailCameraInfo *)settings)->rail < 0) {
+        look_path = g_paths_l13[((RailCameraInfo *)settings)->path];
         find_nearest_path_point(look_path, g_hero.motion.pos, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
-        if (g_current_map_index == LEVEL_ARANOS_PRISON && *(int *)((u8 *)settings + 0x30) == 0)
+        if (g_current_map_index == LEVEL_ARANOS_PRISON && ((RailCameraInfo *)settings)->kind == 0)
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
         else
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);

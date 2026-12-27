@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "globals/camera_def_entry.h"
+#include "structs/lancer_path.h"
 
 extern void moby_clear_visible_flags_any(char *);
 
@@ -138,14 +139,6 @@ typedef struct {
     float smoothed_up[4];
 } MobyFollowPositionEntry;
 
-typedef struct {
-    float m0[4];
-    float m10[4];
-    float m20[4];
-    float m30[4];
-    char pad40[0x84 - 0x40];
-    short idx;
-} MobyFollowPositionVars;
 
 extern int tracked_moby_get_flag(void *);
 extern int spider_bot_is_busy(void);
@@ -158,7 +151,7 @@ extern float g_follow_position_param_b __attribute__((sda));
 /* Keeps a camera looking at a moby: aims it at a point just above the moby, holds it at a set
    height and distance from that point, shortens that line where collision is in the way and
    eases the camera toward the result. */
-void moby_update_follow_position(MobyFollowPositionVars *camera)
+void moby_update_follow_position(MobyPathVars *camera)
 {
     float up[4];
     float look_target[4];

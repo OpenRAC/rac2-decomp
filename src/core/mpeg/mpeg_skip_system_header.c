@@ -251,6 +251,20 @@ void sceMpegInit(void) {
     sceIpuInit();
 }
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ s64 unk_10;
+    /* 0x18 */ s64 unk_18;
+    /* 0x20 */ s64 unk_20;
+    /* 0x28 */ s64 unk_28;
+    /* 0x30 */ s64 unk_30;
+    /* 0x38 */ s64 unk_38;
+    /* 0x40 */ s32 decoder;
+} SceMpegCreateMpegPtr;
+
 /* rac1-decomp src/core/0012AC80.c: func_0012B918 */
 /*
  * sceMpegCreate (libmpeg.a:mpeg.o): clear the caller's work area
@@ -272,7 +286,7 @@ void sceMpegInit(void) {
  */
 /* Sets up a movie player in a work area. Returns 0 if the area is too small. */
 int sceMpegCreate(void *mpeg, void *workarea, int size) {
-    char *mpeg_ptr = mpeg;
+    SceMpegCreateMpegPtr *mpeg_ptr = mpeg;
     unsigned int work_addr = (unsigned int)workarea;
     MpegDecoder *decoder;
     MpegWorkArea *heap;
@@ -290,20 +304,20 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     }
 
     heap = &decoder->heap;
-    *(int *)(mpeg_ptr + 0x40) = (int)decoder;
+    mpeg_ptr->decoder = (int)decoder;
     avail_bytes -= 0x10C0;
     mpeg_init_counters(heap, ((char *)decoder + 0x10C0), (int)avail_bytes);
     unset = -1;
 
-    *(int *)(mpeg_ptr + 0x0) = 0;
-    *(int *)(mpeg_ptr + 0x4) = 0;
-    *(int *)(mpeg_ptr + 0x8) = 0;
-    *(long *)(mpeg_ptr + 0x10) = -1;
-    *(long *)(mpeg_ptr + 0x18) = -1;
-    *(long *)(mpeg_ptr + 0x20) = 0;
-    *(long *)(mpeg_ptr + 0x28) = -1;
-    *(long *)(mpeg_ptr + 0x30) = -1;
-    *(long *)(mpeg_ptr + 0x38) = 0;
+    mpeg_ptr->unk_00 = 0;
+    mpeg_ptr->unk_04 = 0;
+    mpeg_ptr->unk_08 = 0;
+    *(long *)(&mpeg_ptr->unk_10) = -1;
+    *(long *)(&mpeg_ptr->unk_18) = -1;
+    *(long *)(&mpeg_ptr->unk_20) = 0;
+    *(long *)(&mpeg_ptr->unk_28) = -1;
+    *(long *)(&mpeg_ptr->unk_30) = -1;
+    *(long *)(&mpeg_ptr->unk_38) = 0;
 
     decoder->out_horizontal_offset[0] = 0;
     decoder->out_horizontal_offset[1] = 0;

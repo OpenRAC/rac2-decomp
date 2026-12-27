@@ -17,9 +17,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/weapons/megaturret_update.h"
 
 
-typedef struct { Vec4f from,to,velocity; Moby *object; int *filter; int mode; float radius,step,scale; int zero48,zero4c,flag; int surface; int flag58; float epsilon; } Sweep;
 
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));

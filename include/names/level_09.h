@@ -56,7 +56,7 @@
 #define g_death_piece_params_c               D_L09_001AF9D0
 #define g_death_piece_params_b               D_L09_001AF9D8
 #define g_death_piece_params_a               D_L09_001AF9E0
-#define g_aim_target_max_angle_l09           D_L09_001B0460
+#define g_aim_cone_degrees_l09               D_L09_001B0460
 #define g_aim_target_max_distance_l09        D_L09_001B0464
 #define g_hud_timer_a_state_l09              D_L09_001B0834
 #define g_enemy_sway_speed                   D_L09_001B0BD4
@@ -255,7 +255,7 @@
 #define g_paths_l09                          D_L09_001FE6C0
 #define g_particle_texture_table_l09         D_L09_001FF580
 #define g_part_header_bytes                  D_L09_001FF65C
-#define g_menu_entry_list_2_l09              D_L09_0021DB30
+#define g_level_menu_rows_l09                D_L09_0021DB30
 #define g_level_state_mobys_l09              D_L09_0021DDE0
 #define g_level_checkpoint_l09               D_L09_0021E9F0
 #define g_water_sheet_positions              D_L09_002336A0
@@ -288,7 +288,7 @@
 #define g_hero_blend_table_l09               D_L09_00260990
 #define g_weapon_table_l09                   D_L09_002651F0
 #define g_glow_dest_buffer                   D_L09_00281210
-#define g_menu_entry_callback_l09            D_L09_00289CD0
+#define g_level_row_payload_l09              D_L09_00289CD0
 #define g_menu_source_entries_l09            D_L09_0028E220
 #define g_dobbo_prices                       D_L09_0028E350
 #define g_dobbo_currency_limit_low           D_L09_0028E360
@@ -315,12 +315,12 @@
 #define path_measure_moby_against_entry      func_L09_0033E690
 #define path_get_entry_length                func_L09_0033E7A0
 #define path_step_along_entry                func_L09_0033E8B0
-#define menu_build_entry_list_l09            func_L09_00352150
+#define menu_build_level_rows_l09            func_L09_00352150
 #define water_sheet_draw                     func_L09_0037FCE8
 #define water_sheet_update                   func_L09_003806A0
 #define bomb_glove_shot_update_l09           func_L09_0038B700
 #define bomb_glove_shot_update_plain_l09     func_L09_0038BB18
-#define hero_update_lock_on_tether_l09       func_L09_003910F8
+#define lock_on_tether_update_l09            func_L09_003910F8
 #define pulsing_light_update_l09             func_L09_0039BA18
 #define projectile_update_trail_impact       func_L09_003A01D8
 #define moby_spawn_aimed_effect              func_L09_003A06B0
@@ -334,8 +334,8 @@
 #define part_spawn_spark_strips              func_L09_003AF9E8
 #define death_sequence_update                func_L09_003B6550
 #define target_mover_update                  func_L09_003C0DF8
-#define turn_record_update                   func_L09_003C8CD8
-#define hero_find_nearest_aim_target         func_L09_003CBB18
+#define turn_record_update_l09               func_L09_003C8CD8
+#define sheepinator_find_aim_target_l09      func_L09_003CBB18
 #define random_offset_anim_start_l09         func_L09_003DDAA0
 #define random_offset_anim_start_2_l09       func_L09_003DDB40
 #define random_turn_update                   func_L09_003E31C0
@@ -372,7 +372,7 @@
 #define enemy_set_animation_state            func_L09_003F7518
 #define moby_copy_color                      func_L09_003F7788
 #define moby_destroy_linked                  func_L09_003F77D0
-#define trooper_draw_flame_sprays            func_L09_003F7840
+#define guard_spray_flame_sprites_l09        func_L09_003F7840
 #define path_is_entry_reachable              func_L09_003F7A88
 #define enemy_walk_to_next_path_point        func_L09_003F7B28
 #define enemy_select_path                    func_L09_003F7C50

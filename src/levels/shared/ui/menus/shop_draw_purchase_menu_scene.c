@@ -174,7 +174,7 @@ void shop_draw_purchase_menu_scene(void)
             stub_nop_3_any();
             if (g_vendor_menu_state_l00.mode == 0) {
                 DrawVendorPurchasePrompt();
-                DrawPurchaseActionPrompts();
+                shop_draw_purchase_action_prompts();
                 DrawVendorPurchasePanel();
                 DrawVendorItemSelectList();
                 text_draw_scrolling_help();

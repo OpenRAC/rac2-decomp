@@ -46,7 +46,7 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         shot->update_dist = 0x7F;
         shot->draw_dist = 0x7F;
         shot->in_view = 1;
-        shot->light = *(long *)(owner + 0x38);
+        shot->light = ((Moby *)owner)->light;
         shot->rot[0] = 0;
         shot->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
         shot->rot[2] = fast_arc_tan(direction[0], direction[1]);

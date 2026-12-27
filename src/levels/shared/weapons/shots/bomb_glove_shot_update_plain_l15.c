@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -17,7 +18,7 @@
 extern unsigned char g_bouncing_weapon_index;
 extern WeaponRow g_weapon_table_l15[];
 extern CollisionHit g_collision_hit_l15;
-extern void *g_bounce_model_ptr MACRO_ADDR;
+extern void *g_shot_model_id_l15 MACRO_ADDR;
 
 
 /* A Bomb Glove bomb in the air, the plain kind: it falls and goes off when it hits something or its time is up. The explosion depends on how long it flew. */
@@ -58,7 +59,7 @@ void bomb_glove_shot_update_plain_l15(Moby *object)
     if (CollLine(previous, position, 0x10, object, &collision)) {
         if (g_collision_hit_l15.moby) {
             if (((char *)g_collision_hit_l15.moby != g_hero.moby && ((Moby *)g_collision_hit_l15.moby)->oclass != MOBY_CLASS_BOMB_GLOVE) || state->time_left < 0x122) {
-                if (((Moby *)g_collision_hit_l15.moby)->update != g_bounce_model_ptr || ((Moby *)g_collision_hit_l15.moby)->oclass == 0x336) {
+                if (((Moby *)g_collision_hit_l15.moby)->update != g_shot_model_id_l15 || ((Moby *)g_collision_hit_l15.moby)->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     object->command = 1;
                     qcopy(object->position, &g_collision_hit_l15.point.q);
                     reflect_vector(delta, state->velocity, (g_collision_hit_l15.normal.i));

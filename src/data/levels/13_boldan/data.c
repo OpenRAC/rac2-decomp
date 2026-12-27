@@ -5,11 +5,11 @@ u8 g_hero_action_data_l13[96] DATA_SECTION(D_L13_002689B0) = {
 #include "data_inc/D_L13_002689B0.inc"
 };
 
-s16 **g_reward_switch_links[26] DATA_SECTION(D_L13_002AA9F0) = {
+s16 **D_L13_002AA9F0[26] DATA_SECTION(D_L13_002AA9F0) = {
 #include "data_inc/D_L13_002AA9F0.inc"
 };
 
-char g_str_reward_switch_debug_2_l13[80] DATA_SECTION(D_L13_002ADB90) = {
+char D_L13_002ADB90[80] DATA_SECTION(D_L13_002ADB90) = {
 #include "data_inc/D_L13_002ADB90.inc"
 };
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "pal_frames.h"
@@ -94,11 +95,11 @@ void giant_clank_pad_update_pal_2_l09(Moby *moby)
             break;
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             if (g_current_map_index == LEVEL_DOBBO)
-                TryClaimNotice(4, 0x1318, 1);
+                TryClaimNotice(4, TEXT_FIGHT_THUG_LEADER_ON_LUNAR_CITY, 1);
             else if (g_current_map_index == LEVEL_DAMOSEL)
-                TryClaimNotice(4, 0x133F, 1);
+                TryClaimNotice(4, TEXT_TO_ACTIVATE, 1);
         } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-            TryClaimNotice(4, 0x1306, 1);
+            TryClaimNotice(4, TEXT_RETURN_TO_START, 1);
         }
         if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_notice_owner_l00 != 4)
             break;

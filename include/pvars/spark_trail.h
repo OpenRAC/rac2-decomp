@@ -13,7 +13,7 @@ struct Moby;
 typedef struct SparkTrailVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 velocity[4];
-    /* 0x30 */ u8 pad_30[0x4];
+    /* 0x30 */ f32 unk_30;
     /* 0x34 */ struct Moby *owner;
     /* 0x38 */ s32 life;
     /* 0x3C */ f32 life_step;

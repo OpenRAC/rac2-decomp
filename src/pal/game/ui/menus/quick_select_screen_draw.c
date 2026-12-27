@@ -2,6 +2,7 @@
 #include "structs/pad.h"
 #include "structs/ui_pal.h"
 #include "game/moby.h"
+#include "structs/ui/quick_select_screen_draw.h"
 
 
 /* Draws the active menu, including eight widgets of each virtual-draw layout.
@@ -15,12 +16,6 @@ extern void widget_set_visible(void *, int);
 extern void quick_select_screen_draw_gadget_grid(void *);
 extern void quick_select_screen_draw_weapon_grid_pal(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
-typedef struct {
-    char reserved00[8];
-    short adjustment;
-    short reserved0A;
-    void (*draw)(void *);
-} DrawMethod;
 /* Draws the radial menu with its eight item slots and eight icons, when the menu is open. */
 void quick_select_screen_draw_pal(UiQuickSelectScreen *self)
 {

@@ -4,12 +4,8 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/rotor_path.h"
 
-typedef struct RotorPath {
-    int count;
-    char pad04[12];
-    float points[0][4];
-} RotorPath;
 typedef struct RotorState {
       char pad00[0x35];
       u8 f35;

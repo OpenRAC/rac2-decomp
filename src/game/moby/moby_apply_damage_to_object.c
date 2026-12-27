@@ -77,7 +77,7 @@ int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
         vector[2]=1.0f;
         vector[3]=HIT_PUSH_MARK;
     }
-    if (ApplyObjectReaction(object,state,vector,result)) {
+    if (moby_start_hit_reaction(object,state,vector,result)) {
         state->last_time=D_001B1688_1;
         if (state->behavior!=-1) moby_set_state(object,state->state,state->behavior);
         else moby_set_state(object,state->state,-1);

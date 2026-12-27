@@ -1,0 +1,253 @@
+#include "common.h"
+#include "missions.h"
+#include "structs/moby.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
+#include "structs/checkpoint.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern CheckpointState g_level_checkpoint_l19;
+
+extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
+    void *rotation_b);
+extern float math_move_angle_toward_target(float angle, float target, float factor);
+/* UpdateTriggeredTiltingPlatform_pal, the PAL copy of UpdateTriggeredTiltingPlatform: the same C at 50 Hz, where per-frame
+ * rates become 6/5 larger, the spring constants 1.44 or 1.2 times larger and the duration 5/6. */
+#include "structs/hero.h"
+#include "structs/vector.h"
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern Cuboid *g_cuboids_l19;
+extern int g_current_map_index[] MACRO_ADDR;
+extern int g_current_map_index_gp SDATA(D_001A79F0);
+extern u8 g_saved_mission_flags[], g_moby_kill_counts[];
+extern CameraSystem g_camera_l19 NOT_SDA;
+extern float g_platform_sound_gain __attribute__((sda));
+extern float g_platform_vec_a_x __attribute__((sda));
+extern float g_platform_vec_a_y __attribute__((sda));
+extern float g_platform_vec_a_z __attribute__((sda));
+extern float g_platform_vec_b_x __attribute__((sda));
+extern float g_platform_vec_b_y __attribute__((sda));
+extern float g_platform_vec_b_z __attribute__((sda));
+extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
+extern void hero_detach_from_object_pal(int);
+extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, u8);
+/* Seven FP inputs and twelve GPR/stack inputs are live at this call. */
+extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
+    float, float, float, float, int, float, int, int, int, u8, int);
+
+#define ADVANCE_GATE() { \
+    unsigned int gate_id = actor->packed_gate; \
+    if (gate_id & 1) { \
+        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
+        if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
+    } else { \
+        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
+        if ((*gate & 7) != 7) ++*gate; \
+    } \
+}
+
+typedef struct {
+    u8 pad00[0x20], transform_delta[0x3c];
+    int flags;
+    Vec4 start_position, start_rotation, tilt, tilt_velocity;
+    int destination;
+    float duration, progress;
+    int trigger;
+    u8 player_only, no_explosion, carrying_player, gate;
+    int linked_actor;
+    float velocity, height, yaw, yaw_velocity, phase;
+    u8 padCC[4];
+    int notify;
+} PlatformState;
+
+typedef struct {
+    u8 pad00[0x10]; Vec4 position;
+    u8 state, pad21[0x10], draw, pad32[2];
+    unsigned short flags;
+    u8 pad36[0x32]; PlatformState *vars;
+    u8 pad6C[0x2c]; int attached;
+    u8 pad9C[0xc], distance, padA9[7], gate_id_byte, padB1;
+    unsigned short packed_gate;
+    u8 padB4[8], triggered, padBD[3];
+    Vec4 forward, right, up, rotation;
+} PlatformActor;
+
+/* Updates a tilting platform: it waits for its trigger, moves to its destination, tilts under the player's weight and can be blown up (PAL: 50 Hz rates). */
+void UpdateTriggeredTiltingPlatform_pal(PlatformActor *actor)
+{
+    PlatformState *state = actor->vars;
+    Vec4 old_position, old_rotation, temp, origin, point, camera_out;
+    Moby *saved_player;
+    unsigned int saved_mode;
+    unsigned int id;
+    int index;
+    float progress, blend, height, forward_dot, target_x, old_z, gain, right_dot, target_y;
+    qcopy(&old_position, &actor->position);
+    qcopy(&old_rotation, &actor->rotation);
+    switch (actor->state) {
+    case 0:
+        qcopy(&state->tilt, &actor->rotation);
+        qzero_nc(&state->tilt_velocity);
+        state->phase = math_random_angle();
+        if (state->destination == -1) {
+            actor->flags |= 2;
+            return;
+        }
+        state->progress = 0.0f;
+        state->flags |= 1;
+        qcopy(&state->start_position, &actor->position);
+        qcopy(&state->start_rotation, &actor->rotation);
+        if (state->notify && actor->gate_id_byte != 0xff &&
+                MISSION_IS_DONE_ON(g_current_map_index_gp, actor->gate_id_byte))
+            goto active;
+        if (g_level_checkpoint_l19.mobys.gone[state->trigger])
+            goto active;
+        if (!state->gate) goto inactive_actor;
+        id = actor->packed_gate;
+        if (g_level_checkpoint_l19.mobys.gone[(short)id]) goto active;
+        index = g_moby_kill_counts[((int)(id << 16) >> 17) + g_current_map_index[0] * 0x400];
+        if (id & 1) {
+            if ((index >> 4) & 7) goto active;
+            goto inactive_actor;
+        } else if (!(index & 7)) goto inactive_actor;
+active:
+        if (actor->gate_id_byte != 0xff && state->gate)
+            ADVANCE_GATE();
+        qcopy_nc(&actor->position, g_cuboids_l19[state->destination].position);
+        qcopy_nc(&actor->rotation, g_cuboids_l19[state->destination].rotation);
+        moby_set_state(actor, 4, -1);
+        goto initialized;
+inactive_actor:
+        moby_set_state(actor, 1, -1);
+initialized:
+        {
+            float initial_height = actor->position.f[2];
+            state->velocity = 0.0f;
+            state->height = initial_height;
+        }
+        break;
+    case 1:
+        if (actor->triggered || moby_is_switched_on(actor) || state->trigger == -1 ||
+                (g_moby_pool_start_l19[state->trigger].state == 0xfe) ||
+                (g_moby_pool_start_l19[state->trigger].state == 0xfd)) {
+            if (state->linked_actor != -1)
+                g_moby_pool_start_l19[state->linked_actor].command = 1;
+            if (actor->gate_id_byte != 0xff && state->gate) {
+                ADVANCE_GATE();
+                if (state->notify) mission_set_done(actor->gate_id_byte);
+            }
+            moby_set_state(actor, 2, -1);
+        }
+        if (!state->no_explosion && moby_get_hit(actor, 0x40000, 0)) {
+            if (state->linked_actor != -1)
+                g_moby_pool_start_l19[state->linked_actor].command = 1;
+            FastVecAdd(&temp, &actor->right, &actor->up);
+            vec_scale_to_length(&temp, &temp, 0.10000001f);
+            FastVecAdd(&origin, &actor->position, &actor->up);
+            SpawnExplosionEffects_pal(actor, &temp, &origin, 0.0f, 0.0f, 10, 3, 16,
+                4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+            part_spawn_masked_debris_pal((char *)actor, 31, &temp, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+            {
+                unsigned int event_id = actor->gate_id_byte;
+                actor->draw = 0;
+                actor->flags |= 1;
+                actor->attached = 0;
+                if (event_id != 0xff && state->gate) {
+                    ADVANCE_GATE();
+                    if (state->notify) mission_set_done(actor->gate_id_byte);
+                }
+            }
+            moby_set_state(actor, 2, -1);
+        }
+        actor->distance = 0xff;
+        break;
+    case 2:
+        progress = state->progress + 1.0f / ((state->duration * 5.0f + 2.0f) * 0.16666667f);
+        state->progress = progress;
+        if (progress > 1.0f)
+            state->progress = 1.0f;
+        blend = (1.0f - FastCos(state->progress * 3.1415927f)) * 0.5f;
+        FastVecSub(&temp, g_cuboids_l19[state->destination].position, &state->start_position);
+        FastVecScale(&temp, &temp, blend);
+        old_z = actor->position.f[2];
+        FastVecAdd(&actor->position, &state->start_position, &temp);
+        state->height = actor->position.f[2];
+        actor->position.f[2] = old_z;
+        actor->rotation.f[2] = math_move_angle_toward_target(state->start_rotation.f[2], g_cuboids_l19[state->destination].rotation[2], blend);
+        actor->rotation.f[1] = math_move_angle_toward_target(state->start_rotation.f[1], g_cuboids_l19[state->destination].rotation[1], blend);
+        actor->rotation.f[0] = math_move_angle_toward_target(state->start_rotation.f[0], g_cuboids_l19[state->destination].rotation[0], blend);
+        if (state->progress >= 1.0f) {
+            moby_set_state(actor, 3, -1);
+            goto finish_transition;
+        }
+        break;
+    case 3:
+finish_transition:
+        if (state->linked_actor == -1 || !g_moby_pool_start_l19[state->linked_actor].command) {
+            if (state->player_only) {
+                g_camera_l19.in_water = 0;
+                hero_detach_from_object_pal(0);
+            }
+            if (state->notify) {
+                if (g_hero.vehicle_mode) {
+                    saved_mode = g_hero.vehicle_mode;
+                    saved_player = g_hero.moby;
+                    g_hero.vehicle_mode = HERO_AS_RATCHET;
+                    g_hero.moby = g_hero.own_moby;
+                    level_capture_checkpoint_state(g_hero.own_moby->position, g_hero.own_moby->rot);
+                    g_hero.vehicle_mode = saved_mode;
+                    g_hero.moby = saved_player;
+                } else
+                    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
+            }
+            moby_set_state(actor, 4, -1);
+        }
+        break;
+    }
+    height = state->height;
+    if (actor->state != 2) {
+        height += FastSin(state->phase) * 0.1f;
+        state->phase = FastAddRotations(state->phase, 0.020943955f);
+    }
+    if (state->carrying_player)
+        height -= 0.2f;
+    state->velocity = (state->velocity + (height - actor->position.f[2]) * 0.005f) * 0.976f;
+    actor->position.f[2] += state->velocity;
+    if (actor->state) {
+        if ((!g_hero.air_frames && g_hero.ground_moby == actor) || (g_hero.ledge_found && g_hero.ledge_moby == actor)) {
+            if (!state->carrying_player)
+                state->velocity -= 0.020000001f;
+            state->carrying_player = 1;
+            FastVecSub(&temp, g_hero.motion.pos, &actor->position);
+            forward_dot = FastVecDot(&temp, &actor->forward);
+            right_dot = FastVecDot(&temp, &actor->right);
+            gain = g_platform_sound_gain;
+            origin.q = (VecQuad)state->tilt.q;
+            point.q = (VecQuad)actor->position.q;
+            target_x = -gain;
+            target_x *= right_dot;
+            target_y = gain * forward_dot;
+            math_approach_with_velocity((float *)(&state->tilt), (float *)(&state->tilt_velocity), 0, target_x,
+                g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
+            math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tilt_velocity.f[1]), 0, target_y,
+                g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
+            mat_transform_offset_two_matrices(g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
+            FastVecSub(g_hero.motion.platform_delta, &camera_out, g_hero.motion.pos);
+            g_hero.motion.platform_delta[2] += actor->position.f[2] - point.f[2];
+        } else {
+            state->carrying_player = 0;
+            math_approach_with_velocity((float *)(&state->tilt), (float *)(&state->tilt_velocity), 0, 0.0f,
+                g_platform_vec_b_x * 1.44f, g_platform_vec_b_y * 1.44f, g_platform_vec_b_z * 1.2f);
+            math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tilt_velocity.f[1]), 0, 0.0f,
+                g_platform_vec_b_x * 1.44f, g_platform_vec_b_y * 1.44f, g_platform_vec_b_z * 1.2f);
+        }
+        moby_wobble((float *)actor, (float *)(&state->yaw), (float *)(&state->yaw_velocity),
+            0.020071289f, 0.008726647f, 0.010821043f);
+        actor->rotation.f[0] = FastAddRotations(state->tilt.f[0], actor->rotation.f[0]);
+        actor->rotation.f[1] = FastAddRotations(state->tilt.f[1], actor->rotation.f[1]);
+    }
+    FastVecSub(&temp, &actor->position, &old_position);
+    moby_ride_from_poses(&state->transform_delta, &temp, &old_rotation, &actor->rotation);
+}

@@ -101,7 +101,7 @@ s32 menu_draw_mission_reward(void) {
             s32 row = MenuY(101.0f, -2.0f);
             text_draw_centered_medium(center_x_int, row, 0x80F0F0F0ULL, text, strlen(text));
         }
-        text = GetLocalizedString(0x2FE7);
+        text = GetLocalizedString(TEXT_PASSWORD_DID_NOT_WORK);
         {
             s32 len;
             s32 row;
@@ -140,7 +140,7 @@ s32 menu_draw_mission_reward(void) {
                 s32 len;
                 s32 row;
                 s32 desc_len, desc_row;
-                text = GetLocalizedString(0x2FE8);
+                text = GetLocalizedString(TEXT_PROTECT_THE_POWER_GENERATORS);
                 desc_row = hud_label_y(text, 131.0f);
                 do {
                     desc_len = strlen(text);
@@ -180,7 +180,7 @@ s32 menu_draw_mission_reward(void) {
                 s32 len;
                 s32 row;
                 s32 desc_len, desc_row;
-                text = GetLocalizedString(0x2FE9);
+                text = GetLocalizedString(TEXT_REPAIR_DRONES_ARE_INFECTED);
                 desc_row = hud_label_y(text, 131.0f);
                 do {
                     desc_len = strlen(text);
@@ -216,7 +216,7 @@ s32 menu_draw_mission_reward(void) {
                 s32 row = MenuY(101.0f, -2.0f);
                 text_draw_centered_medium(center_x_int, row, 0x80F0F0F0ULL, text, strlen(text));
             }
-            text = GetLocalizedString(0x2FEB);
+            text = GetLocalizedString(TEXT_ACE_BUNYON_DISPOSAL_FACILITY_RACE);
             {
                 s32 len;
                 s32 row;

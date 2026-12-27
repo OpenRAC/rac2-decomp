@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -96,7 +96,7 @@ void hero_update_stat_trackers_us2(void)
             }
             if(item_count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
-        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
+        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && (int)g_hero.moby->pclass->seqs[59]) subtitle_request_voice_line(0xa23,0x7a);
         if(((int *)&g_player_bolts)[2]==80 && !g_subtitle_history[137].count) {
             if(!g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]) {
                 g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]=1;

@@ -8,27 +8,12 @@
 
 #include "moby_classes.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 pad00[0x04];
-    u8 baseColor[3];             
-    u8 flashColor[3];            
-} ColorFlash;
-typedef struct {
-    f32 *health;                 
-    u8 pad04[0x10 - 0x04];
-    ColorFlash *flash;           
-} TargetVars;
-typedef struct {
-    u8 pad00[0x20];
-    Moby *source;                
-    u8 pad24[0x2C - 0x24];
-    f32 damage;                  
-} MobyHit;
+#include "structs/levels/process_object_collision_damage.h"
 extern void gfx_update_color_fade_pal(Moby *moby, ColorFlash *flash);
 extern void gfx_start_color_fade_pal(Moby *moby, ColorFlash *flash);
 extern char *moby_spawn_large_explosion_pal(f32 *position, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5,
                               s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, f32 scale);
-extern void hrugis_drop_reward(Moby *moby, s32 bonus, s32 a2);
+extern void space_drop_random_bonus_l10(Moby *moby, s32 bonus, s32 a2);
 extern s32 g_collision_effect_timer __attribute__((sda));
 
 /* Hit callback of the Hrugis controller: plays the moby's colour flash, takes the damage
@@ -51,7 +36,7 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
     if (*health <= 0.0f)
         return 0;
 
-    if ((MobyHit *)hit != 0) {
+    if ((Moby *)hit != 0) {
         if (moby->oclass == MOBY_CLASS_HRUGIS_BEAM) {
             if (hit->source == 0 || hit->source->oclass != MOBY_CLASS_FLYING_ENEMY_4)
                 return 0;
@@ -70,7 +55,7 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
         if (*health <= 0.0f) {
             *health = 0.0f;
             moby_spawn_large_explosion_pal(moby->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.5f);
-            hrugis_drop_reward(moby, 0, 0xA);
+            space_drop_random_bonus_l10(moby, 0, 0xA);
             if (moby_is_in_use(moby) != 0)
                 moby_release_from_group(moby);
             if (keep == 0)

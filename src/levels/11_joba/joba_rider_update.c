@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "pvars/joba_tribesman.h"
@@ -147,7 +148,7 @@ int joba_rider_update(Moby *moby)
                 moby->collision = 0;
                 moby->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
                 *(char **)((u8 *)pvars->mount->pvars + 0x27c) = (char *)moby;
-                pvars->child_280 = CreateMoby(0x911 /* moby class 2321 */);
+                pvars->child_280 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
                 if ((void *)pvars->child_280 == 0) return 1;
                 pvars->child_280->update_dist = moby->update_dist;
                 pvars->child_280->in_view = 0;
@@ -157,12 +158,12 @@ int joba_rider_update(Moby *moby)
                     qcopy(child->position, moby->position);
                     child->position[2] += 0.75f;
                 }
-                pvars->child_278 = CreateMoby(0xff9 /* moby class 4089 */);
+                pvars->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
                 if ((void *)pvars->child_278 == 0) return 1;
                 pvars->child_278->update_dist = moby->update_dist;
                 pvars->child_278->draw_dist = (unsigned short)moby->draw_dist;
                 pvars->child_278->in_view = 1;
-                *(long *)(((char *)pvars->child_278) + 0x38) = moby->light;
+                ((Moby *)pvars->child_278)->light = moby->light;
                 refresh_moby_spatial_bounds(pvars->child_278);
                 moby_copy_joint_transform_to_object(moby, pvars->child_278, 1, 0);
                 pvars->damage_taken = 0;
@@ -206,23 +207,23 @@ int joba_rider_update(Moby *moby)
                 if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 0);
                 if (pvars->is_jumping != 0) moby_set_state(moby, JOBA_TRIBESMAN_FOLLOWS_ENTER_PATH_ALERT, JOBA_TRIBESMAN_IS_CALM);
             }
-            pvars->child_29C = CreateMoby(0x9ac /* moby class 2476 */);
+            pvars->child_29C = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if ((void *)pvars->child_29C == 0) return 1;
             pvars->child_29C->update_dist = moby->update_dist;
             pvars->child_29C->draw_dist = (unsigned short)moby->draw_dist;
             pvars->child_29C->in_view = 1;
-            *(long *)(((char *)pvars->child_29C) + 0x38) = moby->light;
+            ((Moby *)pvars->child_29C)->light = moby->light;
             refresh_moby_spatial_bounds(pvars->child_29C);
             pvars->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(moby, pvars->child_29C, 3, 0);
         }
         if (pvars->linked_moby != -1 && (void *)pvars->child_278 == 0) {
-            pvars->child_278 = CreateMoby(0xff9 /* moby class 4089 */);
+            pvars->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
             if ((void *)pvars->child_278 == 0) return 1;
             pvars->child_278->update_dist = moby->update_dist;
             pvars->child_278->draw_dist = (unsigned short)moby->draw_dist;
             pvars->child_278->in_view = 1;
-            *(long *)(((char *)pvars->child_278) + 0x38) = moby->light;
+            ((Moby *)pvars->child_278)->light = moby->light;
             refresh_moby_spatial_bounds(pvars->child_278);
             moby_copy_joint_transform_to_object(moby, pvars->child_278, 1, 0);
             pvars->damage_taken = 0;
@@ -315,8 +316,8 @@ int joba_rider_update(Moby *moby)
                 Moby *candidate;
                 id = *ids;
                 candidate = &g_moby_pool_start_l11[id & 0x7fff];
-                if (candidate->oclass == MOBY_CLASS_JOBA_TRIBESMAN && *(int *)((u8 *)(candidate->pvars) + 0x294) == 0) {
-                    *(int *)((u8 *)(candidate->pvars) + 0x294) = 1;
+                if (candidate->oclass == MOBY_CLASS_JOBA_TRIBESMAN && ((JobaTribesmanVars *)candidate->pvars)->mood == 0) {
+                    ((JobaTribesmanVars *)candidate->pvars)->mood = 1;
                     break;
                 }
                 ++ids;

@@ -20,7 +20,7 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
     bolt = (u8 *)CreateMoby(MOBY_CLASS_GOLD_BOLT);
     if (bolt != 0) {
         vars = bolt->pvars;
-        bolt->light = *(u64 *)((u8 *)g_pHeroMoby[0] + 0x38);
+        bolt->light = ((Moby *)g_pHeroMoby[0])->light;
         qcopy(bolt->position, position);
         bolt->draw_dist = 0x5A;
         bolt->update_dist = 0x40;

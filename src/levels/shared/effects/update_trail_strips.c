@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/gs_packet.h"
 #include "structs/world_quad.h"
+#include "pvars/trail_strips.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
@@ -22,14 +23,6 @@ typedef struct {
     short unknown5a;
     float scroll;
 } TrailTemplate;
-typedef struct {
-    Vec4 basis[3];
-    Vec4 position;
-    char unknown40[0x30];
-    float phase;
-    int unknown74;
-    short kind;
-} TrailState;
 typedef struct { char pad[0x2290]; u8 *moby; } TrailHero;
 
 extern TrailTemplate g_trail_template_table[];
@@ -42,7 +35,7 @@ void UpdateTrailStrips(Moby *object)
     WorldQuad packet;
     int selected0, selected1, selected2, selected3;
     int baseColor;
-    TrailState *state = object->pvars;
+    TrailStripsVars *state = object->pvars;
     TrailTemplate *shape;
     float alpha, scale, phase, advanced;
     int texture, primitive, kind, shapeIndex, elapsed, frame, segment, vertex;

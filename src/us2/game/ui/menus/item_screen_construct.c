@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
@@ -101,8 +102,8 @@ void item_screen_init_us2(UiItemScreen *self, UiPool *owner)
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;
     *widget_get_colors(&self->name_label) = 0x80F0F0F0;
-    label_set_text(&self->title, GetLocalizedString(0x2BEA));
-    label_set_text(&self->name_label, GetLocalizedString(0x2BEF));
+    label_set_text(&self->title, GetLocalizedString(TEXT_ITEMS));
+    label_set_text(&self->name_label, GetLocalizedString(TEXT_HEAD_ITEMS));
     label_set_text(self->counters, self->counter_texts);
     label_set_text(&self->counters[1], self->counter_texts[1]);
     label_set_text(&self->counters[2], self->counter_texts[2]);
@@ -110,7 +111,7 @@ void item_screen_init_us2(UiItemScreen *self, UiPool *owner)
     label_set_alignment(&self->counters[1], 0);
     label_set_alignment(&self->counters[2], 0);
     self->selected = 0;
-    label_set_text(&self->hint, GetLocalizedString(0x2BE5));
+    label_set_text(&self->hint, GetLocalizedString(TEXT_EXIT));
     item_screen_update_us2(self, 0);
 }
 
@@ -292,7 +293,7 @@ common:
         goto none;
     case 2:
         index = state->selected;
-        if (index == 7 && g_item_owned_flags[ITEM_QWARK_STATUETTE] != 0 && g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
+        if (index == ITEM_ARMOR_MAGNETIZER && g_item_owned_flags[ITEM_QWARK_STATUETTE] != 0 && g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
             value = (short)g_weapon_table[g_item_slot_to_record[ITEM_QWARK_STATUETTE]].vendor_text;
             break;
         }

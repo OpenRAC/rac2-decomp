@@ -488,7 +488,7 @@ void trooper_flag_legs_in_group(char *unused, int index)
         Moby *target = &g_moby_pool_start_l09[idList[0] & 0x7FFF];
 
         if ((signed char)target->state >= 0 && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
-            *(unsigned char *)((int)target->pvars + 0x2EA) = 1;
+            ((TrooperVars *)target->pvars)->was_woken = 1;
     } while ((short)*idList++ >= 0);
 }
 

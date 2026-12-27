@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "structs/ship_item.h"
@@ -13,7 +14,7 @@
 /* draw_feltzin_combat_hud_pal: the PAL copy of v2.00's DrawFeltzinCombatHud_us2
  * (src/us2/levels/05_feltzin_system/draw_feltzin_combat_hud.c), itself the v2.00 copy of DrawFeltzinCombatHud, the
  * Feltzin System mission HUD. The same C and flags, with PAL's text ids, a blink period of 4 frames
- * (v2.00: 5) and PAL's level_set_counter_plus_one_pal and menu_draw_top_panel_pal for v2.00's own two callees. */
+ * (v2.00: 5) and PAL's level_set_counter_plus_one_pal and ui_draw_help_box_pal for v2.00's own two callees. */
 
 /* DrawFeltzinCombatHud (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
@@ -66,7 +67,7 @@ extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 extern void level_set_counter_plus_one_pal(s32);
-extern void menu_draw_top_panel_pal(void);
+extern void ui_draw_help_box_pal(void);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
@@ -93,11 +94,11 @@ s32 draw_feltzin_combat_hud_pal(void) {
     switch (g_feltzin_menu_mode) {
     case 0:
         hud_draw_feltzin_mission_sprites(0, 1, 1, 1);
-        label = GetLocalizedString(0x10E9);
+        label = GetLocalizedString(TEXT_ENEMY_SHIPS);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x = g_feltzin_hud_label_x - 60;
         text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_y - 8), 0x80808080, text, 128);
-        label = GetLocalizedString(0x10EA);
+        label = GetLocalizedString(TEXT_WAVE);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.wave + 1);
         text_x = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
@@ -107,12 +108,12 @@ s32 draw_feltzin_combat_hud_pal(void) {
         s32 text_x2;
 
         hud_draw_feltzin_mission_sprites(1, 1, 0, 1);
-        label = GetLocalizedString(0x10EC);
+        label = GetLocalizedString(TEXT_SPACE_WASPS);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(data->time, &minutes, &seconds, &hundredths);
-        label = GetLocalizedString(0xEA8);
+        label = GetLocalizedString(TEXT_TIME);
         sprintf(text, g_str_feltzin_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_feltzin_hud_icon_x - 80;
         /* active is the switch value, 1 in this case (allowed by owner ruling, 2026-11-09). */
@@ -123,7 +124,7 @@ s32 draw_feltzin_combat_hud_pal(void) {
         s32 text_x2;
 
         hud_draw_feltzin_mission_sprites(0, 1, 0, 1);
-        label = GetLocalizedString(0x10E9);
+        label = GetLocalizedString(TEXT_ENEMY_SHIPS);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x2 = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(text_x2, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
@@ -134,12 +135,12 @@ s32 draw_feltzin_combat_hud_pal(void) {
         s32 text_x2;
 
         hud_draw_feltzin_mission_sprites(1, 1, 0, 1);
-        label = GetLocalizedString(0x10EF);
+        label = GetLocalizedString(TEXT_RINGS_MISSED);
         sprintf(text, g_str_feltzin_label_count, label, g_feltzin_countdown_timer);
         text_x = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(g_feltzin_timer, &minutes, &seconds, &hundredths);
-        label = GetLocalizedString(0xEA8);
+        label = GetLocalizedString(TEXT_TIME);
         sprintf(text, g_str_feltzin_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_feltzin_hud_icon_x - 80;
         text_draw_medium(text_x2, hud_scale_y(g_feltzin_hud_icon_y - 8), 0x80808080, text, 128);
@@ -247,7 +248,7 @@ s32 draw_feltzin_combat_hud_pal(void) {
         gfx_draw_scaled_object(g_feltzin_hud_sprite_c, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }
 
-    menu_draw_top_panel_pal();
+    ui_draw_help_box_pal();
     sprite_a = image_table_find(g_ui_l05->images, 186);
     data = image_table_find(g_ui_l05->images, 187);
     sprite_c = image_table_find(g_ui_l05->images, 188);

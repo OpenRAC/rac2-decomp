@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "moby_classes.h"
 #include "pvars/oozla_item_vendor.h"
 #include "enums/item_id.h"
 #include "structs/cuboid.h"
@@ -33,7 +35,7 @@ extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
 } D_L01_001B22A0 MACRO_ADDR;
-extern void value_set_entry_by_index_us2(s32, s32);
+extern void msg_box_show_short_text_id_us2(s32, s32);
 extern int subtitle_request_voice_line_us2(s32, s32);
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
    the first call. */
@@ -71,7 +73,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
             moby_set_state(moby, 1, -1);
         }
         moby_reset_vars_defaults(moby);
-        child = CreateMoby(0xD7E);
+        child = CreateMoby(MOBY_CLASS_ITEM_VENDOR_CHILD);
         state->child = child;
         if (child) {
             child->update_dist = moby->update_dist;
@@ -117,7 +119,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x1300, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_TRACTOR_BEAM, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
@@ -127,7 +129,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x12FE, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
+            text_print_localized_formatted(TEXT_BUY_TRACTOR_BEAM_FOR_BOLTS, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l01, 40)) {
                 req_launch_queued(&g_request_queue_l01);
@@ -157,7 +159,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
                 hud_show_bolts_for_l00(180);
                 give_item(ITEM_TRACTOR_BEAM);
                 hero_equip_item(ITEM_TRACTOR_BEAM);
-                value_set_entry_by_index_us2(0x1226, -1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_TRACTOR_BEAM, -1);
                 subtitle_request_voice_line_us2(0x9BC, 19);
                 if (state->camera != -1)
                     cam_start_path(state->camera);

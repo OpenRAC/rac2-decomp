@@ -18,10 +18,10 @@ extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
 extern void moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-/* beam_hazard_update_l02_pal, the PAL copy of beam_hazard_update: the same C, where the five timer32
+/* beam_hazard_update_pal, the PAL copy of beam_hazard_update: the same C, where the five timer32
    values are scaled to 50 Hz and part_spawn_twin_puffs is part_spawn_twin_puffs_pal. initial_timer is read
    ahead of the stores and is a full int here: PAL loads it with lw and scales it at its store. */
-void beam_hazard_update_l02_pal(Moby *moby) {
+void beam_hazard_update_pal(Moby *moby) {
     BeamHazardVars *vars; Vec4 point,a,b,c,d,e; float fraction; s32 initial_timer;
     euler_rotation_basis(moby->rot_rows,moby->rot);
     vars=moby->pvars;
@@ -71,8 +71,8 @@ void beam_hazard_update_l02_pal(Moby *moby) {
         } else {
             vars->timer_32=PAL_FRAMES(g_beam_hazard_initial_timer);
             if(vars->sound!=-1) {
-                VoicePoolRow *voice = VOICE_ROW(vars->sound);
-                if((char *)voice->voice.moby==moby && (unsigned char)voice->voice.state)snd_stop_voice(vars->sound);
+                VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+                if((char *)sound_slot->voice.moby==moby && (unsigned char)sound_slot->voice.state)snd_stop_voice(vars->sound);
             }
             vars->sound=-1;moby_set_state(moby,1,-1);
         } break;

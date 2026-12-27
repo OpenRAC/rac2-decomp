@@ -13,18 +13,10 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "globals/player_bolts.h"
+#include "structs/enemies/receiver_bot_update_targeting.h"
 
 /* receiver_bot_update_targeting_pal, the PAL copy of receiver_bot_update_targeting: the same C, where the frame counts take the 50 Hz scale. */
 
-/* Typed views cover the fields this update reads; unknown fields retain their offsets. */
-typedef union {
-    u16 uh[0x150];
-    u32 ui[0xA8];
-} HistoryView;
-typedef union {
-    u8 b[0x20];
-    float f[8];
-} PositionView;
 extern UsageStat g_statistics_table[];
 /* This flag is save-block byte +0x4F (absolute 0x001A7A47). Keeping its
  * enclosing block preserves the two-instruction load and empty branch slot. */

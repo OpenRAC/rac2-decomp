@@ -9,12 +9,8 @@
    special screen also requires the active menu to be g_page_planet_missions or g_page_map. */
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "structs/page_menu.h"
 
-typedef struct {
-    u8 pad[0x30];
-    int selection[28];      /* 0x30: selected row per page */
-    int count;              /* 0xA0: rows on the current page */
-} PageMenu;
 
 typedef struct {
     u8 pad0[8];

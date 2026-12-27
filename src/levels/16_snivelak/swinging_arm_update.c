@@ -18,7 +18,7 @@ void swinging_arm_update_l16(Moby *object)
     ChildMotion *vars = object->pvars;
     union { VecQuad q; float f[4]; } offset;
     if (vars == 0) {
-        moby_init_child_from_parent(CreateMoby(0xe7f), object);
+        moby_init_child_from_parent(CreateMoby(MOBY_CLASS_SWINGING_ARM), object);
         DeleteMoby(object);
         return;
     }

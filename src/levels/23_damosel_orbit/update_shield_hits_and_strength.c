@@ -134,7 +134,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
         }
         held = vars->held;
         if (held != 0) {
-            float h = *(float *)(*(char **)(held + 0x68) + 0x20);
+            float h = ((MothershipVars *)((Moby *)held)->pvars)->info.health;
 
             if (h >= 0.0f) {
                 total += h;

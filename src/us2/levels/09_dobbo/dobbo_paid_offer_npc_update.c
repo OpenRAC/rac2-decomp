@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -14,6 +15,7 @@
 #include "game/save.h"
 #include "globals/scene_played_bits.h"
 #include "structs/hero.h"
+#include "pvars/dobbo_paid_offer_npc.h"
 
 extern MobyStates g_level_state_mobys_l09;
 
@@ -35,12 +37,12 @@ extern void STUB_printf(char *, ...);
 extern void snd_play_indexed_us2(int);
 
 /* Per-frame update of the Dobbo character who sells an item for bolts: it waits for the hero, makes the offer, takes the bolts and saves the game. (USA v2.00) */
-void dobbo_paid_offer_npc_update_us2(Moby *obj)
+void UpdateDobboPaidOfferNpc_us2(Moby *obj)
 {
-    char *p = obj->pvars;
+    DobboPaidOfferNpcVars *vars = obj->pvars;
     char *entry;
-    int start_currency;
-    int offer_currency;
+    int startCurrency;
+    int offerCurrency;
     int currency;
     int balance;
     int remaining;
@@ -48,52 +50,52 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
     switch (obj->state) {
     case 0:
         if (g_item_owned_flags[0xDA]) {
-            moby_set_state(obj, 9, -1);
+            moby_set_state(obj, OFFER_NPC_IS_DONE, -1);
             break;
         }
         if (g_scene_played_bits.flags_060 & 1) {
             STUB_printf(g_str_dobbo_setting_a);
-            start_currency = g_player_bolts;
+            startCurrency = g_player_bolts;
             if (g_item_owned_flags[0x197]) {
-                if (start_currency < g_dobbo_currency_limit_high)
+                if (startCurrency < g_dobbo_currency_limit_high)
                     goto start_six;
                 else
-                    moby_set_state(obj, 7, 1);
+                    moby_set_state(obj, OFFER_NPC_OFFERS_ITEM, 1);
             } else {
-                if (start_currency < g_dobbo_currency_limit_low) {
+                if (startCurrency < g_dobbo_currency_limit_low) {
                 start_six:
-                    moby_set_state(obj, 6, 1);
+                    moby_set_state(obj, OFFER_NPC_WANTS_MORE_BOLTS, 1);
                 } else
-                    moby_set_state(obj, 7, 1);
+                    moby_set_state(obj, OFFER_NPC_OFFERS_ITEM, 1);
             }
         } else if (g_scene_played_bits.state < 0) {
             STUB_printf(g_str_dobbo_setting_b);
             if (g_dobbo_setting_flag_a[0]) {
                 obj->update_dist = 0xff;
                 STUB_printf(g_str_dobbo_setting_c);
-                moby_set_state(obj, 4, 1);
+                moby_set_state(obj, OFFER_NPC_WAITS_TO_MEET_AGAIN, 1);
             } else {
                 obj->update_dist = 0xff;
                 STUB_printf(g_str_dobbo_setting_d);
-                moby_set_state(obj, 3, 0);
+                moby_set_state(obj, OFFER_NPC_WAITS_FOR_ITEM, 0);
             }
         } else {
             STUB_printf(g_str_dobbo_setting_e);
-            moby_set_state(obj, 1, 0);
+            moby_set_state(obj, OFFER_NPC_WAITS_TO_MEET, 0);
         }
         moby_reset_vars_defaults(obj);
         break;
-    case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, *(int *)p)) {
+    case OFFER_NPC_WAITS_TO_MEET:
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_f);
             if (req_push_queue(&g_request_queue_l09, 0x5f)) {
                 level_apply_index_for_key(obj);
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(obj, 2, -1);
+                moby_set_state(obj, OFFER_NPC_FIRST_SCENE, -1);
             }
         }
         break;
-    case 2:
+    case OFFER_NPC_FIRST_SCENE:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -102,34 +104,34 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_weapon_wheel_slot_six_l09[2] = 0;
-        if (*(int *)(p + 8) != -1) {
+        if (vars->cuboid != -1) {
             entry = g_cuboids_l09;
-            entry += *(int *)(p + 8) << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
         obj->flags &= ~MOBY_HIDDEN;
-        moby_set_state(obj, 3, -1);
+        moby_set_state(obj, OFFER_NPC_WAITS_FOR_ITEM, -1);
         break;
-    case 3:
+    case OFFER_NPC_WAITS_FOR_ITEM:
         obj->update_dist = 0xff;
         if (moby_is_switched_on(obj)) {
             g_dobbo_setting_flag_a[0] = 1;
-            moby_set_state(obj, 4, 1);
+            moby_set_state(obj, OFFER_NPC_WAITS_TO_MEET_AGAIN, 1);
         }
         break;
-    case 4:
+    case OFFER_NPC_WAITS_TO_MEET_AGAIN:
         obj->update_dist = 0xff;
-        if (IsPointInCuboid(g_hero.motion.pos, *(int *)p)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_g);
             if (req_push_queue(&g_request_queue_l09, 0x60)) {
                 req_launch_queued(&g_request_queue_l09);
                 game_set_slowdown_factor();
-                moby_set_state(obj, 5, -1);
+                moby_set_state(obj, OFFER_NPC_SECOND_SCENE, -1);
             }
         }
         break;
-    case 5:
+    case OFFER_NPC_SECOND_SCENE:
         obj->update_dist = 0x40;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -139,29 +141,29 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_weapon_wheel_slot_six_l09[2] = 0;
-        if (*(int *)(p + 8) != -1) {
+        if (vars->cuboid != -1) {
             entry = g_cuboids_l09;
-            entry += *(int *)(p + 8) << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
-        *(u16 *)((char *)obj + 0x34) &= 0xfffe;
+        *(u16 *)((u8 *)obj + 0x34) &= 0xfffe;
         g_dobbo_setting_flag_b[0] = 1;
-        offer_currency = g_player_bolts;
+        offerCurrency = g_player_bolts;
         if (g_item_owned_flags[0x197]) {
-            if (offer_currency < g_dobbo_currency_limit_high)
+            if (offerCurrency < g_dobbo_currency_limit_high)
                 goto offer_six;
             else
-                moby_set_state(obj, 7, -1);
+                moby_set_state(obj, OFFER_NPC_OFFERS_ITEM, -1);
         } else {
-            if (offer_currency < g_dobbo_currency_limit_low) {
+            if (offerCurrency < g_dobbo_currency_limit_low) {
             offer_six:
-                moby_set_state(obj, 6, -1);
+                moby_set_state(obj, OFFER_NPC_WANTS_MORE_BOLTS, -1);
             } else
-                moby_set_state(obj, 7, -1);
+                moby_set_state(obj, OFFER_NPC_OFFERS_ITEM, -1);
         }
         break;
-    case 6:
+    case OFFER_NPC_WANTS_MORE_BOLTS:
         currency = g_player_bolts;
         if (g_item_owned_flags[0x197]) {
             if (g_dobbo_prices[5] < currency)
@@ -169,16 +171,16 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         } else {
             if (g_dobbo_prices[4] < currency) {
             change_seven:
-                moby_set_state(obj, 7, -1);
+                moby_set_state(obj, OFFER_NPC_OFFERS_ITEM, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
-            text_print_localized_formatted(0x1323, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_TO_USE_THE_CORE_TERMINAL, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
         }
         break;
-    case 7:
+    case OFFER_NPC_OFFERS_ITEM:
         currency = g_player_bolts;
         if (g_item_owned_flags[0x197]) {
             if (currency < g_dobbo_prices[5])
@@ -186,12 +188,12 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         } else {
             if (currency < g_dobbo_prices[4]) {
             change_six:
-                moby_set_state(obj, 6, -1);
+                moby_set_state(obj, OFFER_NPC_WANTS_MORE_BOLTS, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
-            text_print_localized_formatted(0x1324, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
+            text_print_localized_formatted(TEXT_USE_CORE_TERMINAL_FOR_BOLTS, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l09, 10)) {
                 STUB_printf(g_str_dobbo_setting_h);
@@ -204,11 +206,11 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
                 req_push_queue(&g_request_queue_l09, 0x61);
                 req_push_queue(&g_request_queue_l09, 0x62);
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(obj, 8, -1);
+                moby_set_state(obj, OFFER_NPC_SELLS_ITEM, -1);
             }
         }
         break;
-    case 8:
+    case OFFER_NPC_SELLS_ITEM:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -221,7 +223,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         obj->flags &= ~MOBY_HIDDEN;
         level_set_visited(10);
         snd_play_indexed_us2(10);
-        moby_set_state(obj, 9, -1);
+        moby_set_state(obj, OFFER_NPC_IS_DONE, -1);
         save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);
         if (obj->mission != MISSION_NONE) {
             if (!MISSION_IS_DONE(obj->mission))

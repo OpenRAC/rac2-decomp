@@ -250,7 +250,7 @@ extern void sheepinator_clear_records(void);
 extern void ship_save_transform_state(void);
 extern void func_L05_00442828(void *position, void *matrix, int frames);
 extern int shooter_update_ranged_attack(struct Moby *);
-extern void space_drop_random_bonus(void *, int, int);
+extern void func_L05_00421908(void *, int, int);
 extern void *space_explosion_allocate_slot(void *position, int value, int evict);
 extern struct Moby *space_pickup_spawn(struct Moby *object);
 extern void sprite_reset_large_record(void *record);

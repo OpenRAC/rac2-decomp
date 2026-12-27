@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/usage_stat.h"
 #include "pvars/trigger_hint.h"
 #include "structs/moby.h"
@@ -43,7 +44,7 @@ void trigger_hint_update_us2(Moby *moby)
         } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08) != 0 && g_skill_points[SKILL_POINT_NO_SHOCKING_DEVELOPMENTS] == 0) {
             g_skill_points[SKILL_POINT_NO_SHOCKING_DEVELOPMENTS] = 1;
             snd_play_from_global_bank(1, 0, 0);
-            value_set_entry_by_index_us2(0x1233, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_alt[0] = 1;
         }
         break;

@@ -14,44 +14,15 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "game/save.h"
+#include "structs/item_status_slot.h"
+#include "structs/gameplay/update_item_status_hud.h"
 
 /* UpdateItemStatusHud (3,316 bytes, boot): the weapon quick-select HUD. A FAKEMATCH unit (owner ruling,
  * 13 November 2026; config/fakematch.tsv): one marked site below. It builds with the switches of
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
 
-typedef unsigned int UIWord;
-typedef union { UIWord word; unsigned char bytes[4]; } UIColor;
-typedef struct { int present; char pad[20]; int item; } MenuSlot;
-typedef struct { MenuSlot *slots; } MenuSlots;
 
-typedef struct {
-    UiSprite ammoDigits[2];
-    UiSprite ammoBar;
-    char ammoText[0x1C];
-    UiBar ammoIcon;
-    char padAmmoIcon[0x10];
-    UiIcon selectedIcon;
-    UiSprite boltDigits[2];
-    char boltText[0xB0];
-    int *boltCount;
-    UiSprite background;
-    UiSprite alphaSource;
-    UiSprite slotColors[8];
-    UiSprite prompt;
-    UiIcon slots[8];
-    char pad7E4[4];
-    char meter[0x404];
-    UiKeyframes hideWidgets[6];
-    UiMorph ammoWidgets[3];
-    UiKeyframes middleWidget;
-    UiMorph endAmmoWidget;
-    UiMorph boltWidgets[4];
-    char pad1444[8];
-    UiKeyframes warningWidgets[2];
-    int ammo, maxAmmo, ammoTimer, ammoHidden, boltTimer, boltHidden;
-    int hideTimer, hidden, selectionMode, selected, boltMode, alternateBolts;
-} Hud;
 
 extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
 extern int g_weapon_experience[], g_item_ammo_counts[];
@@ -89,12 +60,12 @@ void update_item_status_hud_pal(Hud *self)
     UiIcon *slot_alpha_widget;
     int selected, present;
     int previous, item, threshold, low;
-    UIWord limit;
+    u32 limit;
     UiBar *widget;
     float scale, width;
     UiMorph *first_ammo;
     UiMorph *bolt;
-    UIWord slot_word;
+    u32 slot_word;
     self->alternateBolts = count_free_platinum_bolts();
     if (g_radial_menu_pages[0]) {
         int i;
@@ -167,7 +138,7 @@ hero_fallback:
     keyframes_update(&self->hideWidgets[3], 1);
     keyframes_update(&self->hideWidgets[4], 1);
     {
-        UIWord w = widget_get_colors(self->slots)->word;
+        u32 w = widget_get_colors(self->slots)->word;
         {
             int i;
             for (i = 1; i < 8; i++) {
@@ -192,10 +163,10 @@ hero_fallback:
                 if (rec->is_weapon && !g_item_ammo_counts[item] && rec->round_price) {
                     UiSprite *w = &self->slotColors[previous];
                     /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail */
-                    do { UIWord color = 0x70202080;
+                    do { u32 color = 0x70202080;
                     widget_get_colors(w)->word = color; } while (0);
                 } else {
-                    UIWord color = 0x60442D00;
+                    u32 color = 0x60442D00;
                     widget_get_colors(&self->slotColors[previous])->word = color;
                 }
             }
@@ -210,14 +181,14 @@ hero_fallback:
         c->word = (c->word & 0xFFFFFF) | ((slot_word >> 24) << 24);
     }
     {
-        UIWord prompt_alpha = widget_get_colors(&self->alphaSource)->word & 0xFF000000;
+        u32 prompt_alpha = widget_get_colors(&self->alphaSource)->word & 0xFF000000;
         {
             UIColor *c = widget_get_colors(&self->prompt);
             c->word = (c->word & 0xFFFFFF) | prompt_alpha;
         }
     }
     {
-        UIWord alpha, alpha_2;
+        u32 alpha, alpha_2;
         alpha = widget_get_colors(&self->ammoIcon)->word & 0xFF000000;
         alpha_2 = widget_get_colors(&self->selectedIcon)->word & 0xFF000000;
         limit = widget_get_colors(self)->word & 0xFF000000;
@@ -324,7 +295,7 @@ hero_fallback:
     keyframes_update(&self->warningWidgets[1], 1);
     {UiMorph *ammo_widget_first = self->ammoWidgets;
     if (ammo_widget_first->running || !present) {
-        UIWord alpha, alpha_2;
+        u32 alpha, alpha_2;
         alpha = widget_get_colors(self)->word & 0xFF000000;
         alpha_2 = widget_get_colors(&self->ammoDigits[1])->word & 0xFF000000;
         if (limit < alpha) alpha = limit;

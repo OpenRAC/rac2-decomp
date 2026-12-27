@@ -7,16 +7,8 @@
 /* debris_spawn_piece_l01_pal, the PAL copy of debris_spawn_piece_l01: the same C, where wrap math_random_float_range(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
 #include "pvars/debris_piece.h"
+#include "structs/levels/debris_spawn_piece.h"
 
-typedef struct L01DebrisHeader {
-    char pad[0x20];
-    unsigned char initialized;
-    char pad21[3];
-    char *definition;
-    int field28;
-    float scale;
-    unsigned char alpha, flags;
-} L01DebrisHeader;
 
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position (PAL: 50 Hz timings). */
 char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
@@ -30,7 +22,7 @@ char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rota
     if(piece) {
         float scale=parent->scale / parent->pclass->scale;
         vars=piece->pvars;
-        piece->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
+        piece->scale=*(float *)(((DebrisHeader *)piece)->definition+0x24)*scale;
         piece->in_view=1;
         piece->light=(long long)parent->light;
         piece->state=1;

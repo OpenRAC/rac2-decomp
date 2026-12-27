@@ -14,7 +14,7 @@
 #include "structs/pad.h"
 #include "game/hero.h"
 
-/* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+/* cam_update_zone_control_l23 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
    has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
    Measured on this body:
@@ -67,9 +67,9 @@ extern f32 g_zone_cam_angle_degrees __attribute__((sda));
 
 extern f32 g_zone_cam_gravity_radius __attribute__((sda));
 
-/* Same body as cam_update_control_zone, with this function's own callees. */
+/* Same body as cam_update_zone_control_l23, with this function's own callees. */
 /* Controls the camera while the player is near this spot, choosing distance and angle from what the player is doing. */
-void cam_update_zone_control(Camera *camera)
+void cam_update_zone_control_l16(Camera *camera)
 {
     CameraDef *zone = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l16);
     PlanetCameraInfo *zone_vars = (PlanetCameraInfo *)zone->info;

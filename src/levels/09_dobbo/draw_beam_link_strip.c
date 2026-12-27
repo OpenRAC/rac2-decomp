@@ -12,12 +12,12 @@
 #include "globals/spark_bank.h"
 #include "structs/world_quad.h"
 #include "game/particles.h"
+#include "structs/levels/draw_beam_link_strip.h"
 
 /* Draws one beam link: two textured strips (core and glow) along the six path points, and on
  * segment `spark` possibly a pair of spark particles. The width vectors are transformed into a
  * basis built from the link's two end positions. */
 
-typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
 
 extern CameraSystem g_camera_l09;
 extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];

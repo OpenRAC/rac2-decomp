@@ -10,7 +10,7 @@
 #include "game/collision.h"
 #include "game/hero.h"
 /* spawner_update_l08_us2, the USA v2.00 copy of spawner_update_l08: the same C, where the frame test becomes a threshold call
-   (ref_US2_L08_003F7AB0_00: math_is_value_within_half_step_us2 in level 8, moby_anim_passes_us2 in level 17). */
+   (ref_US2_L08_003F7AB0_00: moby_anim_passes_l08_us2 in level 8, moby_anim_passes_us2 in level 17). */
 #include "pvars/spawner3098.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

@@ -25,6 +25,19 @@ extern float g_ship_muzzle_left_offset __attribute__((sda)),g_ship_muzzle_right_
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
 extern char *moby_spawn_shot_effect(void *,void *,float,void *,int,int,int,int,int);
 extern char *space_shot_spawn_by_kind(void *,void *,int,void *,int),*space_shot_spawn(void *,void *,int,void *,int),*projectile_spawn_with_target(void *,void *,int,void *,int,int),*projectile_spawn_l05(void *,void *,int,void *,int);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 pad_2C[0x48];
+    /* 0x74 */ u8 unk_74;
+    /* 0x75 */ u8 pad_75[0x13];
+    /* 0x88 */ u8 *unk_88;
+} ShipUpdateWeaponsVars;
+
 /* Fires the ship's weapons for one frame: a pair of shots on input bit 0x40, four weapons on
    input bit 0x20, each behind its own timer, and a held weapon on 0x80, whose ammunition
    recharges every third frame while it is released. */
@@ -56,10 +69,10 @@ void ship_update_weapons(Moby *moby, Camera *camera)
         shot = moby_spawn_shot_effect(moby, &muzzle_left, -1.0f, &shot_dir, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
             char *shot_vars = shot->pvars;
-            *(int *)((u8 *)shot_vars + 0x28) = 0;
-            *(float *)((u8 *)shot_vars + 0x10) += cam_state->velocity[0];
-            *(float *)((u8 *)shot_vars + 0x14) += cam_state->velocity[1];
-            *(float *)((u8 *)shot_vars + 0x18) += cam_state->velocity[2];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_28 = 0;
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_10 += cam_state->velocity[0];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_14 += cam_state->velocity[1];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_18 += cam_state->velocity[2];
             if (mode) {
                 FastVecScale(&muzzle_right, moby->rot_rows[1], g_ship_muzzle_speed * PER_SEC(1));
                 FastVecAdd(shot_vars + 0x10, shot_vars + 0x10, &muzzle_right);
@@ -74,10 +87,10 @@ void ship_update_weapons(Moby *moby, Camera *camera)
         shot = moby_spawn_shot_effect(moby, &muzzle_right, 1.0f, &shot_dir, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
             char *shot_vars = shot->pvars;
-            *(int *)((u8 *)shot_vars + 0x28) = 0;
-            *(float *)((u8 *)shot_vars + 0x10) += cam_state->velocity[0];
-            *(float *)((u8 *)shot_vars + 0x14) += cam_state->velocity[1];
-            *(float *)((u8 *)shot_vars + 0x18) += cam_state->velocity[2];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_28 = 0;
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_10 += cam_state->velocity[0];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_14 += cam_state->velocity[1];
+            ((ShipUpdateWeaponsVars *)shot_vars)->unk_18 += cam_state->velocity[2];
             if (mode) {
                 FastVecScale(&kick, moby->rot_rows[1], -(g_ship_muzzle_speed * PER_SEC(1)));
                 FastVecAdd(shot_vars + 0x10, shot_vars + 0x10, &kick);
@@ -170,7 +183,7 @@ void ship_update_weapons(Moby *moby, Camera *camera)
     index = ship_item_find_active_version(SHIP_ITEM_BOOST);
     if (index >= 0 && g_ship_items_l05[index].ammo != 0 && (g_pad_state.held & PAD_SQUARE)) {
         char *shot_vars = (char *)(g_ship_boost_voice * 112 + (int)g_sound_state);
-        if (*(char **)((u8 *)shot_vars + 0x88) != moby || !*(unsigned char *)((u8 *)shot_vars + 0x74))
+        if (((ShipUpdateWeaponsVars *)shot_vars)->unk_88 != moby || !((ShipUpdateWeaponsVars *)shot_vars)->unk_74)
             g_ship_boost_voice = snd_play_from_class_bank(0x11, 4, moby, 0xfbf);
         if (++vars->boost_frames >= 8) {
             vars->boost_frames = 8;
@@ -179,7 +192,7 @@ void ship_update_weapons(Moby *moby, Camera *camera)
     } else {
         if (g_ship_boost_voice != -1) {
             char *shot_vars = (char *)(g_ship_boost_voice * 112 + (int)g_sound_state);
-            if (*(char **)((u8 *)shot_vars + 0x88) == moby && *(unsigned char *)((u8 *)shot_vars + 0x74))
+            if (((ShipUpdateWeaponsVars *)shot_vars)->unk_88 == moby && ((ShipUpdateWeaponsVars *)shot_vars)->unk_74)
                 snd_stop_voice(g_ship_boost_voice);
         }
         g_ship_boost_voice = -1;

@@ -1,0 +1,151 @@
+#ifndef STRUCTS_VEHICLES_SPACE_SHIP_INIT_AND_UPDATE_H
+#define STRUCTS_VEHICLES_SPACE_SHIP_INIT_AND_UPDATE_H
+
+#include "common.h"
+
+typedef struct SpaceShipInitAndSub {
+    char pad0[0x8];
+    signed char f8;
+    char pad9[0x1];
+    signed char fA;
+    char padB[0x1];
+    signed char fC;
+} SpaceShipInitAndSub;
+
+typedef struct Cls_15D0 {
+    char pad0[0x24];
+    float f24;
+} Cls_15D0;
+
+typedef struct SpaceShipInitAndObj {
+    char pad0[0x20];
+    unsigned char f20;
+    char pad21[0x3];
+    struct Cls_15D0 *f24;
+    char pad28[0x4];
+    float f2C;
+    unsigned char f30;
+    unsigned char f31;
+    short f32;
+    unsigned short f34;
+    char pad36[0x2];
+    unsigned long f38;
+    char pad40[0x8];
+    float f48;
+    char pad4C[0x1C];
+    struct SpaceShipInitAndVars *f68;
+    char pad6C[0x3];
+    unsigned char f6F;
+    char pad70[0x8];
+    int f78;
+    char pad7C[0x19];
+    unsigned char f95;
+    char pad96[0x14];
+    short fAA;
+} SpaceShipInitAndObj;
+
+typedef struct SpaceShipInitAndVars {
+    char pad0[0x20];
+    float f20;
+    short f24;
+    short f26;
+    unsigned char f28;
+    char pad29[0x47];
+    unsigned char f70;
+    unsigned char f71;
+    unsigned char f72;
+    char pad73[0x3];
+    unsigned char f76;
+    unsigned char f77;
+    char pad78[0x4];
+    float f7C;
+    float f80;
+    float f84;
+    float f88;
+    float f8C;
+    float f90;
+    float f94;
+    char pad98[0x4];
+    float f9C;
+    char padA0[0x8];
+    int fA8;
+    char padAC[0xC];
+    float fB8;
+    float fBC;
+    char padC0[0xC];
+    unsigned char fCC;
+    unsigned char fCD;
+    unsigned char fCE;
+    unsigned char fCF;
+    char padD0[0x2];
+    signed char fD2;
+    signed char fD3;
+    char padD4[0x3];
+    unsigned char fD7;
+    char padD8[0x38];
+    float f110;
+    float f114;
+    float f118;
+    float f11C;
+    float f120;
+    char pad124[0xC];
+    float f130;
+    float f134;
+    float f138;
+    char pad13C[0x4];
+    float f140;
+    int f144;
+    int f148;
+    char pad14C[0xAC];
+    unsigned char f1F8;
+    unsigned char f1F9;
+    char pad1FA[0x12A];
+    short f324;
+    short f326;
+    char pad328[0x1C];
+    int f344;
+    char pad348[0x4];
+    short f34C;
+    short f34E;
+    short f350;
+    char pad352[0x6];
+    short f358;
+    short f35A;
+    short f35C;
+    short f35E;
+    char pad360[0x14];
+    int f374;
+    short f378;
+    short f37A;
+    int f37C;
+    short f380;
+    short f382;
+    short f384;
+    char pad386[0x2];
+    int f388;
+    char pad38C[0x58];
+    float f3E4;
+    float f3E8;
+    int f3EC;
+    char pad3F0[0x2E];
+    short f41E;
+    char pad420[0x1A];
+    short f43A;
+    char pad43C[0x4];
+    SpaceShipInitAndObj *f440;
+    SpaceShipInitAndObj *f444;
+    SpaceShipInitAndObj *f448;
+    char pad44C[0x14];
+    short f460;
+    char pad462[0x2];
+    int f464;
+    short f468;
+    short f46A;
+    void * f46C;
+    char pad470[0x74];
+    int f4E4;
+    char pad4E8[0x4];
+    int f4EC;
+} SpaceShipInitAndVars;
+
+#endif

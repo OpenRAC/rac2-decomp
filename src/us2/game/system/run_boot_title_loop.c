@@ -28,11 +28,9 @@
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
 #include "globals/loader_archives.h"
+#include "structs/system/run_boot_title_loop.h"
 
-typedef struct { int code, count, data, size; } LoaderBank;
-typedef struct { int offsets[0x64 / 4]; } LoaderArchive;
 
-typedef struct { int active; short *sequence; } LoaderMovie;
 
 extern LevelMemory g_level_memory;
 extern DiscTable g_disc_table;

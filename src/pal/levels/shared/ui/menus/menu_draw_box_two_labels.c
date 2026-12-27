@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -43,7 +43,7 @@ void menu_draw_box_two_labels_pal(void) {
     kx = 263.0f;
     box.flags |= 4;
     text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
-    w = text_measure_width_second_set(GetLocalizedString(0xE51), -1);
+    w = text_measure_width_second_set(GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), -1);
     if (w < box.width)
         w = box.width;
     center = g_screen_width >> 1;
@@ -60,5 +60,5 @@ void menu_draw_box_two_labels_pal(void) {
     text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
     center_x = g_screen_width / 2;
     title_y = hud_label_y_with((void *)center_x, 349.0f, g_hud_scale_l04, half, active_mode);
-    text_draw_centered_medium(center_x, title_y, (int)0x80F0F0F0, GetLocalizedString(0xE51), -1);
+    text_draw_centered_medium(center_x, title_y, (int)0x80F0F0F0, GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), -1);
 }

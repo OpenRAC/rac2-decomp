@@ -12,12 +12,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "structs/levels/enemy_update_state_machine.h"
 
 typedef struct Moby_003BF9B0 Moby_003BF9B0;
-typedef struct {
-    u8 reserved_00[0x18]; u8 enabled,count,kind;
-    u8 reserved_1b[0x65]; u8 payload[1];
-} SDataCallDispatchContext;
 extern int g_boss_part_age_counter,g_enemy_effect_param;
 extern u8 *g_selected_moby;
 extern float g_mothership_surface_radius,g_mothership_effect_radius,g_mothership_impact_param;

@@ -29,7 +29,7 @@ extern int StartAttachedEffect_pal(void *, int, Moby *);
 extern void EmitRingAndDirectionalParticles_pal(char *, int, void *, void *, float);
 extern unsigned char *part_spawn_accelerated_puff_pal(void *, void *, void *, float, int, int);
 extern void gfx_draw_directional_sprite(char *, int, float, int, int, int, char *, float);
-extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
+extern u8 *SpawnSpinningSparkParticle_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void part_update_burst_effect_l00();
 
@@ -212,7 +212,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
     if (self->state == 1) {
         for (i = 0; i < 4; i++) {
             int n = math_random_int_below(5);
-            particle = part_spawn_spinning_spark_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 210000.0f, 0x7F204080, 1);
+            particle = SpawnSpinningSparkParticle_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 210000.0f, 0x7F204080, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 4;
@@ -224,7 +224,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         }
         for (i = 0; i < 3; i++) {
             int n = math_random_int_below(3);
-            particle = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 157500.0f, 0x7F4080FF, 1);
+            particle = SpawnSpinningSparkParticle_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 157500.0f, 0x7F4080FF, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 2;
@@ -236,7 +236,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         }
         for (i = 0; i < 2; i++) {
             int n = math_random_int_below(3);
-            particle = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 105000.0f, 0x7FFFFFFF, 1);
+            particle = SpawnSpinningSparkParticle_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 105000.0f, 0x7FFFFFFF, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 2;

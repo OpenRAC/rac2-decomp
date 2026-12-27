@@ -18,6 +18,7 @@
 #include "pvars/damosel_robot.h"
 #include "game/hero.h"
 #include "enums/skill_point.h"
+#include "structs/particles/circling_effect.h"
 
 extern u16 g_two_step_trigger_flag;
 extern u8 g_has_mapper[] __attribute__((sda));
@@ -29,7 +30,7 @@ extern char g_robot_draw_callback[];
 
 extern void func_3F7CD8(s32);
 extern void func_3F7EF8(s32);
-extern void robot_update_behavior(s32);
+extern void flying_enemy_update_state_l18(s32);
 extern void enemy_update_movement(s32);
 extern void enemy_update_body_parts(s32);
 
@@ -40,8 +41,8 @@ extern u8 *g_orbiting_effect_type_table;
 char *part_create_orbiting_effect(char *center, float radius, float angle, float angle_step, float scale_a, float scale_b, s16 frame_step,
                          char *owner, s32 type_index, char *flag)
 {
-    Particle *record = part_alloc(0x65);
-    PathCameraRun *orbit = record->data;
+    Particle *record = part_alloc(PARTICLE_ORBITING);
+    CirclingEffect *orbit = record->data;
 
     if (record != 0) {
         record->blend = (flag != 0) ? 0x48 : 0x44;
@@ -51,17 +52,17 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
         record->draw_range = FloatToInt(1.0f) + 0x40;
         record->color = owner;
         record->size = scale_a * 210000.0f;
-        orbit->segment = center;
-        orbit->segment_dist = radius;
-        orbit->path_length = angle;
-        orbit->look_path_length = angle_step;
-        orbit->stage = frame_step;
-        orbit->dist = scale_b * 210000.0f;
-        record->position[0] = *(float *)(*(char **)(orbit)) +
-                                orbit->segment_dist * FastCos(angle);
-        record->position[2] = *(float *)(*(char **)(orbit) + 8) +
-                                orbit->segment_dist * FastSin(orbit->path_length);
-        record->position[1] = *(float *)(*(char **)(orbit) + 4);
+        orbit->center = center;
+        orbit->radius = radius;
+        orbit->angle = angle;
+        orbit->angle_step = angle_step;
+        orbit->spin_speed = frame_step;
+        orbit->size_step = scale_b * 210000.0f;
+        record->position[0] = orbit->center[0] +
+                                orbit->radius * FastCos(angle);
+        record->position[2] = orbit->center[2] +
+                                orbit->radius * FastSin(orbit->angle);
+        record->position[1] = orbit->center[1];
     }
     return record;
 }
@@ -69,19 +70,19 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
 /* Turns the circling effect a little each frame, moves it, and removes it when it has turned far enough. */
 void part_update_orbiting_effect(char *effect)
 {
-    char *record = effect;
-    char *orbit = record + 0x20;
+    Particle *record = (Particle *)effect;
+    CirclingEffect *orbit = (CirclingEffect *)record->data;
     float angle_diff;
 
-    *(u8 *)(record + 8) = *(u8 *)(record + 8) + *(u8 *)(orbit + 0x14);
-    *(float *)(orbit + 8) = FastAddRotations(*(float *)(orbit + 8), *(float *)(orbit + 0xC));
-    *(float *)(record + 0xC) = *(float *)(record + 0xC) + *(float *)(orbit + 0x10);
-    *(float *)(record + 0x10) = *(float *)(*(char **)(record + 0x20)) +
-                            *(float *)(orbit + 4) * FastCos(*(float *)(orbit + 8));
-    *(float *)(record + 0x18) = *(float *)(*(char **)(record + 0x20) + 8) +
-                            *(float *)(orbit + 4) * FastSin(*(float *)(orbit + 8));
-    angle_diff = FastDiffRots(*(float *)(orbit + 8), *(float *)(*(char **)(record + 0x20) + 0x10));
-    if (angle_diff < math_fabs(*(float *)(orbit + 0xC) + *(float *)(orbit + 0xC)))
+    record->spin = record->spin + *(u8 *)&orbit->spin_speed;
+    orbit->angle = FastAddRotations(orbit->angle, orbit->angle_step);
+    record->size = record->size + orbit->size_step;
+    record->position[0] = orbit->center[0] +
+                            orbit->radius * FastCos(orbit->angle);
+    record->position[2] = orbit->center[2] +
+                            orbit->radius * FastSin(orbit->angle);
+    angle_diff = FastDiffRots(orbit->angle, orbit->center[4]);
+    if (angle_diff < math_fabs(orbit->angle_step + orbit->angle_step))
         part_kill(record);
 }
 
@@ -147,7 +148,7 @@ void robot_update_l18(Moby *moby)
     if (state_byte == 1)
         return;
     func_3F7EF8(moby);
-    robot_update_behavior(moby);
+    flying_enemy_update_state_l18(moby);
     enemy_update_movement(moby);
     enemy_update_body_parts(moby);
 }

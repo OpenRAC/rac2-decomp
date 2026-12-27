@@ -25,7 +25,7 @@ extern float g_target_angle_degrees_l03 __attribute__((sda));
 extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
 extern int g_level_frame_count_l03;
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern void cam_moby_init_tracking_pal(char *, int, int, void *, void *, u8, float);
 extern void part_spawn_masked_debris_pal(char *, int, void *, u8, float, float, float, float);
 extern void trash_can_debris_update_pal(char *);
@@ -59,7 +59,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             if (!g_level_checkpoint_l03.mobys.gone[(s16)id]) {
                 int count = KILL_COUNT_BYTE(id);
                 if (!KILL_COUNT_IN(count, id))
-                    value_set_entry_by_index_pal(dialogue + 0xE77, 0x96);
+                    msg_box_show_short_text_id_pal(dialogue + 0xE77, 0x96);
             }
         }
         if ((u16)obj->uid & 1) {

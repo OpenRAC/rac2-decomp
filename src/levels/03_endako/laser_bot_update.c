@@ -167,7 +167,7 @@ void laser_bot_update(Moby *entity) {
         if (moby_is_switched_on(entity)) {
             moby_switch(entity,0);
             moby_set_state(entity,LASER_BOT_GOES_TO_PATH,LASER_BOT_IS_CALM);
-            entity->flags=(entity->flags&0xFFBE)|0x1000;
+            entity->flags=(entity->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             entity->collision=entity->pclass->collision;
             coll_sweep_from_object(entity, entity->position, 0.5f, 0x10001, 2.0f, 1.0f, 0, 1, 0);
             { Cuboid *transform=&g_cuboids_l03[state->home_cuboid];

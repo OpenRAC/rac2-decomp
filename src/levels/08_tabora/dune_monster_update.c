@@ -392,7 +392,7 @@ patrol_heading:
         child->command = 0;
         qcopy(child->position, actor->position);
         if (vars->height != 0.0f) child->position[2] = vars->height;
-        (*(char * *)((child->pvars) + 4)) = actor;
+        (((DesertDuneMonsterVars *)child->pvars)->blocks.unk_04) = actor;
         refresh_moby_spatial_bounds(child);
         moby_copy_hero_light(child);
         if (actor->state == 7)

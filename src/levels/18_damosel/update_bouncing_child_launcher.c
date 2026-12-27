@@ -10,6 +10,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "pvars/bouncing_child_launcher.h"
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
@@ -26,25 +27,11 @@ extern int g_turret_fire_timer_max __attribute__((sda));
 extern u8 g_turret_muzzle_offset_l18[] SDATA(D_L18_001B1AE0);
 extern u8 g_turret_shot_direction[] SDATA(D_L18_001B1AF0);
 
-typedef struct {
-    u8 pad00[0x20];
-    float health;
-    s16 initialized;
-    u8 pad26[0xa];
-    float scale;
-    u8 pad34[0x1c];
-    float transform[4];
-    float turnX, turnY;
-    u8 pad68[8];
-    s32 startRegion, fireRegion, childId;
-    float baseZ, velocityZ;
-    s32 fireTimer;
-} LauncherState;
 
 
 /* Updates a launcher (moby class 4440) that hops up and down and shoots out child objects when the player triggers it. It breaks when its health runs out. */
 void UpdateBouncingChildLauncher(Moby *obj) {
-    LauncherState *vars = obj->pvars;
+    BouncingChildLauncherVars *vars = obj->pvars;
     Moby *child;
     float damage, z;
     float velocity[4] __attribute__((aligned(16)));
@@ -67,17 +54,17 @@ void UpdateBouncingChildLauncher(Moby *obj) {
     gfx_update_color_fade(obj, vars->transform);
     switch (obj->state) {
     case 0:
-        vars->baseZ = obj->position[2];
+        vars->base_z = obj->position[2];
         if (!vars->initialized) {
             vars->initialized = 1;
             vars->health = 1;
         }
-        vars->fireTimer = -1;
+        vars->fire_timer = -1;
         vars->scale = 1;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (vars->startRegion != -1 && IsPointInCuboid(g_hero.motion.pos, vars->startRegion))
+        if (vars->start_region != -1 && IsPointInCuboid(g_hero.motion.pos, vars->start_region))
             moby_set_state(obj, 2, -1);
         break;
     case 2:
@@ -85,29 +72,29 @@ void UpdateBouncingChildLauncher(Moby *obj) {
             obj->rot[0] = 0;
             obj->rot[1] = 0;
             z = obj->rot[0];
-            obj->position[2] = vars->baseZ;
-            vars->velocityZ += math_random_float_range(z, g_turret_velocity_z_max * (1.0f / 60.0f));
-            vars->turnX = math_random_float_range(z, g_turret_turn_x_max_deg * DEG_PER_SEC(1));
-            vars->turnY = math_random_float_range(z, g_turret_turn_y_max_deg * DEG_PER_SEC(1));
-            obj->position[2] = vars->baseZ;
+            obj->position[2] = vars->base_z;
+            vars->velocity_z += math_random_float_range(z, g_turret_velocity_z_max * (1.0f / 60.0f));
+            vars->turn_x = math_random_float_range(z, g_turret_turn_x_max_deg * DEG_PER_SEC(1));
+            vars->turn_y = math_random_float_range(z, g_turret_turn_y_max_deg * DEG_PER_SEC(1));
+            obj->position[2] = vars->base_z;
             PlayMobySound(0, 0, obj);
         }
-        if (obj->position[2] >= vars->baseZ) {
-            obj->position[2] += vars->velocityZ;
-            vars->velocityZ -= g_turret_gravity * PER_SEC_SQ(1);
-            if (vars->velocityZ > 0) {
-                obj->rot[0] = FastAddRotations(vars->turnX, obj->rot[0]);
-                obj->rot[1] = FastAddRotations(vars->turnY, obj->rot[1]);
+        if (obj->position[2] >= vars->base_z) {
+            obj->position[2] += vars->velocity_z;
+            vars->velocity_z -= g_turret_gravity * PER_SEC_SQ(1);
+            if (vars->velocity_z > 0) {
+                obj->rot[0] = FastAddRotations(vars->turn_x, obj->rot[0]);
+                obj->rot[1] = FastAddRotations(vars->turn_y, obj->rot[1]);
             } else {
-                obj->rot[0] = FastAddRotations(-vars->turnX, obj->rot[0]);
-                obj->rot[1] = FastAddRotations(-vars->turnY, obj->rot[1]);
+                obj->rot[0] = FastAddRotations(-vars->turn_x, obj->rot[0]);
+                obj->rot[1] = FastAddRotations(-vars->turn_y, obj->rot[1]);
             }
         } else {
             moby_set_state(obj, 2, -1);
         }
-        if (vars->fireTimer == 0) {
+        if (vars->fire_timer == 0) {
             zero = 0;
-            child = protopet_count_group(vars->childId, &zero);
+            child = protopet_count_group(vars->child_id, &zero);
             if (child) {
                 vec_scale_to_length(velocity, g_turret_shot_direction, g_turret_shot_speed_max * (1.0f / 60.0f));
                 matrix_mul_vec3(velocity, velocity, ((float *)obj->rot_rows[0]));
@@ -116,11 +103,11 @@ void UpdateBouncingChildLauncher(Moby *obj) {
                 FastVecAdd(muzzle_pos, muzzle_pos, obj->position);
                 protopet_launch_shot(child, muzzle_pos, velocity);
                 child->parent = obj;
-                vars->fireTimer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
+                vars->fire_timer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
             }
-        } else if (vars->fireTimer == -1) {
-            if (vars->fireRegion != -1 && IsPointInCuboid(g_hero.motion.pos, vars->fireRegion)) {
-                vars->fireTimer++;
+        } else if (vars->fire_timer == -1) {
+            if (vars->fire_region != -1 && IsPointInCuboid(g_hero.motion.pos, vars->fire_region)) {
+                vars->fire_timer++;
                 SpawnExplosion(obj->position, 1.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
                 PlayMobySound(1, 0, obj);
                 vec_scale_to_length(velocity, g_turret_shot_direction, g_turret_shot_speed_min * (1.0f / 60.0f));
@@ -130,7 +117,7 @@ void UpdateBouncingChildLauncher(Moby *obj) {
                 part_spawn_masked_debris(obj, 5, velocity, 3, 6, 3, 6, 255);
             }
         } else {
-            fast_dec_word_timer(&vars->fireTimer);
+            fast_dec_word_timer(&vars->fire_timer);
         }
         break;
     }

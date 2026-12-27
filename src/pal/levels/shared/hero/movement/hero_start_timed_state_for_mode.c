@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -69,7 +70,7 @@ void UpdateHeroSlotCallbacks_pal(void)
                 Hero *block = g_hero_state_byte_view;
 
                 if (block->item_mode != 0 && i == 0
-                    && block->items[0].item_id != 10)
+                    && block->items[0].item_id != ITEM_WRENCH)
                     continue;
             }
             if (entry != 0 && entry->state != MOBY_FREE && entry->state != MOBY_DELETED && i != 6) {

@@ -20,7 +20,7 @@ extern int g_level_frame_count_l05;
 extern Moby *g_moby_pool_start_l05;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
-extern void UpdateFeltzinMissionReward_us2(char *, int);
+extern void feltzin_mission_reward_update_us2(char *, int);
 
 /* feltzin_mission_one_update_us2, the v2.00 copy of feltzin_mission_one_update: the same C, where the timer arm calls
    level_set_visited(6) first, not last, and no longer runs feltzin_mission_clamp_save_counts and MemcardSave under
@@ -111,6 +111,6 @@ void feltzin_mission_one_update_us2(Moby *actor)
             space_set_ship_stopped(1);
         }
     } else if (fast_dec_word_timer(&vars->fifth) != 0) {
-        UpdateFeltzinMissionReward_us2(actor, 0);
+        feltzin_mission_reward_update_us2(actor, 0);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/draw.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
@@ -23,7 +24,7 @@ int weapons_page_draw_pal(void)
 {
     SetupGifPaging(0);
     menu_draw_item_grid_pal();
-    text_draw_right_aligned_small(g_text_right_x_a, g_text_right_y_a[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(0xb60), -1);
+    text_draw_right_aligned_small(g_text_right_x_a, g_text_right_y_a[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     if (g_ui[0] != 0) {
         if (g_ui[0]->preview != 0) {

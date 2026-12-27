@@ -101,7 +101,7 @@ void UpdateRouteMoby_us2(Moby *moby)
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forced_route!=i) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forced_route!=i) continue;
-            moby->collision=*(int *)(*(char * *)&moby->pclass + 0x10);
+            moby->collision=((MobyClass *)(*(char * *)&moby->pclass))->collision;
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-moby->position[0],g_paths_l06[st->approach[i]]->points[1].y-moby->position[1]);
                 moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
@@ -122,7 +122,7 @@ void UpdateRouteMoby_us2(Moby *moby)
     }
     case 2:
         if(st->approach[M->command]==-1 || moby_move_along_path(moby,st->approach[M->command],&st->point_index)) {
-            M->state=3; *(int *)(((char *)st) + 0xE4)=-1;
+            M->state=3; ((TaxiVars *)st)->unk_0E4=-1;
         }
         break;
     case 3: {
@@ -140,7 +140,7 @@ void UpdateRouteMoby_us2(Moby *moby)
             if(st->trigger[i]==-1 && st->forced_route!=i) continue;
             if(i==M->command) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forced_route!=i) continue;
-            moby->collision=*(int *)(*(char * *)&moby->pclass + 0x10);
+            moby->collision=((MobyClass *)(*(char * *)&moby->pclass))->collision;
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-moby->position[0],g_paths_l06[st->approach[i]]->points[1].y-moby->position[1]);
                 moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
@@ -161,7 +161,7 @@ void UpdateRouteMoby_us2(Moby *moby)
     }
     case 4: M->state=5; break;
     case 5:
-        if(hero_is_on_moby(moby)) {
+        if(hero_is_on_moby_l06(moby)) {
             g_hero.jump_lock_timer=4; g_hero.carried_timer=8;
             path_update_attached_point_table(moby);
         }

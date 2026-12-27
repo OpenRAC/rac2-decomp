@@ -22,7 +22,7 @@ extern Moby *g_moby_pool_start_l05;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
 extern void feltzin_mission_clamp_save_counts(void);
-extern void UpdateFeltzinMissionReward(char *, int);
+extern void feltzin_mission_reward_update(char *, int);
 
 /* Controls the first Feltzin mission: on the first frame it sets up the scene and points the
    nearby objects at a target, later it moves the camera and hands over to the reward code. */
@@ -116,6 +116,6 @@ void feltzin_mission_one_update(Moby *actor)
             level_set_visited(6);
         }
     } else if (fast_dec_word_timer(&vars->fifth) != 0) {
-        UpdateFeltzinMissionReward(actor, 0);
+        feltzin_mission_reward_update(actor, 0);
     }
 }

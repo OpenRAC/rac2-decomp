@@ -12,14 +12,7 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    unsigned char pad0[0x18];
-    unsigned char *object;
-    unsigned char pad1c[4];
-    Vec4 point;
-    unsigned char pad30[0x10];
-    Vec4 normal;
-} WallContactHit;
+#include "structs/hero/probe_hero_airborne_wall_contact.h"
 extern CollisionHit g_collision_hit_l00;
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);

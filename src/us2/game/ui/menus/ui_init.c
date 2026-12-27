@@ -39,7 +39,7 @@ extern void choice_list_init_us2(void *, void *);
 extern void weapon_screen_init_us2(void *, void *);
 extern void gadget_screen_init_us2(void *, void *);
 extern void item_screen_init_us2(void *, void *);
-extern void radial_menu_init_us2(void *, void *);
+extern void quick_select_screen_init_us2(void *, void *);
 extern void list_screen_init_us2(void *, void *);
 extern void small_grid_init_us2(void *, void *);
 extern void mission_screen_init_us2(void *, void *);
@@ -188,7 +188,7 @@ char *ui_init_us2(UiState *menu_block)
     weapon_screen_init_us2(item_grid_menu, root);
     gadget_screen_init_us2(selection_menu, root);
     item_screen_init_us2(grid_menu, root);
-    radial_menu_init_us2(radial_menu, root);
+    quick_select_screen_init_us2(radial_menu, root);
     list_screen_init_us2(part6, root);
     small_grid_init_us2(small_grid_menu, root);
     mission_screen_init_us2(part7, root);

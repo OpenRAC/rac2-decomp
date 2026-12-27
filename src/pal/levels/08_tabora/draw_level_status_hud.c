@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -8,8 +9,8 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/hero.h"
-/* draw_level_status_hud_pal, the PAL copy of DrawLevelStatusHud: the same C, where template sibling grelbin_status_hud_draw_pal. */
-/* draw_level_status_hud_pal, the PAL copy of DrawGrelbinStatusHud (DrawGrelbinStatusHud): the same C,
+/* draw_level_status_hud_l08_pal, the PAL copy of draw_level_status_hud_l08: the same C, where template sibling draw_level_status_hud_l19_pal. */
+/* draw_level_status_hud_l08_pal, the PAL copy of draw_level_status_hud_l19 (draw_level_status_hud_l19): the same C,
    where the four string ids change, the pickup timer g_mining_vehicle_timer_max_l19 is scaled to 50 Hz, and the
    counter text moves 24 pixels left when the language byte g_pal_region_mode is 3.
 
@@ -154,7 +155,7 @@ static __inline__ int hud_bar_bottom(void)
 }
 
 /* Draws the level's heads-up display: the health bar with its labels, the warning and counter text, and the pickup icon (PAL version). */
-int draw_level_status_hud_pal(void)
+int draw_level_status_hud_l08_pal(void)
 {
     unsigned int colors[4];
     struct Palette { unsigned int a,b; } palette;
@@ -235,7 +236,7 @@ int draw_level_status_hud_pal(void)
             scale = g_hud_scale_start + (g_hud_scale_end-g_hud_scale_ease_sub)*math_ease_out_quad(ratio);
             alpha = IntegerPower(3,1.0f-ratio)*127.0f;
             color = FloatToInt(alpha*0.5f) << 24;
-            str = GetLocalizedString(0xe7e);
+            str = GetLocalizedString(TEXT_GOT_RARITANIUM_2F59);
             DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_mode_l19, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),
                 (color|0x80)&mask,str,0x11,scale*0.96f);
             color = FloatToInt(alpha*0.75f) << 24;
@@ -248,7 +249,7 @@ int draw_level_status_hud_pal(void)
             if (*(float *)(((unsigned char *)state) + 0x68) > g_hud_bar_threshold_l19) {
                 int x, y, pad;
                 char *line;
-                str = GetLocalizedString(0x10f8);
+                str = GetLocalizedString(TEXT_RARITANIUM_AT_M);
                 thread_call_var_args_worker(text,str,FloatToInt(*(float *)(((unsigned char *)state) + 0x68)));
                 line = text;
                 pad = g_pal_region_mode == 3 ? 24 : 0;
@@ -258,7 +259,7 @@ int draw_level_status_hud_pal(void)
                 hero = mask & hero;
                 text_draw_medium(x,y,(unsigned int)hero,line,strlen(line));
             } else if (g_pad_state.held & PAD_SQUARE) {
-                str = GetLocalizedString(0xe7c);
+                str = GetLocalizedString(TEXT_RETRIEVING);
                 DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_mode_l19, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),
                     (unsigned int)(mask&0x80F0F0F0),str,0xD,g_hud_text_scale);
             } else {
@@ -266,7 +267,7 @@ int draw_level_status_hud_pal(void)
                 scale = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l19)*0.1f);
                 scale = FastSin(scale);
                 scale = g_hud_scale_bias + g_hud_scale_factor*scale;
-                str = GetLocalizedString(0xe7d);
+                str = GetLocalizedString(TEXT_TO_DRILL);
                 DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_mode_l19, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),
                     (unsigned int)(mask&0x80F0F0F0),str,0x11,scale);
             }

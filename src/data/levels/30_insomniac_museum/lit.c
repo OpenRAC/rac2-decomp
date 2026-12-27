@@ -1,7 +1,7 @@
 /* Level 30: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_thrown_model_id_l30 DATA_SECTION(D_L30_001AC790) = {
+s32 D_L30_001AC790 DATA_SECTION(D_L30_001AC790) = {
 #include "data_inc/D_L30_001AC790.inc"
 };
 
@@ -363,7 +363,7 @@ f32 g_vehicle_start_health DATA_SECTION(D_L30_001AF964) = {
 #include "data_inc/D_L30_001AF964.inc"
 };
 
-f32 g_aim_target_max_angle_l30 DATA_SECTION(D_L30_001B0380) = {
+f32 D_L30_001B0380 DATA_SECTION(D_L30_001B0380) = {
 #include "data_inc/D_L30_001B0380.inc"
 };
 

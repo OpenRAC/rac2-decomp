@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "enums/item_id.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -11,7 +13,7 @@
 #include "game/save.h"
 #include "structs/vector.h"
 #include "enums/hero_anim.h"
-/* GoldBoltUpdate_pal, the PAL copy of GoldBoltUpdate: the same C, where rename gold_bolt_glow_init becomes gold_bolt_glow_init_pal; rename gfx_draw_glow_rings becomes gfx_draw_glow_rings_pal; rename part_spawn_sparkle_drift becomes part_spawn_sparkle_drift_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal; rename bobbing_moby_update_2_l01 becomes bobbing_moby_update_2_l01_pal. */
+/* GoldBoltUpdate_pal, the PAL copy of GoldBoltUpdate: the same C, where rename gold_bolt_glow_init becomes gold_bolt_glow_init_pal; rename gfx_draw_glow_rings becomes gfx_draw_glow_rings_pal; rename part_spawn_sparkle_drift becomes part_spawn_sparkle_drift_pal; rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal; rename bobbing_moby_update_2_l01 becomes bobbing_moby_update_2_l01_pal. */
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
@@ -38,7 +40,7 @@ extern void gfx_draw_glow_rings_pal(void *);
 extern void part_spawn_sparkle_drift_pal(void *);
 extern void gold_bolt_cam_update(void *);
 extern void bobbing_moby_update_2_l01_pal(void *);
-extern void value_set_entry_by_index_pal(s32, s32);
+extern void msg_box_show_short_text_id_pal(s32, s32);
 extern void hero_reset_for_area_start(s32);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -97,8 +99,8 @@ void GoldBoltUpdate_pal(Moby *moby) {
         }
         if (vars->unk_0C != 0) {
             g_platinum_bolt_timer = 150;
-            value_set_entry_by_index_pal(0xAAA, -1);
-            give_item(50);
+            msg_box_show_short_text_id_pal(TEXT_BOX_BREAKER, -1);
+            give_item(ITEM_BOX_BREAKER);
             PlayMobySound(1, 0, moby);
         remove:
             DeleteMoby(moby);
@@ -140,7 +142,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         g_hero.hide_item = 1;
         g_cutscene_active_flag_l01 = 1;
         moby->state = 2;
-        (*(s32 *)((u8 *)vars + 0x6C)) = 50;
+        (((GoldBolt4688Vars *)vars)->unk_6C) = 50;
         break;
     case 2:
         g_weapon_wheel_slot_six_l01.busy = 1;
@@ -166,12 +168,12 @@ void GoldBoltUpdate_pal(Moby *moby) {
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             set_hero_animation_pal(HERO_ANIM_IDLE, 0, 25.0f);
         }
-        if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
+        if (moby->seq != 0 || !fast_dec_word_timer(&(((GoldBolt4688Vars *)vars)->unk_6C))) {
             break;
         }
         g_platinum_bolt_timer = 150;
-        value_set_entry_by_index_pal(0x129A, -1);
-        give_item(50);
+        msg_box_show_short_text_id_pal(TEXT_YOU_GOT_THE_BOX_BREAKER, -1);
+        give_item(ITEM_BOX_BREAKER);
         g_camera_lock_flag_gp = 0;
         hero_reset_position_and_direction_pal((Vec4A *)&g_hero.motion, (Vec4A *)g_hero.motion.rot, 0, 0);
         cam_set_mode_state(0);

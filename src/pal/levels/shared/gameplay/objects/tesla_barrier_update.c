@@ -20,6 +20,7 @@
 #include "game/system.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/help_entry_state.h"
+#include "structs/gameplay/tesla_barrier_update.h"
 
 /* tesla_barrier_update_pal, the PAL copy of tesla_barrier_update: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
@@ -76,9 +77,7 @@ extern void part_spawn_spark_pairs_2_l00_pal(void *,int);
 extern char *lightning_arc_spawn_pal(void *,int);
 extern float math_random_float_range(float,float);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
-typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
 typedef struct { char pad0[2]; unsigned char sprite; char pad3; int colour; char pad8[4]; float size; float x,y,z; char pad1c[4]; ParticleOwner owner; char pad3c[0xb8-0x3c]; Moby *source; } Particle;
 struct EffectContext { float value; short timer; short pad6; int colour; int sound; float cooldown; int lock; short timers[4]; Moby *targets[4]; };
 extern Moby *g_nearby_mobys_l00[];

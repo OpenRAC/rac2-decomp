@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -14,6 +15,14 @@ extern short g_decoy_moby_index_list_l08[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ u8 *selected;
+    /* 0x44 */ s32 unk_44;
+} SelectNearestListedMobyOutData;
+
 /* Picks the listed moby of class 0xCB, 0x76C or 0xEB0 in state 3 nearest to input+0x10
    and closer than `minimum`; one at or beyond `limit` must also pass coll_test_point_against_shapes.
    The starting candidate is the pointer at g_hero.moby, dropped (result 2) when the
@@ -22,7 +31,7 @@ extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
    vector and two more vectors to `out` (or clears them) and returns 0 (none), 1 (a
    listed moby) or 2 (the starting candidate dropped). */
 /* Finds the closest decoy or sheep target near a point so the hero can lock on to it, and fills in the target data. Returns 0 for no target, 1 for a new target, 2 for dropping the current one. */
-int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, int corner_box_index, int face_box_index, int edge_box_index, float minimum, float limit)
+int SelectNearestListedMoby(Moby *center, SelectNearestListedMobyOutData *out_data, int plane_list_index, int corner_box_index, int face_box_index, int edge_box_index, float minimum, float limit)
 {
     Moby *selected = g_hero.moby;
     int result = 0;
@@ -39,7 +48,7 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
     }
     for (i = 1; i <= g_decoy_moby_index_list_l08[0]; i++) {
         Moby *object = &g_moby_pool_start_l08[0][g_decoy_moby_index_list_l08[i]];
-        if (object && (object->oclass == MOBY_CLASS_DECOY || object->oclass == 0x76C /* moby class 1900 */ ||
+        if (object && (object->oclass == MOBY_CLASS_DECOY || object->oclass == MOBY_CLASS_GOLD_DECOY ||
                        object->oclass == MOBY_CLASS_DARK_SHEEP) &&
             object->state != MOBY_FREE && object->state != MOBY_DELETED &&
             object->state == 3) {
@@ -59,24 +68,24 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
         }
     }
     if (selected) {
-        *(char **)(out_data + 0x40) = selected;
+        out_data->selected = selected;
         qcopy(out_data, selected->position);
-        qcopy(out_data + 0x10, selected->rot);
+        qcopy((u8 *)out_data + 0x10, selected->rot);
         if (selected == g_hero.moby) {
-            qcopy(out_data + 0x20, g_hero.motion.near_ground_point);
-            qcopy(out_data + 0x30, g_hero.motion.body_center);
+            qcopy((u8 *)out_data + 0x20, g_hero.motion.near_ground_point);
+            qcopy((u8 *)out_data + 0x30, g_hero.motion.body_center);
         } else {
-            qcopy(out_data + 0x30, out_data);
-            *(float *)(out_data + 0x38) += 0.6f;
-            qcopy(out_data + 0x20, out_data + 0x30);
+            qcopy((u8 *)out_data + 0x30, out_data);
+            out_data->unk_38 += 0.6f;
+            qcopy((u8 *)out_data + 0x20, (u8 *)out_data + 0x30);
         }
     } else {
-        *(int *)(out_data + 0x40) = 0;
+        *(int *)&out_data->selected = 0;
         qzero(out_data);
-        qzero(out_data + 0x10);
-        qzero(out_data + 0x30);
-        qzero(out_data + 0x20);
+        qzero((u8 *)out_data + 0x10);
+        qzero((u8 *)out_data + 0x30);
+        qzero((u8 *)out_data + 0x20);
     }
-    *(int *)(out_data + 0x44) = result;
+    out_data->unk_44 = result;
     return result;
 }

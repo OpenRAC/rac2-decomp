@@ -11,8 +11,8 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "enums/skill_point.h"
+#include "structs/ui/cheats_page_update.h"
 
-typedef struct { unsigned char f0; unsigned char f1; unsigned char item; unsigned char cost; } ShopEntry;
 
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;

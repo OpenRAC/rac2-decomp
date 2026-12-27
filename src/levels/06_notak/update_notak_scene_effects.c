@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -10,16 +11,10 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/levels/update_notak_scene_effects.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 
-typedef struct {
-    unsigned char pad00[4];
-    int mode;
-    unsigned char pad08[2];
-    unsigned char tint;
-    unsigned char frame;
-} ParticleTail;
 
 
 extern ScenePlaybackState g_scene_playback_state_l06;
@@ -40,7 +35,7 @@ void UpdateNotakSceneEffects(void)
     for (i = 0; i < g_scene_playback_state_l06.count; i++) {
         Moby *obj = (Moby *)g_scene_playback_state_l06.objects[i];
 
-        if (obj && obj->oclass == 0xE29 /* moby class 3625 */)
+        if (obj && obj->oclass == MOBY_CLASS_SCENE_ACTOR)
             obj->flags |= 0x800;
         if (obj->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(obj);
@@ -56,7 +51,7 @@ void UpdateNotakSceneEffects(void)
         return;
 
     ship = (Moby *)g_scene_playback_state_l06.objects[2];
-    if (ship->oclass != 0xE29 /* moby class 3625 */)
+    if (ship->oclass != MOBY_CLASS_SCENE_ACTOR)
         return;
 
     moby_transform_joint_to_world(ship, 0, left);

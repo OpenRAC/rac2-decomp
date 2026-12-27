@@ -23,6 +23,7 @@
 #include "globals/lock_update_pause_menu_state.h"
 #include "structs/disc_table.h"
 #include "globals/subtitle_state.h"
+#include "structs/text_window.h"
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -66,9 +67,8 @@ extern char *menu_stream_chunk_claim_free (s32);
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
 typedef unsigned long long undefined8;
 
-typedef unsigned int undefined4;
 
-extern undefined4 release_menu_stream_buffer(undefined4);
+extern u32 release_menu_stream_buffer(u32);
 
 typedef struct { signed char a, b; } MenuSideArrowPair;
 
@@ -588,35 +588,8 @@ int menu_picture_leave(MenuPicture *object) {
     return 0;
 }
 
-/* A menu panel: drawn as a texture rectangle (at its own position with flag 8 of the first
-   flags word, else at the screen size in g_screen_adjust_offsets), or for modes 0 and 1 as a message. */
-typedef struct {
-    char pad0[0x10];
-    unsigned int placement;
-    char pad14[4];
-    int x, y;
-    int width, height;
-    char pad28[0xC];
-    unsigned int flags;
-    int u_width, v_height;
-    char pad40[4];
-    int mode;
-    int texture[2];
-    int choice[2];
-    int active;
-} MenuPanel;
 
-/* RAC1's font window (pause.c struct TextRegion). */
-typedef struct {
-    short top, bottom, left, right;
-    short anchor_x, anchor_y;
-    short measured_width, rendered_height;
-    short line_advance;
-    unsigned short flags;
-    short subpixel_x, subpixel_y;
-} TextWindow;
 
-typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
@@ -903,7 +876,7 @@ int save_question_enter(MenuPagedLabel *question) {
 /* Passes the object handle through a conversion step and stores the result back. */
 undefined8 save_question_leave(MenuPagedLabel *question)
 {
-  undefined4 handle;
+  u32 handle;
   handle = release_menu_stream_buffer(question->value);
   question->value = handle;
   return 0;

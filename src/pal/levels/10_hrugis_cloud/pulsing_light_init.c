@@ -11,6 +11,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "pvars/pulsing_light4362.h"
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -36,7 +37,7 @@ void pulsing_light_init_pal(Moby *moby) {
     hero_info->max_health = 1;
     space_enemy_spawn_pal(moby, 1);
     hero_info->shows_marker = 0;
-    *(f32 *)(vars + 0x180) = 1.0f;
+    ((PulsingLight4362Vars *)vars)->info.health = 1.0f;
     moby->update_dist = 0xFF;
     moby->state = 1;
     moby->draw_dist = 0x1FF;

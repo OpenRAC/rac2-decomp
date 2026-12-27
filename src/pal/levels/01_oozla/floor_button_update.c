@@ -8,26 +8,15 @@
 
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct {
-    int path;                    
-    float tag;                   
-    int byMission;               
-    float phase;                 
-} ButtonVars;
-typedef union {
-    int count;
-    struct {
-        float position[3];
-        float tag;               
-    } point;
-} PathSlot;
+#include "pvars/floor_button.h"
+#include "structs/collision/floor_button_update.h"
 extern u8 g_moby_kill_counts[];
 extern u8 g_saved_mission_flags[];
 extern CheckpointState g_level_checkpoint_l00;
 extern int g_current_map_index __attribute__((sda));
 extern LevelPath *g_paths_l00[];
 /* Clears the tag of each point of the button's path that carries the button's tag. */
-static __inline__ void ClearPathTags(ButtonVars *vars)
+static __inline__ void ClearPathTags(FloorButtonVars *vars)
 {
     PathSlot *slot;
     int list;
@@ -52,7 +41,7 @@ static __inline__ void ClearPathTags(ButtonVars *vars)
    is complete), then counts the press in the level's progress and unblocks its path. */
 void floor_button_update_pal(Moby *moby)
 {
-    ButtonVars *vars = moby->pvars;
+    FloorButtonVars *vars = moby->pvars;
     u8 *counter;
     int count;
     int intensity;
@@ -75,7 +64,7 @@ void floor_button_update_pal(Moby *moby)
                 count = (count >> 4) & 7;
             else
                 count &= 7;
-            if (!count && !(vars->byMission && MISSION_IS_DONE(moby->mission)))
+            if (!count && !(vars->by_mission && MISSION_IS_DONE(moby->mission)))
                 goto waiting;
         }
         moby->command = 2;
@@ -102,7 +91,7 @@ waiting:
 
         /* Wait for the hero to stand on the button, or for its mission. */
         if (g_hero.ground_moby != moby || g_hero.air_frames) {
-            if (!vars->byMission)
+            if (!vars->by_mission)
                 return;
             if (!MISSION_IS_DONE(moby->mission))
                 return;

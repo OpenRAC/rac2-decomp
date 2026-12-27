@@ -12,14 +12,8 @@
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/ballistic_moby.h"
 
-typedef struct {
-    float offset[4];       /* 0x00 */
-    float vel[4];          /* 0x10 */
-    char *owner;           /* 0x20 */
-    char pad24[0x10];
-    float x34;             /* 0x34 */
-} F43E0Vars;
 
 extern float g_debris_gravity_l07 __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
@@ -34,7 +28,7 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
     Moby *obj = CreateMoby(MOBY_CLASS_SPARK_TRAIL_SHOT);
 
     if (obj != 0) {
-        F43E0Vars *vars;
+        BallisticMobyVars *vars;
         float speed, gravity;
         float buf[16];
 
@@ -44,7 +38,7 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
         obj->rot[0] = math_random_angle();
         euler_rotation_basis(obj->rot_rows[0], obj->rot);
         obj->flags |= MOBY_OWN_MATRIX;
-        vars = (F43E0Vars *)(char *)obj->pvars;
+        vars = (BallisticMobyVars *)(char *)obj->pvars;
         obj->scale = obj->pclass->scale * g_debris_scale_factor_l07;
         speed = g_debris_speed * (0.020000001f);
         gravity = g_debris_gravity_l07 * (0.00040000002f);

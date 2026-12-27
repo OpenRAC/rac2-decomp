@@ -16,7 +16,7 @@ extern int moby_enters_state(struct Moby *moby);
 extern int req_launch_queued(void *queue);
 extern int req_push_queue(void *queue, int value);
 extern void script_queue_keyed_request(int request_key, int request_value);
-/* endako_boss_update_pal, the PAL copy of endako_boss_update: the same C, where rename endako_boss_update_damage becomes endako_boss_update_damage_pal; rename anim_start_blended becomes anim_start_blended_pal; rename boss_choose_next_behaviour becomes boss_choose_next_behaviour_pal; rename spark_shot_spawn becomes spark_shot_spawn_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename object_spawn_and_init becomes object_spawn_and_init_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename SetDeathBits becomes SetDeathBits_pal; rename endako_boss_update_parts becomes endako_boss_update_helpers_pal; scale g_endako_boss_turn_count; wrap H(e,0x96) PAL_FRAMES({e}); .... */
+/* endako_boss_update_pal, the PAL copy of endako_boss_update: the same C, where rename endako_boss_update_damage becomes endako_boss_update_damage_pal; rename anim_start_blended becomes anim_start_blended_pal; rename boss_choose_next_behaviour becomes boss_choose_next_behaviour_pal; rename spark_shot_spawn becomes spark_shot_spawn_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename object_spawn_and_init becomes object_spawn_and_init_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename SetDeathBits becomes SetDeathBits_pal; rename endako_boss_update_parts becomes endako_boss_update_parts_pal; scale g_endako_boss_turn_count; wrap H(e,0x96) PAL_FRAMES({e}); .... */
 /* The 15-state per-frame update of one Endako entity. -G8 for its small data;
  * -g (config/cflags.txt) gives the two nops retail has before state 12's div.s.
  *
@@ -28,6 +28,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "pvars/endako_boss.h"
 #include "structs/voice.h"
 #include "game/particles.h"
+#include "structs/levels/endako_boss_update.h"
 
 extern u8 g_hero_position_l03[], g_request_queue_l03[], g_camera_eye_l03[];
 extern Hero g_hero_l03;
@@ -51,16 +52,8 @@ extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,int,int,int,i
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
 extern void SetDeathBits_pal(void *,int,int);
-extern void endako_boss_update_helpers_pal(void *);
+extern void endako_boss_update_parts_pal(void *);
 
-typedef struct {
-    u8 pad[0x80];
-    int paths[3], activation[2], trigger, ready[2];
-    u8 padA0[0x2A0-0xA0];
-    float angles[4];
-    u8 pad2B0[0x2E8-0x2B0];
-    float blend[4], target[2];
-} AttackState;
 
 /* Endako boss update (PAL): runs the damage update, then the 15 behaviour states (walk the path,
    attack, spit objects, die in explosions), then the helpers. */
@@ -76,7 +69,7 @@ void endako_boss_update_pal(Moby *entity) {
         if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
             LevelPath *path;
             moby_set_state(entity,ENDAKO_BOSS_FLIES_ALONG_PATH,-1);
-            entity->flags=(entity->flags&0xFFBE)|0x1000;
+            entity->flags=(entity->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             entity->collision=entity->pclass->collision;
             path=g_paths_l03[((AttackState *)vars)->paths[vars->area]];
             vars->path_target=0; vars->path=path; vars->path_point=0;
@@ -117,7 +110,7 @@ void endako_boss_update_pal(Moby *entity) {
         if(entity->state_time>=18 && g_current_game_mode_l03!=GAME_MODE_CUTSCENE) {
             LevelPath *path;
             moby_set_state(entity,ENDAKO_BOSS_STANDS,2);
-            entity->flags=(entity->flags&0xFFBE)|0x1000;
+            entity->flags=(entity->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             entity->collision=entity->pclass->collision;
             path=g_paths_l03[vars->entry_path];
             vars->path_point=vars->path_stops[3]; vars->path=path; vars->path_target=vars->path_stops[3];
@@ -253,5 +246,5 @@ void endako_boss_update_pal(Moby *entity) {
         break;
     }
     }
-    endako_boss_update_helpers_pal(entity);
+    endako_boss_update_parts_pal(entity);
 }

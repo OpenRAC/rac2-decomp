@@ -17,12 +17,19 @@ extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state_l00;
 extern s32 g_current_game_mode_l00;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x1220];
+    /* 0x1220 */ u8 *unk_1220;
+    /* 0x1224 */ u8 *unk_1224;
+    /* 0x1228 */ u8 *unk_1228;
+} HeroHideMobysSlot;
+
 /* Hides the hero and everything that they carry. */
 void hero_hide_mobys(void)
 {
     Hero *base;
     HeroMobyDefault *guard;
-    u8 *slot;
+    HeroHideMobysSlot *slot;
     Moby *obj;
     Moby *hero;
     Moby *tail;
@@ -52,11 +59,11 @@ void hero_hide_mobys(void)
             && (u32)(i - 1) < 2)
             continue;
         slot = (char *)(u8 *)base + i * 0x50;
-        obj = *(u8 **)(slot + 0x1220);
+        obj = slot->unk_1220;
         if (obj) obj->flags |= MOBY_HIDDEN;
-        obj = *(u8 **)(slot + 0x1224);
+        obj = slot->unk_1224;
         if (obj) obj->flags |= MOBY_HIDDEN;
-        obj = *(u8 **)(slot + 0x1228);
+        obj = slot->unk_1228;
         if (obj) obj->flags |= MOBY_HIDDEN;
     }
     tail = g_hero.items[3].glow_moby;

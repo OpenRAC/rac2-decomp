@@ -4,18 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "structs/levels/cloud_spawn_object.h"
 
-/* Work record of the cloud objects: velocity at +0x00, the spawner's argument, a timer
-   and the index of the start point in g_cloud_start_points. */
-typedef struct {
-    float vel[4];
-    char pad10[4];
-    int arg;
-    char pad18[4];
-    int timer;
-    char pad20[8];
-    int index;
-} CloudWork;
 
 
 extern char g_cloud_start_points[];

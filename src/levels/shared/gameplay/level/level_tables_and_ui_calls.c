@@ -14,7 +14,7 @@
 #include "globals/tie_class_entry.h"
 #include "structs/disc_table.h"
 
-typedef struct ResidentRenderTextureDefinition_04340 {
+typedef struct ResidentRenderTextureDefinition {
     s32 unk0; /* unused here; a word, so the record is 4-byte aligned */
     s16 width;
     s16 height;
@@ -22,11 +22,11 @@ typedef struct ResidentRenderTextureDefinition_04340 {
     s16 clut_block_offset; /* 0x0A: TEX0.CBP (bit 37) after adding the base */
     s16 mip_block_offset_0;
     s16 mip_block_offset_1;
-} ResidentRenderTextureDefinition_04340;
-typedef union MaterialMap_04340 {
+} ResidentRenderTextureDefinition;
+typedef union MaterialMap {
     VecQuad q;
     u8 b[16];
-} MaterialMap_04340;
+} MaterialMap;
 typedef struct {
     s16 width;
     s16 height;
@@ -36,7 +36,7 @@ typedef struct {
     s16 mip_block_offset_0;
     s16 mip_block_offset_1;
     s16 mip_block_offset_2;
-} ShrubMipTextureDefinition_04340;
+} ShrubMipTextureDefinition;
 typedef struct {
     s32 draw_high;
     s32 draw_shift;
@@ -46,7 +46,7 @@ typedef struct {
     u8 pad18[8];
     s32 material_index;
     u8 pad24[0x1C];
-} ShrubRenderPacket_04340;
+} ShrubRenderPacket;
 typedef struct {
     u8 pad0[0x10];
     union {
@@ -61,39 +61,39 @@ typedef struct {
     u64 payload28;
     u64 miptbp1;
     u64 payload38;
-} ShrubMipPacket_04340;
+} ShrubMipPacket;
 typedef struct {
     s32 count;
     s32 prefix_record_count;
-} ShrubRenderGroupHeader_04340;
+} ShrubRenderGroupHeader;
 typedef struct {
     u8 pad0[0x10];
-    ShrubRenderGroupHeader_04340 group_header;
-} ShrubRenderGroup_04340;
+    ShrubRenderGroupHeader group_header;
+} ShrubRenderGroup;
 typedef struct {
-    ShrubRenderGroup_04340 *group;
+    ShrubRenderGroup *group;
     s32 pad4;
-} ShrubRenderGroupReference_04340;
+} ShrubRenderGroupReference;
 typedef struct {
     u8 pad0[0x10];
     f32 scale;
     u8 pad14[2];
     u16 instance_count;
     void *first_instance;
-    ShrubMipPacket_04340 *mip_packet;
+    ShrubMipPacket *mip_packet;
     u8 pad20[6];
     u16 class_slot;
     s16 group_count;
     u8 pad2A[2];
     s32 packed_geometry;
     u8 pad30[0x10];
-    ShrubRenderGroupReference_04340 groups[1];
-} ShrubRenderClass_04340;
-extern ShrubRenderClass_04340 *g_shrub_class_table_l00[64];
+    ShrubRenderGroupReference groups[1];
+} ShrubRenderClass;
+extern ShrubRenderClass *g_shrub_class_table_l00[64];
 extern s16 g_shrub_class_ids[64];
 extern u8 g_shrub_slot_by_class_l00[0x400];
 extern s32 g_shrub_fixed_thresholds_l00[64];
-extern MaterialMap_04340 g_shrub_material_maps_l00[64];
+extern MaterialMap g_shrub_material_maps_l00[64];
 extern s32 g_class_slot_counter __attribute__((sda));
 /* Keep the absolute allocation-base loads in their measured form in this G0 unit. */
 extern s32 g_vram_clut_third __attribute__((sda));
@@ -269,6 +269,14 @@ void gfx_flush_and_list_light_parts(unsigned long long argument)
     light_list_parts(argument);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s16 first;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s32 base;
+    /* 0x10 */ s32 unk_10;
+} LevelRemovePointLightsEntry;
+
 /* walks the eight thirty-two-byte entries: for the ones with both flags set it
    hands the two halfword offsets of the entry to the shared routine and clears
    them */
@@ -280,44 +288,44 @@ void level_remove_point_lights(void)
     short first;
 
     for (i = 0; i < 8; i++) {
-        if (*(int *)(entry + 0x10) != 0 && *(int *)(entry + 0xC) != 0) {
-            base = *(int *)(entry + 0xC);
-            first = *(short *)(entry + 0x8);
+        if (((LevelRemovePointLightsEntry *)entry)->unk_10 != 0 && ((LevelRemovePointLightsEntry *)entry)->base != 0) {
+            base = ((LevelRemovePointLightsEntry *)entry)->base;
+            first = ((LevelRemovePointLightsEntry *)entry)->first;
             remove_light_from_tfrags((void *)(base + (first << 1)),
-                          (void *)(base + (first << 1) + (*(short *)(entry + 0xA) << 1)), i);
-            *(short *)(entry + 0x8) = 0;
-            *(short *)(entry + 0xA) = 0;
+                          (void *)(base + (first << 1) + (((LevelRemovePointLightsEntry *)entry)->unk_0A << 1)), i);
+            ((LevelRemovePointLightsEntry *)entry)->first = 0;
+            ((LevelRemovePointLightsEntry *)entry)->unk_0A = 0;
         }
         entry += 0x30;
     }
 }
 
 /* Object render class: three LOD tables of 16-byte records, then 80-byte GS texture packets. */
-typedef struct ObjectRenderLod_FF6A8 {
+typedef struct ObjectRenderLod {
     u8 *data; /* relative to the table until registered */
     u8 pad04[12];
-} ObjectRenderLod_FF6A8;
-typedef union ObjectRenderPacketWord_FF6A8 {
+} ObjectRenderLod;
+typedef union ObjectRenderPacketWord {
     u64 d;
     s32 w[2];
-} ObjectRenderPacketWord_FF6A8;
-typedef struct ObjectRenderPacket_FF6A8 {
+} ObjectRenderPacketWord;
+typedef struct ObjectRenderPacket {
     u64 tex0;
     u64 tag0;
-    ObjectRenderPacketWord_FF6A8 tex1; /* K in w[0], MMIN in w[1] until registered */
+    ObjectRenderPacketWord tex1; /* K in w[0], MMIN in w[1] until registered */
     u64 tag1;
     u64 miptbp1;
     u64 tag2;
-    ObjectRenderPacketWord_FF6A8 clamp; /* two fields until registered, then packed with the material index */
+    ObjectRenderPacketWord clamp; /* two fields until registered, then packed with the material index */
     u64 tag3;
     u64 tail[2];
-} ObjectRenderPacket_FF6A8;
+} ObjectRenderPacket;
 extern s32 g_render_class_slot_count __attribute__((sda));
 extern TieClassEntry *g_tie_class_table[];
 extern s16 g_tie_class_ids[];
 extern u8 g_tie_slot_by_class_l00[];
 extern s32 g_tie_fixed_thresholds_l00[];
-extern MaterialMap_04340 g_tie_material_maps_l00[];
+extern MaterialMap g_tie_material_maps_l00[];
 
 /* Registers an object (TIE) render class: slot and id tables, its fixed distance threshold,
  * relocates its LOD tables and packets, copies its material map and rewrites each packet's
@@ -325,7 +333,7 @@ extern MaterialMap_04340 g_tie_material_maps_l00[];
  * Adapted from RAC1 src/game/loaders.c, register_object_render_class; RAC2 adds the LOD
  * distance defaults and relocates one more pointer (unk34).
  */
-void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextureDefinition_04340 *textures,
+void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextureDefinition *textures,
                        VecQuad *material_map, s32 class_id)
 {
     s32 lod, j;
@@ -333,7 +341,7 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
     s32 fixed_threshold;
     s32 slot;
     u8 *slot_materials;
-    ObjectRenderPacket_FF6A8 *packet, *packets;
+    ObjectRenderPacket *packet, *packets;
 
     g_tie_class_ids[g_render_class_slot_count] = class_id;
     g_tie_slot_by_class_l00[class_id] = g_render_class_slot_count;
@@ -348,9 +356,9 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
     for (lod = 0; lod < 3; lod++) {
         if (render_class->lod_tables[lod]) {
             render_class->lod_tables[lod] =
-                (ObjectRenderLod_FF6A8 *)((s32)render_class->lod_tables[lod] + (s32)render_class);
+                (ObjectRenderLod *)((s32)render_class->lod_tables[lod] + (s32)render_class);
             for (j = 0; j < render_class->lod_counts[lod]; j++) {
-                ObjectRenderLod_FF6A8 *table = render_class->lod_tables[lod];
+                ObjectRenderLod *table = render_class->lod_tables[lod];
                 table[j].data = (u8 *)((s32)table[j].data + (s32)table);
             }
         }
@@ -358,7 +366,7 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
     if (render_class->lod_counts[1] == 0) render_class->lod_distance_1 = 8190.0f;
     if (render_class->lod_counts[2] == 0) render_class->lod_distance_2 = 8192.0f;
     render_class->unk_034 = (u8 *)((s32)render_class->unk_034 + (s32)render_class);
-    packets = render_class->rows = (ObjectRenderPacket_FF6A8 *)((s32)render_class->rows + (s32)render_class);
+    packets = render_class->rows = (ObjectRenderPacket *)((s32)render_class->rows + (s32)render_class);
     render_class->table = 0;
     slot_materials = (u8 *)&g_tie_material_maps_l00[g_tie_slot_by_class_l00[class_id]];
     qcopy(slot_materials, material_map);
@@ -372,7 +380,7 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
         clamp_low = packet->clamp.w[0];
         clamp_shift = packet->clamp.w[1];
         if (textures) {
-            ResidentRenderTextureDefinition_04340 *texture = &textures[material_index];
+            ResidentRenderTextureDefinition *texture = &textures[material_index];
             s32 width_bits, width_units_64, width_units_128, width_log2, height_log2, gs_block_base;
             s32 mip_block_0, mip_block_1, draw_control_count;
             u64 tex0_word, tex1_word, mip_word, clamp_word;
@@ -417,16 +425,16 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
  * credits Lombyte's GPL-3.0 src/rendering/register_shrub_render_class.c
  * (RAC1 US 0x203B08).
  */
-void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRenderTextureDefinition_04340 *textures,
-                   VecQuad *material_map, ShrubMipTextureDefinition_04340 *mip_texture, s32 class_id) {
+void RegisterShrubRenderClass(ShrubRenderClass *render_class, ResidentRenderTextureDefinition *textures,
+                   VecQuad *material_map, ShrubMipTextureDefinition *mip_texture, s32 class_id) {
     s32 group_index;
     s32 index;
     s32 fixed_threshold;
-    MaterialMap_04340 *slot_materials;
-    ShrubMipPacket_04340 *packed_mip_packet;
-    ShrubMipPacket_04340 *mip_packet;
-    ShrubRenderGroupHeader_04340 *group_header;
-    ShrubRenderPacket_04340 *packet;
+    MaterialMap *slot_materials;
+    ShrubMipPacket *packed_mip_packet;
+    ShrubMipPacket *mip_packet;
+    ShrubRenderGroupHeader *group_header;
+    ShrubRenderPacket *packet;
 
     g_shrub_slot_by_class_l00[class_id] = g_class_slot_counter;
     g_shrub_class_ids[g_class_slot_counter] = class_id;
@@ -442,7 +450,7 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
     }
     for (group_index = 0; group_index < render_class->group_count; group_index++) {
         render_class->groups[group_index].group =
-            (ShrubRenderGroup_04340 *)(((s32)render_class->groups[group_index].group) + ((s32)render_class));
+            (ShrubRenderGroup *)(((s32)render_class->groups[group_index].group) + ((s32)render_class));
     }
 
     packed_mip_packet = render_class->mip_packet;
@@ -450,7 +458,7 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
         s32 material_base;
         s32 material_shift;
 
-        mip_packet = (ShrubMipPacket_04340 *)((s32)packed_mip_packet + (s32)render_class);
+        mip_packet = (ShrubMipPacket *)((s32)packed_mip_packet + (s32)render_class);
         render_class->mip_packet = mip_packet;
         material_base = mip_packet->tex1.w[0];
         material_shift = mip_packet->tex1.w[1];
@@ -520,7 +528,7 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
     qcopy(slot_materials, material_map);
     for (group_index = 0; group_index < render_class->group_count; group_index++) {
         group_header = &render_class->groups[group_index].group->group_header;
-        packet = (ShrubRenderPacket_04340 *)((((u8 *)group_header) + (group_header->prefix_record_count * 16)) + 0x10);
+        packet = (ShrubRenderPacket *)((((u8 *)group_header) + (group_header->prefix_record_count * 16)) + 0x10);
         for (index = 0; index < group_header->count; index++) {
             s32 material_index;
             s32 material_base;
@@ -534,7 +542,7 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
             material_base = packet->material_base;
             material_shift = packet->material_shift;
             if (textures != 0) {
-                ResidentRenderTextureDefinition_04340 *texture;
+                ResidentRenderTextureDefinition *texture;
                 s32 width_bits;
                 s32 width_units_64;
                 s32 width_units_128;
@@ -1353,7 +1361,7 @@ int ui_update_quick_select_screen_l00(int argument)
     UiState *ui = g_ui_l00;
 
     if (ui != 0)
-        return quick_select_screen_update(&ui->quick_select_screen, argument);
+        return radial_menu_update(&ui->quick_select_screen, argument);
     return 0;
 }
 
@@ -1501,7 +1509,7 @@ extern void mem_copy_aligned(void *target, void *base, int len);
 extern void FlushCache(int code);
 
 /* The record the table entry points at: three shorts and an array of 64-bit slots. */
-typedef struct L110E8Rec {
+typedef struct LevelTablesAndUiL {
     char          pad00[0x06];
     short         f06;
     char          pad08[2];
@@ -1509,10 +1517,10 @@ typedef struct L110E8Rec {
     char          pad0C[2];
     short         f0E;
     unsigned long long slots[1];
-} L110E8Rec;
+} LevelTablesAndUiL;
 
 /* What the function writes: five shorts and the same array of 64-bit slots. */
-typedef struct L110E8Out {
+typedef struct LevelTablesAndUiLData {
     char          pad00[0x06];
     short         f06;
     short         f08;
@@ -1520,7 +1528,7 @@ typedef struct L110E8Out {
     short         f0C;
     short         f0E;
     unsigned long long slots[1];
-} L110E8Out;
+} LevelTablesAndUiLData;
 
 /* The object the two table pointers come from. */
 typedef struct L110E8Src {
@@ -1530,18 +1538,18 @@ typedef struct L110E8Src {
 } L110E8Src;
 
 /* Builds a new data block from two tables: copies the entry data and rewrites the sizes and offsets in its header. */
-void level_build_data_block(L110E8Src *source, int list_index, int entry_index, L110E8Out *out_buffer)
+void level_build_data_block(L110E8Src *source, int list_index, int entry_index, LevelTablesAndUiLData *out_buffer)
 {
     char *table_b = source->f18;
     char *table_a = source->f14;
     unsigned char count_b = (unsigned char)table_b[8];
     unsigned char count_a = (unsigned char)table_a[8];
     int *entry_list;
-    L110E8Rec *rec;
+    LevelTablesAndUiL *rec;
     unsigned short *uf;
     unsigned short uhA;
     unsigned short uhE;
-    L110E8Out *out = out_buffer;
+    LevelTablesAndUiLData *out = out_buffer;
     short hA;
     short hE;
     int destinationOffset;
@@ -1551,7 +1559,7 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
     table_b += list_index * 4;
     entry_list = *(int **)(table_b + 0x48);
     entry_list += entry_index;
-    rec = ((L110E8Rec **)entry_list)[7];
+    rec = ((LevelTablesAndUiL **)entry_list)[7];
     uf = (unsigned short *)rec;
     FastMemZero16(out, ((count_a + 3) * 8) & 0xFF0);
 

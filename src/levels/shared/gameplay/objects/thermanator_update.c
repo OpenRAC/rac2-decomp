@@ -13,6 +13,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "pvars/thermanator.h"
 
 /* Both differ per level. The colours are one block: element 0 is the one-instruction
  * load the delay slot can take, while +4/+8/+12 are the backend's two-instruction form. */
@@ -22,26 +23,11 @@ extern int g_thermanator_level_beam_colors[] __attribute__((sda));
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
 
 
-typedef struct BeamVars {
-    float unknown0[4];
-    float endpoint[4];
-    float normal[4];
-    float position[4];
-    int valid;
-    int unknown44;
-    float smoothed;
-    float fraction;
-    float fade;
-    Moby *hit;
-    int countdown;
-    int reverse;
-    int disabled;
-} BeamVars;
 
 /* Per-frame update of a Thermanator moby (class 4016): it fires a beam at a target in front of it while the player holds the button, and shows the target progress on the HUD. */
 void thermanator_update_l24(Moby *moby)
 {
-    BeamVars *pvars = moby->pvars;
+    ThermanatorVars *pvars = moby->pvars;
     Moby *hit;
     float *beam_start;
     float velocity[4] __attribute__((aligned(16)));
@@ -138,14 +124,14 @@ void thermanator_update_l24(Moby *moby)
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         moby->state = 4;
-        pvars->fade -= 0.02f;
+        pvars->unk_50 -= 0.02f;
     } else {
-        pvars->fade += 0.01f;
+        pvars->unk_50 += 0.01f;
     }
-    if (pvars->fade > 1.0f) {
-        pvars->fade = 1.0f;
-    } else if (pvars->fade < 0.0f) {
-        pvars->fade = 0.0f;
+    if (pvars->unk_50 > 1.0f) {
+        pvars->unk_50 = 1.0f;
+    } else if (pvars->unk_50 < 0.0f) {
+        pvars->unk_50 = 0.0f;
     }
 
     if (pvars->fraction > -100.0f) {

@@ -7,8 +7,7 @@
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern char *g_moby_group_lists_l02[];
 extern int g_moby_group_count_l02 __attribute__((sda));
-typedef int L02Word;
-extern L02Word g_moby_group_count_l02 __attribute__((sda));
+extern s32 g_moby_group_count_l02 __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 
 /* Sets every entity of the object's group to state 1 with a 0xB4 timer. */

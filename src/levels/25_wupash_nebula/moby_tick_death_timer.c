@@ -47,7 +47,7 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
         if (*timerPtr <= 0.0f) {
             *timerPtr = 0.0f;
             part_spawn_shockwave_burst(objectMoby->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.5f);
-            space_drop_random_bonus(objectMoby, 1, 0x19);
+            space_drop_random_bonus_l05(objectMoby, 1, 0x19);
             if (moby_is_in_use(objectMoby)) {
                 moby_release_from_group(objectMoby);
             }

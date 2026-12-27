@@ -7,7 +7,7 @@
 #include "game/collision.h"
 
 extern int moby_step_at_own_position_factor_pal(void *, float);
-extern char *part_spawn_spinning_spark_pal(void *, int, float, float, void *, float, int, int, float);
+extern char *SpawnSpinningSparkParticle_pal(void *, int, float, float, void *, float, int, int, float);
 extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern float g_object_anim_sparks_table[];
 
@@ -56,7 +56,7 @@ void object_move_along_anim_sparks_pal(Moby *moby, float *targetPos)
         spawn[0] = pos[0] + math_random_signed_float_range(0.0f, 0.3f);
         spawn[1] = pos[1] + math_random_signed_float_range(0.0f, 0.3f);
         spawn[2] = pos[2] + math_random_signed_float_range(0.0f, 0.3f);
-        particle = part_spawn_spinning_spark_pal(spawn, sparkKind, 0.0f, 1.0f, random_dir, 1.01f, 0x406080, 0, brightness);
+        particle = SpawnSpinningSparkParticle_pal(spawn, sparkKind, 0.0f, 1.0f, random_dir, 1.01f, 0x406080, 0, brightness);
         if (particle) {
             particle->timer = lifetime;
             particleData = particle->data;

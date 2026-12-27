@@ -13,34 +13,34 @@
 #include "structs/pad.h"
 #include "game/hero.h"
 extern CameraDef *g_camera_defs_l23;
-extern s32 g_hero_special_mode;
+extern s32 g_spherical_world_l23;
 extern s32 g_current_map_index;
 extern CameraSystem g_camera_l23;
 extern s32 g_control_zone_mode;
 extern f32 g_control_zone_angle_rad __attribute__((sda));
 extern f32 g_control_zone_blend_dist __attribute__((sda));
-extern f32 g_control_zone_cam_speed __attribute__((sda));
-extern f32 g_control_zone_blend_a_start __attribute__((sda));
-extern f32 g_control_zone_blend_b_start __attribute__((sda));
-extern f32 g_control_zone_blend_a_end __attribute__((sda));
-extern f32 g_control_zone_blend_b_end __attribute__((sda));
-extern f32 g_control_zone_cam_distance __attribute__((sda));
-extern f32 g_control_zone_cam_height __attribute__((sda));
-extern f32 g_control_zone_aim_offset_a __attribute__((sda));
-extern f32 g_control_zone_aim_offset_b __attribute__((sda));
+extern f32 g_cam_zone_speed_l23 __attribute__((sda));
+extern f32 g_cam_zone_param_a_near_l23 __attribute__((sda));
+extern f32 g_cam_zone_param_b_near_l23 __attribute__((sda));
+extern f32 g_cam_zone_param_a_far_l23 __attribute__((sda));
+extern f32 g_cam_zone_param_b_far_l23 __attribute__((sda));
+extern f32 g_cam_zone_follow_distance_l23 __attribute__((sda));
+extern f32 g_cam_zone_follow_height_l23 __attribute__((sda));
+extern f32 g_cam_zone_aim_offset_a_l23 __attribute__((sda));
+extern f32 g_cam_zone_aim_offset_b_l23 __attribute__((sda));
 extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
 
-/* Same body as cam_update_control_zone, with this function's own callees. */
-void cam_update_zone_control_pal(Camera *camera)
+/* Same body as cam_update_zone_control_l23, with this function's own callees. */
+void cam_update_zone_control_l16_pal(Camera *camera)
 {
     CameraDef *zone = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l23);
     PlanetCameraInfo *zone_vars = (PlanetCameraInfo *)zone->info;
     s32 i;
 
     if (zone_vars->started == 0) {
-        if (g_hero_special_mode != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
+        if (g_spherical_world_l23 != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 zone_position[4];
 
             zone_position[0] = zone->position[0];
@@ -53,7 +53,7 @@ void cam_update_zone_control_pal(Camera *camera)
         return;
     }
     if (g_camera_l23.current->id != 0
-        || (g_hero_special_mode == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
+        || (g_spherical_world_l23 == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
         if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23.pos)) {
             g_control_zone_mode = 3;
         } else {
@@ -89,7 +89,7 @@ void cam_update_zone_control_pal(Camera *camera)
         set_follow_camera_orbit_clamp_mode(0);
     }
     follow_camera_start_slide();
-    follow_camera_set_lateral_spring(g_control_zone_cam_speed, 0.2f);
+    follow_camera_set_lateral_spring(g_cam_zone_speed_l23, 0.2f);
     if (fast_dec_word_timer(&zone_vars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
         follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
     }
@@ -108,9 +108,9 @@ void cam_update_zone_control_pal(Camera *camera)
             follow_camera_set_lateral_spring(0.5f, 1.0f);
             follow_camera_set_up_spring(0.05f, 0.2f);
             moby_push_axis_to_linked_node(0.04f, 0.0f);
-            follow_camera_set_look_height(0, g_control_zone_aim_offset_b, 0.005f);
-            follow_camera_set_distance(1, g_control_zone_cam_distance, 0.01f);
-            follow_camera_set_height(g_control_zone_cam_height, 0.01f);
+            follow_camera_set_look_height(0, g_cam_zone_aim_offset_b_l23, 0.005f);
+            follow_camera_set_distance(1, g_cam_zone_follow_distance_l23, 0.01f);
+            follow_camera_set_height(g_cam_zone_follow_height_l23, 0.01f);
             g_control_zone_angle_rad = g_control_zone_angle_deg * DEG(1);
             follow_camera_set_auto_pitch(g_control_zone_tuning_deg * DEG(1));
         } else {
@@ -119,7 +119,7 @@ void cam_update_zone_control_pal(Camera *camera)
             f32 camera_distance;
             f32 camera_height;
 
-            follow_camera_set_look_height(0, g_control_zone_aim_offset_a, 0.03f);
+            follow_camera_set_look_height(0, g_cam_zone_aim_offset_a_l23, 0.03f);
             if (g_hero.state.control_mode == HERO_MODE_FALL) {
                 follow_camera_set_up_spring(0.04f, 0.2f);
             } else {
@@ -132,8 +132,8 @@ void cam_update_zone_control_pal(Camera *camera)
                 distance_moved = 0.0f;
             }
             blend = distance_moved / g_control_zone_blend_dist;
-            camera_distance = (g_control_zone_blend_a_end - g_control_zone_blend_a_start) * blend + g_control_zone_blend_a_start;
-            camera_height = (g_control_zone_blend_b_end - g_control_zone_blend_b_start) * blend + g_control_zone_blend_b_start;
+            camera_distance = (g_cam_zone_param_a_far_l23 - g_cam_zone_param_a_near_l23) * blend + g_cam_zone_param_a_near_l23;
+            camera_height = (g_cam_zone_param_b_far_l23 - g_cam_zone_param_b_near_l23) * blend + g_cam_zone_param_b_near_l23;
             follow_camera_set_distance(1, camera_distance, 0.005f);
             follow_camera_set_height(camera_height, 0.005f);
         }

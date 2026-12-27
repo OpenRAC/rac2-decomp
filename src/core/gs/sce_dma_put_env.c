@@ -205,6 +205,12 @@ int sceMcInit(void) {
 }
 
 
+typedef struct {
+    /* 0x00 */ s32 port;
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ s32 mode;
+} SceMcOpenRequest;
+
 /* rac1-decomp src/core/001236F0.c: func_001238B0 */
 /* sceMcOpen(port, slot, fname, mode) (libmc): same RPC-wrapper shape as
    sceMcDelete (sceMcDelete) but with the flags/mode argument stored to
@@ -213,7 +219,7 @@ int sceMcInit(void) {
 int sceMcOpen(int port, int slot, int fname_addr, int mode) {
     char *client = g_mc_rpc_client;
     char *fname = (char *)fname_addr;
-    char *request;
+    SceMcOpenRequest *request;
     int result;
 
     if (*(int *)(client + 0x24) == 0) {
@@ -228,10 +234,10 @@ int sceMcOpen(int port, int slot, int fname_addr, int mode) {
     }
     strncpy(g_mc_get_dir_request + 0x14, fname, 0x3FF);
     request = g_mc_get_dir_request;
-    *(int *)(request + 0x0) = port;
-    request[0x413] = 0;
-    *(int *)(request + 0x8) = mode;
-    *(int *)(request + 0x4) = slot;
+    request->port = port;
+    ((u8 *)request)[0x413] = 0;
+    request->mode = mode;
+    request->slot = slot;
     result = sceSifCallRpc(client, 2, 1, request, 0x414, g_mc_rpc_result, 4, 0, 0);
     if (result == 0) {
         g_mc_result_code = 2;

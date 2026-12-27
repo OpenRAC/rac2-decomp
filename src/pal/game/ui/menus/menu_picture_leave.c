@@ -4,8 +4,7 @@
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
 
-typedef unsigned int undefined4;
-extern undefined4 release_menu_stream_buffer(undefined4);
+extern u32 release_menu_stream_buffer(u32);
 typedef struct {
     char reserved[0x44];
     int state;

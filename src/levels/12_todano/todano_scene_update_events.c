@@ -56,7 +56,7 @@ void todano_scene_update_events(void)
     anim_start_startup_animations();
     for (obj_index = 0; obj_index < g_scene_playback_state_l12.count; obj_index++) {
         obj = g_scene_playback_state_l12.objects[obj_index];
-        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_SCENE_ACTOR) {
             ((Moby *)obj)->flags |= 0x800;
         }
         if (((Moby *)obj)->oclass == MOBY_CLASS_PLAYER_SHIP) {

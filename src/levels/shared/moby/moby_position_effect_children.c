@@ -31,9 +31,9 @@ void moby_position_effect_children(Moby *obj)
         char *children = &sub->child_moby;
         slot = (char **)(children + index);
         if (*slot != 0) {
-            *(unsigned short *)(*slot + 0x34) &= 0xFFFE;
-            *(unsigned char *)(*slot + 0x31) = 1;
-            *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
+            ((Moby *)(*slot))->flags &= 0xFFFE;
+            ((Moby *)(*slot))->in_view = 1;
+            ((Moby *)(*slot))->collision = ((Moby *)*slot)->pclass->collision;
             vec_unpack_from_word(offset, offsets);
             matrix_mul_vec3(offset, offset, sub->child_moby->rot_rows[0]);
             FastVecAdd(*slot + 0x10, sub->child_moby->position, offset);

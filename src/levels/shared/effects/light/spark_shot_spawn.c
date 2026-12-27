@@ -3,14 +3,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/effects/spark_shot_spawn.h"
 
-typedef struct {
-    f32 velocity[4];
-    s16 timer;
-    s16 count;
-    u8 *owner;
-    s32 value;
-} SpawnVars;
 
 extern f32 g_spark_shot_speed_scale __attribute__((sda));
 

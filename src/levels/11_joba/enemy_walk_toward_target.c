@@ -1,0 +1,195 @@
+#include "common.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/particle.h"
+#include "pvars/saur_beast.h"
+#include "pvars/tribe_fighter.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
+
+extern void *g_moby_group_lists_l11[];
+
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
+
+extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
+
+extern void saur_beast_draw_beam_quad_overlay(u8 *a0, f32 *a1);
+
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, int);
+
+/* Same body as enemy_walk_toward_target_l04, with this function's own callees. */
+/* Walks the object toward a target point while turning to face it. Returns 1 once it has arrived or has been stuck too long. */
+int enemy_walk_toward_target_l11(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
+    f32 delta[4], displacement[4], destination[4];
+    f32 angle, frameSpeed = 0.0f;
+    TribeFighterVars *data = object->pvars;
+    int done = 0;
+    f32 distance, acceleration;
+    FastVecSub(delta, target, object->position);
+    delta[2] = 0.0f;
+    distance = FastVecLength(delta);
+    acceleration = speed * PER_SEC_SQ(3);
+    if (stopDistance < distance) {
+        int collision = data->collision;
+        angle = 0.0f;
+        ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, DEG(0.4f), DEG(0.2f), PER_SEC(DEG(720)), 0);
+        if (FastDiffRots(object->rot[2], angle) < DEG(30)) {
+            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * PER_SEC(1));
+        } else {
+            data->walk_speed = 0.0f;
+        }
+    } else {
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, DEG(0.4f), 0.2f, PER_SEC(DEG(720)), 0);
+        ApproachValue(&data->walk_speed, 0.0f, acceleration);
+        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < DEG(5)) {
+            data->brake = 0.0f;
+            done = 1;
+        }
+    }
+    vec_scale_to_length(displacement, object->rot_rows, data->walk_speed);
+    FastVecAdd(destination, displacement, object->position);
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, DEG(30), 0))
+        data->stuck_frames += 1;
+    if (data->stuck_frames >= 30) {
+        data->stuck_frames = 0;
+        done = 1;
+    }
+    return done;
+}
+
+/* Same preparation as saur_beast_step_timer_clear_flags with the class setup on 0x260 and a two-stage
+   animation seeded on 0x2A0. */
+/* Prepares the object for its next action and starts a short two-part animation. */
+void saur_beast_prepare_two_stage_anim(Moby *moby) {
+    TribeFighterVars *vars = moby->pvars;
+
+    gfx_update_color_fade(moby, &vars->fade);
+    FastDecTimer(&vars->attack_delay);
+    FastDecTimer(&vars->info.hit_timer);
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time++;
+    joint_turn_update(moby, &vars->joint4_turn, 4, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(moby, &vars->joint4_turn, 4, 1, 3.5f);
+}
+
+/* Finds the Joba Tribesman and the other group member in the object's id list and alerts them; the tribesman also counts a kill when this object's health is gone. */
+void MarkGroupClassCF5CF6Members(Moby *object) {
+    void *list;
+    u16 *id_ptr;
+    Moby *record;
+    TribeFighterVars *owner;
+    Moby *base;
+
+    if (object->group == 0xFF)
+        return;
+    list = g_moby_group_lists_l11[object->group];
+    object = object->pvars;
+    if (list == 0)
+        return;
+    base = g_moby_pool_start_l11[0];
+    id_ptr = list;
+    do {
+        record = (unsigned char *)&base->bsphere[((*id_ptr & 0x7FFF)) * 64];
+        if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_TRIBE_FIGHTER) {
+            owner = record->pvars;
+            owner->was_hit = 1;
+            owner->bump_count++;
+        }
+        if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
+            owner = record->pvars;
+            owner->was_hit = 1;
+            owner->bump_count++;
+            if (((TribeFighterVars *)object)->info.health <= 0.0f)
+                (*(u32 *)((char *)owner + 0x584))++;
+        }
+    } while (*(s16 *)id_ptr++ >= 0);
+}
+
+extern CameraSystem g_camera_l11;
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
+
+/* Emits paired particles with opposite spin and randomized velocities. */
+void part_spawn_paired_sparks_l11(float *pos, int count) {
+    float velocity[4], origin[4], direction[4], axis[4], offset[4];
+    float size, angle;
+    int i;
+    int sign;
+    Particle *particle;
+    FastVecSub(direction, g_camera_l11.pos, pos);
+    vec_scale_to_length(offset, direction, 0.3f);
+    direction[2] = 0;
+    axis[0] = 0;
+    axis[1] = 0;
+    axis[2] = 1.0f;
+    axis[3] = 1.0f;
+    for (i = 0; i < count; i++) {
+        size = math_random_float_range(0.5f, 2.0f);
+        sign = math_random_int_below(2);
+        if (!sign) sign--;
+        angle = math_random_float_range(-DEG(60), DEG(60));
+        math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
+        FastVecAdd(origin, pos, offset);
+        pos[0] += math_random_signed_float_range(0, 0.15f);
+        pos[1] += math_random_signed_float_range(0, 0.15f);
+        pos[2] += math_random_signed_float_range(0, 0.15f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0.002f, 0);
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
+        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
+    }
+}
+
+/* Applies the class setup to this object and its owner, or to this object alone when they
+   are the same. */
+void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
+    SaurBeastVars *vars = moby->pvars;
+
+    if (vars->target != 0) {
+        anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
+        anim_start_blended((u8 *)(u32)vars->target, owner_anim, anim_arg2, anim_arg3);
+    } else if (moby->next_seq != self_anim) {
+        anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
+    }
+}
+
+/* Runs the class setup on the sub-record, unmarks two state halfwords and steps the timer. */
+void saur_beast_step_timer_clear_flags(Moby *moby) {
+    SaurBeastVars *vars = moby->pvars;
+
+    gfx_update_color_fade(moby, &vars->fade);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->timer_272);
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time++;
+}
+
+/* Builds the object's follow vector from the renderer's position, offsets its height and
+   hands it to the two transform helpers. */
+void saur_beast_draw_beam(u8 *moby) {
+    Moby *self = moby;
+    SaurBeastVars *vars = self->pvars;
+    Moby *owner = vars->target;
+    u8 *owner_vars;
+    f32 follow_pos[3];
+    f32 offset[3];
+
+    if (owner == 0)
+        return;
+    owner_vars = owner->pvars;
+    moby_transform_joint_to_world(*(u32 *)(owner_vars + 0x278), 0, follow_pos);
+    offset[0] = FastCos(self->rot[2]) * 0.1f;
+    offset[1] = FastSin(self->rot[2]) * 0.1f;
+    offset[2] = 0.0f;
+    FastVecAdd(follow_pos, follow_pos, offset);
+    follow_pos[2] = follow_pos[2] - 0.05f;
+    saur_beast_draw_beam_quad(self, follow_pos);
+    saur_beast_draw_beam_quad_overlay(self, follow_pos);
+}

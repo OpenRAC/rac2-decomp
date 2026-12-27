@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "enums/level.h"
@@ -12,7 +13,7 @@
 /* feltzin_init_scene_objects_pal, the PAL copy of feltzin_init_scene_objects: the same C with the 50 Hz timers and
    speeds rescaled, plus a g_current_map_index != 0x33 guard on the 0xFA0 effect. */
 
-extern void update_equipment_pieces_pal(char *);
+extern void ship_update_parts_pal(char *);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);
 extern char *moby_spawn_shot_effect_pal(char *, char *, char *, int, int, int, int, int, float);
 
@@ -33,9 +34,9 @@ void feltzin_init_scene_objects_pal(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l05.count; i++) {
         Moby *current = g_scene_playback_state_l05.objects[i];
-        if (current && current->oclass == 0xE29 /* moby class 3625 */)
+        if (current && current->oclass == MOBY_CLASS_SCENE_ACTOR)
             current->flags |= 0x800;
-        if (current->oclass == MOBY_CLASS_PLAYER_SHIP) update_equipment_pieces_pal(current);
+        if (current->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_pal(current);
         if (current) {
             int effect_class = MOBY_CLASS_TV_SCREENS;
             if (current->oclass == effect_class && g_current_map_index != 0x33) {

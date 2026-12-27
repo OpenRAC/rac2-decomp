@@ -225,7 +225,7 @@
 #define g_rising_particle_push_length           D_L02_001B0528
 #define g_hero_puff_scale_min                   D_L02_001B0530
 #define g_hero_puff_scale_max                   D_L02_001B0534
-#define g_aim_target_cone_degrees_l02           D_L02_001B0610
+#define g_aim_cone_degrees_l02                  D_L02_001B0610
 #define g_aim_target_max_distance_l02           D_L02_001B0614
 #define g_pickup_spin_speed                     D_L02_001B0760
 #define g_pickup_second_spin_speed              D_L02_001B0764
@@ -290,13 +290,13 @@
 #define g_tether_ribbon_alpha_halo              D_L02_001B0C58
 #define g_tether_height_noise_min               D_L02_001B0C60
 #define g_tether_height_noise_max               D_L02_001B0C64
-#define g_tether_ribbon_uv_scroll               D_L02_001B0C68
+#define g_ribbon_uv_scroll_l02                  D_L02_001B0C68
 #define g_tether_ribbon_scroll_speed            D_L02_001B0C6C
-#define g_tether_ribbon_core_end_color          D_L02_001B0C70
-#define g_tether_ribbon_halo_color              D_L02_001B0C74
+#define g_ribbon_core_end_color_l02             D_L02_001B0C70
+#define g_ribbon_halo_color_l02                 D_L02_001B0C74
 #define g_tether_ribbon_color_rgb               D_L02_001B0C78
 #define g_tether_ground_effect_color_l02        D_L02_001B0C7C
-#define g_tether_ribbon_width_scale             D_L02_001B0C80
+#define g_ribbon_normal_scale_l02               D_L02_001B0C80
 #define g_tether_ribbon_param_a                 D_L02_001B0C84
 #define g_tether_ribbon_width_scale_b           D_L02_001B0C90
 #define g_tether_ribbon_param_b                 D_L02_001B0C94
@@ -304,8 +304,8 @@
 #define g_tether_toward_scale                   D_L02_001B0CAC
 #define g_tether_ribbon_end_param_a             D_L02_001B0CB4
 #define g_tether_ribbon_end_param_b             D_L02_001B0CB8
-#define g_tether_core_texture_id                D_L02_001B0CBC
-#define g_tether_halo_texture_id                D_L02_001B0CC0
+#define g_ribbon_core_texture_l02               D_L02_001B0CBC
+#define g_ribbon_halo_texture_l02               D_L02_001B0CC0
 #define g_tether_anchor_max_position            D_L02_001B0D40
 #define g_tether_anchor_force                   D_L02_001B0D44
 #define g_tether_anchor_spring                  D_L02_001B0D48
@@ -620,7 +620,7 @@
 #define g_spark_fan_colors_b                    D_L02_001B2418
 #define g_spinning_parts_timer_rate             D_L02_001B2434
 #define g_path_quad_vectors                     D_L02_001B2640
-#define g_str_trigger_zone_debug_l02            D_L02_001B2860
+#define g_str_item_trigger_debug_l02            D_L02_001B2860
 #define g_debris_burst_params_a                 D_L02_001B29B0
 #define g_debris_burst_params_b                 D_L02_001B29B8
 #define g_debris_burst_colors                   D_L02_001B29C0
@@ -732,13 +732,13 @@
 #define g_level_row_payload                     D_L02_002894E0
 #define g_menu_source_entries_l02               D_L02_0028DA20
 #define g_font_glyphs_small_l02                 D_L02_0028E990
-#define g_zone_trigger_event_lists              D_L02_002A2200
+#define g_item_trigger_entry_lists_l02          D_L02_002A2200
 #define g_str_challenge_debug_a_2_l02           D_L02_002A4ED0
 #define g_str_challenge_debug_b_2_l02           D_L02_002A4F20
 #define g_str_challenge_debug_c_2_l02           D_L02_002A4F70
 #define g_slot_strip_geometry                   D_L02_002A52F0
 #define g_slot_reel_symbol_table                D_L02_002A53B0
-#define g_str_zone_trigger_event_debug          D_L02_002A5FB0
+#define g_str_item_trigger_debug_2_l02          D_L02_002A5FB0
 #define g_stage_draw_callback                   D_L02_004004D8
 #define hero_reset_carried_objects              func_L02_002B5F50
 #define timer_start_countdown                   func_L02_002DCEA0
@@ -779,7 +779,7 @@
 #define moby_steer_toward_target_l02            func_L02_00332A80
 #define coll_move_resolve_collisions            func_L02_00332D28
 #define coll_update_ground_contact              func_L02_00332EF0
-#define coll_check_sphere_hit                   func_L02_00333218
+#define coll_check_sphere_hit_l02               func_L02_00333218
 #define coll_probe_ground_ahead                 func_L02_00333300
 #define moby_aim_at_target_offset               func_L02_00333438
 #define coll_update_controller                  func_L02_00333480
@@ -855,7 +855,7 @@
 #define enemy_init                              func_L02_003CE4D0
 #define moby_run_entry_hook_by_mode             func_L02_003CE8B0
 #define moby_reset_turn_place                   func_L02_003CE908
-#define chickenbot_alert_group                  func_L02_003CE9A8
+#define moby_set_group_alert_flag_l02           func_L02_003CE9A8
 #define moby_explode_and_remove_l02             func_L02_003CEA28
 #define moby_find_group_in_state_13             func_L02_003CEBB8
 #define turret_clamp_aim_yaw_pitch              func_L02_003CEC70
@@ -967,7 +967,7 @@
 #define trigger_update_l02                      func_L02_003DBF40
 #define hero_trigger_spawn_effect               func_L02_003DBFD8
 #define fade_reduce_by_10000                    func_L02_003DED08
-#define hero_find_aim_target_l02                func_L02_003DEDA0
+#define sheepinator_find_aim_target_l02         func_L02_003DEDA0
 #define progress_pickup_update                  func_L02_003E1A40
 #define DrawPulsingRingEffect                   func_L02_003E2150
 #define UpdateSlotMachine                       func_L02_003E6D70
@@ -984,7 +984,7 @@
 #define tether_reset_strands                    func_L02_003E9040
 #define tether_animate_strands                  func_L02_003E91F0
 #define DrawMirroredRibbons                     func_L02_003E98A8
-#define tether_draw_ribbon                      func_L02_003E9BB0
+#define gfx_draw_ribbon_with_halo_l02           func_L02_003E9BB0
 #define tether_anchor_update                    func_L02_003EA180
 #define actor_prepare_first_frame               func_L02_003EA488
 #define swing_platform_update                   func_L02_003EA4E0
@@ -1067,7 +1067,7 @@
 #define menu_select_next_usable                 func_L02_003FF9A0
 #define gfx_draw_aimed_effect_packet            func_L02_003FFC48
 #define DrawRadialQuadEffect                    func_L02_003FFDB0
-#define gfx_draw_screen_wipe                    func_L02_004002E0
+#define gfx_draw_screen_wipe_l02                func_L02_004002E0
 #define gfx_draw_record_glow_markers            func_L02_004004D0
 #define arena_start_announcer_message           func_L02_00400650
 #define snd_resume_stream_if_ready              func_L02_004006D8
@@ -1135,7 +1135,7 @@
 #define moby_update_spinning_frame_orientation  func_L02_00422538
 #define gfx_draw_beam_effect_passes             func_L02_00422638
 #define gfx_draw_beam_strips_l02                func_L02_00422720
-#define gfx_draw_beam_end_flare                 func_L02_00422BB8
+#define gfx_draw_beam_end_flare_l02             func_L02_00422BB8
 #define gfx_draw_beam_spark_point               func_L02_00422D68
 #define gfx_draw_spark_streak                   func_L02_004230B0
 #define breakable_piece_update                  func_L02_00423520
@@ -1148,7 +1148,7 @@
 #define path_draw_nearest_record_quad           func_L02_004388A0
 #define level_reset_effect_object               func_L02_00438B28
 #define stage_controller_update                 func_L02_00438B90
-#define trigger_zone_update_l02                 func_L02_00439CD8
+#define item_trigger_update_l02                 func_L02_00439CD8
 #define debris_burst_update                     func_L02_0043E150
 #define hovering_object_update                  func_L02_0043F4C8
 #define moby_pick_evasive_anim_state            func_L02_0043FA98

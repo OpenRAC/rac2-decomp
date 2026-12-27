@@ -132,7 +132,7 @@ void level_script_update(void *incoming)
         for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
             object = g_scene_playback_state_l20.objects[i];
-            if (object && object->oclass == 0xE29 /* moby class 3625 */)
+            if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR)
                 object->flags |= 0x800;
             if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
                 ship_update_parts(object);

@@ -58,7 +58,7 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
   vec_copy(obj->position, moby->position); vec_copy(obj->rot, moby->rot);
   obj->update_dist=0;
   MobyAnimAdvance(obj);refresh_moby_spatial_bounds(obj);
-  obj->flags|=6;
+  obj->flags|=MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
   if((obj->anim_flags&2) && (unsigned)(obj->seq-2)<4) anim_start_blended(obj,0,0,3);
   if(!vars->rider_lean_frames) {
    if(vars->is_airborne && (obj->next_seq==0 || obj->next_seq==2)) anim_start_blended(obj,1,0,12);
@@ -94,7 +94,7 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
    if(g_race_bike_child_moby) {
     moby_init_child_from_parent(g_race_bike_child_moby,obj);
     g_race_bike_child_moby->scale=g_race_bike_child_moby->pclass->scale*0.25f;
-    g_race_bike_child_moby->flags|=0x106;
+    g_race_bike_child_moby->flags|=MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
    }
   } else {
    moby_copy_joint_transform_to_object(obj,g_race_bike_child_moby,1,0);

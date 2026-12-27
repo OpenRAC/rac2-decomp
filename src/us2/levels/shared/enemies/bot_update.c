@@ -17,10 +17,8 @@
 #include "game/render.h"
 #include "game/hero.h"
 #include "game/enemies.h"
+#include "structs/enemies/bot_update.h"
 
-typedef struct {
-    u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
-} DispatchContext;
 
 extern u16 g_bot_voice_played_first[], g_bot_voice_played_second[], g_bot_voice_played_third[];
 extern u16 g_bot_flag_reset_first[], g_bot_state_id[], g_timed_effect_id[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/text_id.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
@@ -29,7 +30,7 @@ int RebuildLevelSelectAvailability(int flags)
     } else if (flags & 0x40) {
         result = g_pause_cinema_controller.selection;
         if (g_menu_text_id_table[result * 2] == TEXT_MAKTAR_NEBULA && g_mission_active_flag[0] == 0)
-            level_leave_for(0x19, 1);
+            level_leave_for(LEVEL_WUPASH_NEBULA, 1);
         else
             level_leave_for(result, 1);
     }

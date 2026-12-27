@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "enums/item_id.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/collision.h"
@@ -25,7 +27,7 @@ extern s32 g_glider_flag_table[] __attribute__((sda));
 extern Cuboid *g_cuboids_l08[] __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings_pal(u8 *);
 extern void hero_reset_position_and_direction_pal(u8 *, u8 *, s32, s32);
-extern void value_set_entry_by_index_pal(s32, s32);
+extern void msg_box_show_short_text_id_pal(s32, s32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (PAL version). */
 void glider_update_pal(Moby *self) {
@@ -67,8 +69,8 @@ void glider_update_pal(Moby *self) {
         self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
-        give_item(0x15);
-        value_set_entry_by_index_pal(0x122B, -1);
+        give_item(ITEM_GLIDER);
+        msg_box_show_short_text_id_pal(TEXT_YOU_GOT_THE_GLIDER, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);
         break;

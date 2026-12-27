@@ -29,7 +29,7 @@ extern void cancel_hero_item_animation_pal(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void AdjustPlayerHealth_pal(int);
 extern void hero_play_footstep_sound_dust_pal(int, int, int, int);
-extern void part_emit_hero_dust_and_debris_pal(int, int, int);
+extern void part_emit_hero_splash_pal(int, int, int);
 extern void hero_create_item_slot_objects_pal(int, int);
 extern void hero_setup_attached_object_transform_pal(void);
 extern int hero_try_start_grab_pal(void);
@@ -415,7 +415,7 @@ s32 hero_set_move_state_l03_pal(s32 action, s32 animate) {
         }
         vec_copy(g_hero.motion.velocity, g_hero.motion.resolved_velocity);
         if (g_hero.state.current != HERO_STATE_WATER_JUMP && g_hero.in_water && g_hero.motion.pos[2] < g_hero.water_surface_z + 0.5f)
-            part_emit_hero_dust_and_debris_pal(3, 0x10, 0);
+            part_emit_hero_splash_pal(3, 0x10, 0);
         {
         f32 c504, c510, c514, c4A4;
         g_hero.smoothed_ground_z = g_hero.motion.pos[2];
@@ -460,7 +460,7 @@ s32 hero_set_move_state_l03_pal(s32 action, s32 animate) {
                 g_hero.sink_jump_count++;
                 if (g_hero.sink_jump_count > 2 || g_hero.health.hp == 0) {
                     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l03) hero_set_move_state_l03_pal(HERO_STATE_ELECTRIC_DEATH, 1);
-                    else if (*(s32 *)(((u8 *)g_hero.moby->pclass) + 0x1F0) != 0) hero_set_move_state_l03_pal(HERO_STATE_BURN_DEATH, 1);
+                    else if ((s32)g_hero.moby->pclass->seqs[106] != 0) hero_set_move_state_l03_pal(HERO_STATE_BURN_DEATH, 1);
                     else hero_set_move_state_l03_pal(HERO_STATE_DYING, 1);
                     return 0;
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/save.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -28,7 +29,7 @@ void planet_screen_draw_counters_pal(char *self)
 {
     float zero = 0.0f;
 
-    sprintf(self + 0x6C0, g_str_string_format, GetLocalizedString(0xBCC));
+    sprintf(self + 0x6C0, g_str_string_format, GetLocalizedString(TEXT_FOUND));
     label_set_alignment(self + 0x470, 0);
     label_draw_pal(self + 0x470);
     sprintf(self + 0x6C0, g_str_count_format, count_platinum_bolts());
@@ -37,7 +38,7 @@ void planet_screen_draw_counters_pal(char *self)
     label_set_alignment(self + 0x470, 2);
     label_draw_pal(self + 0x470);
 
-    sprintf(self + 0x6D8, g_str_string_format, GetLocalizedString(0xBCD));
+    sprintf(self + 0x6D8, g_str_string_format, GetLocalizedString(TEXT_USED));
     label_set_alignment(self + 0x4C8, 0);
     label_draw_pal(self + 0x4C8);
     sprintf(self + 0x6D8, g_str_count_format, count_spent_platinum_bolts());
@@ -46,7 +47,7 @@ void planet_screen_draw_counters_pal(char *self)
     label_set_alignment(self + 0x4C8, 2);
     label_draw_pal(self + 0x4C8);
 
-    sprintf(self + 0x6F0, g_str_string_format, GetLocalizedString(0xBCE));
+    sprintf(self + 0x6F0, g_str_string_format, GetLocalizedString(TEXT_REMAIN));
     label_set_alignment(self + 0x520, 0);
     label_draw_pal(self + 0x520);
     sprintf(self + 0x6F0, g_str_count_format, count_free_platinum_bolts());

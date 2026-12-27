@@ -17,6 +17,7 @@
 #include "structs/hero.h"
 #include "enums/cheat.h"
 #include "enums/item_id.h"
+#include "structs/hero_item_definition.h"
 extern Hero g_hero;
 
 extern void cam_scale_view_space_height(void *dst, void *src, float k);
@@ -112,15 +113,6 @@ extern int g_chosen_items[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 extern HeroItemEaseEntry g_hero_item_eases[];
-typedef struct {
-    char pad0[0x14];
-    int object;
-    int other;
-    unsigned char flag;
-    char pad1[0x71];
-    unsigned short ammo;
-    char pad2[0x50];
-} HeroItemDefinition;
 extern HeroItemDefinition g_weapon_table_l00[];
 extern char *tether_create_holder(int);
 
@@ -170,7 +162,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[0].ammoFlag = 0;
             if (ITEM_DEF(id)->ammo && !g_item_ammo_counts[id])
                 HERO_ITEMS->slots[0].ammoFlag = 255;
-            if (id == 10) {
+            if (id == ITEM_WRENCH) {
                 HERO_ITEMS->slots[0].buttonMask = 128;
                 HERO_ITEMS->slots[0].state = 2;
                 anim_start_blended(moby, 1, 0, 1);
@@ -186,7 +178,7 @@ void SpawnHeroItemMobies(void)
 
         if (!id) {
             id = g_chosen_items[3];
-            if (!id || id == 8 || id == 4) {
+            if (!id || id == ITEM_LEVITATOR || id == ITEM_HYDRO_PACK) {
                 id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
                     g_chosen_items[3] = id;
@@ -467,7 +459,7 @@ void UpdateHeroSlotCallbacks(void)
                 Hero *block = g_hero_state_byte_view;
 
                 if (block->item_mode != 0 && i == 0
-                    && block->items[0].item_id != 10)
+                    && block->items[0].item_id != ITEM_WRENCH)
                     continue;
             }
             if (entry != 0 && entry->state != MOBY_FREE && entry->state != MOBY_DELETED && i != 6) {
@@ -535,6 +527,15 @@ void SetHeroMode(int mode, int value, char *object)
     }
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x170];
+    /* 0x170 */ s32 unk_170;
+    /* 0x174 */ u8 pad_174[0x4];
+    /* 0x178 */ s32 unk_178;
+    /* 0x17C */ u8 pad_17C[0x28];
+    /* 0x1A4 */ s32 unk_1A4;
+} HeroResetSpeedsAndVectorsBlock;
+
 /* Zeroes a 16-byte global block, calls a setup helper, runs a per-slot reset helper over seven 16-byte units of a global table, then clears three word fields of a block 256 bytes below the table base. */
 /* Clears the hero speed values and a group of saved vectors. */
 void hero_reset_speeds_and_vectors(void)
@@ -552,9 +553,9 @@ void hero_reset_speeds_and_vectors(void)
     vec_clear_128(block + 96);
     vec_clear_128(block - 96);
     block = block - 256;
-    *(int *)(block + 0x1A4) = 0;
-    *(int *)(block + 0x178) = 0;
-    *(int *)(block + 0x170) = 0;
+    ((HeroResetSpeedsAndVectorsBlock *)block)->unk_1A4 = 0;
+    ((HeroResetSpeedsAndVectorsBlock *)block)->unk_178 = 0;
+    ((HeroResetSpeedsAndVectorsBlock *)block)->unk_170 = 0;
     pad_clear_port_state();
 }
 

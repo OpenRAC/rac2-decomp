@@ -83,7 +83,7 @@ More of them have no pointer. The class hands them to the function itself:
 1. It gets the hit (`moby_get_hit`). While `TargetInfo.hit_timer` runs a hit does nothing.
 2. A hit by a moby of the same class counts `HitReaction.own_class_damage` times, unless that is 0.
 3. It takes the damage from the health, and `part_spawn_damage_debris` breaks parts off.
-4. It returns how strong the hit was, and `ApplyObjectReaction` starts the reaction.
+4. It returns how strong the hit was, and `moby_start_hit_reaction` starts the reaction.
 
 | Result | When |
 |---|---|

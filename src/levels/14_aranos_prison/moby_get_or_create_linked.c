@@ -47,9 +47,9 @@ s8 *moby_get_or_create_linked(Moby *self) {
     ((s8 *)vars->existing) = created;
     if (created != 0) {
         (*(u16 *)((s8 *)created + 0x32)) = ((u16)self->draw_dist);
-        (*(u8 *)((s8 *)(((s8 *)vars->existing)) + 0x30)) = self->update_dist;
-        (*(s64 *)((s8 *)(((s8 *)vars->existing)) + 0x38)) = ((s64)self->light);
-        (*(s8 *)((s8 *)(((s8 *)vars->existing)) + 0x31)) = 1;
+        (((Moby *)(s8 *)(((s8 *)vars->existing)))->update_dist) = self->update_dist;
+        (((Moby *)(s8 *)(((s8 *)vars->existing)))->light) = ((s64)self->light);
+        (((Moby *)(s8 *)(((s8 *)vars->existing)))->in_view) = 1;
         moby_copy_joint_transform_to_object(self, ((s8 *)vars->existing), 2, 0);
     }
     return ((s8 *)vars->existing);

@@ -11,6 +11,8 @@
 
 #include "structs/moby.h"
 #include "game/particles.h"
+#include "pvars/thermanator.h"
+#include "structs/gameplay/thermanator_update.h"
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
 extern void CalculateAimedLaunchVelocity_pal(void *, void *, char *, float, float, float, float, char *);
@@ -18,33 +20,12 @@ extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float 
 extern char *part_spawn_flying_chunk_b_pal(Moby *, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(Moby *, void *, void *);
 extern void moby_update_attached_effect_by_state_pal(char *);
-typedef struct TargetVars {
-    char pad0[0x14];
-    u8 reverse;
-    u8 maximum;
-    s16 disabled;
-} TargetVars;
-typedef struct BeamVars {
-    float unknown0[4];
-    float endpoint[4];
-    float normal[4];
-    float position[4];
-    int valid;
-    int unknown44;
-    float smoothed;
-    float fraction;
-    float fade;
-    Moby *hit;
-    int countdown;
-    int reverse;
-    int disabled;
-} BeamVars;
 
 /* Thermanator beam: aims from the object, finds what it hits, and fires shots while the button is
  * held. It also fades and smooths the meter showing how far the target is done (PAL version). */
 void thermanator_update_pal(Moby *moby)
 {
-    BeamVars *vars = moby->pvars;
+    ThermanatorVars *vars = moby->pvars;
     Moby *hit;
     float *muzzle_pos;
     float launch_velocity[4] __attribute__((aligned(16)));
@@ -141,14 +122,14 @@ void thermanator_update_pal(Moby *moby)
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         moby->state = 4;
-        vars->fade -= 0.02f;
+        vars->unk_50 -= 0.02f;
     } else {
-        vars->fade += 0.01f;
+        vars->unk_50 += 0.01f;
     }
-    if (vars->fade > 1.0f) {
-        vars->fade = 1.0f;
-    } else if (vars->fade < 0.0f) {
-        vars->fade = 0.0f;
+    if (vars->unk_50 > 1.0f) {
+        vars->unk_50 = 1.0f;
+    } else if (vars->unk_50 < 0.0f) {
+        vars->unk_50 = 0.0f;
     }
 
     if (vars->fraction > -100.0f) {

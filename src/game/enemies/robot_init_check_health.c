@@ -493,7 +493,7 @@ void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
         *children = CreateMoby(0xAA2 /* moby class 2722 */);
         if (*children != 0) {
             moby_init_child_from_parent(*children, self);
-            *(float *)(*children + 0x2C) *= 0.75f;
+            ((Moby *)(*children))->scale *= 0.75f;
             {
                 char *child = *children;
                 if (i != 0)
@@ -501,8 +501,8 @@ void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
                 else
                     child[0xBC] = first;
             }
-            *(unsigned short *)(*children + 0x32) = (u16)self->draw_dist;
-            moby_copy_joint_transform_to_object(self, *children, *(unsigned char *)(*children + 0xBC), 0);
+            ((Moby *)(*children))->draw_dist = (u16)self->draw_dist;
+            moby_copy_joint_transform_to_object(self, *children, ((Moby *)(*children))->command, 0);
             refresh_moby_spatial_bounds(*children);
         }
     }

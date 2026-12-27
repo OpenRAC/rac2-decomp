@@ -15,7 +15,7 @@
 typedef struct { int frame; } DamageClock;
 
 extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
-/* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename ApplyObjectReaction becomes moby_start_hit_reaction_pal; scale timeout. */
+/* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename moby_start_hit_reaction becomes moby_start_hit_reaction_pal; scale timeout. */
 extern void gfx_update_color_fade_pal(void *,void *);
 extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);

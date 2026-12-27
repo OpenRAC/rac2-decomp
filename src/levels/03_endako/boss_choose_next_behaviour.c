@@ -11,6 +11,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "globals/endako_state.h"
+#include "pvars/endako_respawning_enemy.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -129,7 +130,7 @@ void sweeper_bot_mark_stream(Moby *moby) {
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
-                *(short *)(record->pvars + 0x2D6) = 1;
+                ((EndakoRespawningEnemyVars *)record->pvars)->was_hit = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -160,7 +161,7 @@ void rivet_bot_mark_stream(Moby *moby) {
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
-                *(short *)(record->pvars + 0x336) = 1;
+                ((EndakoPathActorVars *)record->pvars)->was_hit = 1;
             }
         }
         if (*(short *)id_cursor < 0)

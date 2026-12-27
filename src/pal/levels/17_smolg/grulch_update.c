@@ -85,7 +85,7 @@ void grulch_update_pal(Moby *object)
                     if(!ride_platform_can_start(&g_moby_pool_start_l17[0][vars->linked_moby])) break;
                     ride_platform_start(&g_moby_pool_start_l17[0][vars->linked_moby]);
                     { Moby *entity_base = g_moby_pool_start_l17[0];
-                    object->flags&=0xFFBE;
+                    object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     object->collision=object->pclass->collision;
                     if(*(short *)((u8 *)entity_base + 0xAA + (vars->linked_moby) * 256)==0x929) {
                         moby_set_state(object,GRULCH_RIDES,GRULCH_WAS_HIT);
@@ -103,7 +103,7 @@ void grulch_update_pal(Moby *object)
                     moby_set_state(object,GRULCH_NOTICES,GRULCH_FIGHTS);
                     if(object->next_seq!=2) anim_start_blended_pal(object,2,0,12);
 restore_collision:
-                    object->flags&=0xFFBE;
+                    object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     object->collision=object->pclass->collision;
                 }
             } else if(vars->was_hit) {

@@ -4,7 +4,7 @@
 #include "game/particles.h"
 
 
-/* guard_spray_flame_sprites_pal, the PAL copy of guard_spray_flame_sprites: the same C, where 1/60 becomes 1/50
+/* guard_spray_flame_sprites_l12_pal, the PAL copy of guard_spray_flame_sprites_l12: the same C, where 1/60 becomes 1/50
    and the fifth argument of each part_spawn_scaling call is scaled to 50 Hz. */
 
 #include "moby_classes.h"
@@ -19,7 +19,7 @@ extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
 
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
-void guard_spray_flame_sprites_pal(Moby *moby)
+void guard_spray_flame_sprites_l12_pal(Moby *moby)
 {
     Vec4 hand_a, hand_b, origin, offset;
     TrooperVars *vars = moby->pvars;

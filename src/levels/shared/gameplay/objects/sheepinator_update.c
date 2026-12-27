@@ -112,12 +112,12 @@ void sheepinator_update(Moby *owner)
         work.aim.matrix[0].q = context->position.q;
         target = hero_find_aim_target_any(owner, work.aim.matrix, &context->aim_x, &context->aim_y);
         fast_dec_word_timer(&context->cooldown);
-        if (context->owner) {
-            unsigned char state = (((Moby *)(context->owner))->state);
+        if (context->target) {
+            unsigned char state = (context->target->state);
             if (state == 254) goto clear_target;
             if (state == 253) {
 clear_target:
-                context->owner = 0;
+                context->target = 0;
                 context->cooldown = 0;
             }
         }
@@ -125,8 +125,8 @@ clear_target:
             if (!context->cooldown) goto no_target;
         } else {
             definition = moby_get_target_info(target);
-            if (target != context->owner && !context->cooldown) {
-                context->owner = target;
+            if (target != context->target && !context->cooldown) {
+                context->target = target;
                 context->health = IntToFloat(definition->max_health);
                 context->remaining = definition->health;
                 context->cooldown = 30;
@@ -151,8 +151,8 @@ no_target:
 have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
         gauge_popup_show(1, color_pulse(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * DEG_PER_SEC(1)), 0, g_sheepinator_charge_ratio);
-        if (context->owner && context->remaining <= 0.0f) {
-            int target_class = (((Moby *)(context->owner))->oclass);
+        if (context->target && context->remaining <= 0.0f) {
+            int target_class = (context->target->oclass);
             if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
                 if (g_sheepinator_shot_counter[0] >= 16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
@@ -163,9 +163,9 @@ have_target:
                 }
             }
             PlayMobySound(3, 0, owner);
-            sheep_spawn_from_object(context->owner);
+            sheep_spawn_from_object(context->target);
             g_sheepinator_frame_counter++;
-            context->owner = 0;
+            context->target = 0;
         }
         lightning_beam_update_l00(owner);
         if (g_sheepinator_light_l00 == -1)
@@ -188,7 +188,7 @@ have_target:
         if (!snd_is_voice_playing_for_owner(owner, g_sheepinator_sound_l00))
             D_L00_001B2A0C_sda = PlayMobySound(1, 4, owner);
     } else {
-        context->owner = 0;
+        context->target = 0;
         context->active = 0;
         context->cooldown = 0;
         g_sheepinator_beam_reset_l00 = 1;

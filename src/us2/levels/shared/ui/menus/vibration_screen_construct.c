@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/text.h"
 #include "game/ui.h"
 
@@ -29,9 +30,9 @@ void vibration_screen_construct_l00_us2(char *menu, void *parent)
     (*(float **)(menu + 0x2DC))[1] = 195.0f;
     prompt_bar = menu + 8;
     prompt_bar_init_us2(prompt_bar, parent, g_prompt_bar_params_a);
-    first_text = GetLocalizedString(0x2BF7);
-    second_text = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(0x2BE5));
+    first_text = GetLocalizedString(TEXT_CONTROLS);
+    second_text = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_us2(prompt_bar, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_us2(prompt_bar, 0.4f);
     *(int *)(menu + 0x2D8) = 0;
@@ -61,9 +62,9 @@ void menu_init_page_record_h_l00_us2(char *menu, void *parent)
     (*(float **)(menu + 0x2DC))[1] = 195.0f;
     prompt_bar = menu + 8;
     prompt_bar_init_us2(prompt_bar, parent, g_prompt_bar_params_b);
-    first_text = GetLocalizedString(0x2BF7);
-    second_text = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(0x2BE5));
+    first_text = GetLocalizedString(TEXT_CONTROLS);
+    second_text = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_us2(prompt_bar, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_us2(prompt_bar, 0.4f);
     *(int *)(menu + 0x2D8) = 0;
@@ -93,9 +94,9 @@ void menu_init_page_record_i_l00_us2(char *menu, void *parent)
     (*(float **)(menu + 0x2DC))[1] = 195.0f;
     prompt_bar = menu + 8;
     prompt_bar_init_us2(prompt_bar, parent, g_prompt_bar_params_c);
-    first_text = GetLocalizedString(0x2BF7);
-    second_text = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(0x2BE5));
+    first_text = GetLocalizedString(TEXT_CONTROLS);
+    second_text = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_us2(prompt_bar, first_text, second_text, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_us2(prompt_bar, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_us2(prompt_bar, 0.4f);
     *(int *)(menu + 0x2D8) = 0;

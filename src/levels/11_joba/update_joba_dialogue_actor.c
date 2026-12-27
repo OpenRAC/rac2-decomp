@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "missions.h"
 #include "globals/request_queue.h"
@@ -92,8 +93,8 @@ void UpdateJobaDialogueActor(Moby *moby) {
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             if (!g_has_charge_boots) {
-                give_item(0x36);
-                hero_equip_item(0x36);
+                give_item(ITEM_CHARGE_BOOTS);
+                hero_equip_item(ITEM_CHARGE_BOOTS);
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
                 if (moby->mission != MISSION_NONE) {
                     if (!MISSION_IS_DONE(moby->mission))

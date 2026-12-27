@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "structs/ui.h"
+#include "structs/menu_vtable.h"
 /* choice_list_draw_pal, the PAL copy of choice_list_draw: the same C, where the menu fields move to 0x4A4, the rows are 88 bytes and the colour call is color_ping_pong_pal. */
 
 extern int color_ping_pong_pal(int, int, int, int, int);
@@ -26,7 +27,6 @@ typedef struct {
     int count;
     int show_special;
 } ListMenu;
-typedef struct { short pad[4]; short offset; short pad2; void (*call)(char *); } ListVtable;
 typedef struct {
     ListRect *position;
     ListRect *scale;

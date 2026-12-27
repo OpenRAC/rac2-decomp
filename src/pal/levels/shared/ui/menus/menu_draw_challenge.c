@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "structs/gs_packet.h"
@@ -63,12 +64,12 @@ void menu_draw_challenge_pal(Moby *moby) {
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     state = moby->state;
     if (state == 7) {
-        text = GetLocalizedString(0xE81);
+        text = GetLocalizedString(TEXT_TRY_AGAIN);
         text_draw_centered_small(254, header_y(23.0f, g_hud_scale_l02, rounding, active_mode), 0x88FFFFFF, text, -1);
     } else if (state != 8 && state != 5) {
-        text = GetLocalizedString(0xE80);
+        text = GetLocalizedString(TEXT_FLIP_CONNECTORS);
         text_draw_centered_small(254, header_y(23.0f, g_hud_scale_l02, rounding, active_mode), 0x88FFFFFF, text, -1);
     }
-    text = GetLocalizedString(0xE7F);
+    text = GetLocalizedString(TEXT_TO_QUIT);
     text_draw_centered_large(254, footer_y(373.0f, g_hud_scale_l02, 0.5f, 1), 0x88FFFFFF, text, -1);
 }

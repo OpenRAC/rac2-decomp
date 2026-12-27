@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/ui.h"
 #include "game/particles.h"
 
@@ -66,16 +67,16 @@ void weapon_screen_init_us2(UiWeaponScreen *menu, UiPool *context) {
     s32 *color_slot2;
     UiBar *bar_widget;
     UiSprite *backdrop_widget;
-    s32 position_data;
+    UiPool *position_data;
 
     ((s32)menu->pool) = context;
     if (context != 0) {
         position_data = ui_use_cell(0x10, pool_alloc_cell(context));
         ((s32)menu->position) = position_data;
-        (*(s32 *)((s8 *)position_data + 4)) = 0;
-        (*(s32 *)((s8 *)position_data + 8)) = 0;
-        (*(s32 *)((s8 *)position_data + 0xC)) = 0;
-        (*(s32 *)((s8 *)position_data + 0)) = 0;
+        (*(s32 *)((s8 *)&position_data->capacity)) = 0;
+        (*(s32 *)((s8 *)&position_data->cell_size)) = 0;
+        (*(s32 *)((s8 *)&position_data->used)) = 0;
+        (*(s32 *)((s8 *)&position_data->memory)) = 0;
     }
     menu->enabled = 1;
     (*(f32 *)((s8 *)(((s32)menu->position)) + 0)) = 250.0f;
@@ -143,7 +144,7 @@ void weapon_screen_init_us2(UiWeaponScreen *menu, UiPool *context) {
     *(s32 *)widget_get_colors(&menu->name_label) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(&menu->ammo_label) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(label_2c0) = 0x80F0F0F0;
-    label_set_text(&menu->name_label, GetLocalizedString(0x2BE7));
+    label_set_text(&menu->name_label, GetLocalizedString(TEXT_WEAPONS));
     label_set_text(&menu->ammo_label, menu->ammo_text);
     label_set_text(label_2c0, menu->description);
     weapon_screen_update_us2(menu, 0);

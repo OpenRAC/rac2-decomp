@@ -39,7 +39,7 @@ extern void choice_list_init_pal(void *, void *);
 extern void weapon_screen_init_pal(void *, void *);
 extern void gadget_screen_init_pal(void *, void *);
 extern void item_screen_init_pal(void *, void *);
-extern void radial_menu_init_pal(void *, void *);
+extern void quick_select_screen_init_pal(void *, void *);
 extern void list_screen_init_pal(void *, void *);
 extern void small_grid_init_pal(void *, void *);
 extern void mission_screen_init_pal(void *, void *);
@@ -188,7 +188,7 @@ char *ui_init_pal(UiState *menu_block)
     weapon_screen_init_pal(item_grid_menu, pool_root);
     gadget_screen_init_pal(selection_menu, pool_root);
     item_screen_init_pal(grid_menu, pool_root);
-    radial_menu_init_pal(radial_menu, pool_root);
+    quick_select_screen_init_pal(radial_menu, pool_root);
     list_screen_init_pal(part6, pool_root);
     small_grid_init_pal(small_grid_menu, pool_root);
     mission_screen_init_pal(part7, pool_root);

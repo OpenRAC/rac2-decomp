@@ -20,7 +20,7 @@ typedef struct {
 extern int bsphere_check_alpha(void *, int *, float);
 
 /* Draws a soft shadow square on the ground under an object, fading it with distance and during the end-of-level fade. */
-void gfx_draw_ground_shadow_pal(Moby *object)
+void gfx_draw_ground_shadow_l08_pal(Moby *object)
 {
     float projected[4];
     WorldQuad packet;

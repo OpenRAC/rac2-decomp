@@ -14,7 +14,7 @@ extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
 
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
-void guard_spray_flame_sprites(Moby *moby)
+void guard_spray_flame_sprites_l12(Moby *moby)
 {
     Vec4 hand_a, hand_b, origin, offset;
     TrooperVars *vars = moby->pvars;

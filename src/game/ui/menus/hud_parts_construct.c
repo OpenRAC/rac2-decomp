@@ -10,6 +10,7 @@
 #include "structs/movie.h"
 #include "game/system.h"
 #include "game/text.h"
+#include "structs/attach_slot_entry.h"
 
 extern char *cam_init_object_table_b(void *p);
 
@@ -293,29 +294,28 @@ void hud_init_lighting_colors(void *owner)
     vec_clear_128((char *)&lighting[236]);
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x140];
+    /* 0x140 */ s32 unk_140;
+    /* 0x144 */ s32 unk_144;
+    /* 0x148 */ s32 unk_148;
+} HudResetRenderState;
+
 /* Resets some menu drawing values to zero. */
 void hud_reset_render_state(void *owner)
 {
-    char *state = g_camera;
+    HudResetRenderState *state = g_camera;
 
-    *(int *)(state + 0x140) = 0;
-    *(int *)(state + 0x144) = 0;
-    *(int *)(state + 0x148) = 0;
-    set_identity_rotation_rows(state + 880);
+    state->unk_140 = 0;
+    state->unk_144 = 0;
+    state->unk_148 = 0;
+    set_identity_rotation_rows((u8 *)state + 880);
     update_camera_view_matrices();
 }
 
 /* The two "slot" sub-objects of a level object: each holds an index into the
    entry table, and the entry gives the packet the slot writes to. */
 
-typedef struct {
-    u8 pad00[0x10];
-    u8 f10;
-    u8 pad11[2];
-    u8 f13;
-    u8 pad14[8];
-    u32 f1c[8];
-} MenuAttachSlotEntry;
 
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets(char *menu)

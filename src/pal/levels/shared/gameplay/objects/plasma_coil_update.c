@@ -17,8 +17,7 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "structs/moby_blocks.h"
-typedef struct { float f[4]; } __attribute__((aligned(16))) ChargeWeaponVec;
-typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[16]; } ChargeWeaponEffect;
+#include "structs/charged_weapon.h"
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
 extern CameraSystem g_camera_l00;
 extern unsigned char g_charged_beam_weapon_index NOT_SDA;
@@ -34,7 +33,6 @@ extern int sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern Moby *SpawnParticlePoolMoby_pal(void *,int,void *,void *);
 extern void gfx_register_overlay_draw_callback(void *,void *),plasma_coil_draw_beams_pal(void);
-typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; ChargeWeaponVec origin; float gap, sine, gap2, cosine; } ChargeWeaponVars;
 
 /* Updates the Plasma Coil weapon: it charges up, aims at a target and fires a projectile. */
 void plasma_coil_update_pal(Moby *moby) {
@@ -149,7 +147,7 @@ void plasma_coil_update_pal(Moby *moby) {
                 for(i=0;i<count;i++) {
                     Moby *candidate=g_nearby_mobys_l00[i];
                     TargetInfo *details=moby_get_target_info(candidate);
-                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==0xECC) continue;
+                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);

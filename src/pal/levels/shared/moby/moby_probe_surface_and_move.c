@@ -8,12 +8,12 @@
 #include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct MobyL00ProbeSurfaceAndMoveVars {
+typedef struct MobyProbeSurfaceAndMoveVars {
     /* 0x00 */ u8 pad_00[0x18];
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ u8 pad_1C[0x4];
     /* 0x20 */ s32 unk_20;
-} MobyL00ProbeSurfaceAndMoveVars;
+} MobyProbeSurfaceAndMoveVars;
 
 /* The two small constants this probe reads through $gp, and the world axis
    beside them, which is too large for $gp and is reached with a full address. */
@@ -36,7 +36,7 @@ void moby_probe_surface_and_move_l00_pal(Moby *self)
 {
     float origin[4], total[4], offset[4], rotated[4], quat[4], temp[4];
     float inverse[4], end[4], opposite[4], normal[4], hit[4];
-    MobyL00ProbeSurfaceAndMoveVars *state = self->pvars;
+    MobyProbeSurfaceAndMoveVars *state = self->pvars;
     int negative, count;
     char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;

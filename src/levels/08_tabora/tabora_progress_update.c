@@ -140,8 +140,8 @@ relocate_child:
                 state_set_flag_one();
             }
             if (TaboraStageComplete()) {
-                if (is_challenge_mode()) weapon_set_level(10,4);
-                else weapon_set_level(10,1);
+                if (is_challenge_mode()) weapon_set_level(ITEM_WRENCH,4);
+                else weapon_set_level(ITEM_WRENCH,1);
                 gfx_run_screen_update_steps(1);
             }
             moby_set_state(moby,5,-1);
@@ -190,10 +190,10 @@ relocate_child:
             vars->extra_index=-1;
         }
         if (!game_is_either_mode_two() && moby->state_time>=6) {
-            if (is_challenge_mode()) weapon_set_level(10,4);
-            else weapon_set_level(10,1);
+            if (is_challenge_mode()) weapon_set_level(ITEM_WRENCH,4);
+            else weapon_set_level(ITEM_WRENCH,1);
             gfx_run_screen_update_steps(1);
-            item_show_message(10);
+            item_show_message(ITEM_WRENCH);
             moby_replace_tracked(moby);
             if (vars->first_index!=-1) {
                 other=g_moby_pool_start_l08 + vars->first_index;

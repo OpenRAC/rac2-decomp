@@ -8,10 +8,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/levels/tutorial_scene_objects_update.h"
 
-typedef struct {
-    char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
-} TutorialSceneObjectsContext;
 
 /* tutorial_scene_objects_update_us2, the USA v2.00 copy of tutorial_scene_objects_update: the same C, where the 4000 objects' call also tests g_current_map_index[0] != 0x33. */
 extern int g_current_map_index[] __attribute__((sda));
@@ -27,8 +25,8 @@ void tutorial_scene_objects_update_us2(void) {
     for(i=0;i<g_scene_playback_state_l00.count;i++) {
             int offset=i*4+0x18C;
             Moby *obj=*(char **)((char *)&g_scene_playback_state_l00+offset);
-            if (obj && obj->oclass==0xE29) obj->flags|=0x800;
-            if (obj->oclass==0xD54) ship_update_parts_us2(obj);
+            if (obj && obj->oclass==MOBY_CLASS_SCENE_ACTOR) obj->flags|=0x800;
+            if (obj->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(obj);
             if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && g_current_map_index[0]!=0x33 && obj->pvars) {
                 moby_pulse_glow(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }

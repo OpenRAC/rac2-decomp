@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
 #include "missions.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
@@ -22,7 +24,7 @@ extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_state_random_range __attribute__((sda));
-extern s32 g_reset_sequence_stage __attribute__((sda));
+extern s32 g_warp_sequence_state_l18 __attribute__((sda));
 extern u8 g_hero_reset_position_l18[] SDATA(D_L18_001B0500);
 extern u8 g_hero_reset_direction_l18[] SDATA(D_L18_001B0510);
 extern s32 g_level_frame_count_l18[] __attribute__((sda));
@@ -35,7 +37,7 @@ extern u8 g_game_flag_table[];
 extern RequestQueue g_request_queue_l18;
 extern u8 g_has_mapper[] __attribute__((sda));
 extern u8 g_skill_points_from_24[] __attribute__((sda));
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern void hero_detach_from_object_us2(int);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
@@ -113,18 +115,18 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             state_set_flag_one();
             hero_reset_position_and_direction(g_hero_reset_position_l18, g_hero_reset_direction_l18, 0, 1);
             g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 0;
-            g_reset_sequence_stage = 1;
+            g_warp_sequence_state_l18 = 1;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_84))
             state->mode = 5;
     } else {
-        if (g_level_frame_count_l18[0] < 10 && g_reset_sequence_stage == 1) {
+        if (g_level_frame_count_l18[0] < 10 && g_warp_sequence_state_l18 == 1) {
             if (req_push_queue(&g_request_queue_l18, 0x95)) {
                 req_launch_queued(&g_request_queue_l18);
                 game_set_slowdown_factor();
-                g_reset_sequence_stage = 2;
+                g_warp_sequence_state_l18 = 2;
             }
-        } else if (g_reset_sequence_stage == 2) {
+        } else if (g_warp_sequence_state_l18 == 2) {
             if (game_is_either_mode_two()) {
                 g_weapon_wheel_slot_seven_l18[1] = 1;
                 if (g_current_game_mode_l18[0] == GAME_MODE_CUTSCENE) {
@@ -134,11 +136,11 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             } else {
                 g_weapon_wheel_slot_seven_l18[1] = 0;
                 snd_start_mode_sound(0);
-                g_reset_sequence_stage = 0;
+                g_warp_sequence_state_l18 = 0;
                 if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
-                    give_item(5);
-                    hero_equip_item(5);
-                    value_set_entry_by_index_us2(0x129F, -1);
+                    give_item(ITEM_MAPPER);
+                    hero_equip_item(ITEM_MAPPER);
+                    msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_MAPPER, -1);
                 }
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
@@ -306,7 +308,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                     if (!g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24]) {
                         g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24] = 1;
                         snd_play_from_global_bank(1, 0, 0);
-                        value_set_entry_by_index_us2(0x1233, -1);
+                        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                         g_scene_trigger_flag_l18[0] = 1;
                     }
                     mission_set_done(state->flag_to_mark);

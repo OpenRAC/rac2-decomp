@@ -8,12 +8,8 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "globals/page_preview.h"
+#include "structs/page_menu.h"
 
-typedef struct {
-    u8 pad[0x30];
-    int selection[28];      /* 0x30: selected row per page */
-    int count;              /* 0xA0: rows on the current page */
-} PageMenu;
 
 extern MapOverlay g_map_overlay_state;
 

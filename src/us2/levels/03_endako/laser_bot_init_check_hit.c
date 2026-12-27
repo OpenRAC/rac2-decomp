@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "pvars/laser_bot.h"
 #include "structs/path.h"
 #include "structs/camera.h"
@@ -8,7 +9,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* laser_bot_init_check_hit_us2, the USA v2.00 copy of laser_bot_init_check_hit: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename SetDeathBits becomes SetDeathBits_us2. */
+/* laser_bot_init_check_hit_us2, the USA v2.00 copy of laser_bot_init_check_hit: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2; rename SetDeathBits becomes SetDeathBits_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/skill_point.h"
@@ -19,7 +20,7 @@
  * record's stores as retail does. */
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 extern void SetDeathBits_us2(void *,int,int);
 extern LevelPath *g_paths_l03[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
@@ -116,7 +117,7 @@ void laser_bot_init_check_hit_us2(Moby *entity) {
             if(g_bot_hit_count_gp>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
                 g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_us2(0x1233,-1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l03[0]=1;
             }
         }

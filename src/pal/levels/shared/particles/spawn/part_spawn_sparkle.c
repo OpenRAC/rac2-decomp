@@ -42,7 +42,7 @@ typedef struct {
     f32 unk_10;
     f32 unk_14;
     u16 unk_18;
-} L04RecordTail;
+} RecordTail;
 
 /* the record the level's other spawner builds: the same flag bytes, a word
    and a colour, then a sixteen-byte block and the fields that follow it */
@@ -70,7 +70,7 @@ typedef struct {
     s16 joint;
     u32 duration;
     s32 alpha;
-} L04Follow;
+} Follow;
 
 typedef struct {
     u8  unk_00;
@@ -83,23 +83,23 @@ typedef struct {
     u16 unk_0A;
     f32 unk_0C;
     s32 position[4];
-    L04Follow follow;
-} L04Effect1A;
+    Follow follow;
+} Effect1A;
 
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
    g_camera_eye_l04 when JOINT is not -1. */
-L04Effect1A *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value);
+Effect1A *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value);
 
 /* Spawns a sparkle particle (record kind 0x5E) with a random start phase (PAL: frame count scaled to 50 Hz). */
 void *part_spawn_sparkle_pal(void *position, void *spawn_vel, u32 duration, f32 effect_size) {
-    Particle *new_effect = (u32)part_alloc(0x5E);
-    L04RecordTail *effect_tail;
+    Particle *new_effect = (u32)part_alloc(PARTICLE_GROWING_FALLING);
+    RecordTail *effect_tail;
     VecQuad vel_copy;
 
     if ((u32)new_effect != 0) {
         *(VecQuad *)new_effect->position = *(VecQuad *)position;
-        effect_tail = (L04RecordTail *)new_effect->data;
+        effect_tail = (RecordTail *)new_effect->data;
         new_effect->draw_range = (u8)(FloatToInt(2.0f) + 0x40);
         new_effect->blend = 0x48;
         new_effect->shape = 0;

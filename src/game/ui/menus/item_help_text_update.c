@@ -2,16 +2,8 @@
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
+#include "structs/special_page.h"
 
-/* Copies two fields of the current class record (picked by item_list_screen_get_selected through the
- * g_item_slot_to_record index table) into the object and its target. */
-typedef struct {
-    char pad00[6];
-    short f06;
-    char pad08[0x3A];
-    short f42;
-    char pad44[0x9C];
-} ClassRecord;
 
 extern UiState *g_ui __attribute__((sda));
 

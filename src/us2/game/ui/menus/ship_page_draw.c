@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -10,7 +11,7 @@
 
 /* ship_page_draw_us2, the v2.00 copy of ship_page_draw: draws the preview menu (four logo
    sprite layers, the frame rectangles and corners, the header text and the two rows of
-   choice icons, preview_choice_icon_draw_us2 for each unlocked choice either side of g_preview_selection), then
+   choice icons, draw_preview_choice_icon_us2 for each unlocked choice either side of g_preview_selection), then
    renders the preview model. v2.00 drops the display scaling of every coordinate, reads the
    logo layers' scale from g_ui_float_params and uses text 0x30A8/0x30A9 and 0x2BE5.
 
@@ -32,7 +33,7 @@ extern MenuCorners g_options_menu_corners;
 extern char g_str_scaled_object_format[];
 extern UiState *g_ui[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
-extern void preview_choice_icon_draw_us2(int, int);
+extern void draw_preview_choice_icon_us2(int, int);
 extern void SetupGifPaging(int);
 
 static __inline__ void draw_logo(int id, int color, float zero)
@@ -64,12 +65,12 @@ int ship_page_draw_us2(void)
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, 228, 192, -96, &corners);
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, 228, -192, -96, &corners);
     hud_draw_sprite(GetIconFrame(0xEAA8, 1), 402, 50, 89, 115, 64);
-    text_draw_centered_medium(445, 116, 0x80F0F0F0ULL, GetLocalizedString(0x30A8), -1);
-    text_draw_centered_medium(445, 134, 0x80F0F0F0ULL, GetLocalizedString(0x30A9), -1);
+    text_draw_centered_medium(445, 116, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ROTATE), -1);
+    text_draw_centered_medium(445, 134, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SHIP), -1);
     fmt = g_str_scaled_object_format;
-    sprintf(text, fmt, GetLocalizedString(0x30A9));
+    sprintf(text, fmt, GetLocalizedString(TEXT_SHIP));
     text_draw_centered_small(159, 18, 0x80F0F0F0ULL, text, -1);
-    text_draw_centered_small(445, 187, 0x80F0F0F0ULL, GetLocalizedString(0x2BE5), -1);
+    text_draw_centered_small(445, 187, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     x = 235;
     for (i = 0; i < 12; i++) {
         index = g_preview_selection - i;
@@ -82,7 +83,7 @@ int ship_page_draw_us2(void)
             }
             if (index < 0)
                 continue;
-            preview_choice_icon_draw_us2(index, x);
+            draw_preview_choice_icon_us2(index, x);
         }
         x -= 56;
     }
@@ -98,7 +99,7 @@ int ship_page_draw_us2(void)
             }
             if (index >= 12)
                 continue;
-            preview_choice_icon_draw_us2(index, x);
+            draw_preview_choice_icon_us2(index, x);
         }
         x += 56;
     }

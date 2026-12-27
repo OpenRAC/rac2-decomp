@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "pvars/progress_pickup.h"
 #include "kill_counts.h"
 #include "units.h"
@@ -33,7 +34,7 @@ extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int g_pickup_color_b_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_level_frame_count_l02[] __attribute__((sda));
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 
 /* Runs a collectible that glows, reacts when the player reaches it, shows a message and saves its progress when it is done (USA v2.00). */
 void progress_pickup_update_us2(Moby *obj)
@@ -99,7 +100,7 @@ void progress_pickup_update_us2(Moby *obj)
             d->color_a=g_pickup_color_a;
             d->color_b=g_pickup_color_a_abs[1];
             d->fade=0;d->alpha=0;
-            value_set_entry_by_index_us2(0x131D,180);
+            msg_box_show_short_text_id_us2(TEXT_ACCESS_DENIED_ONLY_INSPECTION_PERSONNEL,180);
             if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
                 message0=d->message_a;
                 g_music_state.queued_volume=0;
@@ -121,7 +122,7 @@ void progress_pickup_update_us2(Moby *obj)
             d->color_a=g_pickup_color_b;
             d->color_b=g_pickup_color_b_abs[1];
             d->fade=0;d->alpha=0;
-            value_set_entry_by_index_us2(0x131E,180);
+            msg_box_show_short_text_id_us2(TEXT_INSPECTOR_BOT_DETECTED_CLEARANCE_GRANTED,180);
             message1=d->message_b;
             g_music_state.queued_volume=0;
             g_music_state.queued_secondary_track=(message1&0x3fff)+2000;

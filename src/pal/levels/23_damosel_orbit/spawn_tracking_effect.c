@@ -14,6 +14,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/tracking_effect.h"
 
 extern float g_shot_speed_scale_l23 __attribute__((sda));
 extern float g_shot_min_aim_dot __attribute__((sda));
@@ -138,17 +139,7 @@ extern float g_homing_shot_quat_scale_l23 __attribute__((sda));
 extern float g_homing_shot_vec_scale __attribute__((sda));
 extern float g_mothership_state_param_a[] __attribute__((sda));
 extern u8 g_zero_vec_l23[] __attribute__((sda));
-extern CollisionHit g_last_ray_hit;
-typedef struct {
-    float v[4] __attribute__((aligned(16)));
-    u8 *obj;
-    s32 flags;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    float f1C;
-    s32 f20;
-} L23Rec;
+extern CollisionHit g_collision_hit_l23;
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
@@ -162,7 +153,7 @@ void homing_shot_update_l23_pal(Moby *shot) {
     float vec_a[4] __attribute__((aligned(16)));
     float vec_b[4] __attribute__((aligned(16)));
     float vec_c[4] __attribute__((aligned(16)));
-    L23Rec rec;
+    TrackingEffectQuery rec;
     DobboOrbitHomingShotVars *vars;
     Moby *hit;
     Moby *other;
@@ -230,18 +221,18 @@ void homing_shot_update_l23_pal(Moby *shot) {
     rec.b19 = 3;
     rec.h1A = (u16)shot->oclass;
     if (shot->command == 0 && CollLine(vec_a, shot->position, 0x10, vars->owner, &rec) != 0) {
-        hit = g_last_ray_hit.moby;
+        hit = g_collision_hit_l23.moby;
         if (hit != 0) {
             if (hit != shot->parent) {
                 shot->command = 2;
-                qcopy(shot->position, &g_last_ray_hit.point.q);
+                qcopy(shot->position, &g_collision_hit_l23.point.q);
             }
-        } else if (g_last_ray_hit.surface > 0) {
+        } else if (g_collision_hit_l23.surface > 0) {
             shot->command = 1;
-            qcopy(shot->position, &g_last_ray_hit.point.q);
+            qcopy(shot->position, &g_collision_hit_l23.point.q);
         }
         hit_boss = 0;
-        other = g_last_ray_hit.moby;
+        other = g_collision_hit_l23.moby;
         if (other != 0) {
             other_class = (u16)other->oclass;
             if (other_class == 0xF7E || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == MOBY_CLASS_BOSS_PART) {

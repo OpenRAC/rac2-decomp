@@ -6,12 +6,7 @@
 
 #include "pvars/effect.h"
 #include "structs/moby.h"
-typedef struct Edge {
-    s16 a;
-    s16 b;
-    s16 c;
-    s16 d;
-} Edge;
+#include "structs/levels/hero_spawn_trail_effect.h"
 extern Moby *g_mothership_boss_moby MACRO_ADDR;
 extern float g_mothership_scale_factor MACRO_ADDR;
 extern float g_star_quad_scale MACRO_ADDR;

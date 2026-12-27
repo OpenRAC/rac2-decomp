@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "structs/map_overlay.h"
 #include "structs/ui_pal.h"
 #include "game/particles.h"
@@ -72,9 +72,9 @@ void planet_screen_init_pal(UiPlanetScreen *object, UiPool *owner)
     label_set_text(valueText, object->name);
     label_set_text(hintText, GetLocalizedString(TEXT_PLATINUM_BOLT));
     widget_set_scale(hintText, 0.9f, 0.9f, 0.0f, 0.0f);
-    label_set_text(buttonText, GetLocalizedString(0xB60));
-    label_set_text(titleText, GetLocalizedString(0x1B61));
-    label_set_text(infoText, GetLocalizedString(0xBE2));
+    label_set_text(buttonText, GetLocalizedString(TEXT_EXIT));
+    label_set_text(titleText, GetLocalizedString(TEXT_PLAY_MOVIE));
+    label_set_text(infoText, GetLocalizedString(TEXT_BLAST_OFF));
     label_set_alignment(buttonText, 0);
     label_set_alignment(titleText, 0);
     label_set_alignment(infoText, 0);

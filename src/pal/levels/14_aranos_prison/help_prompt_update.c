@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "missions.h"
 #include "structs/vector.h"
 #include "pal_frames.h"
@@ -14,17 +14,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
+#include "pvars/help_prompt.h"
 
-typedef struct {
-    int zone[4];
-    int row;
-    int hintZone;
-    int count;
-    int pad1C;
-    int target;
-    char *moby;
-    int active;
-} PrisonHelpState;
 
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 extern Moby *g_moby_pool_start_l14 __attribute__((sda));
@@ -71,7 +62,7 @@ static inline void prisonHelp(int msg, int idx)
    run on the 50 Hz scale and the gadget level comes from is_challenge_mode. */
 void help_prompt_update_pal(Moby *obj)
 {
-    PrisonHelpState *st = obj->pvars;
+    HelpPromptVars *st = obj->pvars;
     float vel[4] __attribute__((aligned(16)));
     int max_level = is_challenge_mode() ? 5 : 2;
 
@@ -114,7 +105,7 @@ void help_prompt_update_pal(Moby *obj)
         if (moby_enters_state(obj))
             st->count = 0;
         if (g_current_game_mode_l14 != 2 && st->count >= 6) {
-            weapon_set_level(10, max_level);
+            weapon_set_level(ITEM_WRENCH, max_level);
             gfx_run_screen_update_steps(2);
             if (st->moby) {
                 ((Moby *)st->moby)->flags |= MOBY_HIDDEN;
@@ -134,7 +125,7 @@ void help_prompt_update_pal(Moby *obj)
     }
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(TEXT_HAMMER_HELP, 97);
-    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !MISSION_IS_DONE(st->row) &&
+    if (IsPointInCuboid(g_hero.motion.pos, st->hint_zone) && !MISSION_IS_DONE(st->row) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(TEXT_FORCEFIELD_HELP, 94);
     st->count++;

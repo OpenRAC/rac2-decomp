@@ -23,28 +23,39 @@ extern char g_choice_list_alt_backdrop_desc[];
 extern char g_menu_row_frame_sprite[];
 extern char g_choice_list_row_desc[];
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x480];
+    /* 0x480 */ s32 unk_480;
+    /* 0x484 */ u8 pad_484[0x20];
+    /* 0x4A4 */ f32 *allocation;
+    /* 0x4A8 */ void *data;
+    /* 0x4AC */ s32 unk_4AC;
+    /* 0x4B0 */ s32 unk_4B0;
+    /* 0x4B4 */ s32 unk_4B4;
+} ChoiceListInitMenu;
+
 void choice_list_init_pal(UiChoiceList *menu, UiPool *data)
 {
     int *allocation;
 
-    *(int *)((char *)menu + 0x4ac) = 0;
+    ((ChoiceListInitMenu *)menu)->unk_4AC = 0;
     choice_list_set_mode_pal((u8 *)menu, 0);
-    *(void **)((char *)menu + 0x4a8) = data;
+    ((ChoiceListInitMenu *)menu)->data = data;
     if (data) {
         allocation = ui_use_cell(16, pool_alloc_cell(data));
-        *(int **)((char *)menu + 0x4a4) = allocation;
+        ((ChoiceListInitMenu *)menu)->allocation = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
     {
-        float *position = *(float **)((char *)menu + 0x4a4);
+        float *position = ((ChoiceListInitMenu *)menu)->allocation;
 
-        *(int *)((char *)menu + 0x4b0) = 1;
+        ((ChoiceListInitMenu *)menu)->unk_4B0 = 1;
         position[0] = 250.0f;
     }
-    (*(float **)((char *)menu + 0x4a4))[1] = 190.0f;
+    (((ChoiceListInitMenu *)menu)->allocation)[1] = 190.0f;
     sprite_init(&menu->back, g_choice_list_backdrop_desc, data);
     sprite_init(&menu->border, g_menu_widget_desc_second, data);
     sprite_init(&menu->frame, g_menu_widget_desc_fourth, data);
@@ -52,8 +63,8 @@ void choice_list_init_pal(UiChoiceList *menu, UiPool *data)
     sprite_init(&menu->highlight, g_choice_list_highlight_desc, data);
     sprite_init(&menu->row_back, g_choice_list_alt_backdrop_desc, data);
     sprite_init(&menu->row_frame, g_menu_row_frame_sprite, data);
-    *(int *)((char *)menu + 0x480) = 0;
-    *(int *)((char *)menu + 0x4b4) = 0;
+    ((ChoiceListInitMenu *)menu)->unk_480 = 0;
+    ((ChoiceListInitMenu *)menu)->unk_4B4 = 0;
     {
         int i;
         char *row = menu->labels;

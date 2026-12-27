@@ -8,13 +8,7 @@
 #include "structs/disc_table.h"
 
 #include "structs/memcard.h"
-typedef struct McChunk {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-} McChunk;
+#include "structs/gameplay/mc_update_state.h"
 extern MemcardDirEntry g_memcard_dir_entries[];
 extern char g_memcard_save_name[];
 extern char g_save_name_source[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
@@ -41,7 +42,7 @@ extern RequestQueue g_request_queue_l04;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
-extern void value_set_entry_by_index_pal(int,int);
+extern void msg_box_show_short_text_id_pal(int,int);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
@@ -142,7 +143,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         if ((&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             hud_show_bolts_for_l00(150);
-            text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_TO_BUY_THE_THERMANATOR,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key(moby);
         }
         break;
@@ -152,7 +153,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             moby_set_state(moby,3,-1);
         } else if (hero_is_reachable_for_count(moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             hud_show_bolts_for_l00(150);
-            text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
+            text_print_localized_formatted(TEXT_BUY_THERMANATOR_FOR_BOLTS,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l04,60);
@@ -184,9 +185,9 @@ void barlow_item_vendor_update_pal(Moby *moby)
             if (!g_has_thermanator) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
                 hud_show_bolts_for_l00(150);
-                give_item(39);
-                hero_equip_item(39);
-                value_set_entry_by_index_pal(0x122a,-1);
+                give_item(ITEM_THERMANATOR);
+                hero_equip_item(ITEM_THERMANATOR);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_THE_THERMANATOR,-1);
             }
             if (vars->moby_to_switch_on != -1) g_moby_pool_start_l04[0][vars->moby_to_switch_on].command = 1;
             other = &g_moby_pool_start_l04[0][vars->linked_moby];

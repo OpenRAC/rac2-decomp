@@ -12,6 +12,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "pvars/ribbon_effect.h"
 
 extern char g_str_ribbon_error_a[], g_str_ribbon_error_b[];
 typedef struct {
@@ -23,15 +24,6 @@ extern float g_ribbon_duration __attribute__((sda));
 extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
 extern void gfx_draw_ribbon_effect_l06(void);
-typedef struct {
-    float radius;
-    int count;
-    float step;
-    int valid;
-    u8 order[0x20];
-    int effect;
-    int timer;
-} RibbonEffectData;
 
 
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
@@ -41,7 +33,7 @@ extern void gfx_draw_ripple_grid(void);
 
 /* Updates obj class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
 void ribbon_effect_update(Moby *obj) {
-    RibbonEffectData *data = obj->pvars;
+    RibbonEffectVars *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
@@ -122,7 +114,7 @@ void ribbon_effect_update(Moby *obj) {
 
 /* Updates obj class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
 void ribbon_effect_update_variant(Moby *obj) {
-    RibbonEffectData *data = obj->pvars;
+    RibbonEffectVars *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;

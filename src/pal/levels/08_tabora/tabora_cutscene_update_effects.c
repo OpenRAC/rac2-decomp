@@ -24,14 +24,8 @@
 #include "structs/camera.h"
 #include "game/moby.h"
 #include "globals/tabora_effect_entry.h"
+#include "structs/levels/tabora_cutscene_update_effects.h"
 
-typedef struct TaboraParticleData {
-    int pad00;
-    int kind;
-    short pad08;
-    unsigned char alpha;
-    unsigned char lifetime;
-} TaboraParticleData;
 typedef struct TaboraParticle {
     char pad00[3];
     unsigned char kind;
@@ -51,9 +45,9 @@ extern int g_level_frame_count_l08 MACRO_ADDR;
 extern float g_tabora_rotation_angles[4] MACRO_ADDR;
 extern float g_cutscene_rotation_speed_x __attribute__((sda));
 extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscene_rotation_speed_w;
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern TaboraParticle *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, int, float, int);
+extern TaboraParticle *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, int, float, int);
 extern void part_spawn_glow_fade_effects_pal(int, void *, int, int, void *, int, int, float, float, float, float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
@@ -76,8 +70,8 @@ void tabora_cutscene_update_effects_pal(void) {
         Moby *moby;
         for (; j < g_scene_playback_state_l08.count; ++j) {
             moby = (Moby *)g_scene_playback_state_l08.objects[j];
-            if (moby && moby->oclass==0xE29) moby->flags |= 0x800;
-            if (moby->oclass==0xD54) update_equipment_pieces_pal(moby);
+            if (moby && moby->oclass==MOBY_CLASS_SCENE_ACTOR) moby->flags |= 0x800;
+            if (moby->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts_pal(moby);
             if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && g_current_map_index!=0x33 && moby->pvars)
                 moby_pulse_glow(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,0.07330384f);
         }
@@ -141,7 +135,7 @@ void tabora_cutscene_update_effects_pal(void) {
                     vec_a[1]=math_random_signed_float_range(0.0f,0.014f);
                     vec_a[2]=math_random_float_range(frameStep*0.1f,PAL_SPEED(PER_SEC_SQ(30)));
                     FastVecScale(vec_a,vec_a,scale);
-                    particle=part_spawn_spinning_spark_pal(vec_b,0.1f,1.0f,angle,spin,vec_a,colour,size*210000.0f,0);
+                    particle=SpawnSpinningSparkParticle_pal(vec_b,0.1f,1.0f,angle,spin,vec_a,colour,size*210000.0f,0);
                     if (particle) {
                         TaboraParticleData *particleData=&particle->data;
                         if (math_random_int_below(2)) particle->kind=0x44;

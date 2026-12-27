@@ -9,14 +9,10 @@
 #include "game/gameplay.h"
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
-typedef unsigned char BatchA_A18_u8;
 
-typedef int BatchA_A18_s32;
 
 /* Frozen Batch A A09-cond-select-36; acknowledged claim 3dadb64036892dfb357f8b3f0f7b47fc608b60613dcd8c823ef8df1bc26f7e5b. */
-typedef unsigned char BatchA_A09_u8;
 
-typedef int BatchA_A09_s32;
 
 /* hero_update_frame_input */
 /* ClipHeroVelocityAtWall */
@@ -32,10 +28,10 @@ void text_measure_font_texture_us2(void *draw_ctx, void *font_ctx) {
     text_measure_width_scaled(draw_ctx, font_ctx, g_font_glyphs_large_l18);
 }
 
-BatchA_A18_s32 moby_set_table_entry_byte(BatchA_A18_u8 *s, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
+s32 moby_set_table_entry_byte(u8 *s, s32 a1, s32 a2);
 
 /* hands the slot's payload to its handler; the slot table entry holds count then payload */
-BatchA_A18_s32 point_in_path_xy_by_id(BatchA_A18_s32 a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
+s32 point_in_path_xy_by_id(s32 a0, s32 a1, s32 a2);
 
 extern float path_find_best_point(void *a0, void *a1, void *a2, char *a3, float f12);
 
@@ -47,26 +43,26 @@ extern void protopet_end_action(void *a0, void *a1);
 /* Advances the object's step counter, refreshes the emitter and asks the particle
    system for the new position; the distance test only runs when the flag is set. */
 
-extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
+extern s32 protopet_is_in_either_active_state(u8 *s);
 
-BatchA_A18_s32 protopet_is_near_pickup_ready(BatchA_A18_u8 *a0, BatchA_A18_u8 *a1);
+s32 protopet_is_near_pickup_ready(u8 *a0, u8 *a1);
 
 /* protopet_is_target_close_front */
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
    (PI / 2, (PI / 2) and even (PI / 2) all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
 
-extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
+extern u8 *protopet_count_group(s32 a0, u8 *a1);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
-BatchA_A18_s32 protopet_find_for_group(BatchA_A18_u8 *a0);
+s32 protopet_find_for_group(u8 *a0);
 
-extern void protopet_reset_to_idle(BatchA_A18_u8 *a0);
+extern void protopet_reset_to_idle(u8 *a0);
 
 void protopet_end_action(void *a0, void *a1);
 
-void protopet_reset_to_idle(BatchA_A18_u8 *a0);
+void protopet_reset_to_idle(u8 *a0);
 
 /* The group id lists, the entity bank base and the resident group count. The two scalars are
    `sda` arrays of unknown size: cc1 emits the one-instruction load, which the assembler
@@ -75,21 +71,21 @@ void protopet_reset_to_idle(BatchA_A18_u8 *a0);
 /* Counts the entities of kind 0xB69 in state 1 that the group's id list names, stores the count
    through a1 and returns the last of them (0 when there is none). Retail compares the state with
    0xFE and 0xFD before testing it for 1. */
-u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
+u8 *protopet_count_group(s32 a0, u8 *a1);
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
-void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
+void protopet_choose_anim_by_target(u8 *a0);
 
-extern void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
+extern void protopet_choose_anim_by_target(u8 *a0);
 /* Moves the object's state word, refreshes the two transform matrices through the
    shared helpers and writes the measured distance back into the object. */
 /* A18-void-store-16 freshly exact-verified under family reservation */
 /* A18-cond-select twin of 003F8E80: two independent state gates */
-BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
+s32 protopet_is_in_either_active_state(u8 *s);
 
 /* A09-cond-select-36 freshly exact-verified under family reservation */
-BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *s);
+s32 protopet_is_in_state_substate(u8 *s);
 
 /* Slot i of the object's eight group ids (the words at +0x60). Retail rebuilds the slot address
    at every test of the walk, which is what an inline helper expanded in place does. */
@@ -137,7 +133,7 @@ BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *s);
 /* Walks the id list of each of the object's eight groups like protopet_wake_group_members and, for every
    entity in it, clears its word at +0x98 and sets bits 0, 1 and 6 of its flags at +0x34 while
    clearing bit 12. */
-BatchA_A18_s32 protopet_try_use_counter(BatchA_A18_u8 *s);
+s32 protopet_try_use_counter(u8 *s);
 
 /* Each scan reads the current slot id again when advancing its group iterator. */
 
@@ -150,9 +146,9 @@ extern int fast_dec_word_timer(void *a0);
 extern int fast_dec_word_timer(void *a0);
 
 /* re-seats the object on a new animation; -1 means "leave it to the level" */
-BatchA_A18_s32 moby_set_path(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
+s32 moby_set_path(u8 *a0, s32 a1, s32 a2);
 
-BatchA_A18_s32 moby_toggle_anim_helper(BatchA_A18_u8 *a0);
+s32 moby_toggle_anim_helper(u8 *a0);
 
 /* shooter_flag_group: 144 bytes against retail's 148; the chain pointer and the
    stored 1 take each other's register. Deposited in nonmatching/levels/. */

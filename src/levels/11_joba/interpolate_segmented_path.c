@@ -57,9 +57,17 @@ extern LevelPath *g_paths_l11[];
 extern char g_str_curve_stub_a[], g_str_curve_stub_b[], g_str_curve_stub_c[];
 extern void STUB_printf(char *, ...);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x1A8];
+    /* 0x1A8 */ s32 path_index;
+    /* 0x1AC */ s32 unk_1AC;
+    /* 0x1B0 */ s32 unk_1B0;
+    /* 0x1B4 */ s32 unk_1B4;
+} InterpolateSegmentedPathObject;
+
 /* Works out where something moving along a path made of curve pieces is at a given frame, and gives back its x and y. */
 void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
-                       int *previousCurve, int *segment, char *object)
+                       int *previousCurve, int *segment, InterpolateSegmentedPathObject *object)
 {
     float point[4], delta[4];
     int *origins;
@@ -69,7 +77,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
     float time, start;
 
     if (selector == -1 && frame >= 0 && frame <= 54) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)frame) /
                    (path->points[0].w * 54.0f);
         if (start > 1.0f) start = 1.0f;
@@ -81,7 +89,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 1;
     } else if (selector == -1 && frame >= 54 && frame <= 110) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 54)) /
                    (path->points[0].w * 56.0f);
         if (start > 1.0f) start = 1.0f;
@@ -93,7 +101,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 2;
     } else if (selector == 0) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1AC)];
+        path = (char *)g_paths_l11[object->unk_1AC];
         start = (path->points[0].w * (float)frame) /
                    (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
@@ -105,7 +113,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 3;
     } else if (selector == -1 && frame >= 110 && frame <= 118) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 110)) /
                    (path->points[0].w * 8.0f);
         if (start > 1.0f) start = 1.0f;
@@ -117,7 +125,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 4;
     } else if (selector == -1 && frame >= 118 && frame <= 313) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 118)) /
                    (path->points[0].w * 195.0f);
         if (start > 1.0f) start = 1.0f;
@@ -129,7 +137,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 6;
         curve = 5;
     } else if (selector == 1) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1B0)];
+        path = (char *)g_paths_l11[object->unk_1B0];
         start = (path->points[0].w * (float)frame) /
                    (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
@@ -141,7 +149,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 8;
         curve = 6;
     } else if (selector == -1 && frame >= 313 && frame <= 321) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 313)) /
                    (path->points[0].w * 8.0f);
         if (start > 1.0f) start = 1.0f;
@@ -153,7 +161,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 7;
     } else if (selector == -1 && frame >= 321 && frame <= 468) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 321)) /
                    (path->points[0].w * 147.0f);
         if (start > 1.0f) start = 1.0f;
@@ -165,7 +173,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 8;
     } else if (selector == 2) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1B4)];
+        path = (char *)g_paths_l11[object->unk_1B4];
         start = (path->points[0].w * (float)frame) /
                    (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
@@ -177,7 +185,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 9;
     } else if (selector == -1 && frame >= 468 && frame <= 500) {
-        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        path = (char *)g_paths_l11[object->path_index];
         start = (path->points[0].w * (float)(frame - 468)) /
                    (path->points[0].w * 32.0f);
         if (start > 1.0f) start = 1.0f;

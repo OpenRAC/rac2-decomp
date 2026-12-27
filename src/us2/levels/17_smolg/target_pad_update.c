@@ -19,6 +19,7 @@ extern CheckpointState g_level_checkpoint_l17;
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/target_pad.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -53,13 +54,6 @@ extern u8 g_moby_kill_counts[];
 extern s32 hero_set_move_state_l13_us2(s32, s32);
 
 /* target_pad_update_us2's state record. */
-typedef struct {
-    s32 group;                  /* 0x0: handed to cam_start_path once, then -1 */
-    f32 phase;                  /* 0x4: colour pulse angle */
-    s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_pool_start_l17, -1 for none */
-    f32 speed;                  /* 0x10: given to the player block when nonzero */
-} L17PadVars;
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
@@ -68,7 +62,7 @@ typedef struct {
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13_us2(6, 1). */
 void target_pad_update_us2(Moby *obj)
 {
-    L17PadVars *pad_vars = obj->pvars;
+    TargetPadVars *pad_vars = obj->pvars;
     s32 shade, nibble;
     u16 id;
     u8 *counter;

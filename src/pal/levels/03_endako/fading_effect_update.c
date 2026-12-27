@@ -2,19 +2,16 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "pvars/fading_effect.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct FadingEffectUpdateVars {
-    /* 0x00 */ u8 pad_00[0x36];
-    /* 0x36 */ s16 unk_36;
-} FadingEffectUpdateVars;
 
 extern char g_barrel_entry_groups[];
 
 /* Fading effect: sets up its entry group, lets it linger, then fades it out in steps of two and removes it (PAL). */
 void fading_effect_update_pal(Moby *moby)
 {
-    FadingEffectUpdateVars *state = moby->pvars;
+    FadingEffectVars *state = moby->pvars;
     char *group_table;
     s32 n;
     s32 index;

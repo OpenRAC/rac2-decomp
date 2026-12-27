@@ -27,7 +27,7 @@ extern s32 g_player_bolts;
 extern u8 g_challenge_mode_count;
 extern s32 g_feltzin_selected_entry_l10 __attribute__((sda));
 extern void level_store_value_pair_us2(s32, void *);
-extern s32 menu_draw_reward_panel_us2(void);
+extern s32 hud_draw_reward_panel_l10_us2(void);
 extern void mission_store_completion_counts(void);
 extern void hrugis_reset_mission_state(u8 *);
 
@@ -58,7 +58,7 @@ void hrugis_finish_mission_reward_us2(Moby *obj, s32 kind) {
         return;
     if (g_ui_l10 && !g_reward_active_flag) {
         FadeToBlack(30);
-        level_store_value_pair_us2(0, menu_draw_reward_panel_us2);
+        level_store_value_pair_us2(0, hud_draw_reward_panel_l10_us2);
         completed_count = g_mission_completion_counts_gp[kind];
         capped = completed_count < 3 ? completed_count : 2;
         multiplier = g_challenge_mode_count;

@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* shot_spawn_impact_bursts_pal, the PAL copy of space_debris_emit_on_hit: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal. */
+/* shot_spawn_impact_bursts_pal, the PAL copy of space_debris_emit_on_hit: the same C, where rename SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal. */
 #include "structs/moby.h"
 #include "game/vehicles.h"
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
@@ -18,7 +18,7 @@ extern float g_burst_offset_length __attribute__((sda));
 extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
 extern CameraSystem g_camera_l05;
-extern char *part_spawn_spinning_spark_pal(void *, int, float, float, float, float, void *, int, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, int, float, float, float, float, void *, int, int);
 /* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
    type 1 and obj is class 0x956. Returns 1 if it spawned them. */
 int shot_spawn_impact_bursts_pal(Moby *moby)
@@ -133,7 +133,7 @@ int shot_spawn_impact_bursts_pal(Moby *moby)
                     vec_build_spherical_offset(vel, angle, angle_a, angle_b);
                     FastVecAdd(vel, vel, base);
                     spin = math_random_int_range(-3, 3);
-                    particle = part_spawn_spinning_spark_pal(pos, spin, 0.0f, 1.0f, 1.0f, spread * 210000.0f, vel, color, 0);
+                    particle = SpawnSpinningSparkParticle_pal(pos, spin, 0.0f, 1.0f, 1.0f, spread * 210000.0f, vel, color, 0);
                     if (particle) {
                         *(short *)(particle + 0xa) = 100;
                         particle_data = particle + 0x20;

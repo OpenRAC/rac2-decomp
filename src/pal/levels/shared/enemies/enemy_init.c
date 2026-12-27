@@ -19,7 +19,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern AreaList *g_areas_l02 __attribute__((sda));
 extern char g_spherical_world_center_l02[] __attribute__((sda));
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void chickenbot_alert_group(void *);
+extern void moby_set_group_alert_flag_l02(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks
@@ -92,7 +92,7 @@ void enemy_init_pal(Moby *obj) {
     }
     hit = moby_apply_damage_to_object_pal(obj, &vars->reaction.fade.timer, 0);
     if (hit) {
-        chickenbot_alert_group(obj);
+        moby_set_group_alert_flag_l02(obj);
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
     if ((unsigned int)(obj->behavior - 3) >= 2)

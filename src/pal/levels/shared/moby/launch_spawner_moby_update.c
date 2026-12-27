@@ -17,6 +17,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
+#include "pvars/launch_spawner_moby.h"
 
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_level_frame_count_l04 MACRO_ADDR;
@@ -32,39 +33,13 @@ extern unsigned char *SpawnChildMoby(void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 
-typedef struct {
-    char pad0[0x20];
-    float speed;
-    char pad24[5];
-    unsigned char active;
-    char pad2a[0x46];
-    float range;
-    int idList;
-    int pathIndex;
-    short delay;
-    short timer;
-    unsigned char limit;
-    unsigned char fired;
-    unsigned char nearest;
-    char pad83;
-    int group;
-    char pad88[8];
-    int targets[4]; /* indices into g_cuboids_l04, -1 for an empty slot */
-    char padA0[0x50];
-    VecQuad goal;
-    char pad100[0x30];
-    unsigned char *link;
-    int linkState;
-    char pad138[8];
-    int shots;
-} L04_EE090Vars;
 
 /* Launcher: pick a target point near a record (nearest to the player, or a
  * random one), fire a child towards it, and retire after enough shots. */
 void LaunchSpawnerMobyUpdate_pal(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
-    L04_EE090Vars *vars = moby->pvars;
+    LaunchSpawnerMobyVars *vars = moby->pvars;
     unsigned char *cursor_moby;
     Cuboid *chosen_target;
     Moby *shot;
@@ -108,12 +83,12 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             n = 0;
             path = 0;
             pathCount = 0;
-            if (vars->idList != -1) {
-                ids = &vars->idList;
+            if (vars->id_list != -1) {
+                ids = &vars->id_list;
                 n = 1;
             }
-            if (vars->pathIndex != -1) {
-                LevelPath *d = g_paths_l04[vars->pathIndex];
+            if (vars->path_index != -1) {
+                LevelPath *d = g_paths_l04[vars->path_index];
                 path = d->points;
                 pathCount = d->count;
             }
@@ -124,10 +99,10 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
                 qcopy_nc(&vars->goal, (u8 *)q + 0x10);
             } else {
                 vars->link = 0;
-                vars->linkState = 2;
+                vars->link_state = 2;
             }
         }
-        if (vars->linkState == 2)
+        if (vars->link_state == 2)
             break;
         slot = moby_count_slot_objects_find_free(moby, (unsigned char *)vars);
         if (vars->fired >= vars->limit || slot == -1)

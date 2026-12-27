@@ -14,7 +14,7 @@
  * expression-table order, which depends on the insn count at gcse and on i's pseudo number: the
  * locals' initialisers and the function-scope declarations of color, count, a and b are part of
  * that. The spawn copies use qcopy_nc: the call that follows reads the copied vector itself. */
-#include "pvars/sheepinator.h"
+#include "pvars/sheepinator_gun.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -67,7 +67,7 @@ extern Vec4 g_sheepinator_ribbon_inner_points[];
 extern Vec4 g_sheepinator_ribbon_outer_points[];
 extern Vec4 g_sheepinator_ribbon_surface_a[][20];
 
-extern void scrolling_ring_mesh_draw_pal();
+extern void DrawScrollingRingMesh_pal();
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, Moby *);
 
@@ -77,7 +77,7 @@ void sheepinator_update_beam_shape_pal(Moby *object)
     float sag[4], segment[4], ring_offset[4], beam_end[4], temp[4];
     char *disabled[128];
     float edge[4], axis_b[4];
-    SheepinatorVars *obj;
+    SheepinatorGunVars *obj;
     TargetInfo *target_info = 0;
     float beam_length, progress = 0.0f, pull, radius, angle, dot, len = 0.0f, scale;
     int disabled_count, tries, j = 0, k = 0, kk = 0, disabled_index = 0, sign = 0, seg = 0;
@@ -91,9 +91,9 @@ void sheepinator_update_beam_shape_pal(Moby *object)
     sheepinator_reset_beam(object);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(sag, object->rot_rows[1], -g_sheepinator_segment_length);
-    if ((void *)obj->owner != 0 && (target_info = moby_get_target_info(obj->owner)) != 0) {
-        FastVecScale(temp, obj->owner->rot_rows[2], target_info->aim_height);
-        FastVecAdd(beam_end, obj->owner->position, temp);
+    if ((void *)obj->target != 0 && (target_info = moby_get_target_info(obj->target)) != 0) {
+        FastVecScale(temp, obj->target->rot_rows[2], target_info->aim_height);
+        FastVecAdd(beam_end, obj->target->position, temp);
     } else {
         float x = obj->aim_x, y = obj->aim_y;
         vec_build_spherical_offset(beam_end, g_sheepinator_beam_range, x, y);
@@ -102,7 +102,7 @@ void sheepinator_update_beam_shape_pal(Moby *object)
     disabled_count = 0;
     beam_length = g_sheepinator_beam_range;
     tries = 0;
-    if ((void *)obj->owner == 0) {
+    if ((void *)obj->target == 0) {
         qcopy(temp, obj);
         while (CollLine(temp, beam_end, 0x14, g_hero.moby, 0)) {
             CollisionHit *col;
@@ -130,7 +130,7 @@ void sheepinator_update_beam_shape_pal(Moby *object)
             *(int *)(disabled[disabled_index] + 0x98) = ((Moby *)disabled[disabled_index])->pclass->collision;
         }
     } else {
-        FastVecSub(temp, obj, obj->owner->position);
+        FastVecSub(temp, obj, obj->target->position);
         dot = FastVecDot(g_hero.moby->rot_rows[2], temp);
         FastVecScale(edge, g_hero.moby->rot_rows[2], dot);
         FastVecSub(axis_b, temp, edge);
@@ -147,8 +147,8 @@ void sheepinator_update_beam_shape_pal(Moby *object)
         FastVecSub(segment, &g_sheepinator_beam_points[i], &g_sheepinator_beam_points[i - 1]);
         progress = IntToFloat(i) * g_sheepinator_beam_step_scale;
         pull = progress * -0.49999997f + 0.9f;
-        if (g_sheepinator_beam_min_segments < i && (void *)obj->owner != 0) {
-            FastVecSub(temp, obj->owner->position, &g_sheepinator_beam_points[i]);
+        if (g_sheepinator_beam_min_segments < i && (void *)obj->target != 0) {
+            FastVecSub(temp, obj->target->position, &g_sheepinator_beam_points[i]);
             vec_scale_to_length(temp, temp, g_sheepinator_segment_length);
             lerp_vector(sag, sag, temp, 0.2f);
         }
@@ -184,7 +184,7 @@ void sheepinator_update_beam_shape_pal(Moby *object)
         }
     }
     }
-    gfx_register_overlay_draw_callback(scrolling_ring_mesh_draw_pal, object);
+    gfx_register_overlay_draw_callback(DrawScrollingRingMesh_pal, object);
     scale = math_random_float_range(0.1f, 1.7f);
     sign = math_random_int_below(2);
     if (sign == 0) sign = sign - 1;
@@ -221,10 +221,10 @@ void sheepinator_update_beam_shape_pal(Moby *object)
         FastVecCross(side, edge, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, side_jitter);
         count = FloatToInt(beam_length * 1.2f / (g_sheepinator_beam_segment_length * 1.2f));
-        if ((void *)obj->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, obj->owner);
+        if ((void *)obj->target != 0) count *= 3;
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, obj->target);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, obj->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, obj->target);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }

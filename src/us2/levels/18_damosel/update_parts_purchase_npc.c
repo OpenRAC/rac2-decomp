@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -31,7 +32,7 @@ extern u8 g_cheats;
 extern int g_current_game_mode_l18;
 extern int g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
 extern u8 *g_cuboids_l18, *g_moby_pool_start_l18;
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 
 /* Updates the ship parts shop character (moby class 4754): it checks which parts the player has, talks about the price, takes the bolts when the player buys, and turns its head toward the player (USA v2.00 copy). */
@@ -92,7 +93,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
                 count--;
             if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED])
                 count--;
-            text_print_localized_formatted(0x132B, count, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_MORE_HYPNOMATIC_PARTS, count, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -101,7 +102,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             moby_set_state(obj, 5, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x132C, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_HYPNOMATIC, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -111,7 +112,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x132D, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
+            text_print_localized_formatted(TEXT_TRADE_PARTS_AND_BOLTS_FOR_HYPNOMATIC, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l18, 0x91)) {
                 req_launch_queued(&g_request_queue_l18);
@@ -140,8 +141,8 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
                         hud_show_bolts_for_l00(180);
                         if (state->linked_moby != -1)
                             (*((u8 *)(g_moby_pool_start_l18 + state->linked_moby * 256) + 0xBC)) = 1;
-                        give_item(55);
-                        hero_equip_item(55);
+                        give_item(ITEM_HYPNOMATIC);
+                        hero_equip_item(ITEM_HYPNOMATIC);
                     }
                     moby_set_state(obj, 7, -1);
                     (*(&obj->in_view)) = 0;
@@ -155,7 +156,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         unsigned int elapsed = timer++;
         obj->state_time = timer;
         if (elapsed >= 41) {
-            value_set_entry_by_index_us2(0x1231, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_HYPNOMATIC, -1);
             subtitle_request_voice_line_us2(0xA11, 0x68);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);

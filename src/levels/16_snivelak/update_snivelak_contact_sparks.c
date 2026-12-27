@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "pvars/snivelak_contact_sparks.h"
 #include "structs/voice.h"
@@ -76,7 +77,7 @@ void UpdateSnivelakContactSparks(Moby *object)
     }
     qcopy(&local.player, &g_hero_position);
     ((float *)&local.player)[2] = ((float *)&local.player)[2] + 0.75f;
-    if (coll_test_point(&local.player, 0, g_hero_position.collision, 0.5f) != 0 && g_collision_hit_l16.owner != 0 && *(short *)(g_collision_hit_l16.owner + 0xaa) == 0x10fb) {
+    if (coll_test_point(&local.player, 0, g_hero_position.collision, 0.5f) != 0 && g_collision_hit_l16.owner != 0 && ((Moby *)g_collision_hit_l16.owner)->oclass == MOBY_CLASS_SNIVELAK_CONTACT_SPARKS) {
         qcopy(&local.point, &g_collision_hit_l16.point);
         {
             SoundVoices *audioBank = &g_sound_state;

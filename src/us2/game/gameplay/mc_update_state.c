@@ -12,17 +12,11 @@
  * 475 or 476. The full-card test (>= 0x1DB) is unchanged. Default -G0 profile, no cflags line.
  */
 #include "structs/memcard.h"
+#include "structs/gameplay/mc_update_state.h"
 
 /* The memory-card state machine: the same engine routine as rac1-decomp's
  * memcard_update_state (src/game/memcard.c), grown to two cards and 28 states. */
 
-typedef struct McChunk {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-} McChunk;
 
 extern MemcardDirEntry g_memcard_dir_entries[];
 extern char g_memcard_save_name[];

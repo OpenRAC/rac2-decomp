@@ -40,7 +40,7 @@ void megacorp_vendor_update(Moby *moby) {
     moby->glow_color=glow_color*((int)(FastSin(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
     if((unsigned char *)vars->child) vars->child->glow_color=logo_color|0x80000000;
     if(vars->bit==3) {
-        moby->flags|=1;moby->in_view=0;moby->collision=0;
+        moby->flags|=MOBY_HIDDEN;moby->in_view=0;moby->collision=0;
         if((unsigned char *)vars->child) {vars->child->flags|=1;((unsigned char *)vars->child)[0x31]=0;}
     }
     switch(moby->state) {

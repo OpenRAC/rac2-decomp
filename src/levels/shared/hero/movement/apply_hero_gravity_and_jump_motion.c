@@ -11,6 +11,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/hero/apply_hero_gravity_and_jump_motion.h"
 
 extern void ApplyHeroGravityAndJumpMotion(void);
 extern void hero_apply_mode_transform(int, int, float);
@@ -21,17 +22,7 @@ extern void hero_build_relative_point(void *, float, float, float, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
-typedef struct {
-    float initial, acceleration;
-    int duration;
-} HeroMotionEntry;
 
-typedef struct {
-    char pad[20];
-    HeroMotionEntry *entries;
-    int index, ticks;
-    float value;
-} HeroMotionSequence;
 
 /* Apply gravity and the current jump or hovering motion to the hero's velocity. */
 void ApplyHeroGravityAndJumpMotion(void)

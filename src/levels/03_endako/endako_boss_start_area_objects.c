@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/path.h"
 #include "units.h"
 #include "pvars/endako_path_actor.h"
@@ -64,8 +65,8 @@ void endako_boss_start_area_objects(Moby *entity) {
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_has_sheepinator[0x04] = 1;
     g_has_sheepinator[0x3C] = 1;
-    give_item(13);
-    hero_equip_item(13);
+    give_item(ITEM_SWINGSHOT);
+    hero_equip_item(ITEM_SWINGSHOT);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
          p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);
@@ -210,7 +211,7 @@ void sweeper_bot_reset_delays(Moby *entity) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                 u8 *owner = record->pvars;
 
-                *(int *)(owner + 0x2D8) = math_random_int_range(0x28, 0x32);
+                ((EndakoBossVars *)owner)->path_target = math_random_int_range(0x28, 0x32);
             }
         }
         if ((s16)p->raw < 0) break;

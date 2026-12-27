@@ -25,7 +25,7 @@ void boldan_init_level_objects_pal(void) {
             list = &g_scene_playback_state;
             mob = list->mobs[i];
 
-            if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
+            if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
                 mob->flags |= 0x800;
             if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
                 ship_update_parts(mob);

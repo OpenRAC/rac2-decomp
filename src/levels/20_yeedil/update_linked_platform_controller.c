@@ -160,7 +160,7 @@ void UpdateLinkedPlatformController(Moby *moby) {
             other_moby = &g_moby_pool_start_l20[state->lift_moby];
             other_moby->command = 1;
             {
-                int duration = *(int *)((other_moby->pvars) + 0x2C);
+                int duration = ((LinkedPlatformVars *)other_moby->pvars)->cuboid_index_2C;
                 state->is_done = 1;
                 state->duration_18 = duration;
                 state->duration_78 = duration;

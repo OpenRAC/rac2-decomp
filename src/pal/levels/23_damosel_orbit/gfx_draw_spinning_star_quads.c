@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "structs/levels/gfx_draw_spinning_star_quads.h"
 
 /* gfx_draw_spinning_star_quads_pal is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
@@ -66,19 +67,9 @@ extern float g_star_offset_g __attribute__((sda));
 extern float g_star_offset_h __attribute__((sda));
 
 /* the quad record handed to the draw helper */
-/* the spin state at object + 0x68 */
-typedef struct {
-    float turn;
-    s32 alpha;
-    float spin;
-} L23Spin;
 
-typedef struct {
-    s16 a;
-    s16 b;
-} L23Corner;
 
-extern L23Corner g_star_quad_corners[][4];
+extern Corner g_star_quad_corners[][4];
 
 extern VecQuad g_star_quad_vertices[];
 
@@ -88,7 +79,7 @@ extern float g_star_quad_uvs[][2];
    one table, uv from another; the colour and two GS words sit in the packet), the packet's matrix
    being the object's rotation rows turned about the spin angle */
 void gfx_draw_spinning_star_quads_pal(Moby *moby) {
-    L23Spin *vars;
+    Spin *vars;
     WorldQuad quad;
     VecQuad m[4];
     VecQuad axis[1];
@@ -148,8 +139,8 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
             quad.colors[0] = color;
         }
         for (i = 0, uvx0 = quad.uv[0], uvy0 = &quad.uv[0][1]; i < 0x48; i++) {
-            L23Corner (*corner_table)[4] = g_star_quad_corners;
-            L23Corner *corner = corner_table[i];
+            Corner (*corner_table)[4] = g_star_quad_corners;
+            Corner *corner = corner_table[i];
             float *uvy = uvy0;
             float *uvx = uvx0;
             VecQuad *pos = quad.corners;

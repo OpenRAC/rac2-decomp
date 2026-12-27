@@ -1,6 +1,7 @@
 /* The -G8 sibling of hero_start_turn_sway_anim.c for the target search: the moby list count is read through
    $gp as well as through its absolute address. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
@@ -61,7 +62,7 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
     }
     for (j = 1; j <= g_decoy_moby_index_list_l04[0]; j++) {
         m = &g_moby_pool_start_l04[g_decoy_moby_index_list_l04[j]];
-        if (m && (m->oclass == MOBY_CLASS_DECOY || m->oclass == 0x76C /* moby class 1900 */) && m->state != 0xFE
+        if (m && (m->oclass == MOBY_CLASS_DECOY || m->oclass == MOBY_CLASS_GOLD_DECOY) && m->state != 0xFE
             && m->state != 0xFD && m->state == 3) {
             valid = 1;
             d = vec_distance_xy(source->position, m->position);

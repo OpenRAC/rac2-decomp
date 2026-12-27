@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
    0.016666668f becomes 0.020000001f; 4.8481375e-6f becomes 6.981318e - 06f; 0.00029088825f
    becomes 0.0003490659f; moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; part_spawn_explosion_with_sparks becomes
    part_spawn_explosion_with_sparks_pal; 0.10000001f becomes 0.120000005f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal;
-   msg_box_show_short_text_id becomes value_set_entry_by_index_pal; SetDeathBits becomes SetDeathBits_pal. */
+   msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal; SetDeathBits becomes SetDeathBits_pal. */
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -30,7 +31,7 @@ extern void anim_start_blended_pal(void *,int,int,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,u8);
-extern void value_set_entry_by_index_pal(int,int);
+extern void msg_box_show_short_text_id_pal(int,int);
 extern void sweeper_bot_mark_stream(void *);
 extern void SetDeathBits_pal(void *,int,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
@@ -104,7 +105,7 @@ void sweeper_bot_update_core_pal(Moby *moby) {
             if(g_bot_hit_count>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
                 g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_pal(0x1233,-1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l03=1;
             }
         }

@@ -11,14 +11,14 @@
 #include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TrailL03L03ProjectileUpdateVars {
+typedef struct TrailProjectileUpdateVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 unk_10[4];
     /* 0x20 */ u8 pad_20[0x10];
     /* 0x30 */ s32 timer;
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ s32 unk_38;
-} TrailL03L03ProjectileUpdateVars;
+} TrailProjectileUpdateVars;
 
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
@@ -31,7 +31,7 @@ void trail_l03_projectile_update_l03_pal(Moby *moby)
     float next_position[4], trace_end[4], matrix[12], particle_position[4], trail_position[4], trail_step[4];
     int i, color;
 
-    TrailL03L03ProjectileUpdateVars *state = moby->pvars;
+    TrailProjectileUpdateVars *state = moby->pvars;
     switch (moby->state) {
     case 0: {
         float size;

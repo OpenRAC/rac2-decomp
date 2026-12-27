@@ -46,10 +46,10 @@ extern s32 g_current_map_index __attribute__((sda));
 extern LockOnTargets g_lock_on_targets[] __attribute__((sda));
 
 /* One entity of the group: the kind word is at 0xAA. */
-typedef struct L08Thing {
+typedef struct UpdateNearestTargetThing {
     u8 pad[0xAA];
     s16 kind;
-} L08Thing;
+} UpdateNearestTargetThing;
 
 extern ScenePlaybackState g_scene_playback_state_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
@@ -214,9 +214,9 @@ void moby_store_position_in_pvars(Moby *moby, void *source)
 /* For every listed entity of A0's kind, while the mode word is 2 and the resident
    flag is set, hands it to AttachManipulator with the level block at 0x001B22E0 unless its
    byte 1 is set, and sets the vector at 0x001B2300 to 2.3. */
-void mystic_handle_entity_list(L08Thing *sample)
+void mystic_handle_entity_list(UpdateNearestTargetThing *sample)
 {
-    L08Thing *other;
+    UpdateNearestTargetThing *other;
     s32 i;
 
     if (g_current_game_mode_l08[0] != 2)
@@ -253,7 +253,7 @@ void UpdateItemTraderNpc(Moby *mystic)
     float blend_speed, yaw, pitch, angle;
     float blend_weight = 0.3f;
 
-    mystic_handle_entity_list((L08Thing *)mystic);
+    mystic_handle_entity_list((UpdateNearestTargetThing *)mystic);
     if (g_current_game_mode_l08[0] == 6) {
         mystic->in_view = 0;
         mystic->flags |= MOBY_HIDDEN;

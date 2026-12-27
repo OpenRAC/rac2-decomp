@@ -3,6 +3,7 @@
 
 #include "enums/level.h"
 #include "structs/hero.h"
+
 extern s32 *g_camera_defs_l00[] __attribute__((sda));
 extern void volume_camera_swing_pal(void *);
 extern int g_current_map_index;

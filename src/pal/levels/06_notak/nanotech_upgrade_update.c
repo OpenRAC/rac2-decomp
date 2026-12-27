@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "pvars/nanotech_upgrade.h"
 #include "pal_frames.h"
 #include "enums/level.h"

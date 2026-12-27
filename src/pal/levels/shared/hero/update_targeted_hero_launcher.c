@@ -19,6 +19,9 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "structs/cam_override.h"
+
+typedef struct { s32 targetIndex, objectIndex, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; CamOverride *effect; } LaunchState;
+
 extern UsageStat g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 level_gp SDATA(D_001A79F0);
@@ -35,29 +38,37 @@ extern float g_effect_float_param __attribute__((sda));
 extern float g_hero_launcher_cam_dist __attribute__((sda)),g_hero_launcher_cam_height __attribute__((sda));
 extern float g_hero_launcher_cam_elv __attribute__((sda));
 extern VecQuad g_hero_launcher_cam_dir __attribute__((sda));
-typedef struct { s32 target_index, object_index, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; CamOverride *effect; } LaunchState;
 extern void moby_get_launch_target_pos(u8 *,void *);
 extern CamOverride *cam_alloc_override_slot_pal(int);
 extern void part_spawn_sparkle_in_triangle_pal(u8 *);
 extern int subtitle_request_voice_line_pal(int,int);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x18];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} UpdateTargetedHeroLauncherTarget;
+
 void UpdateTargetedHeroLauncher_pal(Moby *object)
 {
     float difference[4],value,distance,rate,multiplier;
     LaunchState *state=object->pvars;
-    u8 *target;
+    UpdateTargetedHeroLauncherTarget *target;
     CamOverride *effect;
     int handle;
     if (g_current_game_mode_l16[0]==2) return;
     switch (object->state) {
     case 0:
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
-        if (state->target_index!=-1) {
-            target=(u8 *)((state->target_index<<7)+(u32)g_cuboids_l16);
-            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x30),object->position[1]-*(float *)((u8 *)target + 0x34));
+        if (state->targetIndex!=-1) {
+            target=(u8 *)((state->targetIndex<<7)+(u32)g_cuboids_l16);
+            object->rot[2]=fast_arc_tan(object->position[0]-target->unk_30,object->position[1]-target->unk_34);
         } else {
-            if (state->object_index==-1) { DeleteMoby(object); return; }
-            target=(u8 *)((state->object_index<<8)+(u32)objects_gp);
-            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x10),object->position[1]-*(float *)((u8 *)target + 0x14));
+            if (state->objectIndex==-1) { DeleteMoby(object); return; }
+            target=(u8 *)((state->objectIndex<<8)+(u32)objects_gp);
+            object->rot[2]=fast_arc_tan(object->position[0]-target->unk_10,object->position[1]-target->unk_14);
         }
         state->sound=-1;
         object->update_dist=255;
@@ -86,7 +97,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
                 moby_set_state(object,2,-1);
             }
         } else if ((g_level_frame_count_l16&15)==(((s32)object>>8)&15)) {
-            if (state->object_index!=-1 && (*(u16 *)(objects_gp[state->object_index]+0x34)&1)) moby_set_state(object,3,-1);
+            if (state->objectIndex!=-1 && (((Moby *)objects_gp[state->objectIndex])->flags&1)) moby_set_state(object,3,-1);
         }
         break;
     case 2:
@@ -129,7 +140,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         }
         break;
     case 3: {
-        u8 *fadeTarget=g_moby_pool_start_l16[0][state->object_index];
+        u8 *fadeTarget=g_moby_pool_start_l16[0][state->objectIndex];
         if ((*(u16 *)(fadeTarget+0x34)&1)) {
             if (object->alpha) {
                 object->collision=0;

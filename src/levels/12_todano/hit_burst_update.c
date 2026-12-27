@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "pvars/burst4372.h"
 #include "pvars/zone_color_pulse.h"
@@ -137,11 +138,11 @@ void timed_explosion_debris_update(Moby *self)
             snd_play_from_class_bank(2, 0, self, 0x12B1);
             flags = self->parts_left;
             if (flags & 1)
-                obj = CreateMoby(0x12E0);
+                obj = CreateMoby(MOBY_CLASS_BURST_PART);
             else if (flags & 2)
-                obj = CreateMoby(0x12E1);
+                obj = CreateMoby(MOBY_CLASS_BURST_PART_2);
             else if (flags & 4)
-                obj = CreateMoby(0x12E2);
+                obj = CreateMoby(MOBY_CLASS_BURST_PART_3);
             if (obj != 0) {
                 qcopy(obj->position, vec);
                 obj->scale = obj->pclass->scale *

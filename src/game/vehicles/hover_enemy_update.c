@@ -47,7 +47,7 @@ extern LevelPath *g_paths[];
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
    moby+0x20, then the sound-slot keep-alive on pvars+0x2C4. The template vector is MACRO_ADDR: retail
-   schedules its address as one `la`, not a split %hi/%lo pair. shooting_enemy_update is the level twin. */
+   schedules its address as one `la`, not a split %hi/%lo pair. hover_enemy_update_l00 is the level twin. */
 /* Updates one flying enemy each frame: picks its next action, moves it, aims and fires at the hero, and keeps its sound playing. */
 void hover_enemy_update(Moby *moby)
 {

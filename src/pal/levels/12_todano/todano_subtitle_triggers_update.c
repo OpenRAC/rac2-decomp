@@ -13,7 +13,6 @@
 
 extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 
-
 extern int subtitle_request_voice_line_pal(int, int);
 
 extern UsageStat g_subtitle_history[];
@@ -21,21 +20,21 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u32 g_frame_counter;
 extern int g_current_map_index[] __attribute__((sda));
 
-/* todano_subtitle_triggers_update_pal, the PAL copy of UpdateTodanoSubtitleTriggers: the same C, where subtitle_request_voice_line
+/* UpdateTodanoSubtitleTriggers_pal, the PAL copy of UpdateTodanoSubtitleTriggers: the same C, where subtitle_request_voice_line
    becomes subtitle_request_voice_line_pal, the 0x438 and 0x2A30 frame counts become 0x384 and 0x2328, and
    g_frame_counter is scaled to 50 Hz wherever it is read. Plays subtitle lines, each gated on its
    record in the subtitle history (the record index is the second argument of the call). */
-void todano_subtitle_triggers_update_pal(Moby *moby) {
-    TodanoSubtitleTriggersVars *vars = moby->pvars;
+void UpdateTodanoSubtitleTriggers_pal(Moby *creature) {
+    TodanoSubtitleTriggersVars *vars = creature->pvars;
 
-    switch (moby->state) {
+    switch (creature->state) {
     case 0:
-        moby->update_dist = 255;
+        creature->update_dist = 255;
         vars->timer = -1;
-        moby_set_state(moby, 1, -1);
+        moby_set_state(creature, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars) && (int)g_hero.lock_moby
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_00) && (int)g_hero.lock_moby
             && !g_subtitle_history[121].count)
             subtitle_request_voice_line_pal(0xA22, 121);
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
@@ -54,23 +53,23 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
-            Moby *guide_moby = &g_moby_pool_start_l12[vars->linked_moby];
+            Moby *watched = &g_moby_pool_start_l12[vars->linked_moby];
 
-            if (guide_moby && guide_moby->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && guide_moby->state != MOBY_FREE && guide_moby->state != MOBY_DELETED) {
+            if (watched && watched->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && watched->state != MOBY_FREE && watched->state != MOBY_DELETED) {
                 if (vars->timer < 0)
                     vars->timer = 0x2328;
                 else if (!vars->timer) {
-                    u32 seen = g_subtitle_history[93].level_mask & (1 << g_current_map_index[0]);
+                    u32 seen_before = g_subtitle_history[93].level_mask & (1 << g_current_map_index[0]);
 
-                    if (!seen)
+                    if (!seen_before)
                         subtitle_request_voice_line_pal(0xA06, 93);
                 }
             }
         }
         if (g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] && g_hero.state.current != HERO_STATE_STAND_STILL) {
-            u32 seen = g_subtitle_history[127].level_mask & (1 << g_current_map_index[0]);
+            u32 seen_before = g_subtitle_history[127].level_mask & (1 << g_current_map_index[0]);
 
-            if (!seen)
+            if (!seen_before)
                 subtitle_request_voice_line_pal(0xA28, 127);
         }
         if (vars->timer >= 0)

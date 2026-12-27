@@ -14,7 +14,9 @@ typedef struct SndEmitterVars {
     /* 0x0A */ u8 pad_0A[0x6];
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ u8 damage;
-    /* 0x15 */ u8 pad_15[0x4B];
+    /* 0x15 */ u8 pad_15[0x3];
+    /* 0x18 */ u8 *unk_18;
+    /* 0x1C */ u8 pad_1C[0x44];
     /* 0x60 */ f32 local_offset[4];
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ u8 pad_74[0x4];

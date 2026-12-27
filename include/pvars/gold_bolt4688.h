@@ -22,6 +22,7 @@ typedef struct GoldBolt4688Vars {
     /* 0x60 */ f32 unk_60;
     /* 0x64 */ f32 unk_64;
     /* 0x68 */ f32 unk_68;
+    /* 0x6C */ s32 unk_6C;
 } GoldBolt4688Vars;
 
 #endif /* PVARS_GOLD_BOLT4688_H */

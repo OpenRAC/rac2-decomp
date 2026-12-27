@@ -10,21 +10,10 @@
 #include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 #include "globals/hero_moby_default.h"
+#include "structs/gameplay/level_transition_scene_start.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
 
-typedef struct {
-    Moby *object;
-    char pad4[4];
-    int field8;
-    char padC[20];
-    short mode;
-    short slot;
-    char pad24[6];
-    short active;
-    char pad2C[64];
-    int field6C;
-} TransitionContext;
 
 extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;

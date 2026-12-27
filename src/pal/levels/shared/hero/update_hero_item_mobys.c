@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "enums/game_mode.h"
 #include "game/math.h"
@@ -49,8 +50,15 @@ extern struct {
     float scale1[3];
 } g_hero_joint_eases;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} UpdateHeroItemMobysP;
+
 /* Puts each item the hero carries on the right body joint every frame, and makes the glow on one of them. */
-void update_hero_item_mobys_pal(int value)
+void update_hero_item_mobys_pal(void *value)
 {
     union {
         float direction[4];
@@ -135,9 +143,9 @@ void update_hero_item_mobys_pal(int value)
                                 if (g_current_game_mode_l00[0] == GAME_MODE_CUTSCENE || g_current_game_mode_l00[0] == GAME_MODE_SPACE) {
                                     u8 *p = g_glow_records_l00;
                                     for (k = 1; k >= 0; k--, p += 64) {
-                                        *(float *)(p + 0x20) = 1;
-                                        *(float *)(p + 0x24) = 1;
-                                        *(float *)(p + 0x28) = 1;
+                                        ((UpdateHeroItemMobysP *)p)->unk_20 = 1;
+                                        ((UpdateHeroItemMobysP *)p)->unk_24 = 1;
+                                        ((UpdateHeroItemMobysP *)p)->unk_28 = 1;
                                     }
                                 } else {
                                     u8 *saved_pose = g_hero_item_saved_pose;
@@ -164,9 +172,9 @@ void update_hero_item_mobys_pal(int value)
                                 if (g_current_game_mode_l00[0] == GAME_MODE_CUTSCENE || g_current_game_mode_l00[0] == GAME_MODE_SPACE) {
                                     u8 *p = g_glow_records_l00;
                                     for (k = 1; k >= 0; k--, p += 64) {
-                                        *(float *)(p + 0x20) = 0.01f;
-                                        *(float *)(p + 0x24) = 0.01f;
-                                        *(float *)(p + 0x28) = 0.01f;
+                                        ((UpdateHeroItemMobysP *)p)->unk_20 = 0.01f;
+                                        ((UpdateHeroItemMobysP *)p)->unk_24 = 0.01f;
+                                        ((UpdateHeroItemMobysP *)p)->unk_28 = 0.01f;
                                     }
                                 } else {
                                     *(VecQuad *)g_hero_item_saved_pose = scratch.saved[0];
@@ -205,7 +213,7 @@ void update_hero_item_mobys_pal(int value)
                 Moby *effect;
                 Moby *created;
                 if (!(u8 *)p->items[3].glow_moby) {
-                    p->items[3].glow_moby = CreateMoby(0x4B4);
+                    p->items[3].glow_moby = CreateMoby(MOBY_CLASS_PACK_GLOW);
                     if ((u8 *)p->items[3].glow_moby) {
                         p->items[3].glow_moby->glow_color = 0x801432D7;
                         created = (u8 *)p->items[3].glow_moby;

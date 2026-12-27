@@ -9,11 +9,8 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "structs/hero/set_hero_animation.h"
 
-typedef struct {
-    u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
-} AnimEntry;
-typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
 /* The resident hero state; the fields are those AdvanceHeroAnimation_pal (AdvanceHeroAnimation_pal) uses. */
 

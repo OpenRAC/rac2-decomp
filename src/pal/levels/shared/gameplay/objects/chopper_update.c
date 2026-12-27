@@ -1,3 +1,4 @@
+#include "enums/item_id.h"
 #include "names.h"
 /* chopper_update_pal, the PAL copy of chopper_update: the same C, where rename weapon_update_target_lock becomes weapon_update_target_lock_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename guided_rocket_create becomes guided_rocket_create_pal. */
 #include "common.h"
@@ -74,15 +75,15 @@ void chopper_update_pal(Moby *object)
         if(object->state==1) {
             if(fast_dec_float_timer(&ctx->cooldown) && allowed &&
                (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=19 &&
-               (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
+               (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(ITEM_CHOPPER)) {
                 { WeaponRow *w=(WeaponRow *)&g_weapon_table_l00[g_chopper_weapon_index].is_weapon;
                 ctx->cooldown=1.0f/w->shots_per_second; }
                 triggered=1;
             }
             secondary=0;
-            if(g_hero.state.current==HERO_STATE_AIMED_ATTACK && !g_hero.anim_changing && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(22)!=0;
+            if(g_hero.state.current==HERO_STATE_AIMED_ATTACK && !g_hero.anim_changing && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(ITEM_CHOPPER)!=0;
             if(g_hero.state.control_mode==HERO_MODE_JUMP && allowed && !g_hero.frames_since_landing &&
-               ctx->cooldown==0.0f && (g_pad_state.held&PAD_CIRCLE) && g_hero.items[0].ready_frames>=19 && get_ammo(22)) {
+               ctx->cooldown==0.0f && (g_pad_state.held&PAD_CIRCLE) && g_hero.items[0].ready_frames>=19 && get_ammo(ITEM_CHOPPER)) {
                 start_equipped_item_animation_pal();
                 other=g_hero.held_item_anim_blend[0];
                 if(other) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/audio.h"
@@ -11,7 +12,7 @@ extern Moby *g_moby_pool_start_l19 MACRO_ADDR;
 extern Moby *g_moby_array_limit MACRO_ADDR;
 extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* USA v2.00's own function, no v1.01 twin: walks the moby list 40 entries per call, counting live
    mobies of classes 0x11C7, 0x1266 and 0xF57. A full pass that finds none sets the flag at
@@ -34,7 +35,7 @@ int moby_scan_award_when_cleared_us2(void)
                     if (g_skill_points[SKILL_POINT_BE_A_MOON_CHILD] == 0) {
                         g_skill_points[SKILL_POINT_BE_A_MOON_CHILD] = 1;
                         snd_play_from_global_bank(1, 0, 0);
-                        value_set_entry_by_index_us2(0x1233, -1);
+                        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                         g_scene_trigger_flag_l19[0] = 1;
                     }
                     return 1;

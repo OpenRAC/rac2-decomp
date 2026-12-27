@@ -20,6 +20,15 @@ typedef struct DmaTag {
     unsigned int vif1;
 } DmaTag;
 
+/*
+ * The four words of the DMA tag at a write cursor. The game reads the cursor again before every word. A store through a
+ * DmaTag would let the compiler keep the cursor in a register, so these write plain words.
+ */
+#define DMA_WORD_TAG(cursor) (*(int *)(cursor))
+#define DMA_WORD_ADDR(cursor) (*(int *)((char *)(cursor) + 4))
+#define DMA_WORD_VIF0(cursor) (*(int *)((char *)(cursor) + 8))
+#define DMA_WORD_VIF1(cursor) (*(int *)((char *)(cursor) + 12))
+
 /* The place to write in a packet (g_dma_packet_cursor). */
 union PacketCursor {
     struct DmaTag *tag;
@@ -107,6 +116,7 @@ union PacketCursor {
 #define GS_REG_TEST 0x47
 #define GS_REG_FBA 0x4A
 #define GS_REG_FRAME 0x4C
+#define GS_REG_FRAME_2 0x4D
 #define GS_REG_ZBUF 0x4E
 #define GS_REG_TEXFLUSH 0x3F
 /* A copy of a picture into the GS: from where, the corners, the size, and the start of it. */

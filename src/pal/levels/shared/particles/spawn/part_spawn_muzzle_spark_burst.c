@@ -5,10 +5,19 @@
 #include "structs/moby.h"
 #include "structs/throw_target.h"
 #include "structs/particle.h"
+#include "pal_frames.h"
 
-extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *,
+extern char *SpawnSpinningSparkParticle_pal(float, float, float, float, char *, int, char *,
                      unsigned int, int);
 extern char g_muzzle_spark_burst_template[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} PartSpawnMuzzleSparkBurstExtra;
 
 /* Twenty rounds that spawn a particle at the second argument: each round draws a radius
    (70000..150000) and a byte (10..127), builds a three-float direction on the stack and
@@ -35,14 +44,14 @@ void part_spawn_muzzle_spark_burst_pal(void *shooter, void *position, void *dire
         shade = shadeHigh | shade;
         vec_random_direction(velocity, PAL_SPEED(0.000016666669f),
                 0.008f);
-        particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, radius, position, 0, velocity, shade, 1);
+        particle = SpawnSpinningSparkParticle_pal(0.3f, 1.0f, 1.01f, radius, position, 0, velocity, shade, 1);
         if (particle != 0) {
-            char *extra = particle->data;
+            PartSpawnMuzzleSparkBurstExtra *extra = particle->data;
 
-            particle->timer = 100;
-            *(int *)(extra + 4) = 2;
-            *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+            particle->timer = PAL_FRAMES(120);
+            extra->unk_04 = 2;
+            extra->unk_0A = 127;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);

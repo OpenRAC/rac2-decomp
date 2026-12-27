@@ -1,25 +1,12 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "structs/weapon_row.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "structs/vendor_prompt.h"
 
-/* draw_vendor_purchase_prompt_pal, the PAL copy of DrawVendorPurchasePrompt: the same C, where text id 0x2DC9
- * becomes 0xBDA and the "not available" prompt is drawn by text_draw_centered_medium_scaled at scale 0.9. */
-typedef struct {
-    int id;
-    int kind;
-    char pad[12];
-    int owned;
-} VendorSlot;
-typedef struct {
-    char pad[0x80];
-    int index;
-    char pad2[0xBC];
-    VendorSlot slots[1];
-} VendorState;
-extern VendorState g_vendor_menu_state;
+extern VendorPromptState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
 extern char g_str_vendor_format[];
 extern int g_screen_width;
@@ -30,7 +17,7 @@ extern void text_draw_centered_medium_scaled(int, int, unsigned long, char *, in
 extern void text_format_number_with_separators_pal(char *, int);
 
 /* Draws the selected vendor item, its price and the purchase/maximum-ammo prompt. */
-void draw_vendor_purchase_prompt_pal(void)
+void draw_vendor_purchase_prompt_l00_pal(void)
 {
     char text[256];
     char info[224];
@@ -44,7 +31,7 @@ void draw_vendor_purchase_prompt_pal(void)
             (&g_weapon_table[g_item_slot_to_record[id]])->max_ammo)
             available = 0;
         name_text = strcpy(text, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[id]])->name_text));
-        sprintf(text, format, name_text, GetLocalizedString(0xbda));
+        sprintf(text, format, name_text, GetLocalizedString(TEXT_AMMO));
         text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, text, -1);
         text_format_number_with_separators_pal(text, (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price);
         if (g_player_bolts < (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price)

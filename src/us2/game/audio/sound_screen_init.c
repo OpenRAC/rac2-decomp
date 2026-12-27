@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -32,9 +33,9 @@ void sound_screen_init_us2(UiSoundScreen *object, UiPool *argument)
     widget = &object->first_bar;
     secondWidget = &object->second_bar;
     prompt_bar_init(child, argument, g_sound_screen_prompt_ids);
-    text = GetLocalizedString(0x2C2D);
-    second = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts(child, text, second, GetLocalizedString(0x2BE5));
+    text = GetLocalizedString(TEXT_SOUND);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(child, 0.67f);
     table = g_circle_menu_icon_data;

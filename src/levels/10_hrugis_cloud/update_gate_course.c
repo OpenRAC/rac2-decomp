@@ -15,35 +15,12 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "structs/space_mission.h"
+#include "structs/levels/update_gate_course.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
 
-typedef union {
-    struct {
-        float x, y, z, w;
-    } v;
-    VecQuad q;
-} GateVec;
 
-typedef struct GatePath {
-    int count;
-    char pad04[12];
-    GateVec points[0];
-} GatePath;
 
-typedef struct GateObject {
-    char pad00[0x10];
-    GateVec position;
-    char pad20[0x10];
-    u8 opacity, pad31;
-    u16 drawFlags, flags;
-    char pad36[0x32];
-    void *state;
-    char pad6c[0x3e];
-    short classId;
-    char padac[0x14];
-    GateVec forward, right, up;
-} GateObject;
 
 extern int g_mission_initialized __attribute__((sda));
 extern GateObject *g_gate_first __attribute__((sda));
@@ -65,12 +42,21 @@ extern unsigned char g_platinum_bolts[];
 extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward(void *, int), hrugis_reset_mission_state(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 race_path;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x28];
+    /* 0x50 */ s32 unk_50;
+} UpdateGateCourseVars;
+
 /* Runs the gate course: keeps the next two gate markers ahead, scores the player when passing
    through one and shows a warning after too many misses. */
 void UpdateGateCourse(GateObject *controller)
 {
     GateVec up, view_pos, to_player, to_view;
-    char *vars = controller->state, *player;
+    UpdateGateCourseVars *vars = controller->state;
+    char *player;
     GatePath *path;
     GateObject *gate;
     GateObject **moby_list;
@@ -98,7 +84,7 @@ void UpdateGateCourse(GateObject *controller)
         space_reset_enemy_kinds();
         g_gate_pending_moby = 0;
         space_set_is_race(1);
-        g_space_mission_state_l10.race_path = *(int *)(vars + 0x20);
+        g_space_mission_state_l10.race_path = vars->race_path;
         space_set_no_enemies(0);
         moby_list = space_get_enemy_kinds();
         count = cam_is_look_skipped();
@@ -106,7 +92,7 @@ void UpdateGateCourse(GateObject *controller)
             if (moby_list[i]->classId == MOBY_CLASS_FOLLOW_POINT_ROUTE)
                 space_spawn_enemy_group(moby_list[i], 1);
         }
-        path = (GatePath *)g_paths_l10[*(int *)(vars + 0x20)];
+        path = (GatePath *)g_paths_l10[vars->race_path];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
                 gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
@@ -145,23 +131,23 @@ void UpdateGateCourse(GateObject *controller)
 
     if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
-        if (fast_dec_word_timer((int *)(vars + 0x50))) {
+        if (fast_dec_word_timer(&vars->unk_50)) {
             g_gate_search_flag = 0;
-            *(int *)(vars + 0x50) = 240;
+            vars->unk_50 = 240;
             hrugis_reset_mission_state(controller);
             space_reset_enemy_kinds();
         } else
             goto warning;
     } else if (g_gate_frame_counter >= 12) {
         g_gate_search_flag = 1;
-        if (!fast_dec_word_timer((int *)(vars + 0x50))) {
+        if (!fast_dec_word_timer(&vars->unk_50)) {
         warning:
             ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
         } else {
             g_gate_search_flag = 0;
             hrugis_reset_mission_state(controller);
             space_reset_enemy_kinds();
-            *(int *)(vars + 0x50) = 240;
+            vars->unk_50 = 240;
         }
     }
 
@@ -171,7 +157,7 @@ void UpdateGateCourse(GateObject *controller)
     if (g_mission_time_value < 2)
         return;
 
-    player = &g_moby_pool_start_l10[0][*(int *)(vars + 0x24)];
+    player = &g_moby_pool_start_l10[0][vars->unk_24];
     qcopy(&view_pos, g_camera_l10.pos);
     FastVecSub(&to_view, &view_pos, &g_gate_first->position);
     vec_scale_to_length(&to_view, &to_view, 1);
@@ -181,7 +167,7 @@ void UpdateGateCourse(GateObject *controller)
     view_dot = FastVecDot(&g_gate_first->forward, &to_view);
 
     if ((player_dot != g_gate_best_player_dot && player_dot > 0) || (view_dot != g_gate_best_view_dot && view_dot > 0)) {
-        path = (GatePath *)g_paths_l10[*(int *)(vars + 0x20)];
+        path = (GatePath *)g_paths_l10[vars->race_path];
         if (fast_vec_dist(&view_pos, &g_gate_first->position) <= 1.25f
             || fast_vec_dist(player + 0x10, &g_gate_first->position) <= 1.25f) {
             snd_play_from_class_bank(15, 0, controller, 0xfbf);

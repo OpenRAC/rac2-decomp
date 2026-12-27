@@ -18,10 +18,10 @@
 #include "globals/cutscene_state.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
-typedef struct L19Thing {
+typedef struct MysticGlowAllThing {
     u8 pad[0xAA];
     s16 kind;
-} L19Thing;
+} MysticGlowAllThing;
 
 extern ScenePlaybackState g_scene_playback_state_l19;
 extern s32 g_current_game_mode_l19[] __attribute__((sda));
@@ -47,7 +47,7 @@ extern RequestQueue g_request_queue_l19;
 /* While the glow effect is on, finds every Mystic in the level and makes it glow brightly. */
 void mystic_glow_all(void)
 {
-    L19Thing *mystic;
+    MysticGlowAllThing *mystic;
     s32 i;
 
     if (g_current_game_mode_l19[0] != GAME_MODE_CUTSCENE)
@@ -68,9 +68,9 @@ void mystic_glow_all(void)
 }
 
 /* Makes every object of the same kind as the given one glow brightly while the glow effect is on. */
-void moby_glow_all_same_class(L19Thing *ref_moby)
+void moby_glow_all_same_class(MysticGlowAllThing *ref_moby)
 {
-    L19Thing *other;
+    MysticGlowAllThing *other;
     s32 i;
 
     if (g_current_game_mode_l19[0] != GAME_MODE_CUTSCENE)
@@ -105,7 +105,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
     u8 *companion;
     int remaining;
 
-    moby_glow_all_same_class((L19Thing *)moby);
+    moby_glow_all_same_class((MysticGlowAllThing *)moby);
     if (g_level_frame_count_l19[0] == 5)
         text_sum_subtitle_lengths();
     switch (moby->state) {

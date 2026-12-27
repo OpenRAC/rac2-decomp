@@ -18,35 +18,56 @@ int FastDecTimer(short *);
 extern int rand(void);
 extern int coll_process_hit(float, void *, int, struct Moby *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ u8 pad_12[0x1];
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ u8 unk_15;
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 unk_17;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} PartUpdateBurstEmberQ;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ f32 unk_0C;
+} PartUpdateBurstEmberP;
+
 /* Updates a burst ember in two modes: 0 emits debris and hurts the hero near it every ten
    frames; 1 is flying debris that fades its colour and size. */
-void part_update_burst_ember_pal(char *p) {
- char *q=p+32; Vec4 v; HitInfo c; int i; float f,a,speed;
- switch(*(unsigned char *)(q+0x14)) {
+void part_update_burst_ember_pal(PartUpdateBurstEmberP *p) {
+ PartUpdateBurstEmberQ *q=(u8 *)p+32; Vec4 v; HitInfo c; int i; float f,a,speed;
+ switch(q->unk_14) {
  case 0:
-  for(i=0;i<*(unsigned char *)(q+0x13);i++) {
-   qcopy(&v,p+16);
+  for(i=0;i<q->unk_13;i++) {
+   qcopy(&v,(u8 *)p+16);
    vec_add_random_offset(&v,0.05f);
    speed=1.0f;
-   if(*(short *)(p+0xA)<8)speed=IntToFloat(*(short *)(p+0xA))*0.125f;
-   part_spawn_debris_two_mode_pal(&v,0,1,*(short *)(q+0x10),*(unsigned char *)(q+0x13),*(unsigned char *)(q+0x15),*(int *)(q+0x18),*(float *)(q+0x1C),speed);
+   if(p->unk_0A<8)speed=IntToFloat(p->unk_0A)*0.125f;
+   part_spawn_debris_two_mode_pal(&v,0,1,q->unk_10,q->unk_13,q->unk_15,q->unk_18,q->unk_1C,speed);
   }
-  if(FastDecTimer((short *)(p+10)))part_kill(p);
+  if(FastDecTimer(&p->unk_0A))part_kill(p);
   vec_clear_128(&c);
   { 
   c.source=g_hero.moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
-  if((g_level_frame_count[0]+*(unsigned char *)(q+0x17))%10==0)
-   coll_process_hit(0.2f,p+16,16,c.source,&c);
+  if((g_level_frame_count[0]+q->unk_17)%10==0)
+   coll_process_hit(0.2f,(u8 *)p+16,16,c.source,&c);
   break;
  case 1:
-  FastVecAdd(p+16,p+16,q);
-  a=IntToFloat(*(unsigned char *)(q+0x15));
-  f=(a-IntToFloat(*(short *)(p+0xA)))/a;
-  *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
-  if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=20160.0f;
-  p[2]=g_part_tex_burst_ember_table[rand()&7];
-  if((((p-g_particle_pool[0])>>6)&1))p[8]++;else p[8]--;
-  if(FastDecTimer((short *)(p+10)))part_kill(p);
+  FastVecAdd((u8 *)p+16,(u8 *)p+16,q);
+  a=IntToFloat(q->unk_15);
+  f=(a-IntToFloat(p->unk_0A))/a;
+  p->unk_04=FastTweenColor((q->unk_16<<24)|0x4060,0x8fafff,f);
+  if(f<0.6f)p->unk_0C+=10836.001f;else p->unk_0C-=20160.0f;
+  ((u8 *)p)[2]=g_part_tex_burst_ember_table[rand()&7];
+  if(((((char *)(char *)p-g_particle_pool[0])>>6)&1))((u8 *)p)[8]++;else ((u8 *)p)[8]--;
+  if(FastDecTimer(&p->unk_0A))part_kill(p);
   break;
  }
 }

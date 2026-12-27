@@ -8,6 +8,14 @@
 extern void compute_moby_joint_matrices(void *, int, int);
 extern void sceVu0ScaleVector(void *, void *, float);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ f32 unk_0C;
+} CollScatterPointsInShapesShape;
+
 /* Choose collision shapes by volume and scatter points inside them.
  * Source structure follows RAC1's func_L00_0025BCF8_r in
  * overlays/shared/moby_ground_collision.c (GPL-3.0).
@@ -26,9 +34,9 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
     {
         char *shape = (char *)object->pclass->collision;
         if (shape == 0) return 0;
-        if (*(short *)(shape + 2))
-            compute_moby_joint_matrices(object, *(short *)(shape + 2), 0);
-        if (*(int *)(shape + 4) <= 0) return 0;
+        if (((CollScatterPointsInShapesShape *)shape)->unk_02)
+            compute_moby_joint_matrices(object, ((CollScatterPointsInShapesShape *)shape)->unk_02, 0);
+        if (((CollScatterPointsInShapesShape *)shape)->unk_04 <= 0) return 0;
         shape += 16;
         total = 0.0f;
         count = 0;
@@ -114,11 +122,11 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                 FastVecScale(&center, &center, object->scale);
                 radius = center.w * object->scale;
             } else {
-                qcopy_nc(&center, (void *)(0x70000000 + (*(int *)(shape + 4) << 4)));
+                qcopy_nc(&center, (void *)(0x70000000 + (((CollScatterPointsInShapesShape *)shape)->unk_04 << 4)));
                 qcopy_nc(&random, shape + 16);
                 FastVecAdd(&center, &center, &random);
                 FastVecScale(&center, &center, object->scale);
-                radius = *(float *)(shape + 0xC) * object->scale;
+                radius = ((CollScatterPointsInShapesShape *)shape)->unk_0C * object->scale;
             }
             radius = radius * (1.0f / 1024.0f);
             divide_vector_xyz(&center, &center, 1024.0f);
@@ -165,7 +173,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
             FastVecScale(&delta, &delta, value);
             FastVecAdd(&point, &delta, &center);
             divide_vector_xyz(&point, &point, 1024.0f);
-            radius = *(float *)(shape + 0xC) * object->scale;
+            radius = ((CollScatterPointsInShapesShape *)shape)->unk_0C * object->scale;
             radius *= 1.0f / 1024.0f;
             negative = -radius;
             do {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -166,7 +167,7 @@ void glider_flight_update_us2(Moby *obj)
             DF(8) = DF(8) + g_vehicle_df8_step;
             moby_set_state(obj, 1, -1);
         }
-        can_grab = TryClaimNotice(7, 0x12f0, 1) != 0;
+        can_grab = TryClaimNotice(7, TEXT_TO_LAUNCH_THE_GLIDER, 1) != 0;
         if (obj->state == 2 && (g_pad_state.pressed & PAD_CROSS)) {
             if (can_grab && g_hero.ground_moby == g_moby_pool_start_l08[DI(0x6C)].bytes && g_hero.grounded_frames != 0
                 && g_hero.air_frames == 0) {

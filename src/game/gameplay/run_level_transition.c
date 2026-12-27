@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/save_screen.h"
 #include "enums/level.h"
 #include "structs/draw.h"
@@ -13,6 +14,7 @@
 #include "game/save.h"
 #include "globals/fog_color.h"
 #include "globals/loader_archives.h"
+#include "structs/gameplay/run_level_transition.h"
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_moby_animation_state_pool[], g_effect_record_table_2[], g_scene_playback_state[];
 extern int g_ship_parts[];
@@ -38,12 +40,6 @@ extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));
 extern int g_play_frame_count[] __attribute__((sda));
 
 extern FogColor g_fog_color_red __attribute__((sda));
-typedef struct { char pad[0x17a0]; int handles[6]; } TransitionEngine;
-typedef struct { char pad[0x2c]; short phase, scene; } TransitionState;
-typedef struct { char pad[0x18]; short requested; char pad1[0x142]; int state; int pad2; int request; char pad3[0x14]; int playing; } TransitionAudio;
-typedef struct { char pad[0x218]; float near_plane, far_plane, pad2[2], near_intensity, far_intensity; int red, green, blue; } TransitionFog;
-typedef struct { char pad[0x10]; unsigned flags; } TransitionArchive;
-typedef struct { char pad[0x54]; char *current; } TransitionScene;
 
 /* Runs the whole level transition: shows the transition scene until the next level is loaded. */
 void RunLevelTransition(void)
@@ -128,15 +124,15 @@ void RunLevelTransition(void)
     load_level_disc_table(g_current_map_index[0],g_moby_animation_state_pool);
     kind=((TransitionState *)g_hero_moby_default)->scene;
     if(kind==3){
-        g_transition_effect_list[0]=CreateMoby(0x1342 /* moby class 4930 */);
+        g_transition_effect_list[0]=CreateMoby(MOBY_CLASS_TRANSITION_SHIP_3);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }
     else if(kind==1){
-        g_transition_effect_list[0]=CreateMoby(0x128c /* moby class 4748 */);
+        g_transition_effect_list[0]=CreateMoby(MOBY_CLASS_TRANSITION_SHIP);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }
     else if(kind==2){
-        g_transition_effect_list[0]=CreateMoby(0x128d /* moby class 4749 */);
+        g_transition_effect_list[0]=CreateMoby(MOBY_CLASS_TRANSITION_SHIP_2);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }
     else{

@@ -655,7 +655,7 @@
 #define g_particle_texture_table_l08         D_L08_001FF680
 #define g_part_tex_short_lived_l08           D_L08_001FF794
 #define g_menu_system_l08                    D_L08_001FF980
-#define g_level_select_rows_l08              D_L08_0021DC30
+#define g_level_menu_rows_l08                D_L08_0021DC30
 #define g_level_state_l08                    D_L08_0021DE80
 #define g_level_checkpoint_l08               D_L08_0021EAF0
 #define g_tabora_progress_mode               D_L08_0021F758
@@ -686,7 +686,7 @@
 #define g_hero_blend_table_l08               D_L08_00268490
 #define g_weapon_table_l08                   D_L08_0026CCF0
 #define g_tabora_effect_entries              D_L08_00288D10
-#define g_level_select_callback              D_L08_002917E0
+#define g_level_row_payload_l08              D_L08_002917E0
 #define g_menu_source_entries_l08            D_L08_00295D20
 #define g_mystic_prices                      D_L08_00295E50
 #define g_font_glyphs_small_l08              D_L08_00296CD0
@@ -728,14 +728,14 @@
 #define snd_fade_looping_by_distance         func_L08_00339220
 #define thread_call_var_args_worker          func_L08_0033CD18
 #define part_spawn_short_lived               func_L08_0034A078
-#define menu_init_level_select_rows_l08      func_L08_00363320
+#define menu_build_level_rows_l08            func_L08_00363320
 #define moby_disable_object_list_flags       func_L08_0036EFC8
 #define moby_restore_object_list_flags       func_L08_0036F030
 #define moby_copy_group_word_to_members      func_L08_0037E6D8
 #define gfx_append_vectors_to_packet         func_L08_00389B68
 #define bomb_glove_shot_update_l08           func_L08_0039DBE8
 #define bomb_glove_shot_update_plain_l08     func_L08_0039E000
-#define tether_rope_update                   func_L08_003A35E0
+#define lock_on_tether_update_l08            func_L08_003A35E0
 #define SpawnDirectedEffectObject            func_L08_003B2DB0
 #define bolt_effect_update                   func_L08_003B2F70
 #define hud_draw_health_gauge                func_L08_003C5940
@@ -796,7 +796,7 @@
 #define mode_get_selector                    func_L08_003DB4E8
 #define counter_meter_draw                   func_L08_003DB518
 #define counter_meter_update                 func_L08_003DB8E8
-#define aim_find_target                      func_L08_003DE5E8
+#define sheepinator_find_aim_target_l08      func_L08_003DE5E8
 #define moving_platform_update               func_L08_003E5BB8
 #define pool_alloc_owned_object              func_L08_003F6018
 #define destructible_update                  func_L08_003F6348
@@ -811,7 +811,7 @@
 #define glider_update                        func_L08_0040E9B8
 #define moby_spawn_spinning_object           func_L08_0040F9D0
 #define thrown_object_update_l08             func_L08_0040FAE8
-#define DrawLevelStatusHud                   func_L08_0041D808
+#define draw_level_status_hud_l08            func_L08_0041D808
 #define moby_mark_in_range                   func_L08_0041E4F8
 #define vehicle_read_controls                func_L08_0041E630
 #define part_spawn_ring                      func_L08_0041E790

@@ -1,8 +1,9 @@
 /* searchlight_update_pal, the PAL copy of searchlight_update: the same C, where the two sound names become
-   text lookups (GetLocalizedString(0xFE0)/(0xFE1)), 240 becomes 200, 181 becomes 151, the 1/60 step becomes
+   text lookups (GetLocalizedString(TEXT_POWER_FAILURE)/(0xFE1)), 240 becomes 200, 181 becomes 151, the 1/60 step becomes
    0.020000001f, the period is scaled by 5/6 and read before the tick counter, and the callee is PAL's own. */
 
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/voice.h"
@@ -14,26 +15,9 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "structs/prison_light.h"
 
-typedef struct PrisonLight {
-    u8 pad00[0x20];
-    u8 state;            /* 0x20 */
-    u8 pad21[0x10];
-    u8 update;           /* 0x31 */
-    u8 pad32[2];
-    u16 flags;           /* 0x34 */
-    u8 pad36[0x32];
-    struct PrisonLightState *vars; /* 0x68 */
-    u8 pad6C[0x2A];
-    u16 frames;          /* 0x96 */
-    u32 pending;         /* 0x98 */
-} PrisonLight;
 
-typedef struct PrisonLightState {
-    float level;         /* 0x0 */
-    int done;            /* 0x4 */
-    int sound;           /* 0x8 */
-} PrisonLightState;
 
 /* The light object: state byte, an update flag, the visibility flags, its state block,
    a frame counter and a word cleared when it shuts down. */
@@ -71,7 +55,7 @@ void searchlight_update_pal(PrisonLight *object)
         if (object->update)
             part_spawn_spark_side_pal(object);
         if (moby_get_hit(object, 0x10000, 0) || moby_is_switched_on(object)) {
-            ui_show_help_short_l00_pal(GetLocalizedString(0xFE0), 200);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_POWER_FAILURE), 200);
             moby_set_state(object, 2, -1);
         }
         if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
@@ -96,7 +80,7 @@ void searchlight_update_pal(PrisonLight *object)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            ui_show_help_short_l00_pal(GetLocalizedString(0xFE1), 200);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_EMERGENCY_GENERATORS_ONLINE), 200);
             flags = object->flags;
             object->pending = 0;
             flags |= 0x41;

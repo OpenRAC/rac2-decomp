@@ -20,14 +20,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
-
-typedef struct LvlSlotNode { char prefix[0x1c]; struct LvlSlotNode *next; } LvlSlotNode;
-
-typedef struct LvlSlotCtx { char prefix[0x50]; LvlSlotNode *head; } LvlSlotCtx;
-
-typedef struct { char *value; } StatePointer;
-
-typedef struct { char *entry[5]; } LinkTable;
+#include "structs/levels/mothership_boss_part_update.h"
 
 extern Moby *g_mothership_crowd_mobys[];
 extern float g_mothership_height_thresholds[] __attribute__((sda));
@@ -396,10 +389,10 @@ state10:
                 qcopy_nc(*children + 0xd0, *links + 0xd0);
                 qcopy_nc(*children + 0xe0, *links + 0xe0);
                 qcopy_nc(*children + 0x10, *links + 0x10);
-                (*(unsigned short *)((*children) + 0x34)) &= 0xbff9;
-                *(int *)(*children + 0x98) = ((Moby *)*children)->pclass->collision;
+                (((Moby *)(*children))->flags) &= 0xbff9;
+                ((Moby *)(*children))->collision = ((Moby *)*children)->pclass->collision;
                 if (enable)
-                    (*(unsigned short *)((*children) + 0x34)) &= 0xffbe;
+                    (((Moby *)(*children))->flags) &= 0xffbe;
             }
             ++links;
             ++children;
@@ -416,8 +409,8 @@ state11:
         char **children = state->children;
         for (i = 0; i < 5; ++i, ++children) {
             if (*children) {
-                *(int *)(*children + 0x98) = 0;
-                (*(unsigned short *)((*children) + 0x34)) |= 0x41;
+                ((Moby *)(*children))->collision = 0;
+                (((Moby *)(*children))->flags) |= 0x41;
             }
         }
         state->part_cooldown = g_boss_part_cooldown_frames;
@@ -509,7 +502,7 @@ state16:
             }
         }
     } else if (!g_boss_player_seen_flag) {
-        if (*(float *)(*(char **)((*(char **)(&state->held)) + 0x68) + 0x20) < g_mothership_max_health ||
+        if (*(float *)(((Moby *)(*(char **)(&state->held)))->pvars + 0x20) < g_mothership_max_health ||
             state->target_distance < g_boss_arena_radius * 0.5f) {
             mothership_update_energy_barrier_pal((char *)object);
             g_boss_player_seen_flag = 1;
@@ -562,20 +555,20 @@ state_default:
     }
     if (state->held) {
         moby_copy_joint_transform_to_object(object, state->held, 0x22, 0);
-        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x800;
+        (((Moby *)(*(char **)(&state->held)))->flags) &= 0xfff9;
+        (((Moby *)(*(char **)(&state->held)))->flags) |= 0x800;
         if (state->hatch_index == -1 && (object->state == 16 || object->state == 12))
-            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x4000;
+            (((Moby *)(*(char **)(&state->held)))->flags) |= 0x4000;
         else
-            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xbfff;
+            (((Moby *)(*(char **)(&state->held)))->flags) &= 0xbfff;
     } else {
         object->flags |= MOBY_TAKES_HITS;
     }
     if (state->held_child) {
         moby_copy_joint_transform_to_object(object, state->held_child, 0x22, 0);
-        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xbfff;
-        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) |= 0x100;
+        (((Moby *)(*(char **)(&state->held_child)))->flags) &= 0xfff9;
+        (((Moby *)(*(char **)(&state->held_child)))->flags) &= 0xbfff;
+        (((Moby *)(*(char **)(&state->held_child)))->flags) |= 0x100;
     }
     mothership_update_shield_fade_pal((char *)object);
     qcopy(localPosition ,g_player_target_point);

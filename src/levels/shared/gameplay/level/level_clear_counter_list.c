@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "structs/vector.h"
+#include "structs/attachment_entry.h"
 
 extern int g_counter_list_head;
 extern int g_counter_list_count_a __attribute__((sda));
@@ -95,20 +96,12 @@ extern void moby_transform_joint_point(void *, int, void *);
 extern Moby *g_moby_pool_start_l00;
 extern char *g_tie_matrix_table_l00;
 extern char *g_shrub_matrix_table;
-typedef struct {
-    char transform[48];
-    float position[4];
-    void *offset;
-    void *attachment;
-    short index;
-    unsigned char end, joint, type, copy_matrix, period, phase;
-} AttachedTransformEntry;
 extern void refresh_moby_spatial_bounds(void *);
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_class_table_l00[];
 /* Moves linked objects, lights and similar items to follow an object using a list of attachment entries. */
-void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entries)
+void moby_update_attached_transforms(Moby *parent, AttachmentEntry *entries)
 {
     char matrix[64] __attribute__((aligned(16)));
     char temp[64] __attribute__((aligned(16)));

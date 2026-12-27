@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "missions.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -95,7 +96,7 @@ void UpdateBarlowConversationNpc_us2(Moby *object) {
         object->in_view = 1;
         object->flags &= ~MOBY_HIDDEN;
         level_set_visited(5);
-        give_item(0x30);
+        give_item(ITEM_BIKER_HELMET);
         snd_play_indexed_us2(5);
         if (object->mission != MISSION_NONE) {
             int channel = object->mission;

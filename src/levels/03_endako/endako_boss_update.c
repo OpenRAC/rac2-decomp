@@ -27,6 +27,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
 #include "structs/voice.h"
+#include "structs/levels/endako_boss_update.h"
 extern u8 g_hero_position_l03[], g_request_queue_l03[], g_camera_eye_l03[];
 extern Hero g_hero_l03;
 extern u8 g_endako_boss_flags[2] NOT_SDA;
@@ -46,14 +47,6 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern void endako_boss_update_parts(void *);
 
-typedef struct {
-    u8 pad[0x80];
-    int paths[3], activation[2], trigger, ready[2];
-    u8 padA0[0x2A0-0xA0];
-    float angles[4];
-    u8 pad2B0[0x2E8-0x2B0];
-    float blend[4], target[2];
-} AttackState;
 
 /* Runs one frame of the Endako boss: waits for the hero, flies along its paths, picks
  * attacks (fire shots, throw bombs, spin up) and plays its death. */
@@ -69,7 +62,7 @@ void endako_boss_update(Moby *moby) {
         if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
             LevelPath *path;
             moby_set_state(moby,ENDAKO_BOSS_FLIES_ALONG_PATH,-1);
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
+            moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             moby->collision=moby->pclass->collision;
             path=g_paths_l03[((AttackState *)vars)->paths[vars->area]];
             vars->path_target=0; vars->path=path; vars->path_point=0;
@@ -110,7 +103,7 @@ void endako_boss_update(Moby *moby) {
         if(moby->state_time>=21 && g_current_game_mode_l03!=GAME_MODE_CUTSCENE) {
             LevelPath *path;
             moby_set_state(moby,ENDAKO_BOSS_STANDS,2);
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
+            moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             moby->collision=moby->pclass->collision;
             path=g_paths_l03[vars->entry_path];
             vars->path_point=vars->path_stops[3]; vars->path=path; vars->path_target=vars->path_stops[3];

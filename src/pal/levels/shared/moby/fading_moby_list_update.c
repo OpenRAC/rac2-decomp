@@ -1,4 +1,4 @@
-/* fading_moby_list_update_pal, the PAL copy of UpdateFadingMobyList: the same C, where rename part_spawn_model_trails becomes part_spawn_model_trails_pal. */
+/* UpdateFadingMobyList_l01_pal, the PAL copy of UpdateFadingMobyList: the same C, where rename part_spawn_model_trails becomes part_spawn_model_trails_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -15,7 +15,7 @@ extern char *g_fade_color_table[] __attribute__((sda));
 extern void part_spawn_model_trails_pal(char *, void *, float);
 
 /* Fades out each moby in the fading list and removes it from the list when the fade ends (PAL: 50 Hz fade rate). */
-void fading_moby_list_update_pal(void) {
+void UpdateFadingMobyList_l01_pal(void) {
     int i;
     i = 0;
     if (i < g_fading_moby_count[0]) {

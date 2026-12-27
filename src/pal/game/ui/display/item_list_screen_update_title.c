@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -21,13 +22,13 @@ void item_list_screen_update_title_pal(UiItemListScreen *object)
     widget_set_visible(&object->title_label, 1);
     switch (object->title_mode) {
     case 0:
-        sprintf(buffer, g_str_string_format, GetLocalizedString(0xB62));
+        sprintf(buffer, g_str_string_format, GetLocalizedString(TEXT_WEAPONS));
         break;
     case 2:
-        sprintf(buffer, g_str_string_format, GetLocalizedString(0xB65));
+        sprintf(buffer, g_str_string_format, GetLocalizedString(TEXT_ITEMS));
         break;
     case 1:
-        sprintf(buffer, g_str_string_format, GetLocalizedString(0xB63));
+        sprintf(buffer, g_str_string_format, GetLocalizedString(TEXT_GADGETS));
         break;
     }
     if (strlen(buffer) >= 49)

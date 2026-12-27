@@ -22,6 +22,7 @@
 #include "globals/swamp_patrol_positions.h"
 #include "globals/moby_entry.h"
 #include "structs/camera.h"
+#include "pvars/pose_ease.h"
 
 extern CheckpointState g_level_checkpoint_l01;
 
@@ -270,19 +271,6 @@ void muckdweller_tick_timers(Moby *moby)
     joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }
 
-typedef struct {
-    unsigned char pad00[0x20];
-    float track[4];                 /* 0x20 */
-    unsigned char pad30[0x2C];
-    int flags;                      /* 0x5C */
-    float start_position[4];        /* 0x60 */
-    float start_rotation[4];        /* 0x70 */
-    int index;                      /* 0x80 */
-    float duration;                 /* 0x84 */
-    float t;                        /* 0x88 */
-    int link;                       /* 0x8C */
-    int sound;                      /* 0x90 */
-} PoseMotion;
 extern Cuboid *g_cuboids_l01 MACRO_ADDR;
 
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
@@ -291,7 +279,7 @@ extern Cuboid *g_cuboids_l01 MACRO_ADDR;
 void pose_ease_update(Moby *m)
 {
     float position[4], rotation[4], delta[4];
-    PoseMotion *p = m->pvars;
+    PoseEaseVars *p = m->pvars;
     float blend;
 
     qcopy(position, m->position);

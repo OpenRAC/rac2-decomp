@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -27,13 +28,13 @@ int guard_alt_init_check_pal(Moby *obj) {
         vars->info.morph=1; vars->info.aim_height=1.25f;
         vars->shots_to_fire=vars->min_shots+math_random_int_below(4);
         vars->patrols=0; vars->has_noticed=0;
-        if (math_random_int_below(2)) obj->flags|=0x8000;
+        if (math_random_int_below(2)) obj->flags|=MOBY_MIRRORED;
         vars->reaction.state=0x1a; vars->reaction.behavior=3;
         vars->reaction.height=vars->reaction.radius=0.5f; vars->reaction.bounce=0.15f; vars->reaction.air_anim=0xb;
         if (vars->area_path!=-1) vars->reaction.area_path=vars->area_path;
         if (!vars->info.max_health) { vars->info.max_health=1; vars->info.health=1.0f; }
-        vars->weapon=CreateMoby(0xea9);
-        if (vars->weapon && vars->weapon->oclass==0xea9) {
+        vars->weapon=CreateMoby(MOBY_CLASS_GUARD_WEAPON);
+        if (vars->weapon && vars->weapon->oclass==MOBY_CLASS_GUARD_WEAPON) {
             moby_init_child_from_parent(vars->weapon,obj);
             vars->weapon->draw_dist=(unsigned short)obj->draw_dist;
             vars->weapon->flags|=0x100;
@@ -43,7 +44,7 @@ int guard_alt_init_check_pal(Moby *obj) {
         vars->move.max_slope=DEG(90); vars->move.walk_angle=DEG(30);
         if (vars->on_curved_ground) {
             vars->move.flags|=4; vars->move.max_step_down=vars->move.max_step_up=0.7f;
-            obj->flags|=0x100; vars->move.max_slope=DEG(720);
+            obj->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=DEG(720);
             vars->move.arrive_distance=0.5f; vars->move.flags|=1;
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
@@ -68,11 +69,11 @@ int guard_alt_init_check_pal(Moby *obj) {
         vars->info.is_living=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }
     if (obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l13.pos)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
-    if ((char *)vars->weapon && vars->weapon->oclass==0xea9) {
+    if ((char *)vars->weapon && vars->weapon->oclass==MOBY_CLASS_GUARD_WEAPON) {
         moby_transform_joint_point(obj,0,mat); copy_matrix3x4(vars->weapon->rot_rows,mat); qcopy(vars->weapon->position,mat+0x30);
     }
     if (vars->info.morph==2) {
-        if (vars->weapon && vars->weapon->oclass==0xea9) DeleteMoby(vars->weapon);
+        if (vars->weapon && vars->weapon->oclass==MOBY_CLASS_GUARD_WEAPON) DeleteMoby(vars->weapon);
         DeleteMoby(obj); return 1;
     }
     if (moby_apply_damage_to_object_pal(obj,&vars->reaction.fade.timer,0)) guard_alt_alert_nearby(obj);
@@ -81,7 +82,7 @@ int guard_alt_init_check_pal(Moby *obj) {
     vars->target_near=weapon_select_aim_target(obj,vars->near_area,vars->near_range,0.0f,0,0);
     vars->target_far=weapon_select_aim_target(obj,vars->far_area,vars->far_range,0.0f,0,0);
     if (obj->position[2]<89.0f || (vars->on_vehicle && obj->position[2]<98.0f)) {
-        if (vars->weapon && vars->weapon->oclass==0xea9) DeleteMoby(vars->weapon);
+        if (vars->weapon && vars->weapon->oclass==MOBY_CLASS_GUARD_WEAPON) DeleteMoby(vars->weapon);
         vars->info.health=0; SetDeathBits_pal(obj,0,3); return 1;
     }
     return 0;

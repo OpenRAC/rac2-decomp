@@ -11,14 +11,9 @@
 #include "game/collision.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
+#include "structs/hero/hero_update_airborne_steering.h"
 
 #define HOP_SAVED (*(HopSavedState *)(unsigned char *)&D_L00_001B8C80)
-typedef struct {
-    unsigned char pad0[0x158];
-    float yaw;
-    unsigned char pad15C[0x370 - 0x15C];
-    Vec4 direction;
-} HopSavedState;
 
 /* hero_update_airborne_steering_pal, the PAL copy of hero_update_airborne_steering: the same C, where speeds become x6/5,
    accelerations x36/25 and frame counts x5/6 for 50 Hz. */

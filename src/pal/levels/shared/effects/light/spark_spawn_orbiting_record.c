@@ -131,7 +131,7 @@ void part_spawn_spark_burst_2_l00(float *position, float *direction, int count, 
 /* shared native body of family a04928c6 */
 /* Twenty rounds of four bound helpers on three 16-byte scratch vectors, the first of which
    starts as the second argument's record; each round ends with the eleven-argument emitter. */
-/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update, which
+/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update_l09, which
    the level 09 file already carries). In state 0, as long as the live word the sub-object
    opens with is not -1, the record is stamped 0xFF, the shared eight-argument starter is
    run on the sub-object's track block and the record flips to state 1. In state 1 the

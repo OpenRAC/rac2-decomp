@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "units.h"
 #include "pvars/snivelak_activation.h"
@@ -10,16 +11,10 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "structs/dispatch_context.h"
 
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
 extern void small_enemy_part_update(u8 *), turret_aim_at_hero_l16(u8 *), EmitSnivelakBoneParticles(u8 *);
-typedef struct {
-    u8 reserved_00[0x18];
-    u8 enabled, count, kind;
-    u8 reserved_1b[0x65];
-    u8 payload[1];
-} DispatchContext;
-typedef unsigned long DispatchFlags;
 extern char *part_spawn_flash_l13(void *, int, int, int, int, int, int, int, float, int, int);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
@@ -41,7 +36,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
     SnivelakActivationVars *state = moby->pvars;
     float velocity[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
-    DispatchFlags flags;
+    u64 flags;
     Moby *child;
     int i;
     small_enemy_part_update(moby);
@@ -83,7 +78,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
                     moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
                 child->update = moby_fade_out_update;
             }
-            child = CreateMoby(0x10ce);
+            child = CreateMoby(MOBY_CLASS_SNIVELAK_REMAINS);
             moby_init_child_from_parent(child, moby);
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             moby_copy_hero_light(child);

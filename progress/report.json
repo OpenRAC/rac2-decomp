@@ -14314,41 +14314,6 @@
    }
   },
   {
-   "name": "game/0030C440-g8-qcopy",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "1604",
-    "matched_code": "1604",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "1604",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0030C440",
-     "size": "1604",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3195992"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/effects/beam_actor_update.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "game/0030C188-g8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -14412,41 +14377,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/effects/beam_draw_anchor_glow_level.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/00308600-ribbon-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "1488",
-    "matched_code": "1488",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "1488",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0030D5B8",
-     "size": "1488",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3200440"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/effects/beam_draw_ribbon_with_halo.c",
     "progress_categories": [
      "executable",
      "game"
@@ -14780,6 +14710,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/effects/get_effect_texture_descriptor.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "game/effects/gfx_draw_ribbon_with_halo",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1488",
+    "matched_code": "1488",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1488",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0030D5B8",
+     "size": "1488",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3200440"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/effects/gfx_draw_ribbon_with_halo.c",
     "progress_categories": [
      "executable",
      "game"
@@ -15183,6 +15148,41 @@
    }
   },
   {
+   "name": "game/effects/tractor_beam_update",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1604",
+    "matched_code": "1604",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1604",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0030C440",
+     "size": "1604",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3195992"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/effects/tractor_beam_update.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/002BB100",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -15288,7 +15288,7 @@
    }
   },
   {
-   "name": "game/00320550",
+   "name": "game/enemies/flying_enemy_update",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "4424",
@@ -15315,7 +15315,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/enemies/hovering_robot_update.c",
+    "source_path": "src/game/enemies/flying_enemy_update.c",
     "progress_categories": [
      "executable",
      "game"
@@ -17825,7 +17825,7 @@
    }
   },
   {
-   "name": "game/0030A348-tether-g8",
+   "name": "game/gameplay/lock_on_tether_update",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "5868",
@@ -17852,7 +17852,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/lock_on_update_tether_chain.c",
+    "source_path": "src/game/gameplay/lock_on_tether_update.c",
     "progress_categories": [
      "executable",
      "game"
@@ -19700,6 +19700,41 @@
    }
   },
   {
+   "name": "game/gameplay/sheep_update",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2268",
+    "matched_code": "2268",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2268",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00331800",
+     "size": "2268",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3348488"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/gameplay/sheep_update.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/002ED8A0-rc2",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -20866,41 +20901,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/gameplay/vis_find_cell_data.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/0032EB28-wander-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "2268",
-    "matched_code": "2268",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "2268",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_00331800",
-     "size": "2268",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3348488"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/gameplay/wandering_creature_update.c",
     "progress_categories": [
      "executable",
      "game"
@@ -22335,41 +22335,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/math/vec_unpack_from_word.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/002B00B0-reaction-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "1840",
-    "matched_code": "1840",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "1840",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_002B1350",
-     "size": "1840",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2822992"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/moby/apply_object_reaction.c",
     "progress_categories": [
      "executable",
      "game"
@@ -25519,6 +25484,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/moby/moby_spring_away_from_player.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "game/moby/moby_start_hit_reaction",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1840",
+    "matched_code": "1840",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1840",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_002B1350",
+     "size": "1840",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2822992"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/moby/moby_start_hit_reaction.c",
     "progress_categories": [
      "executable",
      "game"
@@ -53600,41 +53600,6 @@
    }
   },
   {
-   "name": "game/0033F030-menu-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "1720",
-    "matched_code": "1720",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "1720",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0033FB98",
-     "size": "1720",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3406744"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/ui/menus/quick_select_screen_update.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "game/0034E2E0-g8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -53663,6 +53628,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/ui/menus/radial_menu_layout_items.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "game/ui/menus/radial_menu_update",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1720",
+    "matched_code": "1720",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1720",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0033FB98",
+     "size": "1720",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3406744"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/ui/menus/radial_menu_update.c",
     "progress_categories": [
      "executable",
      "game"
@@ -56283,6 +56283,41 @@
    }
   },
   {
+   "name": "game/weapons/tesla_claw_update",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2644",
+    "matched_code": "2644",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2644",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00309718",
+     "size": "2644",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3184432"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/weapons/tesla_claw_update.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/0030F7B0-throw",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -56626,41 +56661,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/weapons/weapon_start_health_drain.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/00309718",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "2644",
-    "matched_code": "2644",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "2644",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_00309718",
-     "size": "2644",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3184432"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/weapons/weapon_update_dual_beam_targets.c",
     "progress_categories": [
      "executable",
      "game"

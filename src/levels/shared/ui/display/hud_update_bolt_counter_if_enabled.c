@@ -26,12 +26,12 @@ void hud_draw_bolt_counter_deltas_if_enabled(int argument)
     }
 }
 
-typedef struct LoadSlots_L00 {
+typedef struct LoadSlots {
     char pad00[0x34];
     int slot[4];
-} LoadSlots_L00;
+} LoadSlots;
 
-extern LoadSlots_L00 g_load_slots;
+extern LoadSlots g_load_slots;
 extern int g_active_load_slot __attribute__((sda));
 
 /* The level's copy of the load-slot release: same body as load_release_class_cache_slot with the slot cursor in the level's small data. */
@@ -96,12 +96,12 @@ typedef struct {
     unsigned long long data;
     unsigned long long tag1;
     unsigned long long tag2;
-} Packet_FE268;
+} Packet;
 
 extern unsigned long long g_gs_packet_data;
 extern unsigned int g_current_weapon_channel;
 extern void *g_load_base_pointer_l00[];
-extern Packet_FE268 g_tex_draw_packets_l00[];
+extern Packet g_tex_draw_packets_l00[];
 extern unsigned long long g_gs_register_packet_data_l00 __attribute__((sda));
 extern void tex_relocate_render_groups(void *, int, void *);
 

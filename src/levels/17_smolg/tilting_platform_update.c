@@ -52,7 +52,7 @@ void tilting_platform_update(Moby *moby)
     pvars=moby->pvars;
     pvars->flags8c|=1;
     pvars->flags3e|=8;
-    moby->flags|=0x20;
+    moby->flags|=MOBY_HAS_BLOCKS;
     moby_bob(moby,&pvars->a0,&pvars->a4,g_tilt_platform_amplitude,wave_degrees_per_second*degrees_to_radians_per_frame,-1.0f);
     moby_wobble(moby,&pvars->a8,&pvars->ac,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*degrees_to_radians_per_frame,(360.0f/g_tilt_platform_tilt_period)*degrees_to_radians_per_frame);
     switch(moby->state) {
@@ -112,7 +112,7 @@ void tilting_platform_update(Moby *moby)
         moby->position[2]-=FastCos(progress*DEG(90))*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
-        moby->flags&=~0x20;
+        moby->flags&=~MOBY_HAS_BLOCKS;
         if(fast_dec_word_timer(&pvars->b4)) {
             moby->state=4;
             pvars->b8=FloatToInt(g_tilt_platform_return_seconds*60.0f);
@@ -144,7 +144,7 @@ void tilting_platform_update(Moby *moby)
         moby->position[2]-=FastCos(c*DEG(90))*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
-        moby->flags&=~0x20;
+        moby->flags&=~MOBY_HAS_BLOCKS;
         if(fast_dec_word_timer(&pvars->b8)) {
             moby->state=1;
             {

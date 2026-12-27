@@ -167,7 +167,7 @@ typedef struct RailCameraInfo {
     /* 0x36 */ s16 ahead; /* kind 3: it starts in front of the hero */
 } RailCameraInfo;
 
-/* CameraInfo of the camera of a small round planet (cam_update_hero_zone). */
+/* CameraInfo of the camera of a small round planet (cam_update_zone_control_l26). */
 typedef struct PlanetCameraInfo {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ s32 started;

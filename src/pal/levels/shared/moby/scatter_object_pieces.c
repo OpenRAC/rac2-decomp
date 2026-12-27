@@ -47,8 +47,8 @@ void ScatterObjectPieces_pal(Moby *object, float *box, float *speed, float *spre
         else
             *piece = cam_moby_create_pal(object, 1, object->oclass, i, object->position,
                                    object->rot, &position, selector, b, a);
-        if (owner) *(void **)((*piece) + 0x64) = owner;
-        state = *(char **)((*piece) + 0x68);
+        if (owner) ((Moby *)(*piece))->update = owner;
+        state = ((Moby *)(*piece))->pvars;
         FastVecAdd(&delta, state + 0x20, (*piece) + 0x10);
         FastVecSub(&position, &delta, &scaled);
         if (!(flags & 8)) transform_vector(&position, &position, inverse);

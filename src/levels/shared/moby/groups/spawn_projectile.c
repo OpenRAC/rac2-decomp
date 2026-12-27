@@ -19,32 +19,11 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
+#include "structs/moby/spawn_projectile.h"
 
 /* The 16-byte value of SpawnProjectile's vectors, the projectile's own variables and the game's
  * collision result. */
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
-typedef struct {
-    Vec4 velocity;
-    char *owner;
-    short age;
-    short mode;
-    float life;
-    float speed;
-    float scale;
-    int counter24;
-    int counter28;
-    short counter2C;
-    short counter2E;
-    float spinX;
-    float spinY;
-    float spinZ;
-    int pad3C;
-    int target;
-    int pad44;
-    int effect;
-    int pad4C;
-    Vec4 backup;
-} ProjectileVars;
 
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
 extern CollisionHit g_collision_hit;
@@ -105,7 +84,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = g_collision_hit.moby;
             if (hit == 0
-                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
+                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS)) {
                 qcopy(moby->position, &g_collision_hit.point);
                 reflect_vector(step, from, &g_collision_hit.normal);
                 vec_scale_to_length(step, step, PER_SEC(2));
@@ -253,6 +232,13 @@ extern int g_current_game_mode_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u8 *unk_30;
+    /* 0x34 */ s16 frames;
+    /* 0x36 */ s16 unk_36;
+} PredictMineImpactMotion;
+
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.tex1) is the same routine. */
 int PredictMineImpact(char *motion, Moby *object, int mode)
@@ -282,16 +268,16 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
         }
         timer = 120;
     } else {
-        vars = *(char **)(*(char **)(motion + 0x30) + 0x68);
+        vars = *(char **)(((PredictMineImpactMotion *)motion)->unk_30 + 0x68);
         qcopy(position, object->position);
         qcopy(velocity, motion);
         {
-            short frames = *(short *)(motion + 0x34);
+            short frames = ((PredictMineImpactMotion *)motion)->frames;
             int flag = *(int *)(vars + 0x50);
 
             timer = frames;
             if (flag != 0)
-                *(short *)(motion + 0x36) = 1;
+                ((PredictMineImpactMotion *)motion)->unk_36 = 1;
         }
     }
     {

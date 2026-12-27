@@ -11,12 +11,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-typedef struct {
-    unsigned char reserved_00[0x18];
-    unsigned char enabled, count, kind;
-    unsigned char reserved_1b[0x65];
-    unsigned char payload[1];
-} DispatchContext;
+#include "structs/levels/trooper_update.h"
 extern void trooper_setup_stats_target_pal(unsigned char *);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);

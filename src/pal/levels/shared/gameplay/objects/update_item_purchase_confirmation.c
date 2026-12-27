@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* UpdateItemPurchaseConfirmation_pal, the PAL copy of UpdateItemPurchaseConfirmation: the same C, where 0x2DCB becomes
    0xBDC; 0x2DCC becomes 0xBDD; PrepareVendorSelectionPreview becomes PrepareVendorSelectionPreview_pal. */
@@ -50,7 +51,7 @@ void UpdateItemPurchaseConfirmation_pal(int *confirmed) {
     } else if (state == 4) {
         if (*confirmed != 0) {
         if (count_free_platinum_bolts() >= cost) {
-            shop_set_message_text((void *)GetLocalizedString(0xBDC));
+            shop_set_message_text((void *)GetLocalizedString(TEXT_THANK_YOU));
             PlayMobySound(7, 17, (&g_vendor_menu_state_l00)->moby);
             spend_platinum_bolts(cost);
             level_spawn_on_second_mode(g_spawn_second_mode_table[g_vendor_menu_state_l00.selected]);
@@ -83,7 +84,7 @@ void UpdateItemPurchaseConfirmation_pal(int *confirmed) {
             }
             BuildShopChannelList();
         } else {
-            shop_set_message_text((void *)GetLocalizedString(0xBDD));
+            shop_set_message_text((void *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
             PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);
         }
         } else PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);

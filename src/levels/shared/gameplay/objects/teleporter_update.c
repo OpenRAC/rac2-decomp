@@ -16,6 +16,7 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "globals/player_stats.h"
+#include "structs/gameplay/teleporter_update.h"
 
 extern CheckpointState g_level_checkpoint_l01;
 extern int g_current_map_index __attribute__((sda));
@@ -33,14 +34,6 @@ extern float g_teleporter_step_rate_b SDATA(D_L01_001AF58C);
 extern float g_teleporter_step_rate_c SDATA(D_L01_001AF590);
 extern void moby_show_with_linked_parts(char *), level_apply_table_entry(char *), moby_position_carried_objects(char *);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
-typedef struct {
- int target, event, unlock, unk0C, unk10;
- char *children[3];
- float x20, x24, x28, x2C;
- int x30;
- float x34;
- int x38, x3C, x40, x44, x48, x4C, x50;
-} CarryData;
 /* Updates the Teleporter: spawns three spinning child objects, waits for the hero to press the button at the pad, then moves the hero to the linked teleporter. */
 void teleporter_update_l01(Moby *moby)
 {
@@ -83,14 +76,14 @@ flags_checked:
    char **p=vars->children+i;
    *p=CreateMoby(MOBY_CLASS_TELEPORTER_PART);
    if(*p) {
-    *(u16 *)(*p+0x32)=0x40; *(u8 *)(*p+0x31)=1;
-    *(u64 *)(*p+0x38)=g_hero.moby->light;
-    *(u16 *)(*p+0x34)=moby->flags;
+    ((Moby *)(*p))->draw_dist=0x40; ((Moby *)(*p))->in_view=1;
+    ((Moby *)(*p))->light=g_hero.moby->light;
+    ((Moby *)(*p))->flags=moby->flags;
     qcopy_nc(*p+0x10, moby->position);
     qcopy_nc(*p+0xF0, moby->rot);
-    *(u8 *)(*p+0x30)=moby->update_dist;
-    if(*(char **)(*p+0x68)) **(char ***)(*p+0x68)=moby;
-    *(float *)(*p+0xF8)=FastAddRotations(*(float *)(*p+0xF8),i*2.0943954f);
+    ((Moby *)(*p))->update_dist=moby->update_dist;
+    if(((Moby *)(*p))->pvars) **(char ***)(*p+0x68)=moby;
+    ((Moby *)(*p))->rot[2]=FastAddRotations(((Moby *)(*p))->rot[2],i*2.0943954f);
    }
   }
   if(vars->x38||done) moby_set_state(moby,6,-1);

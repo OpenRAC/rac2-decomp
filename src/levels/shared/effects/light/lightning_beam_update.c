@@ -87,9 +87,9 @@ void lightning_beam_update_l00(Moby *moby)
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
     vec_scale_to_length(pull, moby->rot_rows[1], -g_lightning_segment_length_2_l00);
-    if ((void *)vars->owner != 0 && (target_pvars = moby_get_target_info(vars->owner)) != 0) {
-        FastVecScale(scratch, vars->owner->rot_rows[2], target_pvars->aim_height);
-        FastVecAdd(end_point, vars->owner->position, scratch);
+    if ((void *)vars->target != 0 && (target_pvars = moby_get_target_info(vars->target)) != 0) {
+        FastVecScale(scratch, vars->target->rot_rows[2], target_pvars->aim_height);
+        FastVecAdd(end_point, vars->target->position, scratch);
     } else {
         float x = vars->aim_x, y = vars->aim_y;
         vec_build_spherical_offset(end_point, g_aim_target_max_distance, x, y);
@@ -98,7 +98,7 @@ void lightning_beam_update_l00(Moby *moby)
     disabled_count = 0;
     dist = g_aim_target_max_distance;
     tries = 0;
-    if ((void *)vars->owner == 0) {
+    if ((void *)vars->target == 0) {
         qcopy(scratch, vars);
         while (CollLine(scratch, end_point, 0x14, g_hero.moby, 0)) {
             if (++tries >= 7) break;
@@ -124,7 +124,7 @@ void lightning_beam_update_l00(Moby *moby)
             *(int *)(disabled[index] + 0x98) = ((Moby *)disabled[index])->pclass->collision;
         }
     } else {
-        FastVecSub(scratch, vars, vars->owner->position);
+        FastVecSub(scratch, vars, vars->target->position);
         along = FastVecDot(g_hero.moby->rot_rows[2], scratch);
         FastVecScale(delta, g_hero.moby->rot_rows[2], along);
         FastVecSub(sideways, scratch, delta);
@@ -141,8 +141,8 @@ void lightning_beam_update_l00(Moby *moby)
         FastVecSub(segment, &g_lightning_beam_points[i], &g_lightning_beam_points[i - 1]);
         fraction = IntToFloat(i) * g_lightning_beam_step;
         blend = fraction * -0.49999997f + 0.9f;
-        if (g_lightning_beam_segment_limit < i && (void *)vars->owner != 0) {
-            FastVecSub(scratch, vars->owner->position, &g_lightning_beam_points[i]);
+        if (g_lightning_beam_segment_limit < i && (void *)vars->target != 0) {
+            FastVecSub(scratch, vars->target->position, &g_lightning_beam_points[i]);
             vec_scale_to_length(scratch, scratch, g_lightning_segment_length_2_l00);
             lerp_vector(pull, pull, scratch, 0.2f);
         }
@@ -215,10 +215,10 @@ void lightning_beam_update_l00(Moby *moby)
         FastVecCross(side, delta, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, tilt_jitter);
         count = FloatToInt(dist * 1.2f / g_lightning_segment_length_l00);
-        if ((void *)vars->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, vars->owner);
+        if ((void *)vars->target != 0) count *= 3;
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, vars->target);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch, count, 0x7F7F7F7F, 1, -sign, up, vars->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch, count, 0x7F7F7F7F, 1, -sign, up, vars->target);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }

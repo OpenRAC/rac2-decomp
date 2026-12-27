@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/hero.h"
-/* State update of a level 19/20 object, the same instructions as robot_update_behavior. Its own unit
+/* State update of a level 19/20 object, the same instructions as flying_enemy_update_state_l18. Its own unit
  * for the same reasons: -G8 for the $gp limit and -frac2-gcse-unsplit-edges, because the repeated
  * object+0x10 and state+0x700 are shared by PRE (no locals).
  */
@@ -27,7 +27,7 @@ extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 typedef struct { u8 pad[0x30]; u8 pos[0x10]; u8 rest[0x40]; } TargetRecord;
 
 /* Updates a small flying enemy: it idles, patrols, chases a target, dives at a nearby object, and splits into pieces when hit. */
-void flying_enemy_update_state(Moby *object)
+void flying_enemy_update_state_l19(Moby *object)
 {
     u8 temp[16] __attribute__((aligned(16)));
     u8 position[16] __attribute__((aligned(16)));

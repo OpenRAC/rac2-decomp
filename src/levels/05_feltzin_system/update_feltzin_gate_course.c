@@ -15,21 +15,8 @@
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/levels/update_feltzin_gate_course.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 pad20[0x10];
-    u8 opacity;
-    u8 pad31;
-    s16 mode;
-    u16 flags;
-    u8 pad36[0x8A];
-    Vec4 forward;
-    Vec4 right;
-    Vec4 up;
-} GateMoby;
-typedef struct { s32 count; s32 pad04[3]; Vec4 points[1]; } GatePath;
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern GateMoby *g_feltzin_record_a __attribute__((sda));
 extern GateMoby *g_feltzin_record_b __attribute__((sda));
@@ -47,7 +34,7 @@ extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05;
 extern s32 g_current_map_index;
 extern u8 g_platinum_bolts[];
-extern void UpdateFeltzinMissionReward(u8 *actor, s32 mission);
+extern void feltzin_mission_reward_update(u8 *actor, s32 mission);
 extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
 
 /* Mission 3 of the Feltzin dispatcher: gates (class 0x114A) are spawned along the selected path,
@@ -55,7 +42,7 @@ extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
    dot product with the current gate's forward axis turns positive (and differs from last frame's),
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
    takes over. Twelve misses or hud_get_mode fail the mission; once no gate is left, the
-   reward is paid through UpdateFeltzinMissionReward. */
+   reward is paid through feltzin_mission_reward_update. */
 void UpdateFeltzinGateCourse(Moby *actor)
 {
     struct { Vec4 up, pos, toward, away; } vecs;
@@ -130,7 +117,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
         }
     }
     if (!g_feltzin_record_a && !g_feltzin_record_b && !g_feltzin_failure_flag) {
-        UpdateFeltzinMissionReward(actor, 3);
+        feltzin_mission_reward_update(actor, 3);
         return;
     }
     if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {

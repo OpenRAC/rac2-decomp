@@ -5,13 +5,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/miniturret.h"
 
 
 /* Builds a local axis frame from the input direction and places the owner's linked part there. */
 void moby_build_linked_frame(Moby *owner, VecQuad *input)
 {
     Vec4 local[7];
-    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(((MiniturretVars *)owner->pvars)->slot);
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -29,7 +30,7 @@ void moby_build_linked_frame(Moby *owner, VecQuad *input)
 void moby_build_linked_frame_copy(Moby *owner, VecQuad *input)
 {
     Vec4 local[7];
-    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(((MiniturretVars *)owner->pvars)->slot);
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;

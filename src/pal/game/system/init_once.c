@@ -11,6 +11,10 @@
 #include "game/audio.h"
 #include "globals/hero_moby_default.h"
 
+typedef struct IopModules {
+    struct { s32 offset, size; } files[12];
+} IopModules;
+
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
    set to 1 and a switch on sceScfGetLanguage's result picks the game language first, as in RAC1. */
 extern LevelMemory g_level_memory;
@@ -61,10 +65,32 @@ extern HeroMobyDefault g_hero_moby_default;
 
 extern DiscTable g_disc_table;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ s32 unk_5C;
+} InitOnceImage;
+
 void InitOnce_pal(void)
 {
     char buffer[2048];
-    char *image;
+    InitOnceImage *image;
     char *scratch;
     LevelMemory *memory;
     int handle;
@@ -108,23 +134,23 @@ void InitOnce_pal(void)
     save_build_file_names(buffer);
     VU0_loadMicroProgram(g_iop_send_dma_block);
     load_disc_table(g_ram_end - 0xFE8C);
-    image = (char *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
+    image = (IopModules *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
     scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);
     load_start_request(g_disc_table.iop_modules.sector + g_disc_table.misc_base, g_disc_table.iop_modules.size, scratch);
     FlushCache(0);
     fast_decompress_pal(scratch, image);
     FlushCache(0);
     handle = iop_remote_cmd_send3(1, 0x55730, 0);
-    iop_send_block(*(int *)(image + 0x50) + (int)image, *(int *)(image + 0x54), handle);
-    iop_send_block(*(int *)(image + 0x48) + (int)image, *(int *)(image + 0x4C), handle);
-    iop_send_block(*(int *)(image + 0x18) + (int)image, *(int *)(image + 0x1C), handle);
-    iop_send_block(*(int *)(image + 0x20) + (int)image, *(int *)(image + 0x24), handle);
-    iop_send_block(*(int *)(image + 0x28) + (int)image, *(int *)(image + 0x2C), handle);
-    iop_send_block(*(int *)(image + 0x30) + (int)image, *(int *)(image + 0x34), handle);
-    iop_send_block(*(int *)(image + 0x38) + (int)image, *(int *)(image + 0x3C), handle);
-    iop_send_block(*(int *)(image + 0x40) + (int)image, *(int *)(image + 0x44), handle);
-    iop_send_block(*(int *)(image + 0x40) + (int)image, *(int *)(image + 0x44), handle);
-    iop_send_block(*(int *)(image + 0x58) + (int)image, *(int *)(image + 0x5C), handle);
+    iop_send_block(image->unk_50 + (int)image, image->unk_54, handle);
+    iop_send_block(image->unk_48 + (int)image, image->unk_4C, handle);
+    iop_send_block(image->unk_18 + (int)image, image->unk_1C, handle);
+    iop_send_block(image->unk_20 + (int)image, image->unk_24, handle);
+    iop_send_block(image->unk_28 + (int)image, image->unk_2C, handle);
+    iop_send_block(image->unk_30 + (int)image, image->unk_34, handle);
+    iop_send_block(image->unk_38 + (int)image, image->unk_3C, handle);
+    iop_send_block(image->unk_40 + (int)image, image->unk_44, handle);
+    iop_send_block(image->unk_40 + (int)image, image->unk_44, handle);
+    iop_send_block(image->unk_58 + (int)image, image->unk_5C, handle);
     iop_remote_cmd_send1(handle);
     STUB_printf(g_str_loaded_irx_modules);
     iop_init_remote_buffer_server();

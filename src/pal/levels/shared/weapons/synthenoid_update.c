@@ -31,7 +31,7 @@ extern int g_synthenoid_color_alpha __attribute__((sda));
 extern char *kilonoid_spawn(void *, void *);
 extern void anim_start_blended_pal(void *, int, int,int);
 extern void synthenoid_update_movement_pal_2_l00(void *, void *);
-extern void synthenoid_fire_homing_shot_pal(void *, void *);
+extern void UpdateAutoTargetFire_pal(void *, void *);
 extern void synthenoid_emit_exhaust_pal(void *, void *);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
 extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,float, float,float);
@@ -162,7 +162,7 @@ void synthenoid_update_pal(Moby *object)
             PlayMobySound(2, 0, object);
             object->state = 2;
         }
-        synthenoid_fire_homing_shot_pal(object, vars);
+        UpdateAutoTargetFire_pal(object, vars);
         break;
     }
     case 2:

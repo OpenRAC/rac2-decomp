@@ -21,6 +21,13 @@ extern void part_spawn_masked_debris(void *, int, void *, float, float, float, f
 /* GPR and FP arguments retain their respective EE ABI order. */
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+} ThreeChildBreakControllerVars;
+
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress. */
 void three_child_break_controller_update(Moby *self)
 {
@@ -33,7 +40,7 @@ void three_child_break_controller_update(Moby *self)
         u16 id;
 
         self->state = 1;
-        *(float *)(state + 0x10) = self->position[2];
+        ((ThreeChildBreakControllerVars *)state)->unk_10 = self->position[2];
         id = (u16)self->uid;
         if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
@@ -71,20 +78,20 @@ Destroy0:
         int *child_ids;
         u8 *base = g_moby_pool_start_l12;
 
-        *(float *)(state + 0xC) += 0.0013888889f;
-        self->position[2] += *(float *)(state + 0xC);
+        ((ThreeChildBreakControllerVars *)state)->unk_0C += 0.0013888889f;
+        self->position[2] += ((ThreeChildBreakControllerVars *)state)->unk_0C;
         child_ids = (int *)state;
         for (i = 0; i < 3; i++) {
             if (child_ids[i] != -1)
-                *(float *)((child_ids[i] << 8) + (u32)base + 0x18) += *(float *)(state + 0xC);
+                *(float *)((child_ids[i] << 8) + (u32)base + 0x18) += ((ThreeChildBreakControllerVars *)state)->unk_0C;
         }
-        if (*(float *)(state + 0x10) + 8.0f < self->position[2])
+        if (((ThreeChildBreakControllerVars *)state)->unk_10 + 8.0f < self->position[2])
             self->state = 5;
         break;
     }
     case 2:
         moby_set_state(self, 3, -1);
-        *(int *)(state + 0x14) = g_break_controller_duration;
+        ((ThreeChildBreakControllerVars *)state)->unk_14 = g_break_controller_duration;
         break;
     case 3: {
         int i;
@@ -123,7 +130,7 @@ Destroy0:
             DeleteMoby(self);
             break;
         }
-        if (*(int *)(state + 0x14) == g_break_controller_duration / 2) {
+        if (((ThreeChildBreakControllerVars *)state)->unk_14 == g_break_controller_duration / 2) {
             int *child_ids2 = (int *)state;
             int j;
 

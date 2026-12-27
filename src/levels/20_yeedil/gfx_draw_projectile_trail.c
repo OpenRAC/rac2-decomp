@@ -5,13 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-typedef struct {
-    u8 pad[0x70];
-    long f70;
-    long f78;
-    long f80;
-    long f88;
-} QuadPacket;
+#include "structs/quad_packet.h"
 typedef union {
     QuadPacket header;
     struct {
@@ -27,7 +21,7 @@ typedef union {
 extern CameraSystem g_camera_l20;
 
 /* Draws the glowing trail behind a shot as a scrolling ribbon with a brighter core. */
-void gfx_draw_projectile_trail(Moby *object) {
+void gfx_draw_projectile_trail_l20(Moby *object) {
     EffectPacket packet;
     Vec4 camera_delta;
     Vec4 segment;

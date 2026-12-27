@@ -7,21 +7,9 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "structs/weapons/weapon_update_held_anim_state.h"
 
 
-/* The animation state at +0x60 of the object's state. */
-typedef struct {
-    char pad0[0x10];
-    float a[4];                   /* 0x10 */
-    float b[4];                   /* 0x20 */
-    char sound[0x94];             /* 0x30 */
-    u8 state, prev;               /* 0xC4 */
-    short timer;                  /* 0xC6 */
-    float rate, rate2, level;     /* 0xC8 */
-    short timer2;                 /* 0xD4 */
-    u8 pad[1];
-    u8 flag;                      /* 0xD7 */
-} WeaponHeldAnim;
 
 extern int g_weapon_anim_skip_flag __attribute__((sda));
 extern u16 g_camera_default_frame_count __attribute__((sda)), g_weapon_anim_ctrl4_frames __attribute__((sda)), g_weapon_anim_ctrl2_frames __attribute__((sda)), g_weapon_aim_in_frames __attribute__((sda));

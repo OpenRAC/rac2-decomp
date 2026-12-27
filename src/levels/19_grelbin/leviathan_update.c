@@ -61,12 +61,12 @@ void leviathan_update(Moby *moby)
         return;
     }
     vars=moby->pvars;
-    if (moby->flags&0x80) {
+    if (moby->flags&MOBY_HIDDEN_BY_SCENE) {
         Moby *child=(void *)vars->child;
-        if (child) child->flags|=0x80;
+        if (child) child->flags|=MOBY_HIDDEN_BY_SCENE;
     } else {
         Moby *child=(void *)vars->child;
-        if (child) child->flags&=0xFF7F;
+        if (child) child->flags&=~MOBY_HIDDEN_BY_SCENE;
     }
     if ((unsigned)(moby->behavior-2)>=2 || g_hero.state.current==HERO_STATE_RIDE || vars->info.health<=0.0f) {
         if (vars->has_camera) { cam_end_override(vars->camera); vars->has_camera=0; }
@@ -195,7 +195,7 @@ void leviathan_update(Moby *moby)
                 effect=cam_moby_create(src,1,src->oclass,j,src->position,src->rot,burst_vel,0xFF,180.0f,45.0f);
                 effect->update=(char *)moby_fade_out_update;
             }
-            newActor=CreateMoby(0x1208 /* moby class 4616 */);
+            newActor=CreateMoby(MOBY_CLASS_LEVIATHAN_REMAINS);
             if (newActor) {
                 moby_init_child_from_parent(newActor,vars->child);
                 newActor->draw_dist=(u16)moby->draw_dist;newActor->update_dist=moby->update_dist;

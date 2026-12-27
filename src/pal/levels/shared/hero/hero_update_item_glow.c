@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -90,7 +91,7 @@ void hero_update_item_glow_pal(void)
         break;
     }
     case 42:
-        if ((g_weapon_table_l00[g_item_slot_to_record[42]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -117,7 +118,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 30:
-        if ((g_weapon_table_l00[g_item_slot_to_record[30]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]].level != 0)) {
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, PAL_SPEED(DEG_PER_SEC(700)));
@@ -172,7 +173,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 29:
-        if ((g_weapon_table_l00[g_item_slot_to_record[29]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_LAVA_GUN]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -213,7 +214,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 16:
-        if ((g_weapon_table_l00[g_item_slot_to_record[16]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_SHEEPINATOR]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -254,7 +255,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 22:
-        if ((g_weapon_table_l00[g_item_slot_to_record[22]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -267,7 +268,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 24:
-        if ((g_weapon_table_l00[g_item_slot_to_record[24]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_SEEKER_GUN]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.055850547f);
             *phase = wave;
@@ -308,7 +309,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 25:
-        if ((g_weapon_table_l00[g_item_slot_to_record[25]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.055850547f);
             *phase = wave;
@@ -349,7 +350,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 26:
-        if ((g_weapon_table_l00[g_item_slot_to_record[26]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, PER_SEC(DEG(180)));
             *phase = wave;
@@ -362,7 +363,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 27:
-        if ((g_weapon_table_l00[g_item_slot_to_record[27]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -370,7 +371,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 28:
-        if ((g_weapon_table_l00[g_item_slot_to_record[28]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_PLASMA_COIL]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -383,7 +384,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 32:
-        if ((g_weapon_table_l00[g_item_slot_to_record[32]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -396,7 +397,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 41:
-        if ((g_weapon_table_l00[g_item_slot_to_record[41]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_MINITURRET_GLOVE]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.048869226f);
             *phase = wave;
@@ -409,7 +410,7 @@ void hero_update_item_glow_pal(void)
         }
         break;
     case 23:
-        if ((g_weapon_table_l00[g_item_slot_to_record[23]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level != 0)) {
             moby_transform_joint_to_world(moby, 1, glow_pos);
             hero_queue_glow_point(glow_pos, 0x7F1010FF, 0.14f, 0.03f);
             *(VecQuad *)glow_pos2 = 0;

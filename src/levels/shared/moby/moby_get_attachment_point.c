@@ -127,6 +127,24 @@ void gfx_init_quad_packet(WorldQuad *quadPacket)
 extern CameraSystem g_camera_l00;
 extern void func_3EA860(char *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ u8 pad_5C[0x8];
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 pad_68[0x58];
+    /* 0xC0 */ f32 unk_C0;
+    /* 0xC4 */ f32 unk_C4;
+    /* 0xC8 */ f32 unk_C8;
+    /* 0xCC */ f32 unk_CC;
+    /* 0xD0 */ f32 unk_D0;
+    /* 0xD4 */ f32 unk_D4;
+    /* 0xD8 */ f32 unk_D8;
+    /* 0xDC */ s32 unk_DC;
+} GfxDrawAimedGlowSpriteWork;
+
 /* Builds one aim/render packet: resets the work record, fills the colour and the blend words,
    takes the two aim angles from the level's aim vector, turns them into the packet's orientation
    and scales the packet's four basis vectors by the caller's alpha. */
@@ -137,38 +155,38 @@ void gfx_draw_aimed_glow_sprite(char *unused, float *position, int color, float 
     float pitch;
 
     func_3EA860(work);
-    *(int *)(work + 0x50) = 0;
-    *(int *)(work + 0x54) = 0;
-    *(int *)(work + 0x58) = 0;
-    *(float *)(work + 0x5C) = 1.0f;
-    *(float *)(work + 0x60) = 1.0f;
-    *(int *)(work + 0x64) = 0;
-    *(float *)(work + 0x68) = 1.0f;
-    *(float *)(work + 0x6C) = 1.0f;
-    *(long long *)(work + 0x78) = GetEffectTextureDescriptor(0x2C);
-    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
-    *(long long *)(work + 0x88) = GS_BLEND_ADD | GS_BLEND_FIXED(128);
-    *(int *)(work + 0x4C) = color;
-    *(int *)(work + 0x48) = color;
-    *(int *)(work + 0x44) = color;
-    *(int *)(work + 0x40) = color;
-    *(long long *)(work + 0x70) = 0;
-    *(int *)(work + 0xDC) = 0;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_50 = 0;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_54 = 0;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_58 = 0;
+    ((WorldQuad *)work)->uv[1][1] = 1.0f;
+    ((WorldQuad *)work)->uv[2][0] = 1.0f;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_64 = 0;
+    ((WorldQuad *)work)->uv[3][0] = 1.0f;
+    ((WorldQuad *)work)->uv[3][1] = 1.0f;
+    ((WorldQuad *)work)->tex0 = GetEffectTextureDescriptor(0x2C);
+    ((WorldQuad *)work)->tex1 = GS_TEX1_SMOOTH;
+    ((WorldQuad *)work)->alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    ((WorldQuad *)work)->colors[3] = color;
+    ((WorldQuad *)work)->colors[2] = color;
+    ((WorldQuad *)work)->colors[1] = color;
+    ((WorldQuad *)work)->colors[0] = color;
+    ((WorldQuad *)work)->clamp = 0;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_DC = 0;
 
     yaw = fast_arc_tan(g_camera_l00.pos[0] - position[0],
                         g_camera_l00.pos[1] - position[1]);
-    *(float *)(work + 0xD8) = yaw;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_D8 = yaw;
 
     pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l00.pos),
                          g_camera_l00.pos[2] - position[2]);
-    *(float *)(work + 0xD4) = -pitch;
-    *(float *)(work + 0xD0) = math_random_angle();
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_D4 = -pitch;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_D0 = math_random_angle();
     euler_to_matrix((char *)work + 0x90, (char *)work + 0xD0);
 
-    *(float *)(work + 0xC0) = position[0];
-    *(float *)(work + 0xC4) = position[1];
-    *(float *)(work + 0xC8) = position[2];
-    *(float *)(work + 0xCC) = 1.0f;
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_C0 = position[0];
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_C4 = position[1];
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_C8 = position[2];
+    ((GfxDrawAimedGlowSpriteWork *)work)->unk_CC = 1.0f;
     FastVecScale(work, work, alpha);
     FastVecScale((char *)work + 0x10, (char *)work + 0x10, alpha);
     FastVecScale((char *)work + 0x20, (char *)work + 0x20, alpha);
@@ -452,6 +470,16 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
 
 extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ f32 unk_1C;
+} PartSpawnImpactSparkBurstExtra;
+
 /* Twenty times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
@@ -471,7 +499,7 @@ void part_spawn_impact_spark_burst_l00(float *origin)
     int id;
     int i;
     Particle *particle;
-    char *extra;
+    PartSpawnImpactSparkBurstExtra *extra;
 
     FastVecSub(toCamera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(toCamera[0], toCamera[1]);
@@ -490,10 +518,10 @@ void part_spawn_impact_spark_burst_l00(float *origin)
             particle->blend = 0x44;
             particle->timer = 0x5A;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(extra + 0x1C) = IntToFloat(5);
-            *(int *)(extra + 4) = 3;
-            *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
+            extra->unk_1C = IntToFloat(5);
+            extra->unk_04 = 3;
+            extra->unk_0A = 0x30;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, DEG(80));

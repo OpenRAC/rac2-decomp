@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/hero_moby_default.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
@@ -69,7 +70,7 @@ void transition_render_scene(void) {
         else STUB_printf(g_str_transition_debug, object->behavior, g_play_frame_count);
 
     } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(g_transition_effect_list->oclass-0x128C /* moby class 4748 */)<2 || g_transition_effect_list->oclass==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
+    if (g_transition_effect_list && ((unsigned short)(g_transition_effect_list->oclass-0x128C /* moby class 4748 */)<2 || g_transition_effect_list->oclass==MOBY_CLASS_TRANSITION_SHIP_3)) ship_spawn_thruster_particles(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);

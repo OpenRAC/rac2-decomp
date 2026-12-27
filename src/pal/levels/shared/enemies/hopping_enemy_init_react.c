@@ -30,7 +30,7 @@ void hopping_enemy_init_react_pal(Moby *obj) {
             coll_get_ground_distance_below(obj->position,obj,obj->position);
             vars->on_sphere=1;
             obj->ray_collision=3;
-            obj->flags|=0x100;
+            obj->flags|=MOBY_OWN_MATRIX;
             vars->reaction.min_height=fast_vec_dist(obj->position,g_spherical_world_center_l12)-1.5f;
         } else {
             obj->ray_collision=12;

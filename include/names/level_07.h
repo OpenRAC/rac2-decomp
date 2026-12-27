@@ -58,7 +58,7 @@
 #define g_beam_vertical_offset                  D_L07_001AFF24
 #define g_beam_phase_scale                      D_L07_001AFF28
 #define g_fading_beam_color_pair                D_L07_001AFF30
-#define g_aim_cone_half_angle_deg               D_L07_001B0010
+#define g_aim_cone_degrees_l07                  D_L07_001B0010
 #define g_aim_target_max_distance_l07           D_L07_001B0014
 #define g_sender_size_range                     D_L07_001B0A40
 #define g_sender_color_pair                     D_L07_001B0A48
@@ -289,7 +289,7 @@
 #define g_boss_hit_counters                     D_L07_001FE3B8
 #define g_snow_particle_color_a                 D_L07_001FEEA4
 #define g_part_tex_drifting_table_l07           D_L07_001FEF00
-#define g_level_select_init_entries             D_L07_0021D330
+#define g_level_menu_rows_l07                   D_L07_0021D330
 #define g_ship_joint_tag                        D_L07_00227E7F
 #define g_tether_start_points_l07               D_L07_00239D70
 #define g_tether_chain_steps_l07                D_L07_00239D80
@@ -308,7 +308,7 @@
 #define g_hero_action_curve_table_l07           D_L07_0025DF20
 #define g_weapon_table_l07                      D_L07_002628A0
 #define g_followed_points_matrix                D_L07_0027E8C0
-#define g_level_select_payload                  D_L07_00287380
+#define g_level_row_payload_l07                 D_L07_00287380
 #define g_menu_source_entries_l07               D_L07_0028B8E0
 #define g_glow_disc_quad_points                 D_L07_0029F5B0
 #define g_path_points                           D_L07_002A0100
@@ -325,7 +325,7 @@
 #define hero_adjust_jump_speed_to_target        func_L07_00323038
 #define part_spawn_snow                         func_L07_00336860
 #define table_run_entry_by_index                func_L07_00338D20
-#define menu_init_level_select_rows_l07         func_L07_0034AEC8
+#define menu_build_level_rows_l07               func_L07_0034AEC8
 #define UpdateRotatingTransformGroups           func_L07_00378898
 #define snowfall_update                         func_L07_00378AE0
 #define part_scatter_around_camera              func_L07_00379020
@@ -334,8 +334,8 @@
 #define bomb_glove_shot_update_l07              func_L07_003844C0
 #define bomb_glove_shot_update_plain_l07        func_L07_003848D8
 #define lock_on_tether_update_l07               func_L07_00389EB8
-#define gfx_draw_fading_beam_pair               func_L07_003B72E8
-#define hero_find_aim_target_in_cone_l07        func_L07_003BA4D0
+#define gfx_draw_fading_beam_pair_l07           func_L07_003B72E8
+#define sheepinator_find_aim_target_l07         func_L07_003BA4D0
 #define entity_sender_update                    func_L07_003E4BD0
 #define entity_draw_glow_disc                   func_L07_003E5070
 #define group_entity_update                     func_L07_003E5198

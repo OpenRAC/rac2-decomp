@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "enums/level.h"
@@ -199,7 +200,7 @@ void update_hoverbike_race_pal(Moby *self)
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
-            give_item(0x36);
+            give_item(ITEM_CHARGE_BOOTS);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             level_set_visited(5);
         }
@@ -220,11 +221,11 @@ void update_hoverbike_race_pal(Moby *self)
                 Moby *m = &g_moby_pool_start_l04[s->broken_bike];
 
                 m->collision = 0;
-                m->flags |= 0x43;
+                m->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 if (s->broken_bike_part != -1) {
                     m = &g_moby_pool_start_l04[s->broken_bike_part];
                     m->collision = 0;
-                    m->flags |= 0x43;
+                    m->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 }
             }
         }
@@ -243,7 +244,7 @@ void update_hoverbike_race_pal(Moby *self)
                 snd_set_slot_field(s->sound, FloatToInt(IntToFloat(0x400) * 0.75f));
             }
         }
-        TryClaimNotice(4, 0x12f3, 1);
+        TryClaimNotice(4, TEXT_ENTER_HOVERBIKE_RACE, 1);
         if (g_race_opens_itself == 0 && g_race_skips_menu == 0 && !(g_pad_state.pressed & PAD_TRIANGLE)) {
             return;
         }
@@ -486,7 +487,7 @@ void update_hoverbike_race_pal(Moby *self)
                 bike_moby->update_dist = 0;
                 func_PAL_002A0F68(bike_moby);
                 refresh_moby_spatial_bounds(bike_moby);
-                bike_moby->flags |= 6;
+                bike_moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
             }
             if (--self->state_time != 0) {
                 return;

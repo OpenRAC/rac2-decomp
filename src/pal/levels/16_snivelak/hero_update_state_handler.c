@@ -95,6 +95,13 @@ extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_8_l00();
 extern void moby_raise_state_to_eight_copy();
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateHandlerVecC;
+
 /* Runs the player's per-frame behaviour for the current action (walking, jumping, swinging, swimming and so on) (PAL). */
 void hero_update_state_handler_pal(void) {
     f32 speed62;
@@ -767,9 +774,9 @@ void hero_update_state_handler_pal(void) {
             vec_scale_to_length(vec_e, &g_hero, 2.0f);
             make_hit_descriptor(vec_b, g_hero.moby, 0x10000, 2.0f, vec_e);
             vec_b[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec_c+9)) = 1;
-            (*(u16*)((u8*)vec_c+0xA)) = 0x47;
-            (*(u8*)((u8*)vec_c+8)) = 0;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_09) = 1;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_0A) = 0x47;
+            (((HeroUpdateStateHandlerVecC *)vec_c)->unk_08) = 0;
             coll_process_hit(0.4f, vec_a, 0x10, g_hero.moby, vec_b);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1305,7 +1312,7 @@ void hero_update_state_handler_pal(void) {
         temp_a1_6 = g_hero.items[0].item_id;
         can_lean_on_path = 0;
         item_poses_arm = ((&g_weapon_table_l16[g_item_slot_to_record[(s32)temp_a1_6]])->hold_type != 0);
-        if ((s32)temp_a1_6 == 0xD) {
+        if ((s32)temp_a1_6 == ITEM_SWINGSHOT) {
             item_poses_arm = 0;
         }
         if (item_poses_arm != 0) {

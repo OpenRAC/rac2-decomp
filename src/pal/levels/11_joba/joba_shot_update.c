@@ -20,11 +20,11 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
+#include "structs/levels/joba_shot_update.h"
 
 extern int coll_test_point(void *,int,void *,float),moby_enters_state(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),hit_info_init(void *,void *,int,float);
 extern int coll_process_hit(float,void *,int,void *,void *);
-typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
 extern Particle *SpawnSpinningSparkParticle(void *,int,float,float,float,void *,unsigned,int,float);
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);

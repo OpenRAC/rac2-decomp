@@ -196,7 +196,7 @@
 #define g_menu_state_word_a                        D_L00_001AC598
 #define g_level_random_object_index                D_L00_001AC59C
 #define g_shadowed_sprite_packet                   D_L00_001AC820
-#define g_projectile_model_ref                     D_L00_001AC850
+#define g_shot_model_id_l00                        D_L00_001AC850
 #define g_level_pointer_table_l00                  D_L00_001ACE90
 #define g_str_render_list_marker                   D_L00_001AD3D0
 #define g_table_entries_base                       D_L00_001AD410
@@ -384,7 +384,7 @@
 #define g_chain_jitter_min                         D_L00_001AF334
 #define g_chain_jitter_max                         D_L00_001AF338
 #define g_ribbon_uv_scroll_l00                     D_L00_001AF33C
-#define g_ribbon_simple_core_color                 D_L00_001AF344
+#define g_ribbon_core_end_color_l00                D_L00_001AF344
 #define g_ribbon_halo_color_l00                    D_L00_001AF348
 #define g_ribbon_normal_scale_l00                  D_L00_001AF358
 #define g_beam_particle_speed_l00                  D_L00_001AF384
@@ -689,7 +689,7 @@
 #define g_electric_ribbon_scale                    D_L00_001AFF8C
 #define g_tesla_timer_length                       D_L00_001AFF90
 #define g_trail_owner                              D_L00_001AFF98
-#define g_aim_target_cone_degrees_l00              D_L00_001AFFA0
+#define g_aim_cone_degrees_l00                     D_L00_001AFFA0
 #define g_aim_target_max_distance                  D_L00_001AFFA4
 #define g_sheepinator_drain_rate_l00               D_L00_001AFFA8
 #define g_sheepinator_frame_counter                D_L00_001AFFAC
@@ -844,7 +844,7 @@
 #define g_ball_texture_id                          D_L00_001B0508
 #define g_ball_color                               D_L00_001B050C
 #define g_small_projectile_particle_color          D_L00_001B0518
-#define g_burst_projectile_initialized             D_L00_001B0528
+#define g_debris_initialized_l00                   D_L00_001B0528
 #define g_glowing_trail_scroll                     D_L00_001B05B4
 #define g_vaporizer_horizontal_size                D_L00_001B05C4
 #define g_vaporizer_vertical_size                  D_L00_001B05C8
@@ -1202,7 +1202,7 @@
 #define g_explosion_inner_scale_l00                D_L00_001B1030
 #define g_explosion_outer_scale_l00                D_L00_001B1034
 #define g_explosion_particle_kind_l00              D_L00_001B1038
-#define g_str_zone_trigger_debug_l00               D_L00_001B1210
+#define g_str_item_trigger_debug_l00               D_L00_001B1210
 #define g_charge_glow_size_start                   D_L00_001B1260
 #define g_charge_glow_size_end                     D_L00_001B1264
 #define g_charge_glow_color                        D_L00_001B1268
@@ -1547,7 +1547,7 @@
 #define g_movie_player_state_l00                   D_L00_001B272C
 #define g_lens_flare_textures                      D_L00_001B273C
 #define g_last_frame_stamp                         D_L00_001B2740
-#define g_tether_beam_cooldown                     D_L00_001B2748
+#define g_tether_timer_l00                         D_L00_001B2748
 #define g_tether_slot_timers_l00                   D_L00_001B2750
 #define g_tether_beam_fades                        D_L00_001B2758
 #define g_tether_reset_times_l00                   D_L00_001B2760
@@ -1610,7 +1610,7 @@
 #define g_charge_weapon_fire_held                  D_L00_001B2AD0
 #define g_glow_ring_entries_l00                    D_L00_001B2AD4
 #define g_spark_slot_pool_l00                      D_L00_001B2AD8
-#define g_sound_last_frame                         D_L00_001B2ADC
+#define g_pickup_time_l00                          D_L00_001B2ADC
 #define g_lightning_arc_timers                     D_L00_001B2AE0
 #define g_lightning_arc_alphas                     D_L00_001B2AF0
 #define g_ribbon_param_a_l00                       D_L00_001B2AF8
@@ -1792,7 +1792,7 @@
 #define g_object_particle_byte                     D_L00_001FEAF4
 #define g_forward_particle_byte                    D_L00_001FEAF8
 #define g_menu_system_l00                          D_L00_001FEC40
-#define g_menu_entry_table_l00                     D_L00_0021CEF0
+#define g_level_menu_rows_l00                      D_L00_0021CEF0
 #define g_level_state_l00                          D_L00_0021D140
 #define g_level_checkpoint_l00                     D_L00_0021DDB0
 #define g_level_checkpoint_mobys_l00               D_L00_0021DE10
@@ -1932,7 +1932,7 @@
 #define g_tutorial_probe_out_a                     D_L00_0027E600
 #define g_tutorial_probe_out_b                     D_L00_0027E620
 #define g_burst_flash_template                     D_L00_00281760
-#define g_menu_entry_callback_l00                  D_L00_002870C0
+#define g_level_row_payload_l00                    D_L00_002870C0
 #define g_ship_items_l00                           D_L00_0028B380
 #define g_menu_source_entries_l00                  D_L00_0028B620
 #define g_font_glyphs_small_l00                    D_L00_0028C590
@@ -1999,13 +1999,13 @@
 #define g_ring_effect_vertices                     D_L00_0029F2E0
 #define g_ring_effect_face_indices                 D_L00_0029F8E0
 #define g_charging_weapon_rumble_waves             D_L00_0029FBE0
-#define g_zone_trigger_lists_by_map                D_L00_0029FC60
+#define g_item_trigger_entry_lists_l00             D_L00_0029FC60
 #define g_startup_table                            D_L00_002A0E60
 #define g_str_startup_message                      D_L00_002A0ED0
 #define g_particle_packet_template                 D_L00_002A26A0
 #define g_small_effect_template                    D_L00_002A2870
 #define g_big_effect_template                      D_L00_002A28C0
-#define g_str_trigger_zone_debug_l00               D_L00_002A2CC0
+#define g_str_item_trigger_debug_2_l00             D_L00_002A2CC0
 #define g_sound_lookup_table                       D_L00_002A3B00
 #define g_hit_streak_hud_data_a                    D_L00_002F7530
 #define g_hit_streak_hud_data_b                    D_L00_002F7568
@@ -2193,7 +2193,7 @@
 #define hero_select_anim_frame                     func_L00_002D2470
 #define hero_clear_queued_anim                     func_L00_002D24B8
 #define hero_set_anim_mode                         func_L00_002D24D0
-#define hero_find_collision_time                   func_L00_002D2A10
+#define hero_find_collision_time_l00               func_L00_002D2A10
 #define hero_hide_mobys                            func_L00_002D2E68
 #define hero_clear_objects_flag_bit                func_L00_002D3068
 #define hero_and_clank_hide                        func_L00_002D31D0
@@ -2640,7 +2640,7 @@
 #define setup_run_three_return_zero_8_l00          func_L00_0034EF68
 #define state_reset_to_minus_one_2_l00             func_L00_00350F28
 #define stub_return_zero_3_l00                     func_L00_00351608
-#define menu_fill_entries_from_item_list           func_L00_00354DF8
+#define menu_build_level_rows_l00                  func_L00_00354DF8
 #define counter_count_calls_bump                   func_L00_003584B0
 #define stub_return_one_l00                        func_L00_00358668
 #define mem_clear_work_areas                       func_L00_003588A8
@@ -2682,7 +2682,7 @@
 #define shop_draw_price_and_description            func_L00_00377330
 #define shop_draw_upgrade_price_lines              func_L00_00377580
 #define DrawSelectedItemInfoPanel                  func_L00_003778F0
-#define DrawPurchaseActionPrompts                  func_L00_00377C50
+#define shop_draw_purchase_action_prompts          func_L00_00377C50
 #define DrawItemPurchaseButtonLabels               func_L00_003781B0
 #define shop_draw_buy_back_labels                  func_L00_00378388
 #define DrawSelectedItemPurchasePanel              func_L00_00378578
@@ -2797,15 +2797,15 @@
 #define visibomb_place_flame                       func_L00_00391398
 #define visibomb_spawn_explosion                   func_L00_003914E0
 #define visibomb_missile_update                    func_L00_003918C8
-#define tesla_claw_update                          func_L00_00392530
-#define hero_tether_beam_update                    func_L00_00393148
+#define tesla_claw_update_l00                      func_L00_00392530
+#define lock_on_tether_update_l00                  func_L00_00393148
 #define tether_create_fin_piece                    func_L00_00395240
 #define tether_fin_piece_update                    func_L00_003952E0
 #define UpdateLightningArcs                        func_L00_00395428
 #define UpdateScaledRecords                        func_L00_003959C0
 #define gfx_draw_ribbon_with_halo_l00              func_L00_00395A88
 #define gfx_draw_billboard_flare_l00               func_L00_00396078
-#define tractor_beam_update                        func_L00_00396288
+#define tractor_beam_update_l00                    func_L00_00396288
 #define gfx_draw_ribbon_with_halo_simple           func_L00_003973E8
 #define UpdateAimedProjectileLauncher              func_L00_00397E60
 #define bomb_glove_draw_projectile                 func_L00_00398118
@@ -2821,7 +2821,7 @@
 #define sheepinator_trail_update                   func_L00_0039E600
 #define checkpoint_trigger_update                  func_L00_0039E7A8
 #define part_init_effect_vector_table              func_L00_0039F300
-#define DrawTiledScreenOverlay                     func_L00_003A09F8
+#define gfx_draw_tiled_screen_overlay              func_L00_003A09F8
 #define visibomb_missile_watcher_update            func_L00_003A0C00
 #define part_create_explosion                      func_L00_003A0DA0
 #define charged_beam_weapon_update                 func_L00_003A0F30
@@ -2964,15 +2964,15 @@
 #define lightning_build_and_draw_ribbon            func_L00_003BCE28
 #define DrawTaperedTwoLayerRibbon                  func_L00_003BCF88
 #define part_spawn_spark_burst_2_l00               func_L00_003BD510
-#define shooting_enemy_update                      func_L00_003BD7E0
-#define coll_compute_surface_direction             func_L00_003BFDE8
+#define hover_enemy_update_l00                     func_L00_003BD7E0
+#define coll_compute_surface_direction_l00         func_L00_003BFDE8
 #define moby_get_vars_state_word                   func_L00_003BFF58
 #define moby_aim_at_target                         func_L00_003BFF68
 #define sprite_reset_large_record                  func_L00_003C1D30
 #define gfx_draw_facing_glow_sprite_l00            func_L00_003C1FC8
 #define target_follower_update_l00                 func_L00_003C27A0
 #define part_spawn_random_spark_rays               func_L00_003C2DE8
-#define tracked_state_update                       func_L00_003C2F10
+#define turn_record_update_l00                     func_L00_003C2F10
 #define mini_nuke_update_l00                       func_L00_003C2FC8
 #define moby_apply_active_effect                   func_L00_003C33E0
 #define hoverbomb_gun_update                       func_L00_003C3418
@@ -2989,7 +2989,7 @@
 #define trail_effect_clear_pointer                 func_L00_003C58E0
 #define part_spawn_spark_pairs_2_l00               func_L00_003C58E8
 #define weapon_can_use_held                        func_L00_003C5B18
-#define hero_find_aim_target_l00                   func_L00_003C5B88
+#define sheepinator_find_aim_target_l00            func_L00_003C5B88
 #define sheepinator_update                         func_L00_003C6298
 #define lightning_beam_update_l00                  func_L00_003C6B98
 #define DrawLightningArcSparks2                    func_L00_003C83E0
@@ -3059,7 +3059,7 @@
 #define gfx_draw_camera_facing_sprite              func_L00_003DC910
 #define gfx_draw_directional_sprite                func_L00_003DCAC8
 #define gfx_draw_tapered_ribbon                    func_L00_003DCC48
-#define UpdateRotatingBouncingEffect               func_L00_003DD2B8
+#define rotating_bouncing_effect_update            func_L00_003DD2B8
 #define moby_activate_once                         func_L00_003DD680
 #define spider_bot_update                          func_L00_003DD6A8
 #define hud_draw_timer                             func_L00_003DDEC8
@@ -3076,7 +3076,7 @@
 #define gfx_init_small_sprite_packet_b             func_L00_003DFF98
 #define gfx_scale_sprite_packet_corners_b          func_L00_003E0020
 #define gfx_draw_camera_facing_sprite_b            func_L00_003E0088
-#define thrown_burst_projectile_update             func_L00_003E0240
+#define thrown_burst_update_l00                    func_L00_003E0240
 #define gfx_init_small_sprite_packet_c             func_L00_003E0CE8
 #define gfx_scale_sprite_packet_corners_c          func_L00_003E0D70
 #define gfx_draw_directional_sprite_b              func_L00_003E0DD8
@@ -3122,7 +3122,7 @@
 #define part_spawn_model_trails                    func_L00_003E7E40
 #define moby_set_fading_alpha_color                func_L00_003E80A8
 #define moby_clear_fading_list                     func_L00_003E8150
-#define UpdateChargedWeapon                        func_L00_003E8180
+#define charged_weapon_update_l00                  func_L00_003E8180
 #define plasma_coil_draw_beams                     func_L00_003E8A98
 #define vec_interpolate                            func_L00_003E9490
 #define math_interpolate_curve_point               func_L00_003E9540
@@ -3158,7 +3158,7 @@
 #define synthenoid_spawn_or_kilonoid               func_L00_003ECC90
 #define homing_shot_spawn_l00                      func_L00_003ECD80
 #define homing_shot_update_2_l00                   func_L00_003ED198
-#define homing_shot_draw_trail                     func_L00_003ED850
+#define gfx_draw_projectile_trail_l00              func_L00_003ED850
 #define part_spawn_impact_spark_burst_l00          func_L00_003EDB98
 #define part_spawn_small_spark_burst               func_L00_003EDEE0
 #define moby_pulse_axis_scale                      func_L00_003EE100
@@ -3246,7 +3246,7 @@
 #define large_spark_trail_draw_ribbon              func_L00_003FCDB0
 #define SpawnParticleTrailBurst                    func_L00_003FD178
 #define timed_draw_object_update                   func_L00_003FD6B0
-#define spark_trail_draw_ribbon_wide               func_L00_003FD700
+#define gfx_draw_ribbon_effect_l00                 func_L00_003FD700
 #define trigger_linked_records_update              func_L00_003FDB20
 #define bouncer_update                             func_L00_003FDE48
 #define moby_compute_offset_point                  func_L00_003FE280
@@ -3277,7 +3277,7 @@
 #define placement_object_update                    func_L00_004029E8
 #define linked_object_activate_data                func_L00_00402DB8
 #define object_run_effect_if_active                func_L00_00402DD8
-#define sheep_update                               func_L00_00402E50
+#define sheep_update_l00                           func_L00_00402E50
 #define sheep_spawn_from_object                    func_L00_00403730
 #define sheep_clear_active_list                    func_L00_00403BF8
 #define sheep_is_active_list_full                  func_L00_00403C30
@@ -3320,7 +3320,7 @@
 #define flare_spawn                                func_L00_0040DC08
 #define flare_update                               func_L00_0040DF00
 #define SpawnBurstEffects                          func_L00_0040DF58
-#define trigger_zone_update_l00                    func_L00_0040EAA0
+#define item_trigger_update_l00                    func_L00_0040EAA0
 #define megarocket_cannon_update                   func_L00_0040F6A0
 #define light_flash_update                         func_L00_00410178
 #define charge_shot_start_effect                   func_L00_00410430
@@ -3329,7 +3329,7 @@
 #define weapon_get_charge_grade                    func_L00_00410840
 #define SpawnOrientedParticleBursts                func_L00_00410888
 #define moby_update_empty_alt                      func_L00_00410D18
-#define target_spark_effect_update                 func_L00_00410D20
+#define part_update_attached_glow_effects_l00      func_L00_00410D20
 #define target_apply_slot_color                    func_L00_004110D8
 #define shot_alloc_record                          func_L00_004115A8
 #define shot_init_tables                           func_L00_004115E8

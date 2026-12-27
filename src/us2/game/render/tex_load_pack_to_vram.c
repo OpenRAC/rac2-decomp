@@ -4,6 +4,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "structs/disc_table.h"
+#include "structs/texture_record.h"
 
 /* tex_load_pack_to_vram_us2, the USA v2.00 copy of tex_load_pack_to_vram: the same C, where the
    four pack flags sit 8 bytes higher. */
@@ -24,16 +25,6 @@ extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 #define PACK_FLAG_7 (*(unsigned char *)0x001A7A53)
 #define PACK_FLAG_8 (*(unsigned char *)0x001A7A4A)
 
-/* A texture record of the pack: width and height, a 16x16 CLUT and the 8-bit
-   image after it. */
-typedef struct {
-    int pad00[2];
-    int width;       /* 0x08 */
-    int height;      /* 0x0C */
-    int pad10[4];
-    char clut[0x400]; /* 0x20 */
-    char pixels[1];   /* 0x420 */
-} TextureRecord;
 
 /* Loads the texture pack of a program: see tex_load_pack_to_vram. */
 void tex_load_pack_to_vram_us2(int pack)

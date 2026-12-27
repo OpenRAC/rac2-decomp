@@ -20,7 +20,7 @@ void msg_box_init_state_pal(UiTextBox *box, int mode, int duration, float x, flo
     *(float *)((int)box->fade) = 1.0f;
 }
 
-extern void text_box_layout_lines_pal(void *, int, int, float, float);
+extern void LayoutTextBoxLines_pal(void *, int, int, float, float);
 
 /* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
 void msg_box_init_long_pal(UiTextBox *screen, int textValue, int requestedDuration)
@@ -29,7 +29,7 @@ void msg_box_init_long_pal(UiTextBox *screen, int textValue, int requestedDurati
     int textBox = (int)screen + 8156;
 
     strncpy((void *)((int)screen + 8324), textValue, 255);
-    text_box_layout_lines_pal((void *)textBox, 2, duration, 255.0f, 80.0f);
+    LayoutTextBoxLines_pal((void *)textBox, 2, duration, 255.0f, 80.0f);
 }
 
 /* clamps a caller-supplied terminator value (-1 meaning unset) to 180, then runs two callees on two sub-objects of one handle, the second with a float pair */
@@ -39,5 +39,5 @@ void msg_box_init_short_pal(UiTextBox *screen, int textValue, int requestedDurat
     int textBox = (int)screen + 7564;
 
     strncpy((void *)((int)screen + 7732), textValue, 254);
-    text_box_layout_lines_pal((void *)textBox, 2, duration, 255.0f, 123.0f);
+    LayoutTextBoxLines_pal((void *)textBox, 2, duration, 255.0f, 123.0f);
 }

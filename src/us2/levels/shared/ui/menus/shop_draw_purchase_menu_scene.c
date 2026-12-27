@@ -46,7 +46,7 @@ extern void RenderFrame_us2();
 extern void SetupGifPaging();
 extern void gfx_draw_item_with_pass();
 extern void resident_menus_draw_us2();
-extern void shop_draw_vendor_item_select_list_us2();
+extern void shop_draw_vendor_item_select_list_l00_us2();
 extern void DrawVendorPurchasePrompt_us2();
 extern void shop_draw_price_and_description_us2();
 extern void shop_draw_upgrade_price_lines_us2();
@@ -192,7 +192,7 @@ void shop_draw_purchase_menu_scene_us2(void)
                 DrawVendorPurchasePrompt_us2();
                 shop_draw_purchase_action_prompts_us2();
                 shop_draw_vendor_purchase_panel_us2();
-                shop_draw_vendor_item_select_list_us2();
+                shop_draw_vendor_item_select_list_l00_us2();
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.is_gadgetron)
                     shop_step_message_states_l00_us2();

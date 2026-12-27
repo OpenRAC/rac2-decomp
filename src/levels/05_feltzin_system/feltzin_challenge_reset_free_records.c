@@ -171,9 +171,9 @@ int feltzin_target_damage(Moby *obj, int flag)
                 part_spawn_shockwave_burst(obj->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
             }
             if (g_feltzin_challenge_data == 0) {
-                space_drop_random_bonus(obj, 1, 5);
+                space_drop_random_bonus_l05(obj, 1, 5);
             } else {
-                space_drop_random_bonus(obj, 0, 5);
+                space_drop_random_bonus_l05(obj, 0, 5);
             }
             if (moby_is_in_use(obj)) {
                 moby_release_from_group(obj);

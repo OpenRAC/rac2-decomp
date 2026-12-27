@@ -3,13 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/beam_packet.h"
 
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
 
 extern CameraSystem g_camera_l00;
 
@@ -21,7 +16,7 @@ void DrawOrientedQuadsAtPoints(float width, float height, float u, char *object,
                         unsigned int color1, int texture)
 {
     Vec4 basis[4];
-    Beam beam;
+    BeamPacket beam;
     int i;
     FastVecScale(basis, object + 0xC0, -1.0f);
     FastVecSub(&basis[1], g_camera_l00.pos, object + 0x10);

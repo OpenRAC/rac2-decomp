@@ -13,7 +13,7 @@ extern MobyStates g_level_state_mobys;
 typedef struct {
     char pad[0x38];
     int a, b;
-} ObjectDF3F8;
+} Object;
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_saved_mission_flags[], g_moby_kill_counts[];
 extern struct { char pad[0x64]; int word; unsigned char bytes[3]; } g_sound_state;
@@ -59,7 +59,7 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
     qcopy_nc(g_level_checkpoint.hero_position, vec_a);
     qcopy_nc(g_level_checkpoint.hero_rot, vec_b);
     {
-        ObjectDF3F8 *obj = g_hero.moby;
+        Object *obj = g_hero.moby;
         g_level_checkpoint.hero_light[0] = obj->a;
         g_level_checkpoint.hero_light[1] = obj->b;
         g_level_checkpoint.vehicle_mode = g_hero.vehicle_mode;

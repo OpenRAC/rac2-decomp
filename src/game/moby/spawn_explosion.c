@@ -9,18 +9,11 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/moby/spawn_explosion.h"
 
 /* The camera: its position at 0x140 and the shake fields part_emit_blast_and_shake also sets. */
 extern CameraSystem g_camera;
 
-typedef struct {
-    short time, duration, visible, pad6;
-    float inner, outer, fade, size;
-    int orient, extra;
-    int values[5];
-    int mode, flags;
-    char *owner;
-} EffectState;
 
 /* Creates an explosion moby at the position, fills in its particle counts and size, and emits
    the particles. When it passes the view check and is within 48 units of the camera, a nonzero

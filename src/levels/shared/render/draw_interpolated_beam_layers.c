@@ -5,14 +5,8 @@
 #include "game/hero.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "structs/render/draw_interpolated_beam_layers.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawInterpolatedBeamLayersVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 pad_38[0x14];
-    /* 0x4C */ void *unk_4C;
-} DrawInterpolatedBeamLayersVars;
 
 extern int g_beam_color_start __attribute__((sda));
 extern float g_beam_width_start_l05 __attribute__((sda));

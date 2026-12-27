@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/draw.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
@@ -23,7 +24,7 @@ int weapons_page_draw_us2(void)
 {
     SetupGifPaging(0);
     resident_panel_call_b_us2();
-    text_draw_centered_small(g_centered_text_x, g_centered_text_y[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(0x2BE5), -1);
+    text_draw_centered_small(g_centered_text_x, g_centered_text_y[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     if (g_ui[0] != 0) {
         if (g_ui[0]->preview != 0) {

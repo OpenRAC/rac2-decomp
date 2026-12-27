@@ -8,6 +8,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/particle_burst.h"
 
 /* part_spawn_explosion_l13_pal, the PAL copy of part_spawn_explosion: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
@@ -21,22 +22,7 @@ extern int g_explosion_flash_life_l13 __attribute__((sda));
 extern Vec4 g_zero_vector_l13 __attribute__((sda));
 extern CameraSystem g_camera_l13;
 extern u8 *g_particle_texture_table_l13[] NOT_SDA;
-/* Integer and FP arguments retain their respective EE ABI bank order. */
-typedef struct BurstPayload {
-    u8 pad00[4];
-    int kind;
-    u8 pad08[2];
-    u8 alpha, fade;
-    u8 pad0C[0x10];
-    float size;
-} BurstPayload;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
-typedef struct BurstSettings {
-    u8 pad00[0x14];
-    float scale;
-    u8 pad18[8];
-    int count20, count24, count28, count2C, count30, enabled34;
-} BurstSettings;
 /* Spawns the explosion effect at the object: a flash, glowing sparks and smoke thrown outward
  * (PAL: 50 Hz timings). */
 void part_spawn_explosion_l13_pal(Moby *object)

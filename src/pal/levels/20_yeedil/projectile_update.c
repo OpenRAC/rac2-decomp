@@ -13,7 +13,7 @@
 #include "structs/vector.h"
 extern void EmitJitteredParticleTrail_pal(char *);
 extern void part_spawn_spark_burst_l20_pal(char *, int, int);
-extern void gfx_draw_projectile_trail(void);
+extern void gfx_draw_projectile_trail_l20(void);
 extern CollisionHit g_collision_hit_l20;
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. (PAL version) */
@@ -34,7 +34,7 @@ void projectile_update_l20_pal(Moby *moby) {
         DeleteMoby(moby);
     } else {
         EmitJitteredParticleTrail_pal(moby);
-        gfx_add_draw_callback_third(gfx_draw_projectile_trail, moby);
+        gfx_add_draw_callback_third(gfx_draw_projectile_trail_l20, moby);
     }
 }
 

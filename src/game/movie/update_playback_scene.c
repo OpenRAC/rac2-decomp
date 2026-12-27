@@ -25,6 +25,7 @@
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 #include "globals/hero_moby_default.h"
+#include "structs/movie/update_playback_scene.h"
 
 #define scene (&g_scene_playback_state)
 #define state ((PlaybackState *)&g_hero_moby_default)
@@ -48,14 +49,6 @@ typedef struct {
 } PlaybackState;
 extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
-typedef struct {
-    char pad00[0x24];
-    int requestedFrame, requestFlags;
-    char pad2C[0x40];
-    short streamPosition;
-    char pad6E[4];
-    short mode;
-} PlaybackStream;
 extern PlaybackStream g_music_state;
 extern ViewParams g_view_params;
 extern CameraSystem g_camera;
@@ -66,8 +59,6 @@ extern Moby *g_moby_pool_end[] __attribute__((sda));
 extern Moby *g_transition_effect_list;
 extern Cuboid *g_cuboids[] __attribute__((sda));
 extern Moby *g_ship_parts[];
-typedef struct { int count; char pad04[0xC]; Vec4f points[1]; } PlaybackCurve;
-typedef struct { char pad00[0x10]; unsigned char n10; char pad11[2]; unsigned char n13; char pad14[8]; int a1C[1]; } PlaybackBones;
 extern LevelPath *g_paths[];
 extern float g_black_fade __attribute__((sda));
 extern float g_white_fade __attribute__((sda));
@@ -83,6 +74,22 @@ extern void gfx_register_world_draw_callback(void *,void *);
 extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} UpdatePlaybackScenePoint;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} UpdatePlaybackSceneLast;
 
 /* Runs one frame of a story cutscene: moves the camera and every actor along their paths, handles skipping and fades, and ends the scene. */
 int UpdatePlaybackScene(void)
@@ -201,21 +208,22 @@ int UpdatePlaybackScene(void)
             qcopy(point,state->object->position);
             point[2]=coll_probe_ground_height_below(point,0,0.5f);
             {
-            char *key, *rotation;
+            f32 *rotation;
+            char *key;
             int last, i;
             float angle;
             key=scene->keys+scene->tick*32;
             last=*(unsigned char *)((u8 *)key + 0xC);
             rotation=key+0x10;
-            g_view_params.fov=*(float *)((u8 *)rotation + 0xC);
+            g_view_params.fov=rotation[3];
             UpdateViewContext();
             qcopy(g_camera.pos,key);
             transform_vector(g_camera.pos,g_camera.pos,matrix);
             FastVecAdd(g_camera.pos,g_camera.pos,point);
-            angle=FastAddRotations(*(float *)((u8 *)rotation + 8),state->object->rot[2]);
+            angle=FastAddRotations(rotation[2],state->object->rot[2]);
             sceVu0UnitMatrix(temp);
             pad_vib_routine_f(temp,temp,*(float *)((u8 *)key + 0x10));
-            pad_vib_routine_g(temp,temp,*(float *)((u8 *)rotation + 4));
+            pad_vib_routine_g(temp,temp,rotation[1]);
             pad_vib_routine_e(temp,temp,angle);
             g_camera.matrix[0][0]=-temp[8]; g_camera.matrix[1][0]=-temp[0]; g_camera.matrix[2][0]=temp[4];
             g_camera.matrix[0][1]=-temp[9]; g_camera.matrix[1][1]=-temp[1]; g_camera.matrix[2][1]=temp[5];
@@ -353,34 +361,34 @@ int UpdatePlaybackScene(void)
                 {
                     int pathIndex;
                     for (pathIndex=1;pathIndex<curve->count-1;pathIndex++) {
-                        char *point=(char *)((u8 *)curve + (pathIndex) * 16);
+                        UpdatePlaybackScenePoint *point=(char *)((u8 *)curve + (pathIndex) * 16);
                         {
                             char *previous=(char *)((u8 *)curve + ((pathIndex-1)) * 16);
-                            angle=fast_arc_tan(*(float *)((u8 *)point + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)point + 0x14)-*(float *)((u8 *)previous + 0x14));
+                            angle=fast_arc_tan(point->unk_10-*(float *)((u8 *)previous + 0x10),point->unk_14-*(float *)((u8 *)previous + 0x14));
                         }
                         {
                             char *next=(char *)((u8 *)curve + ((pathIndex+1)) * 16);
-                            factor=fast_arc_tan(*(float *)((u8 *)next + 0x10)-*(float *)((u8 *)point + 0x10),*(float *)((u8 *)next + 0x14)-*(float *)((u8 *)point + 0x14));
+                            factor=fast_arc_tan(*(float *)((u8 *)next + 0x10)-point->unk_10,*(float *)((u8 *)next + 0x14)-point->unk_14);
                         }
-                        *(float *)((u8 *)point + 0x1C)=fast_subtract_rotations(angle,factor);
-                        if(maximum<math_fabs(*(float *)((u8 *)point + 0x1C))) maximum=math_fabs(*(float *)((u8 *)point + 0x1C));
+                        point->unk_1C=fast_subtract_rotations(angle,factor);
+                        if(maximum<math_fabs(point->unk_1C)) maximum=math_fabs(point->unk_1C);
                     }
                 }
                 curve->points[0].w=curve->points[1].w;
                 {
                     char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
                     char *previous=(char *)((u8 *)curve + ((curve->count-2)) * 16);
-                    angle=fast_arc_tan(*(float *)((u8 *)last + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)last + 0x14)-*(float *)((u8 *)previous + 0x14));
+                    angle=fast_arc_tan(((UpdatePlaybackSceneLast *)last)->unk_10-*(float *)((u8 *)previous + 0x10),((UpdatePlaybackSceneLast *)last)->unk_14-*(float *)((u8 *)previous + 0x14));
                 }
                 {
                     char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
-                    factor=fast_arc_tan(curve->points[0].x-*(float *)((u8 *)last + 0x10),curve->points[0].y-*(float *)((u8 *)last + 0x14));
+                    factor=fast_arc_tan(curve->points[0].x-((UpdatePlaybackSceneLast *)last)->unk_10,curve->points[0].y-((UpdatePlaybackSceneLast *)last)->unk_14);
                 }
                 angle=fast_subtract_rotations(factor,angle);
                 factor=DEG(13)/maximum;
                 {
                     char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
-                    *(float *)((u8 *)last + 0x1C)=angle;
+                    ((UpdatePlaybackSceneLast *)last)->unk_1C=angle;
                 }
                 {
                     int scaleIndex;

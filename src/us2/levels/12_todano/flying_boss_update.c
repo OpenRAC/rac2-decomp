@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "game/moby.h"
@@ -18,7 +20,7 @@
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
-extern void value_set_entry_by_index_us2(s32, s32);
+extern void msg_box_show_short_text_id_us2(s32, s32);
 extern void *SpawnExplosion(void *,s32,s32,s32,s32,s32,s32,s32,f32,f32,s32,s32,s32,s32);
 extern s32 coll_sweep_from_object(void *,f32,void *,s32,f32,f32,s32,s32,s32);
 extern void part_spawn_three_sparks(void *), part_spawn_spark_spray_l12(void *,s32);
@@ -63,11 +65,11 @@ void flying_boss_update_us2(Moby *self) {
             u8 *other_moby;
             others_alive=0;
             for (other_moby=g_moby_pool_start_l12;other_moby<g_moby_pool_end_l12;other_moby+=0x100)
-                if (*(s16 *)(other_moby+0xaa)==self->oclass && other_moby[0x20]<2 && other_moby!=self) others_alive++;
+                if (((Moby *)other_moby)->oclass==self->oclass && other_moby[0x20]<2 && other_moby!=self) others_alive++;
             if (!others_alive && !g_skill_points[SKILL_POINT_NOTHING_TO_SEE_HERE]) {
                 g_skill_points[SKILL_POINT_NOTHING_TO_SEE_HERE]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_us2(0x1233,-1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_alt=1;
             }
             i=g_flying_boss_piece_counter;
@@ -159,9 +161,9 @@ void flying_boss_update_us2(Moby *self) {
         other_moby=g_moby_pool_start_l12+(st->linked_moby<<8);
         if (other_moby && other_moby[0x20]!=254 && other_moby[0x20]!=253) {
             if (vec_distance_xy(other_moby+0x10,g_hero_position)<45.0f && other_moby[0x31]) {
-                self->flags=(self->flags&0xffbe)|0x1000;
+                self->flags=(self->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                 self->collision=self->pclass->collision;
-                st->ground_height=*(f32 *)((u8 *)other_moby + 0x18);
+                st->ground_height=((Moby *)other_moby)->position[2];
                 qcopy(self->position,other_moby+0x10);
                 self->position[2]+=60.0f; self->rot[0]=PI;
                 st->rise_speed=-0.25f;
@@ -223,7 +225,7 @@ void flying_boss_update_us2(Moby *self) {
     case FLYING_BOSS_IS_BROKEN: {
         s32 i; Moby *other_moby;
         for (i=0;i<3;i++) {
-            other_moby=CreateMoby(0x12e2-i);
+            other_moby=CreateMoby(MOBY_CLASS_BURST_PART_3-i);
             if (other_moby) {
                 FastVecScale(other_moby->position,self->rot_rows[2],g_flying_boss_vec_scales[i]);
                 FastVecAdd(other_moby->position,other_moby->position,self->position);

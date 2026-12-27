@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "structs/usage_stat.h"
 #include "pal_frames.h"
@@ -101,7 +101,7 @@ void barlow_hint_triggers_update_pal(Moby *moby)
             }
         }
         if(vars->linked_moby!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {
-            vendor=*(BarlowVendor **)(g_moby_pool_start_l04+(vars->linked_moby<<8)+0x68);
+            vendor=((Moby *)(g_moby_pool_start_l04+(vars->linked_moby<<8)))->pvars;
             if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_20)) {
                 if(!vendor->active && !g_barlow_vendor_hint_done) {
                     if(g_subtitle_history[52].count) {

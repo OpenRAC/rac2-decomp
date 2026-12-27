@@ -6,7 +6,7 @@
 #include "game/particles.h"
 
 /* Every so often, puffs out two small particles to the sides of the hero (PAL). */
-void part_emit_hero_side_particles_pal(char *self, int threshold)
+void part_emit_hero_bow_wave_pal(char *self, int threshold)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
@@ -49,7 +49,7 @@ typedef struct {
 extern Effect *part_spawn_water_drop_pal(void *, void *, int, int);
 
 /* Every so often, sprinkles a small spark particle near the hero that drifts the way the hero moves (PAL). */
-void part_emit_hero_trail_spark_pal(int period, int threshold)
+void part_emit_hero_water_drop_pal(int period, int threshold)
 {
     float position[4];
     float velocity[4];

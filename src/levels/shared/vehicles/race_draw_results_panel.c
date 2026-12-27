@@ -137,8 +137,8 @@ int race_draw_results_panel(void)
     if ((g_race_challenge_table[g_selected_race_index].flags & RACE_IS_OPEN) ||
         (g_selected_race_index > 0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
         int first, second, lang;
-        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) { lang = g_current_map_index_word; first=0x2f7a; second=0x2f9a; }
-        else { lang = g_current_map_index_word; second=0x2f99; first=0x2f79; }
+        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) { lang = g_current_map_index_word; first=TEXT_MAIN_CANYON_AND_CAVES_OPEN; second=TEXT_ALL_ROUTES_OPEN; }
+        else { lang = g_current_map_index_word; second=TEXT_MAIN_COURSE_OPEN; first=TEXT_MAIN_CANYON_OPEN; }
         if (lang != LEVEL_JOBA) second = first;
         TEXT(center,150-shift,GetLocalizedString(second));
         { char *label; if (g_race_challenge_table[g_selected_race_index].flags&RACE_HAS_WEAPONS) label=GetLocalizedString(TEXT_WEAPONS_AND_TURBOS_AVAILABLE);

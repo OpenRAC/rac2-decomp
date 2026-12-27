@@ -24,9 +24,9 @@ void gfx_shadow_buffer_color_fill_draw(long color)
 
     /* The packet cursor is reloaded between these header writes in retail. */
     *(int *)g_dma_packet_cursor = (strip_count + 5) | 0x10000000;
-    *(int *)((char *)g_dma_packet_cursor + 4) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 0xC) = (strip_count + 5) | 0x50000000;
+    DMA_WORD_ADDR(g_dma_packet_cursor) = 0;
+    DMA_WORD_VIF0(g_dma_packet_cursor) = 0;
+    DMA_WORD_VIF1(g_dma_packet_cursor) = (strip_count + 5) | 0x50000000;
     packet = g_dma_packet_cursor;
     g_dma_packet_cursor = packet + 4;
     words = (long *)(packet + 4);
@@ -64,8 +64,8 @@ void gfx_shadow_buffer_color_fill_draw(long color)
         g_dma_packet_cursor = end;
         *end = DMA_CNT(0);
     }
-    *(int *)((char *)g_dma_packet_cursor + 4) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 8) = 0x13000000;
-    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0;
+    DMA_WORD_ADDR(g_dma_packet_cursor) = 0;
+    DMA_WORD_VIF0(g_dma_packet_cursor) = 0x13000000;
+    DMA_WORD_VIF1(g_dma_packet_cursor) = 0;
     g_dma_packet_cursor = g_dma_packet_cursor + 4;
 }

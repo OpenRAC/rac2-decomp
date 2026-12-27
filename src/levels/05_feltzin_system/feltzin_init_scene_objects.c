@@ -34,6 +34,7 @@
 #include "globals/scene_objects.h"
 #include "structs/space_mission.h"
 #include "pvars/bomb_glove_shot.h"
+#include "structs/feltzin_target.h"
 
 extern unsigned char g_bouncing_weapon_index;
 
@@ -68,14 +69,6 @@ extern void tail_trail_spawn_marks_b(char *object);
 extern void beam_update_records(char *obj);
 extern void heavy_lancer_update(void);
 
-/* The fields of the record moby_get_flight_motion returns that feltzin_enemy_b_update uses; +0x120 is the
-   target moby (its position is at +0x10), +0x11C says one is set. */
-typedef struct {
-    char pad0[0x104];
-    int x104, x108, pad10C, mode, pad114, pad118;
-    int has_target;
-    Moby *target;
-} FeltzinEnemyTarget;
 
 extern void tail_trail_spawn_burst(char *object);
 extern void feltzin_enemy_init_position(Moby *obj);
@@ -111,7 +104,7 @@ void feltzin_init_scene_objects(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l05.count; i++) {
         Moby *current = g_scene_playback_state_l05.objects[i];
-        if (current && current->oclass == 0xE29 /* moby class 3625 */)
+        if (current && current->oclass == MOBY_CLASS_SCENE_ACTOR)
             current->flags |= 0x800;
         if (current->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts(current);
         if (current && current->oclass == MOBY_CLASS_TV_SCREENS) {
@@ -222,7 +215,7 @@ void bomb_glove_shot_update_l05(Moby *obj) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     reread = ((CollisionHit *)&g_collision_hit_l05);
                     model = reread->moby;
-                    if (((int)model->update) != g_bouncing_shot_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_bouncing_shot_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, vars->velocity, &reread->normal);
@@ -293,7 +286,7 @@ void bomb_glove_shot_update_plain_l05(Moby *obj) {
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 reread = ((CollisionHit *)&g_collision_hit_l05);
                 model = reread->moby;
-                if (((int)model->update) != g_bouncing_shot_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_bouncing_shot_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &reread->point;
@@ -549,10 +542,10 @@ void feltzin_helper_clear_slot(Moby *object, int mode)
 
     switch (mode) {
     case 0:
-        *(int *)(state + 0x26C) = 0;
+        ((FeltzinEnemyAVars *)state)->sound_26C = 0;
         break;
     case 1:
-        *(int *)(state + 0x270) = 0;
+        ((FeltzinEnemyAVars *)state)->sound_270 = 0;
         break;
     }
 }

@@ -1,6 +1,7 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 #include "hud_scale.h"
-/* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
+/* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes ui_draw_help_box_pal. */
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "units.h"
@@ -15,14 +16,10 @@
 #include "game/math.h"
 #include "structs/space_mission.h"
 #include "structs/moby.h"
+#include "structs/hud_blink.h"
 
 typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
 
-typedef struct {
-    u8 pad00[0x34];
-    s32 blinkTimer;
-    s32 blinkOn;
-} HudBlinkVars;
 
 /* DrawHrugisMissionHud_pal (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites. */
@@ -67,7 +64,7 @@ extern void math_split_time_into_parts_pal(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
 extern void level_set_counter_plus_one_pal(s32);
-extern void menu_draw_top_panel_pal(void);
+extern void ui_draw_help_box_pal(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
@@ -100,7 +97,7 @@ s32 DrawHrugisMissionHud_pal(void) {
             score = group_count_alive(object);
         else
             score = 0;
-        label = GetLocalizedString(0x10f0);
+        label = GetLocalizedString(TEXT_ACTIVE_TURRETS);
         sprintf(text, g_str_hud_score_format, label, score);
         textX = g_hud_panel_third_x - 65;
         text_draw_medium(textX, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
@@ -113,9 +110,9 @@ s32 DrawHrugisMissionHud_pal(void) {
             g_turret_repaired_text_timer = 150;
         }
         if (g_turret_destroyed_text_timer)
-            ui_show_help_short_l00_pal(GetLocalizedString(0x10f1), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_HOVER_TURRET_DESTROYED), -1);
         if (g_turret_repaired_text_timer)
-            ui_show_help_short_l00_pal(GetLocalizedString(0x10f2), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(TEXT_HOVER_TURRET_REPAIRED), -1);
         fast_dec_word_timer(&g_turret_destroyed_text_timer);
         fast_dec_word_timer(&g_turret_repaired_text_timer);
         break;
@@ -124,12 +121,12 @@ s32 DrawHrugisMissionHud_pal(void) {
         char *fmt;
 
         draw_fading_hud_icon_pairs_pal(0, 1, 1, 1);
-        label = GetLocalizedString(0x10f3);
+        label = GetLocalizedString(TEXT_SABOTEURS);
         fmt = g_str_hud_score_format;
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_FLYING_ENEMY_4)));
         textX = g_hud_panel_second_x - 65;
         text_draw_medium(textX, hud_scale_y(g_hud_panel_second_y - 8), 0x80808080, text, 128);
-        label = GetLocalizedString(0x10f4);
+        label = GetLocalizedString(TEXT_POWER_RECEPTORS);
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_HRUGIS_BEAM)));
         textX = g_hud_panel_third_x - 65;
         text_draw_medium(textX, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
@@ -140,7 +137,7 @@ s32 DrawHrugisMissionHud_pal(void) {
         s32 textX2;
 
         draw_fading_hud_icon_pairs_pal(0, 1, 0, 1);
-        label = GetLocalizedString(0x10f5);
+        label = GetLocalizedString(TEXT_BERSERK_REPAIR_DRONES);
         fmt = g_str_hud_score_format;
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_MISSION_TARGET_SHIP)));
         textX2 = g_hud_panel_third_x - 70;
@@ -152,12 +149,12 @@ s32 DrawHrugisMissionHud_pal(void) {
         s32 textX2;
 
         draw_fading_hud_icon_pairs_pal(1, 1, 0, 1);
-        label = GetLocalizedString(0x10ef);
+        label = GetLocalizedString(TEXT_RINGS_MISSED);
         sprintf(text, g_str_hud_score_format, label, g_gate_frame_counter);
         textX = g_hud_panel_third_x - 65;
         text_draw_medium(textX, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts_pal(g_mission_time_value, &time_part0, &time_part1, &time_part2);
-        label = GetLocalizedString(0xea8);
+        label = GetLocalizedString(TEXT_TIME);
         sprintf(text, g_str_hud_time_format, label, time_part0, time_part1, time_part2);
         textX2 = g_hud_panel_first_x - 80;
         text_draw_medium(textX2, hud_scale_y(g_hud_panel_first_y - 8), 0x80808080, text, 128);
@@ -270,7 +267,7 @@ s32 DrawHrugisMissionHud_pal(void) {
         gfx_draw_scaled_object(g_hud_label_sprite_third, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }
 
-    menu_draw_top_panel_pal();
+    ui_draw_help_box_pal();
     sprite0 = image_table_find(g_ui_l10->images, 186);
     /* data, done with, holds the second sprite. */
     data = image_table_find(g_ui_l10->images, 187);

@@ -67,6 +67,21 @@ extern void sif_rpc_handle_call(void *, void *);
 
 extern void deci2_process_request(int thread_id);
 
+/* The state of the RPC layer (sif_rpc_data). */
+typedef struct {
+    int pid; /* 0x00: the last request id */
+    struct SifRpcPacket *pkt_table; /* 0x04 */
+    int pkt_table_len; /* 0x08 */
+    int unk_0C; /* 0x0C: only set to 0, as the next one */
+    int unk_10; /* 0x10 */
+    struct SifRpcPacket *rdata_table; /* 0x14: the reply packets, used as a ring */
+    int rdata_table_len; /* 0x18 */
+    void *client_table; /* 0x1C */
+    int client_table_len; /* 0x20 */
+    int rdata_table_idx; /* 0x24: the next reply packet */
+    struct SifQueueData *active_queue; /* 0x28 */
+} SifRpcData;
+
 /* rac1-decomp src/core/00119D88.c: func_0011AFE8 */
 /* Claim the first free 0x40-byte slot in the table {next_id, base,
    count} at arg0, with interrupts held off across the search. A claimed
@@ -89,35 +104,35 @@ extern void deci2_process_request(int thread_id);
    assignments to `id` keeps both definitions alive. */
 /* Finds a free packet slot in the RPC packet table and hands it out with a fresh id. Returns 0 if the table is full. */
 void *sif_rpc_alloc_packet(void *table_ptr) {
-    char *table = (char *)table_ptr;
+    SifRpcData *table = table_ptr;
     int slot_count;
-    char *slot;
+    struct SifRpcPacket *slot;
     int i;
     int slot_id;
     int next_count;
 
     DIntr();
-    slot_count = *(int *)(table + 0x8);
+    slot_count = table->pkt_table_len;
     i = 0;
-    slot = *(char **)(table + 0x4);
+    slot = table->pkt_table;
     while (i < slot_count) {
-        if ((*(int *)(slot + 0x10) & 1) == 0) {
-            *(int *)(slot + 0x10) = (i << 16) | 5;
-            next_count = *(int *)table + 1;
-            *(int *)table = next_count;
+        if ((slot->flags & 1) == 0) {
+            slot->flags = (i << 16) | 5;
+            next_count = table->pid + 1;
+            table->pid = next_count;
             if (next_count == 1) {
-                *(int *)table = next_count + 1;
+                table->pid = next_count + 1;
                 slot_id = 1;
             } else {
                 slot_id = next_count;
             }
-            *(char **)(slot + 0x14) = slot;
-            *(int *)(slot + 0x18) = slot_id;
+            slot->packet_address = (int)slot;
+            slot->request_id = slot_id;
             EIntr();
             return slot;
         }
         i++;
-        slot += 0x40;
+        slot++;
     }
     EIntr();
     return 0;
@@ -132,20 +147,6 @@ void sif_rpc_free_packet(void *packet) {
     self->flags = flags & ~1;
 }
 
-/* The state of the RPC layer (sif_rpc_data). */
-typedef struct {
-    int pid; /* 0x00: the last request id */
-    struct SifRpcPacket *pkt_table; /* 0x04 */
-    int pkt_table_len; /* 0x08 */
-    int unk_0C; /* 0x0C: only set to 0, as the next one */
-    int unk_10; /* 0x10 */
-    struct SifRpcPacket *rdata_table; /* 0x14: the reply packets, used as a ring */
-    int rdata_table_len; /* 0x18 */
-    void *client_table; /* 0x1C */
-    int client_table_len; /* 0x20 */
-    int rdata_table_idx; /* 0x24: the next reply packet */
-    struct SifQueueData *active_queue; /* 0x28 */
-} SifRpcData;
 
 /*
  * REVERTED at 20/48 (same size). Semantics are certain:
@@ -182,32 +183,52 @@ void *sif_rpc_get_next_response_packet(void *rpc_data) {
     return s;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ u8 *client;
+    /* 0x20 */ u32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+} SifRpcFinishRequest;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 sema_id;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+} SifRpcFinishRequestClient;
+
 /* rac1-decomp src/core/00119D88.c: func_0011B0E0 */
 /* Finishes an RPC request: runs any end callback, wakes the waiting thread and frees the packet. */
 void sif_rpc_finish_request(char *request) {
-    char *client;
+    SifRpcFinishRequestClient *client;
     int sema_id;
 
-    switch (*(unsigned int *)(request + 0x20)) {
+    switch (((SifRpcFinishRequest *)request)->unk_20) {
     case 0x8000000A:
-        client = *(char **)(request + 0x1C);
-        if (*(int *)(client + 0x1C) != 0) {
-            (*(void (**)(int))(client + 0x1C))(*(int *)(client + 0x20));
-            client = *(char **)(request + 0x1C);
+        client = ((SifRpcFinishRequest *)request)->client;
+        if (client->unk_1C != 0) {
+            (*(void (**)(int))(&client->unk_1C))(client->unk_20);
+            client = ((SifRpcFinishRequest *)request)->client;
         }
         break;
     case 0x80000009:
-        client = *(char **)(request + 0x1C);
-        *(int *)(client + 0x24) = *(int *)(request + 0x24);
-        *(int *)(client + 0x14) = *(int *)(request + 0x28);
-        *(int *)(client + 0x18) = *(int *)(request + 0x2C);
+        client = ((SifRpcFinishRequest *)request)->client;
+        client->unk_24 = ((SifRpcFinishRequest *)request)->unk_24;
+        client->unk_14 = ((SifRpcFinishRequest *)request)->unk_28;
+        client->unk_18 = ((SifRpcFinishRequest *)request)->unk_2C;
         break;
     case 0x8000000C:
     default:
-        client = *(char **)(request + 0x1C);
+        client = ((SifRpcFinishRequest *)request)->client;
         break;
     }
-    sema_id = *(int *)(client + 0x8);
+    sema_id = client->sema_id;
     if (sema_id >= 0) {
         iSignalSema(sema_id);
     }

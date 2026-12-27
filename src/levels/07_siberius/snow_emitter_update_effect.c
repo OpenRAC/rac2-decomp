@@ -38,9 +38,9 @@ typedef struct {
     Vec2 m[4];
     u8 pad60[0x08];
     s32 f68;
-} L07Mat;
+} Mat;
 
-extern L07Mat g_followed_points_matrix;
+extern Mat g_followed_points_matrix;
 
 /* The four records the engine reads through $gp. */
 extern int g_followed_point_vec __attribute__((sda));
@@ -91,7 +91,7 @@ void moby_build_followed_points(void) {
                 q++;
             }
 
-            ((L07Mat *)(void *)g_scene_playback_state_l07.capture)->f68 = (s32)g_scene_playback_state_l07.objects[idx];
+            ((Mat *)(void *)g_scene_playback_state_l07.capture)->f68 = (s32)g_scene_playback_state_l07.objects[idx];
         }
     }
     if (g_scene_playback_state_l07.selected == 2) {

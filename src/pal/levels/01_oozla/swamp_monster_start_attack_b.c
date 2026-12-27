@@ -23,22 +23,22 @@ void swamp_monster_start_attack_b_pal(Moby *moby)
     vars->near_attack_delay = PAL_FRAMES(g_swamp_monster_attack_b_value);
 }
 
-typedef struct L01_003C07C8_OWNED {
+typedef struct SwampMonsterStartAttackOwned {
     char pad0[0x2DA];
     unsigned short f2DA;
-} L01_003C07C8_OWNED;
+} SwampMonsterStartAttackOwned;
 
-typedef struct L01_003C07C8_OBJ {
+typedef struct SwampMonsterStartAttackObj {
     char pad0[0x68];
-    L01_003C07C8_OWNED *f68;
-} L01_003C07C8_OBJ;
+    SwampMonsterStartAttackOwned *f68;
+} SwampMonsterStartAttackObj;
 
 /* swamp_monster_start_attack_c_pal, the PAL copy of swamp_monster_start_attack_c: the same C, with the stored time
  * scaled for 50 Hz. */
 void swamp_monster_start_attack_c_pal(Moby *moby)
 {
-    L01_003C07C8_OBJ *obj = moby;
-    L01_003C07C8_OWNED *vars = obj->f68;
+    SwampMonsterStartAttackObj *obj = moby;
+    SwampMonsterStartAttackOwned *vars = obj->f68;
     int blend_frames = math_random_int_range(9, 11);
 
     moby_set_animation_and_speed(obj, 13, 0, blend_frames);

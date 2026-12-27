@@ -181,7 +181,7 @@ void bomb_glove_shot_update_l12(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l12.moby;
-                    if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shard_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l12.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l12.normal);
@@ -248,7 +248,7 @@ void bomb_glove_shot_update_plain_l12(Moby *obj) {
             Moby *model;
             if ((hit_moby != g_hero.moby && hit_moby->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l12.moby;
-                if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_shard_model_id || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l12.point;

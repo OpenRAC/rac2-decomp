@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/voice.h"
 #include "pal_units.h"
 #include "moby_classes.h"
@@ -282,7 +283,7 @@ void mining_vehicle_update_pal(Moby *moby)
                                     g_hero.ground_moby->oclass != MOBY_CLASS_TELEPORTER)) &&
             moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
-            s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
+            s32 ready = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {
                 p->f190 = 0;
                 fresh = 1;

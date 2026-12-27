@@ -67,6 +67,18 @@ extern char *SpawnAimedShot_pal(void *, char *, char *);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void part_spawn_spark_burst_3_l00_pal(void *, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 *moby;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18;
+    /* 0x19 */ u8 unk_19;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+} LancerUpdateDamage;
+
 /* Per-frame update of the lancer: locks onto a target, shows the HUD markers, fires and drives the beam (PAL: 50 Hz timings). */
 void lancer_update_pal(Moby *moby)
 {
@@ -196,7 +208,7 @@ void lancer_update_pal(Moby *moby)
                 ready = 1;
         }
         else
-            g_hero.weapon_cooldown = 33;
+            g_hero.weapon_cooldown = PAL_FRAMES(40);
         if (fast_dec_float_timer(&state->cooldown_left) && !g_hero.item_use_locked && (g_pad_state.held &g_hero.items[0].button_mask) && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 int count, i;
@@ -240,18 +252,18 @@ void lancer_update_pal(Moby *moby)
                     component = moby_get_target_info(g_nearby_mobys_l00[i]);
                     if (!component)
                         continue;
-                    *(int *)(damage + 0x14) = 0x10000;
-                    *(int *)(damage + 0x20) = 1;
-                    *(char **)(damage + 0x10) = moby;
-                    *(float *)(damage + 0x1C) = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->damage;
+                    ((LancerUpdateDamage *)damage)->unk_14 = 0x10000;
+                    ((LancerUpdateDamage *)damage)->unk_20 = 1;
+                    ((LancerUpdateDamage *)damage)->moby = moby;
+                    ((LancerUpdateDamage *)damage)->unk_1C = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->damage;
                     FastVecSub(offset, g_nearby_mobys_l00[i] + 0x10, muzzle);
                     vec_scale_to_length(offset, offset, (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->shot_speed * PAL_SPEED(PER_SEC(1)));
                     qcopy(damage, offset);
                     vec_scale_to_length(damage, damage, 1.0f);
-                    *(float *)(damage + 0xC) = HIT_PUSH_MARK;
-                    *(short *)(damage + 0x1A) = (moby->oclass);
-                    *(u8 *)(damage + 0x18) = 1;
-                    *(u8 *)(damage + 0x19) = 1;
+                    ((LancerUpdateDamage *)damage)->unk_0C = HIT_PUSH_MARK;
+                    ((LancerUpdateDamage *)damage)->unk_1A = (moby->oclass);
+                    ((LancerUpdateDamage *)damage)->unk_18 = 1;
+                    ((LancerUpdateDamage *)damage)->unk_19 = 1;
                     QueueMobyImpact(g_nearby_mobys_l00[i], damage);
                     gravity_get_up_direction(g_nearby_mobys_l00[i] + 0x10, direction, 1);
                     FastVecScale(direction, direction, component->aim_height);
@@ -278,7 +290,7 @@ void lancer_update_pal(Moby *moby)
         if (state->rumble > 0 && !actuator_is_channel_active(state->rumble - 1))
             state->rumble = -1;
         if (!((g_pad_state.held &g_hero.items[0].button_mask) && get_ammo(-1))
-            && !(g_hero.item_anim_frames < 8 && g_hero.item_anim_active)) {
+            && !(g_hero.item_anim_frames < PAL_FRAMES(10) && g_hero.item_anim_active)) {
             cancel_hero_item_animation_pal();
             state->is_lit = 0;
         }

@@ -63,7 +63,7 @@ enum ReactionPhase { REACTION_RISES = 0, REACTION_FALLS = 1, REACTION_ON_GROUND 
 
 /*
  * How a hit throws a moby away. moby_apply_damage_to_object picks how strong the reaction is,
- * ApplyObjectReaction starts it, and moby_update_ground_motion does a frame.
+ * moby_start_hit_reaction starts it, and moby_update_ground_motion does a frame.
  */
 typedef struct HitReaction {
     /* 0x00 */ ColorFade fade;

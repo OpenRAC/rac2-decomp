@@ -156,7 +156,7 @@ void security_robot_update_pairing(Moby *self)
             if (entry->state != MOBY_FREE) {
                 if (entry->state != MOBY_DELETED) {
                     if (entry != self && entry->state >= 3 && entry->oclass == MOBY_CLASS_SECURITY_ROBOT &&
-                        *(s16 *)(entry->pvars + 0x366) == 0) {
+                        ((SecurityRobotVars *)entry->pvars)->alert_kind == 0) {
                         if (vec_distance_xy(self->position, entry->position) < best_distance) {
                             best = entry;
                             best_distance = vec_distance_xy(self->position, entry->position);

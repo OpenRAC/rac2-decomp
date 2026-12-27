@@ -22,6 +22,15 @@ extern CameraSystem g_camera_l08;
 extern float g_normalize_length_vec[4][4] MACRO_ADDR;
 extern u8 *g_moby_pointer_table[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u32 unk_1C;
+    /* 0x20 */ u32 unk_20;
+} DrawLayeredDoorQuadsVars;
+
 /* Draws the tiled door overlay and the collected doors' layered quads.
  * Keep the diameter live before testing the camera side. The first two passes
  * retain their source position pointer between that test and sign selection.
@@ -33,7 +42,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     float radius = moby->scale * 8.0f / moby->pclass->scale;
     float width = radius + radius;
     float quad_z = moby->position[2] + g_flare_z_offset;
-    u8 *vars = moby->pvars;
+    DrawLayeredDoorQuadsVars *vars = moby->pvars;
     float side_sign;
     int i, j;
     {
@@ -43,14 +52,14 @@ void DrawLayeredDoorQuads(Moby *moby)
 
     /* A non-zero alpha byte in the color at +0x20 turns on the scrolling tiled overlay, drawn
        tile by tile in a square around the moby. */
-    if (vars[0x23]) {
+    if (((u8 *)vars)[0x23]) {
         float x, y, y2, wave;
         float row = -radius, col;
         g_effect_quad_packets_c[0].corners[0][2] = g_effect_quad_packets_c[0].corners[1][2] = g_effect_quad_packets_c[0].corners[2][2] =
             g_effect_quad_packets_c[0].corners[3][2] = quad_z + side_sign * 0.1f;
         g_effect_quad_packets_c[0].tex0 = GetEffectTextureDescriptor(-1);
         g_effect_quad_packets_c[0].colors[0] = g_effect_quad_packets_c[0].colors[1] = g_effect_quad_packets_c[0].colors[2] =
-            g_effect_quad_packets_c[0].colors[3] = *(u32 *)(vars + 0x20);
+            g_effect_quad_packets_c[0].colors[3] = vars->unk_20;
         wave = IntToFloat(g_level_frame_count_l08) * g_flare_time_scale;
         wave = math_wrap_angle_to_pi(wave);
         wave = FastSin(wave);
@@ -112,12 +121,12 @@ void DrawLayeredDoorQuads(Moby *moby)
         qcopy(g_effect_quad_packets_a[0].corners[2], g_effect_quad_packets_a[0].corners[0]);
         qcopy(g_effect_quad_packets_a[0].corners[3], g_effect_quad_packets_a[0].corners[0]);
         g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
-            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
+            g_effect_quad_packets_a[0].colors[3] = vars->unk_14;
         g_effect_quad_packets_a[0].corners[2][0] = g_effect_quad_packets_a[0].corners[0][0] = g_effect_quad_packets_a[0].corners[0][0] - radius;
         g_effect_quad_packets_a[0].corners[3][0] = g_effect_quad_packets_a[0].corners[1][0] = g_effect_quad_packets_a[0].corners[1][0] + radius;
         g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] - radius;
         g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] + radius;
-        g_effect_quad_packets_a[0].tex0 = GetEffectTextureDescriptor(*(int *)(vars + 0x10) + 0x3F);
+        g_effect_quad_packets_a[0].tex0 = GetEffectTextureDescriptor(vars->unk_10 + 0x3F);
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
     for (i = 0; i < g_flare_quad_count; i++) {
@@ -141,7 +150,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] - radius;
         g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] + radius;
         g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
-            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
+            g_effect_quad_packets_a[0].colors[3] = vars->unk_14;
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
     for (i = 0; i < g_flare_quad_count; i++) {
@@ -159,10 +168,10 @@ void DrawLayeredDoorQuads(Moby *moby)
         g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] + radius;
         g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] - radius;
         g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
-            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
+            g_effect_quad_packets_a[0].colors[3] = vars->unk_14;
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
-    if (*(int *)(vars + 0x18) == -1)
+    if (vars->unk_18 == -1)
         return;
     for (i = 0; i < g_flare_quad_count; i++) {
         moby = g_moby_pointer_table[i];
@@ -177,9 +186,9 @@ void DrawLayeredDoorQuads(Moby *moby)
         g_effect_quad_packets_b[0].corners[3][0] = g_effect_quad_packets_b[0].corners[1][0] = g_effect_quad_packets_b[0].corners[1][0] + radius;
         g_effect_quad_packets_b[0].corners[1][1] = g_effect_quad_packets_b[0].corners[0][1] = g_effect_quad_packets_b[0].corners[0][1] - radius;
         g_effect_quad_packets_b[0].corners[3][1] = g_effect_quad_packets_b[0].corners[2][1] = g_effect_quad_packets_b[0].corners[2][1] + radius;
-        g_effect_quad_packets_b[0].tex0 = GetEffectTextureDescriptor(*(int *)(vars + 0x18) + 0x3F);
+        g_effect_quad_packets_b[0].tex0 = GetEffectTextureDescriptor(vars->unk_18 + 0x3F);
         g_effect_quad_packets_b[0].colors[0] = g_effect_quad_packets_b[0].colors[1] = g_effect_quad_packets_b[0].colors[2] =
-            g_effect_quad_packets_b[0].colors[3] = *(u32 *)(vars + 0x1C);
+            g_effect_quad_packets_b[0].colors[3] = vars->unk_1C;
         for (j = 0; j < 4; j++) {
             FastVecSub(from_hero, g_effect_quad_packets_b[0].corners[j], g_camera_l08.pos);
             reflect_vector(view_dir, from_hero, g_normalize_length_vec);

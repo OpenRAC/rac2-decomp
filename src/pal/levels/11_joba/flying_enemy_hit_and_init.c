@@ -31,7 +31,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
         angle=math_random_float_range(15.0f,40.0f)*DEG(1);
         if(math_random_int_below(2)) angle=-angle;
         vars->angle=angle;
-        if(math_random_int_below(2)==1) moby->flags|=0x8000;
+        if(math_random_int_below(2)==1) moby->flags|=MOBY_MIRRORED;
         vars->is_dying=0;
         vars->reaction.state=10;
         vars->reaction.behavior=4;
@@ -91,7 +91,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
         }
     }
     if(!vars->was_hit && moby->state!=JOBA_FLYER_IS_THROWN_OUT && !g_hollow_world_l11) {
-        moby->flags|=0x400;
+        moby->flags|=MOBY_HAS_SHADOW;
         if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11.pos)<24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range=22;

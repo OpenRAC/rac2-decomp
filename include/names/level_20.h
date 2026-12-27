@@ -28,7 +28,7 @@
 #define g_level_script_lower_b             D_L20_001A943C
 #define g_level_script_upper_b             D_L20_001A9440
 #define g_map_id_list_l20                  D_L20_001AA7F0
-#define g_bounce_projectile_model          D_L20_001AC810
+#define g_shot_model_id_l20                D_L20_001AC810
 #define g_hero_state_machine_bytes         D_L20_001ACEE8
 #define g_glow_trail_drift                 D_L20_001AEC68
 #define g_glow_trail_texture_a             D_L20_001AEC6C
@@ -349,7 +349,7 @@
 #define hero_decide_state_transition_l20   func_L20_002DEBE0
 #define level_script_update                func_L20_00310E38
 #define moby_change_class_from_tables      func_L20_00330A68
-#define menu_build_entry_list_l20          func_L20_0036AE68
+#define menu_build_level_rows_l20          func_L20_0036AE68
 #define cutscene_start_scene               func_L20_0036E720
 #define spark_burst_update_l20             func_L20_0039AA98
 #define UpdateYeedilParticleEmitter        func_L20_0039BB18
@@ -359,7 +359,7 @@
 #define projectile_spawn_l20               func_L20_0039C540
 #define EmitJitteredParticleTrail          func_L20_0039C5D0
 #define part_spawn_spark_burst_l20         func_L20_0039C8C8
-#define gfx_draw_projectile_trail          func_L20_0039CC10
+#define gfx_draw_projectile_trail_l20      func_L20_0039CC10
 #define trooper_update                     func_L20_0039CF58
 #define trooper_setup_stats_target         func_L20_0039D340
 #define trooper_count_closer_mates         func_L20_0039D680
@@ -395,12 +395,12 @@
 #define group_lower_save_heights           func_L20_003C02D0
 #define group_raise_from_saved_heights     func_L20_003C0350
 #define gfx_draw_ribbon_along_points       func_L20_003E6728
-#define hero_find_aim_target_l20           func_L20_003E6FA0
+#define sheepinator_find_aim_target_l20    func_L20_003E6FA0
 #define UpdateLinkedPlatformController     func_L20_00408D98
 #define trooper_legs_destroy_group         func_L20_00409480
 #define moby_set_scaled_speed_capped       func_L20_004095D0
 #define moby_is_near_goal_point            func_L20_00435178
-#define message_trigger_update_l20         func_L20_00438F98
+#define item_trigger_update_l20            func_L20_00438F98
 #define tethered_body_update               func_L20_004395B0
 #define rotating_object_setup_camera       func_L20_0043D470
 #define rotating_object_update             func_L20_0043D4D8

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -75,7 +76,7 @@ void waterfall_update_pal(Moby *object) {
     float delta[4] __attribute__((aligned(16)));
 
     if (!object->state) {
-        if (object->oclass == 0x8F9) {
+        if (object->oclass == MOBY_CLASS_WATERFALL_FROZEN_3) {
             FIELD(state, s16, 4) = g_waterfall_vars_short;
             FIELD(state, u8, 0x1E) = g_waterfall_vars_byte;
             FIELD(state, float, 8) = IntToFloat(FIELD(state, u8, 0x1C));
@@ -132,7 +133,7 @@ void waterfall_update_pal(Moby *object) {
         }
     }
     if (!FIELD(state, u8, 0x1C)) {
-        if (object->oclass == 0x8F9) {
+        if (object->oclass == MOBY_CLASS_WATERFALL_FROZEN_3) {
             slot = FIELD(state, s8, 0x1F);
             sound = g_sound_state + slot * 0x70;
             if (FIELD(sound, void *, 0x88) != object || !FIELD(sound, u8, 0x74))
@@ -182,7 +183,7 @@ void waterfall_update_pal(Moby *object) {
         object->collision = 0;
     } else {
         int stop_slot;
-        if (object->oclass == 0x8F9 && FIELD(state, s8, 0x1F) != -1) {
+        if (object->oclass == MOBY_CLASS_WATERFALL_FROZEN_3 && FIELD(state, s8, 0x1F) != -1) {
             stop_slot = FIELD(state, s8, 0x1F);
             sound = g_sound_state + stop_slot * 0x70;
             if (FIELD(sound, void *, 0x88) == object && FIELD(sound, u8, 0x74))

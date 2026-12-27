@@ -14,9 +14,8 @@
 #include "game/particles.h"
 #include "structs/world_quad.h"
 #include "game/ui.h"
-typedef struct { int a, b; } Ids;
+#include "structs/render/draw_joint_aligned_beam_effect.h"
 
-typedef struct Data { int f0; int f4; Moby *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
 
 extern Ids g_beam_ids_a NOT_SDA;
 extern Ids g_beam_ids_b NOT_SDA;

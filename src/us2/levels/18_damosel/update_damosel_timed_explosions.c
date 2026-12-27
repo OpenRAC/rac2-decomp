@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "vector_math.h"
@@ -55,7 +56,7 @@ void UpdateDamoselTimedExplosions_us2(void)
     if (i < g_scene_playback_state_l18.count) do {
         scene = &g_scene_playback_state_l18;
         object = scene->objects[i];
-        if (object && object->oclass == 0xE29) {
+        if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR) {
             object->flags |= 0x800;
         }
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP) {

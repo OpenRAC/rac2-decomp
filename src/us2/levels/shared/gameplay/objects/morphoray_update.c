@@ -1,5 +1,6 @@
+#include "enums/text_id_us2.h"
 #include "names.h"
-/* MorphorayUpdate_us2, the USA v2.00 copy of MorphorayUpdate: the same C, where rename hero_set_move_state_l00 becomes hero_set_move_state_l00_us2; rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename dark_sheep_spawn_from_object becomes dark_sheep_spawn_from_object_us2. */
+/* MorphorayUpdate_us2, the USA v2.00 copy of MorphorayUpdate: the same C, where rename hero_set_move_state_l00 becomes hero_set_move_state_l00_us2; rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2; rename dark_sheep_spawn_from_object becomes dark_sheep_spawn_from_object_us2. */
 #include "common.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
@@ -22,11 +23,11 @@
 #include "game/render.h"
 #include "structs/moby_blocks.h"
 #include "game/particles.h"
-#include "pvars/sheepinator.h"
+#include "pvars/sheepinator_gun.h"
 #include "enums/skill_point.h"
+#include "structs/gameplay/morphoray_update.h"
 
 extern UsageStat g_statistics_table[];
-typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
 extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
@@ -42,7 +43,7 @@ extern int g_sheepinator_beam_reset_2_l00 __attribute__((sda));
 extern int g_scene_trigger_flag_l00;
 extern s32 hero_set_move_state_l00_us2(int,int);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 extern void *dark_sheep_spawn_from_object_us2(void *);
 extern int gfx_add_point_light(void *,float,float,unsigned int);
 
@@ -53,7 +54,7 @@ void MorphorayUpdate_us2(Moby *object)
     Vec4A direction;
     Vec4A matrix[3];
     Vec4A basis[4];
-    SheepinatorVars *beam=object->pvars;
+    SheepinatorGunVars *beam=object->pvars;
     char *target;
     TargetInfo *info; PointLight *entry;
     int special=0;
@@ -75,23 +76,23 @@ void MorphorayUpdate_us2(Moby *object)
     int permitted=1;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) permitted=0; }
     else g_hero.weapon_cooldown=40;
-    FastDecTimer(&beam->unk_1C);
+    FastDecTimer(&beam->timer);
     if ((unsigned int)g_hero.state.control_mode<2 && (g_pad_state.held&g_hero.items[0].button_mask) && permitted) {
         if (object->next_seq!=2) anim_start_blended(object,2,0,0);
-        if (!beam->seen) {
-            beam->seen=1;
+        if (!beam->active) {
+            beam->active=1;
             if (g_statistics_table[72].count<65535) g_statistics_table[72].count++;
             if ((unsigned int)g_frame_counter>g_statistics_table[72].last_time) g_statistics_table[72].last_time=g_frame_counter;
             g_statistics_table[72].level_mask = (g_statistics_table[72].level_mask | (1<<g_current_map_index)) | 0x80000000;
         }
-        if (!beam->unk_1C) beam->unk_1C=15;
+        if (!beam->timer) beam->timer=15;
         *(VecQuad *)&offset=0;
         offset.x=0.15f; offset.y=-1.0f; offset.z=0.06f; offset.w=1.0f;
         matrix_mul_vec3(&offset,&offset,object->rot_rows);
         FastVecAdd(beam,object->position,&offset);
         if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00_us2(HERO_STATE_LOOK_WITH_WEAPON,1);
         *(VecQuad *)&direction=0;
-        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&MOBY_HIDDEN)) {
             copy_matrix3x4(matrix,&g_camera_l00);
             matrix_from_basis_rows(basis,matrix);
             direction.z=1.0f;
@@ -106,23 +107,23 @@ void MorphorayUpdate_us2(Moby *object)
         beam->aim_y=fast_arc_tan(value,direction.z);
         vec_copy(matrix, beam);
         target=sheepinator_find_target(object,matrix,&beam->aim_x,&beam->aim_y);
-        fast_dec_word_timer(&beam->delay);
-        if (beam->owner) {
-            if (beam->owner->state==MOBY_FREE) goto clear_target;
-            if (beam->owner->state==MOBY_DELETED) {
+        fast_dec_word_timer(&beam->cooldown);
+        if (beam->target) {
+            if (beam->target->state==MOBY_FREE) goto clear_target;
+            if (beam->target->state==MOBY_DELETED) {
 clear_target:
-                beam->owner=0; beam->delay=0;
+                beam->target=0; beam->cooldown=0;
             }
         }
-        if (target || beam->delay) {
+        if (target || beam->cooldown) {
             if (target) {
                 info=moby_get_target_info(target);
-                if (target!=beam->owner && !beam->delay) {
-                    beam->owner=target;
-                    beam->total=IntToFloat(info->max_health);
-                    beam->left=info->health;
-                    beam->delay=30;
-                    if (beam->total<=1.0f) beam->left=0;
+                if (target!=beam->target && !beam->cooldown) {
+                    beam->target=target;
+                    beam->health=IntToFloat(info->max_health);
+                    beam->remaining=info->health;
+                    beam->cooldown=30;
+                    if (beam->health<=1.0f) beam->remaining=0;
                 }
             }
             {
@@ -133,20 +134,20 @@ clear_target:
             boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
             }
             g_sheepinator_drain_rate_2_l00=boosted?50.0f:12.5f;
-            beam->left-=g_sheepinator_drain_rate_2_l00*(rate*PER_SEC(1));
-            if (beam->left<0.0f) beam->left=0.0f;
-            g_sheepinator_gauge_fraction=beam->left/beam->total;
+            beam->remaining-=g_sheepinator_drain_rate_2_l00*(rate*PER_SEC(1));
+            if (beam->remaining<0.0f) beam->remaining=0.0f;
+            g_sheepinator_gauge_fraction=beam->remaining/beam->health;
         } else g_sheepinator_gauge_fraction=1.0f;
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
-        if (beam->owner && beam->left<=0.0f) {
-            int target_class=beam->owner->oclass;
+        if (beam->target && beam->remaining<=0.0f) {
+            int target_class=beam->target->oclass;
             if (g_current_map_index==LEVEL_TODANO && target_class==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 if (++g_sheepinator_shot_counter>=16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
-                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(4659,-1); g_scene_trigger_flag_l00=1;
+                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1); g_scene_trigger_flag_l00=1;
                 }
             }
             PlayMobySound(3,0,object);
-            dark_sheep_spawn_from_object_us2(beam->owner); beam->owner=0;
+            dark_sheep_spawn_from_object_us2(beam->target); beam->target=0;
         }
         sheepinator_update_beam_shape(object);
         if (g_sheepinator_light_2_l00==-1) g_sheepinator_light_2_l00=gfx_add_point_light(object->position,7.5f,0.0f,0x207f7f);
@@ -159,7 +160,7 @@ clear_target:
         }
         if (!snd_is_voice_playing_for_owner(object,g_sheepinator_sound_2_l00)) g_sheepinator_sound_2_l00=PlayMobySound(1,4,object);
     } else {
-        beam->owner=0; beam->seen=0; beam->delay=0; g_sheepinator_beam_reset_2_l00=1;
+        beam->target=0; beam->active=0; beam->cooldown=0; g_sheepinator_beam_reset_2_l00=1;
         if (g_sheepinator_light_2_l00>=0) {
             vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,beam,&offset);

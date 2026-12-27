@@ -51,7 +51,7 @@ extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
 extern int g_nearby_mobys_l00[];
 extern void level_start_timed_object_once_pal(void);
-extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent_pal(Moby *, TetherState *);
+extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame_pal(Moby *, TetherState *);
 extern int cam_follow_update_target_pal(Moby *, Moby *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -83,7 +83,7 @@ void visibomb_missile_update_pal(Moby *actor) {
     if (timer < 0) {
         if (g_turret_target_moby_l00) { tether_release(actor, state); g_hero.move_lock_timer = 10; return; }
         if (state->attached) cam_follow_update_target_pal(state->attached, actor);
-        level_restore_lighting(actor, 0); tether_attach_to_parent_pal(actor, state); return;
+        level_restore_lighting(actor, 0); visibomb_place_flame_pal(actor, state); return;
     }
     desiredSpeed = g_visibomb_min_speed * PAL_SPEED(PER_SEC(1));
     if (g_pad_state.held & PAD_CROSS) desiredSpeed = g_visibomb_max_speed * PAL_SPEED(PER_SEC(1));
@@ -140,7 +140,7 @@ void visibomb_missile_update_pal(Moby *actor) {
         actor->position[1] > 1018.5f || actor->position[2] < 4.5f || actor->position[2] > 1018.5f) {
         tether_release(actor, state); return;
     }
-    tether_attach_to_parent_pal(actor, state);
+    visibomb_place_flame_pal(actor, state);
     build_axis_rotation_quaternion(state->leftFin->position, 1,
                   -(state->inputY * 0.5f + math_fabs(state->inputX * PER_SEC(20)) + (state->inputX - actor->rot[0]) * 1.1f) * 0.7f);
     fin = state->rightFin->position;

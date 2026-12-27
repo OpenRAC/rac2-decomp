@@ -5,11 +5,11 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "structs/checkpoint.h"
+#include "pvars/capture_lift.h"
 
 /* capture_lift_update_us2, the USA v2.00 copy of capture_lift_update: the same C, with the released child's
    save records cleared. */
 
-typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 extern CheckpointState g_level_state_l02, g_level_checkpoint_l02;
 extern u8 g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
@@ -17,7 +17,7 @@ extern int g_current_map_index MACRO_ADDR;
 /* Advance the captured child's rising and settling states. */
 void capture_lift_update_us2(Moby *object)
 {
-    CaptureState *capture=object->pvars;
+    CaptureLiftVars *capture=object->pvars;
     if (capture->child && moby_is_state_six(capture->child)) {
         int map_offset=g_current_map_index<<10;
         unsigned short save_index;

@@ -1,0 +1,125 @@
+#include "common.h"
+#include "structs/point_light.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* tractor_beam_update: the resident copy of tractor_beam_update_l00 (beam actor), over the boot's own
+   light table, matrix and flags. */
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "game/moby.h"
+#include "pvars/tractor_beam.h"
+extern PadState g_pad_state NOT_SDA;
+extern float g_beam_scale_factor NOT_SDA;
+extern float g_camera_basis_vectors[4][4];
+extern PointLight g_point_lights[];
+extern int g_beam_reset_flag __attribute__((sda));
+extern int gfx_add_point_light(void *, float, float, int);
+/* Maintains the beam's endpoint, light fade and looping sound state. */
+void tractor_beam_update(Moby *actor) {
+    Vec4 offset;
+    TractorBeamVars *beam = actor->pvars;
+    float fade;
+    int stopping = g_hero.items[0].state == HERO_ITEM_RELEASED;
+    int active;
+    if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked)
+        beam->length = 0.8f;
+    g_beam_scale_factor = 0.9f;
+    active = 0;
+    if ((s32)g_hero.lock_moby && actor->state != 4 && actor->state && !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL) {
+      if (!beam->timer) {
+        if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 7.5f, 0, 0);
+        else if (beam->unk_34 < 10) beam->unk_34++;
+        active = 1;
+        qcopy(&beam->start, actor->position);
+        beam->start.f[2] += 0.7f;
+        qcopy(&beam->end, &beam->start);
+        beam->length += (12.0f - beam->length) * 0.07f;
+        if (g_hero.state.current == HERO_STATE_LOOK) {
+            offset.f[0] = 1.2f; offset.f[1] = 0; offset.f[2] = 0;
+            matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors);
+            beam->start.f[2] = offset.f[2] + actor->position[2];
+            beam->start.f[0] = offset.f[0] + g_hero.motion.pos[0];
+            beam->start.f[1] = offset.f[1] + g_hero.motion.pos[1];
+            offset.f[0] = beam->length; offset.f[1] = 0; offset.f[2] = 0;
+            matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors);
+            FastVecAdd(&beam->end, &beam->start, &offset);
+        } else if (g_hero.item_near_wall == 1) {
+            moby_transform_joint_to_world(actor, 0, (char *)&beam->start);
+            offset.f[0] = 0; offset.f[1] = -beam->length; offset.f[2] = 0;
+            matrix_mul_vec3(&offset, &offset, actor->rot_rows);
+            FastVecAdd(&beam->end, &beam->start, &offset);
+        } else {
+            moby_transform_joint_to_world(actor, 0, (char *)&beam->start);
+            vec_scale_to_length(&beam->end, g_hero.basis, beam->length);
+            FastVecAdd(&beam->end, &beam->start, &beam->end);
+        }
+        InitializeBoltPointChain(actor); beam_update_chain_points(actor);
+        gfx_register_overlay_draw_callback(beam_draw_ribbons_level, actor);
+      }
+    } else
+        beam->target = 0;
+    if (!active) {
+        g_beam_reset_flag = 1;
+        if (beam->unk_34 > 0) beam->unk_34--;
+    }
+    switch (actor->state) {
+    case 0:
+        beam->timer = 16;
+        beam->light = gfx_add_point_light(&beam->start, 0, 0, 0);
+        g_beam_reset_flag = 1;
+        actor->state = 1;
+        beam->cooldown = 20; beam->target = 0; beam->sound = -1;
+        PlayMobySound(1, 0, actor);
+        break;
+    case 1:
+        fast_dec_word_timer(&beam->timer);
+        if (beam->sound != -1) {
+            VoicePoolRow *sound = VOICE_ROW(beam->sound);
+            if ((u8 *)sound->voice.moby == actor && sound->voice.state)
+                snd_stop_voice(beam->sound);
+        }
+        beam->sound = -1;
+        if (active) { stub_empty_10(); actor->state = 3; }
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
+            SpawnEffectBurst(actor, 20);
+            if (active) { stub_empty_10(); actor->state = 3; }
+            else { PlayMobySound(2, 0, actor); beam->target = 0; actor->state = 1; stub_empty_11(); }
+        }
+        break;
+    case 3:
+        {
+            VoicePoolRow *sound = VOICE_ROW(beam->sound);
+            if ((u8 *)sound->voice.moby != actor || !sound->voice.state) beam->sound = PlayMobySound(0, 4, actor);
+        }
+        if ((g_pad_state.released & g_hero.items[0].button_mask) || !active || g_hero.item_use_locked) {
+            beam->target = 0; beam->length = 0;
+            stub_empty_11(); actor->state = 1;
+        }
+        break;
+    case 2: case 4: case 5: default: break;
+    }
+    if (beam->light != -1) {
+        PointLight *lights;
+        qzero_nc(&offset);
+        offset.f[0] = 2; offset.f[2] = 2;
+        matrix_mul_vec3(&offset, &offset, g_hero.basis);
+        lights = g_point_lights;
+        lights[beam->light].position[0] = g_hero.motion.pos[0] + offset.f[0];
+        lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
+        lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];
+        lights[beam->light].radius = 7.5f;
+        fade = IntToFloat(beam->unk_34) * 0.1f;
+        lights[beam->light].blue = fade;
+        lights[beam->light].green = fade * 0.7f;
+        lights[beam->light].red = lights[beam->light].green;
+        if (!stopping) return;
+        if (beam->light != -1) { gfx_free_point_light(beam->light); beam->light = -1; }
+    }
+    if (stopping && beam->light == -1) actor->state = 4;
+}

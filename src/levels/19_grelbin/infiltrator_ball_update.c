@@ -13,6 +13,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "structs/usage_stat.h"
+#include "structs/levels/infiltrator_ball_update.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
 extern int g_current_game_mode_l19[] __attribute__((sda));
@@ -33,16 +34,6 @@ extern void DrawPathPuzzleHud(void);
 extern void moby_set_flag_on(void *);
 extern void UpdateChoicePath(void *);
 
-typedef struct {
-    char pad[0x40];
-    unsigned char kind;
-    char gap[0xF];
-    short field50, field52, field54, field56;
-    float field58;
-    short field5c, field5e, field60, field62, field64, field66, field68, field6a;
-    char tail[0x10];
-    int sound;
-} GrelbinState;
 
 /* Per-frame update for the Infiltrator Ball moby. It steps through its states, tracks its charge level and sounds, and removes itself when the sequence ends. */
 void infiltrator_ball_update(Moby *moby)

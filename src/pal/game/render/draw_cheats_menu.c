@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "game/text.h"
@@ -36,7 +37,7 @@ int DrawCheatsMenu_pal(struct CheatsMenu *menu) {
         window_fields[9] = 1;
 
         text_window = *(FontWindow *)window_fields;
-        text_draw_window_small(&text_window, 0x80FFA888, GetLocalizedString(0xC1C), -1);
+        text_draw_window_small(&text_window, 0x80FFA888, GetLocalizedString(TEXT_NO_CHEATS_ACTIVATED), -1);
     }
     /* Entries end at a zero text ID; each retail entry occupies 0x14 bytes. */
     entry_count = 0;

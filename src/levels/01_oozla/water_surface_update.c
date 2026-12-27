@@ -4,19 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/levels/water_surface_update.h"
 
 
-typedef struct OwnedData {
-    char pad0[0x68];
-    float f68;
-    char pad1[0x120 - 0x6C];
-    float f120;
-    float f124;
-    float f128;
-    char pad2[0x130 - 0x12C];
-    VecQuad f130;
-    VecQuad f140;
-} OwnedData;
 
 
 extern void STUB_printf(void *, int, int);

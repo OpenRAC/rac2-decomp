@@ -8,7 +8,7 @@ extern unsigned char *g_effect_type_table;
 unsigned char *effect_create_timed(void *position, void *data, int type, int owner,
                         unsigned char flags, short timer, unsigned char marker, float scale)
 {
-    Particle *effect = (unsigned char *)part_alloc(0x29);
+    Particle *effect = (unsigned char *)part_alloc(PARTICLE_TIMER_UNLESS_PERMANENT);
     unsigned char *payload;
     if (effect != 0) {
         payload = effect->data;

@@ -85,13 +85,20 @@ int sceMcSync(int mode, int *cmd, int *result) {
     return r;
 }
 
+typedef struct {
+    /* 0x00 */ s32 mc_get_info_type_out;
+    /* 0x04 */ s32 mc_get_info_free_out;
+    /* 0x08 */ u8 pad_08[0x88];
+    /* 0x90 */ s32 mc_get_info_format_out;
+} McCopyGetInfoReply;
+
 /* rac1-decomp src/core/001236F0.c: func_00124010 */
 /* Copies the card type, free space and format state out of the reply to the caller's variables. */
 void mc_copy_get_info_reply(int reply_addr) {
-    char *reply = (char *)(reply_addr | 0x20000000);
-    if (mc_get_info_type_out != 0) *mc_get_info_type_out = *(int *)(reply + 0x0);
-    if (mc_get_info_free_out != 0) *mc_get_info_free_out = *(int *)(reply + 0x4);
-    if (mc_get_info_format_out != 0) *mc_get_info_format_out = *(int *)(reply + 0x90);
+    McCopyGetInfoReply *reply = (char *)(reply_addr | 0x20000000);
+    if (mc_get_info_type_out != 0) *mc_get_info_type_out = reply->mc_get_info_type_out;
+    if (mc_get_info_free_out != 0) *mc_get_info_free_out = reply->mc_get_info_free_out;
+    if (mc_get_info_format_out != 0) *mc_get_info_format_out = reply->mc_get_info_format_out;
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124068 */
@@ -142,6 +149,12 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     return rpc_result;
 }
 
+typedef struct {
+    /* 0x00 */ s32 port;
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ s32 unk_08;
+} SceMcDeleteRequest;
+
 /* rac1-decomp src/core/001236F0.c: func_00124410 */
 /* sceMcDelete(port, slot, fname): rejects a null/empty fname (SignalSema,
    return -210), else strncpy's it into the shared sifParamFname
@@ -153,7 +166,7 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
 /* Deletes a file on a memory card. */
 int sceMcDelete(int port, int slot, char *fname) {
     char *client = g_mc_rpc_client;
-    char *request;
+    SceMcDeleteRequest *request;
     int rpc_result;
 
     if (*(int *)(client + 0x24) == 0) {
@@ -168,10 +181,10 @@ int sceMcDelete(int port, int slot, char *fname) {
     }
     strncpy(g_mc_get_dir_request + 0x14, fname, 0x3FF);
     request = g_mc_get_dir_request;
-    *(int *)(request + 0x0) = port;
-    *(int *)(request + 0x4) = slot;
-    request[0x413] = 0;
-    *(int *)(request + 0x8) = 0;
+    request->port = port;
+    request->slot = slot;
+    ((u8 *)request)[0x413] = 0;
+    request->unk_08 = 0;
     rpc_result = sceSifCallRpc(client, 0xF, 1, request, 0x414, g_mc_rpc_result, 4, 0, 0);
     if (rpc_result == 0) {
         g_mc_result_code = 0xF;

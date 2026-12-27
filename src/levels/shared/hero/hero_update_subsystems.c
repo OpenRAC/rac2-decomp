@@ -217,10 +217,19 @@ void weapon_update_equipped_effect(void) {
 extern char *moby_get_target_info(void *);
 extern char *moby_get_ride(void *);
 extern int coll_test_point(void *, int, void *, float);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 pad_2C[0x8];
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ void *unk_38;
+} ProbeLedgeGrabOut;
+
 /* Looks for a ledge in front of the hero that can be grabbed: casts down for a flat top, finds
    the wall face below it and walks out to the lip. Returns 1 when one is found and, if out is
    given, fills it with the hang position, edge point, facing angle and the moby that was hit. */
-int ProbeLedgeGrab(void *position, void *unused, char *out)
+int ProbeLedgeGrab(void *position, void *unused, ProbeLedgeGrabOut *out)
 {
     float probe_base[4], probe_top[4], probe_bottom[4], probe_step[4], offset[4], to_hit[4], top_point[4], above_top[4], behind_point[4], probe_point[4], ray_rise[4], wall_ray_end[4], wall_normal[4], edge_ray_end[4], edge_ray_start[4], start_offset[4], end_offset[4], half_gap[4], edge_point[4], hang_offset[4];
     MobyRide *collision_info;
@@ -232,7 +241,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     float step, max;
     float down, top, hang_drop, travelled, length;
     Hero *hero;
-    if (out) *(int *)((u8 *)out + 0x28)=0;
+    if (out) out->unk_28=0;
     if (g_hero.ledge_probe_cooldown) return 0;
     can_grab=0;
     if (g_hero.vehicle_mode==0) {
@@ -272,7 +281,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
             if(!grabbable) return 0;
             grab_moby=g_collision_hit_l01.moby;
         }
-        if(out) *(void **)(out+0x38)=g_collision_hit_l01.moby;
+        if(out) out->unk_38=g_collision_hit_l01.moby;
         qcopy(top_point,g_collision_hit_l01.point.f);
         FastVecSub(to_hit,top_point,position);
         if(1.5f<cam_get_view_space_height(to_hit)) return 0;
@@ -286,8 +295,8 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         if(out) {
             vec_scale_to_length(probe_point,&g_hero.rot_matrix[8],0.6f);
             FastVecAdd(probe_point,probe_point,top_point);
-            if(coll_test_point(probe_point,4,g_hero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
-            else *(int *)((u8 *)out + 0x34)&=~1;
+            if(coll_test_point(probe_point,4,g_hero.moby,0.45f)) out->unk_34|=1;
+            else out->unk_34&=~1;
         }
         height=cam_get_view_space_height(to_hit);
         if(height+g_hero.ground_distance<1.8f || height<0.5f) return 0;
@@ -324,13 +333,13 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         for(travelled=0.0f;travelled<max;travelled+=step) {
             if(!CollLine(edge_ray_start,edge_ray_end,4,g_hero.moby,0)) {
                 if(out) {
-                    qcopy(out+0x10,edge_point);
+                    qcopy((u8 *)out+0x10,edge_point);
                     vec_scale_to_length(hang_offset,wall_normal,0.5f);
                     vec_scale_to_length(out,(char *)&g_hero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
-                    FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
-                    *(int *)((u8 *)out + 0x28)=1;
+                    FastVecAdd(out,(u8 *)out+0x10,out);
+                    out->unk_24=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
+                    out->unk_28=1;
                 }
                 return 1;
             }
@@ -896,9 +905,9 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
             hit_class = hit_moby->oclass;
             if (hit_class == 0x881 || hit_class == 0)
                 return 0;
-            saved_height = *(float *)(moby + 0x18);
+            saved_height = ((Moby *)moby)->position[2];
         } else {
-            saved_height = *(float *)(moby + 0x18);
+            saved_height = ((Moby *)moby)->position[2];
         }
         qcopy(&normal, hit + 0x40);
         normal_ptr = hit + 0x40;
@@ -907,7 +916,7 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
         pushback = math_fabs(FastVecDot(to_hit.f, normal.f));
         vec_scale_to_length(normal.f, normal_ptr, pushback);
         FastVecAdd(moby + 0x10, moby + 0x10, &normal);
-        *(float *)(moby + 0x18) = saved_height;
+        ((Moby *)moby)->position[2] = saved_height;
         return 1;
     }
     return 0;
@@ -989,12 +998,19 @@ int moby_turn_toward_target_l01(Moby *moby, Moby *target) {
     return moby_step_controller(moby, target, angle);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} MobyTurnToYawEntry;
+
 /* Turns a moby towards an angle with the limits of its move controller. Returns 0 when it has none. */
 int moby_turn_to_yaw(void *moby, float value) {
-    char *entry = moby_get_move_controller(moby);
+    MobyTurnToYawEntry *entry = moby_get_move_controller(moby);
     if (entry == 0)
         return 0;
-    math_approach_target_with_direction_mode((char *)moby + 0xF8, value, entry + 0xB4, *(float *)(entry + 0x14), *(float *)(entry + 0x18), *(float *)(entry + 0x1C), 0);
+    math_approach_target_with_direction_mode((char *)moby + 0xF8, value, (u8 *)entry + 0xB4, entry->unk_14, entry->unk_18, entry->unk_1C, 0);
     return 1;
 }
 

@@ -29,7 +29,7 @@ extern PartTexByType g_particle_texture_table_l16;
 extern u8 *part_spawn_trail_2_pal(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, int, int, int, int, int, float);
-extern u8 *part_spawn_spinning_spark_pal(void *, float, float, int, void *, int, int, float, float);
+extern u8 *SpawnSpinningSparkParticle_pal(void *, float, float, int, void *, int, int, float, float);
 
 /* Spawns the explosion burst of a Snivelak flash: fire glows, sparks, trails and shockwave rings (PAL: 50 Hz timings). */
 void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
@@ -160,7 +160,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707965f));
         vec_build_spherical_offset(velocity, radius, turn, roll);
         {
-            u8 *effect = part_spawn_spinning_spark_pal(position, 0.0f, 1.0f, spin_side, velocity, 0x7F20FF60, 0, 1.01f, vars->scale * 315000.0f);
+            u8 *effect = SpawnSpinningSparkParticle_pal(position, 0.0f, 1.0f, spin_side, velocity, 0x7F20FF60, 0, 1.01f, vars->scale * 315000.0f);
             if (effect) {
                 u8 *puff = (u8 *)effect + 0x20;
                 *(u16 *)((u8 *)effect + 0xA) = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;

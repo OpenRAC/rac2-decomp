@@ -8,6 +8,7 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "pvars/destructible_object_effects.h"
 /* Local vector transfers retain all four components. */
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
@@ -15,11 +16,10 @@ extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((s
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
 /* Waits for a hit, then explodes with a burst of sparks and debris. */
 void UpdateDestructibleObjectEffects(Moby *moby) {
-    DestructionState *vars=moby->pvars;
+    DestructibleObjectEffectsVars *vars=moby->pvars;
     Vec4 effect_offset, offset_min_start,offset_max_start,offset_min_end,offset_max_end,velocity_min_start,velocity_max_start,velocity_min_end,velocity_max_end,offset_min,offset_max,velocity_min,velocity_max;
     effect_offset.q=0; effect_offset.f[2]=-8.0f;
     switch(moby->state) {

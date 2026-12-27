@@ -18,6 +18,15 @@ extern int g_effect_timers[] __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern char g_emitter_group_positions[];
 extern float g_effect_scale_base __attribute__((sda));
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+    /* 0x0C */ f32 unk_0C;
+} SpaceExplosionDrawSlotParticleData;
+
 /* On its first frame picks a particle speed scale from its distance to g_camera_eye_l05 and plays a
    sound. Until the slot's 5-frame timer runs out it then bursts out sparks, debris and smoke,
    and every frame it queues its mesh and glow for drawing. */
@@ -66,8 +75,8 @@ void space_explosion_draw_slot(Moby *moby)
      particle->timer=100;
      particle->spin=math_random_int_below(255);
      particle->blend=0x48;
-     *(int *)(particle_data+4)=2;*(unsigned char *)(particle_data+0xA)=127;
-     *(unsigned char *)(particle_data+0xB)=particle->timer;
+     ((SpaceExplosionDrawSlotParticleData *)particle_data)->unk_04=2;((SpaceExplosionDrawSlotParticleData *)particle_data)->unk_0A=127;
+     ((SpaceExplosionDrawSlotParticleData *)particle_data)->unk_0B=particle->timer;
     }
    }
   }
@@ -85,7 +94,7 @@ void space_explosion_draw_slot(Moby *moby)
      particle_data=(char *)&particle->data[16];
      vec_scale_to_length(&point,&point,1.0f);FastVecAdd(particle->position,moby->position,&point);
      qcopy(particle->data,moby->position);
-     *(float *)(particle_data+0xC)=1;particle->position[3]=0.05f;*(float *)&particle->data[12]=0.25f;
+     ((SpaceExplosionDrawSlotParticleData *)particle_data)->unk_0C=1;particle->position[3]=0.05f;*(float *)&particle->data[12]=0.25f;
     }
    }
    for(k=0;k<10;k++) {

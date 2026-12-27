@@ -202,12 +202,12 @@
 #define g_snivelak_rock_flight_time             D_L16_001B18D4
 #define g_snivelak_attach_offset                D_L16_001B18E0
 #define g_snivelak_attach_rotation              D_L16_001B18F0
-#define g_snivelak_spark_part_id_a              D_L16_001B1908
-#define g_snivelak_spark_part_id_b              D_L16_001B190C
-#define g_glow_beam_param_a                     D_L16_001B1940
-#define g_glow_beam_param_b                     D_L16_001B1944
-#define g_glow_sprite_scale                     D_L16_001B1948
-#define g_glow_second_scale_mult                D_L16_001B194C
+#define g_dust_puff_effect_main_l16             D_L16_001B1908
+#define g_dust_puff_effect_side_l16             D_L16_001B190C
+#define g_dust_puff_beam_flags_l16              D_L16_001B1940
+#define g_dust_puff_beam_flags_alt_l16          D_L16_001B1944
+#define g_dust_puff_scale_l16                   D_L16_001B1948
+#define g_dust_puff_scale_mul_l16               D_L16_001B194C
 #define g_snivelak_spark_value                  D_L16_001B1998
 #define g_turret_local_offset                   D_L16_001B1A80
 #define g_turret_angle_offset                   D_L16_001B1A90
@@ -452,7 +452,7 @@
 #define moby_activate_linked                    func_L16_00418D28
 #define snivelak_curved_projectile_update       func_L16_00418E38
 #define EmitSnivelakFallingParticles            func_L16_00419140
-#define spinning_marker_update                  func_L16_004192A8
+#define spinning_marker_update_l16              func_L16_004192A8
 #define trigger_box_update                      func_L16_0041C6A0
 #define rotation_cycle_update                   func_L16_0041C7A0
 #define gfx_submit_subobject_angle_scale        func_L16_0041C948
@@ -469,7 +469,7 @@
 #define gfx_draw_timed_fade_glow                func_L16_0041F950
 #define sinking_platform_update_l16             func_L16_00424B48
 #define moby_push_axis_to_linked_node           func_L16_0042FB10
-#define cam_update_zone_control                 func_L16_00435CE8
+#define cam_update_zone_control_l16             func_L16_00435CE8
 #define level_run_startup                       func_L16_004364B0
 #define g_snivelak_cuboid_table                 ref_L16_003D6D00_00
 #define g_snivelak_coll_line_hit_moby           ref_L16_003D6D00_01

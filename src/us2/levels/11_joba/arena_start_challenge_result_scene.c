@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
@@ -18,7 +20,7 @@ extern int g_scene_trigger_flag_alt;
 extern int arena_get_challenge_flag_index(int);
 extern int arena_queue_voice_line(char *, int);
 extern void ui_show_meter_l00_us2(int);
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* Starts the next scene for a1 and counts the entry, as scene_start_count_views does in level 2. For
    a1 == 0 and a1 == 1 with no count yet it plays scene 1 or 3 and keeps the hero's word at
@@ -33,13 +35,13 @@ void arena_start_challenge_result_scene_us2(Moby *obj, int challengeIndex) {
     if (challengeIndex == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 1);
-        give_item(0x13);
-        hero_equip_item(0x13);
+        give_item(ITEM_GRAVITY_BOOTS);
+        hero_equip_item(ITEM_GRAVITY_BOOTS);
         g_hero.pending_item[0] = saved;
     } else if (challengeIndex == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 3);
-        give_item(0x33);
+        give_item(ITEM_INFILTRATOR);
         g_hero.pending_item[0] = saved;
     } else {
         arena_queue_voice_line(obj, math_random_int_below(2) + 0x1E);
@@ -52,7 +54,7 @@ void arena_start_challenge_result_scene_us2(Moby *obj, int challengeIndex) {
     if (challengeIndex == 10 && g_skill_points == 0) {
         g_skill_points = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index_us2(0x1233, -1);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
         g_scene_trigger_flag_alt = 1;
     }
     g_game_flag_table[arena_get_challenge_flag_index(challengeIndex)] += 1;

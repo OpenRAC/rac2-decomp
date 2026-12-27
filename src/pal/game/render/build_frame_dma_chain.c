@@ -17,9 +17,9 @@ extern void iFlushCache(int);
    lets one of two builders append, then ends the chain and hands it to iFlushCache.
    The cursor is an integer address, so each word stored through it may alias it and it
    is read again before every store. */
-void BuildFrameDmaChain_pal(unsigned int *packet)
+void BuildFrameDmaChain_pal(void *chain, int unusedMode)
 {
-    g_dma_packet_cursor = (unsigned int)packet;
+    g_dma_packet_cursor = (unsigned int)chain;
     *(unsigned int *)(g_dma_packet_cursor + 0x00) = DMA_REF(9);
     *(unsigned int *)(g_dma_packet_cursor + 0x04) = (unsigned int)(g_fs_aa_buffer_table + 0xC0) & 0x0FFFFFFF;
     *(unsigned int *)(g_dma_packet_cursor + 0x08) = 0;

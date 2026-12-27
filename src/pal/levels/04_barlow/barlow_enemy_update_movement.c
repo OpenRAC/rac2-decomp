@@ -18,19 +18,19 @@ typedef struct {
     u8 pad248[0x2f0-0x248]; int channel;
     u8 pad2f4[0x310-0x2f4]; f32 turn, heading;
     u8 pad318[8]; void *ground; f32 velocity;
-} D428Data;
+} Data;
 typedef struct {
     u8 pad0[0x10]; f32 position[4]; u8 state;
-    u8 pad21[0x68-0x21]; D428Data *vars;
+    u8 pad21[0x68-0x21]; Data *vars;
     u8 pad6c[0x95-0x6c]; u8 animation;
     u8 pad96[0xf0-0x96]; union { VecQuad q; f32 f[4]; } rotation;
-} D428Object;
+} Object;
 
 /* Turns the enemy toward its target while it walks and keeps it on the ground each frame, riding moving ground if there is any (PAL). */
-void barlow_enemy_update_movement_pal(D428Object *object) {
+void barlow_enemy_update_movement_pal(Object *object) {
     union { VecQuad q; f32 f[4]; } angles;
     VecQuad rotation;
-    D428Data *data = object->vars;
+    Data *data = object->vars;
     f32 heading, floor;
     if (object->state == 4) {
         heading = fast_arc_tan(data->target[0] - object->position[0],

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
@@ -23,7 +24,7 @@ extern s8 g_menu_small_icon_desc[];
 /* Sets up the widgets, position and colors of a tab menu (USA v2.00 layout). */
 void tab_screen_init_us2(UiTabScreen *self, UiPool *parent) {
     s8 *allocation;
-    UiSprite *widget_98;
+    UiSprite *cursor;
     UiSprite *panel_one;
     UiSprite *panel_two;
     UiSprite *frame;
@@ -41,7 +42,7 @@ void tab_screen_init_us2(UiTabScreen *self, UiPool *parent) {
     }
     self->enabled = 1;
     (*(f32 *)((s8 *)self->position + 0)) = 251.0f;
-    widget_98 = &self->inner;
+    cursor = &self->inner;
     panel_one = &self->frame;
     panel_two = &self->border;
     (*(f32 *)((s8 *)self->position + 4)) = 170.0f;
@@ -49,7 +50,7 @@ void tab_screen_init_us2(UiTabScreen *self, UiPool *parent) {
     sprite_init(&self->back, g_menu_widget_desc_first, parent);
     icon = &self->icon;
     label = &self->title;
-    sprite_init(widget_98, g_menu_widget_desc_second, parent);
+    sprite_init(cursor, g_menu_widget_desc_second, parent);
     sprite_init(panel_one, g_menu_widget_desc_third, parent);
     sprite_init(panel_two, g_menu_widget_desc_fourth, parent);
     sprite_init(frame, g_menu_frame_desc, parent);
@@ -57,7 +58,7 @@ void tab_screen_init_us2(UiTabScreen *self, UiPool *parent) {
     icon_init(icon, g_menu_small_icon_desc, parent);
     option_list_init(&self->list, parent);
     *widget_get_colors(&self->back) = 0x60442D00;
-    *widget_get_colors(widget_98) = 0x80FFDE8D;
+    *widget_get_colors(cursor) = 0x80FFDE8D;
     *widget_get_colors(panel_one) = 0x55F0C070;
     *widget_get_colors(panel_two) = 0x55F0C070;
     *widget_get_colors(frame) = 0x70FFFEED;
@@ -67,12 +68,12 @@ void tab_screen_init_us2(UiTabScreen *self, UiPool *parent) {
     sprite_set_frame(panel_one, 1.0f);
     sprite_set_frame(panel_two, 1.0f);
     sprite_set_image(&self->back, g_ui->images, 0x91);
-    sprite_set_image(widget_98, g_ui->images, 0x94);
+    sprite_set_image(cursor, g_ui->images, 0x94);
     sprite_set_image(panel_one, g_ui->images, 0x92);
     sprite_set_image(panel_two, g_ui->images, 0x93);
     sprite_set_image(frame, g_ui->images, 0x95);
     widget_set_scale(frame, 1.0f, 1.05f, 0.0f, 0.0f);
-    label_set_text(label, GetLocalizedString(0x2BEB));
+    label_set_text(label, GetLocalizedString(TEXT_HELP));
     icon_set(icon, 0xEA9D, 0);
     memset(self->selected, 0, 12);
     widget_set_scale(icon, 32.0f, 32.0f, 0.0f, 0.0f);

@@ -6,11 +6,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    unsigned char pad[0x14];
-    unsigned short cur;
-    unsigned short index;
-} L14Key;
 
 /* keyed_group_update_pal, the PAL copy of keyed_group_update: the same C, where the reloaded key
    counter is the key word, read whole and scaled to 50 Hz. The walks also pair up differently:
@@ -22,7 +17,7 @@ extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern int g_moby_group_count_l14 __attribute__((sda));
 extern void moby_update_keyframe_span_blend_pal(char *self);
 extern void moby_store_pos_lookup_links(char *self);
-extern void ring_state_advance_pal(char *self);
+extern void AdvanceRingState_pal(char *self);
 extern void moby_clear_linked_flag(char *self);
 extern void moby_send_colors_to_linked(char *self);
 extern void moby_set_child_fade_colors_pal(char *self);
@@ -84,7 +79,7 @@ void keyed_group_update_pal(Moby *self)
                 if (entity == 0)
                     break;
                 if (entity->oclass == MOBY_CLASS_KEYED_GROUP)
-                    *(unsigned short *)(entity->pvars + 0x16) = 0;
+                    ((KeyedGroupVars *)entity->pvars)->key_index = 0;
             }
         }
         for (key_walk = g_moby_group_lists_l14[self->group];
@@ -95,8 +90,8 @@ void keyed_group_update_pal(Moby *self)
             if (entity == 0)
                 break;
             if (entity->oclass == MOBY_CLASS_KEYED_GROUP)
-                ((L14Key *)((unsigned char *)entity->pvars))->cur = vars->timer;
+                ((KeyedGroupVars *)((unsigned char *)entity->pvars))->timer = vars->timer;
         }
     }
-    ring_state_advance_pal((char *)self);
+    AdvanceRingState_pal((char *)self);
 }

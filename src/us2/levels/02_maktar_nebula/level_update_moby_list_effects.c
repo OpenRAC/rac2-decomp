@@ -33,7 +33,7 @@ void level_update_moby_list_effects_us2(void) {
     for (i = 0; i < g_scene_playback_state_l02.count; i++) {
         Moby *mob = ((MobList *)((u8 *)&g_scene_playback_state_l02 + i * 4))->mobs[0];
 
-        if (mob != 0 && mob->oclass == 0xE29)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts_us2(mob);

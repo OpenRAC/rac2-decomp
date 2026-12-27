@@ -8,25 +8,13 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "structs/checkpoint.h"
+#include "pvars/floor_button.h"
+#include "structs/collision/floor_button_update.h"
 
 /* The moby fields this unit reads. */
 
 /* The button's instance data. */
-typedef struct {
-    int path;                   /* 0x00: index into g_paths_l00, -1 for none */
-    float tag;                  /* 0x04: the button clears the path points tagged with it */
-    int byMission;              /* 0x08: also pressed once the moby's mission is complete */
-    float phase;                /* 0x0C: glow pulse angle */
-} ButtonVars;
 
-/* A path, as 16-byte slots: slot 0 holds the point count, slots 1 to count the points. */
-typedef union {
-    int count;
-    struct {
-        float position[3];
-        float tag;              /* matched against ButtonVars.tag */
-    } point;
-} PathSlot;
 
 /* 0x400 bytes per level: three-bit press counts, two to a byte (low bits for an even uid),
    at uid / 2. Indexed by hand: a [][0x400] view adds the two offsets in the other order. */
@@ -38,7 +26,7 @@ extern int g_current_map_index __attribute__((sda));       /* the current level 
 extern LevelPath *g_paths_l00[];                /* the level's paths */
 
 /* Clears the tag of each point of the button's path that carries the button's tag. */
-static __inline__ void ClearPathTags(ButtonVars *vars)
+static __inline__ void ClearPathTags(FloorButtonVars *vars)
 {
     PathSlot *slot;
     int list;
@@ -63,7 +51,7 @@ static __inline__ void ClearPathTags(ButtonVars *vars)
    is complete), then counts the press in the level's progress and unblocks its path. */
 void FloorButtonUpdate(Moby *moby)
 {
-    ButtonVars *vars = moby->pvars;
+    FloorButtonVars *vars = moby->pvars;
     u8 *counter;
     int count;
     int intensity;
@@ -86,7 +74,7 @@ void FloorButtonUpdate(Moby *moby)
                 count = (count >> 4) & 7;
             else
                 count &= 7;
-            if (!count && !(vars->byMission && MISSION_IS_DONE(moby->mission)))
+            if (!count && !(vars->by_mission && MISSION_IS_DONE(moby->mission)))
                 goto waiting;
         }
         moby->command = 2;
@@ -113,7 +101,7 @@ waiting:
 
         /* Wait for the hero to stand on the button, or for its mission. */
         if (g_hero.ground_moby != moby || g_hero.air_frames) {
-            if (!vars->byMission)
+            if (!vars->by_mission)
                 return;
             if (!MISSION_IS_DONE(moby->mission))
                 return;

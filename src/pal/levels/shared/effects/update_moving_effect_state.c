@@ -40,7 +40,7 @@ extern void effect_update_spark_slots_pal(void *);
 extern void spark_draw_projectile_pal(void *);
 
 /* Updates motion and hits, then shrinks, emits particles and releases resources. */
-void update_moving_effect_state_l00_pal(Moby *self)
+void UpdateMovingEffectState_pal(Moby *self)
 {
     EffectAngles angles;
     char *hits[16];

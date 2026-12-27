@@ -16,13 +16,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "structs/path_route.h"
 
-/* A lift path of g_paths_l17. */
-typedef struct {
-    int count;                  /* 0x00 */
-    u8 pad04[0x10 - 0x04];
-    Vec4 points[1];              /* 0x10: count points */
-} LiftPath;
 
 /* The instance data of the lift. */
 
@@ -114,7 +109,7 @@ void UpdateSmolgPathLift(Moby *moby)
             if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        if (hero_is_on_moby(moby)) {
+        if (hero_is_on_moby_l06(moby)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
@@ -182,7 +177,7 @@ void UpdateSmolgPathLift(Moby *moby)
             if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        if (hero_is_on_moby(moby)) {
+        if (hero_is_on_moby_l06(moby)) {
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
@@ -221,7 +216,7 @@ void UpdateSmolgPathLift(Moby *moby)
         break;
     }
 
-    if (!hero_is_on_moby(moby) && vars->has_record) {
+    if (!hero_is_on_moby_l06(moby) && vars->has_record) {
         cam_end_override(vars->record);
         vars->has_record = 0;
     }

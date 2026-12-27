@@ -118,7 +118,7 @@ void expanding_effect_update(Moby *object)
 }
 
 /* Loads the default look, then one of three parameter sets: the first when
-   space_is_race reports set (its middle vector depends on g_current_map_index == 15), the
+   space_is_race reports set (its middle vector depends on g_current_map_index == LEVEL_GORN), the
    second (which also overrides the look) when g_current_map_index is 15, the third otherwise. The
    struct field stores let the scheduler hoist the global loads past them as retail does. */
 void ship_load_settings(Camera *object)

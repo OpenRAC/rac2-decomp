@@ -10,19 +10,13 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "structs/crate_burst.h"
 
 /* crate_update_pal: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
 
-/* The hit message moby_get_hit returns. */
-typedef struct {
-    char pad00[0x24];
-    int flags;                  /* 0x24: 0x1000000 a touch, 0x20000 detonates at once */
-    char pad28[4];
-    float f2C;                  /* 0x2C */
-} CrateHit;
 
 typedef struct {
     char pad00[0x1E];
@@ -54,15 +48,6 @@ typedef struct {
     int f100;                   /* 0x100 */
 } CrateVars;
 
-typedef struct {
-    float position[4];          /* 0x00 */
-    Moby *moby;            /* 0x10 */
-    int f14;                    /* 0x14 */
-    char pad18[4];
-    float f1C;                  /* 0x1C */
-    int f20;                    /* 0x20 */
-    char pad24[0xC];
-} __attribute__((aligned(16))) CrateBurst;
 
 extern int g_level_frame_count MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];

@@ -15,7 +15,7 @@
 
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, void *);
-extern void part_spawn_particle_burst_l03_pal(void *, void *, void *, void *, void *, int, unsigned char);
+extern void SpawnParticleBurst_pal(void *, void *, void *, void *, void *, int, unsigned char);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
@@ -52,7 +52,7 @@ void barlow_effect_emitter_update_pal(Moby *object)
         max_offset.f[0] = -3.0f;
         max_offset.f[1] = 5.0f;
         max_offset.f[2] = 4.0f;
-        part_spawn_particle_burst_l03_pal(object, &lower, &upper, &min_offset, &max_offset, 45, 0);
+        SpawnParticleBurst_pal(object, &lower, &upper, &min_offset, &max_offset, 45, 0);
         vec_local_offset_to_world(object, &velocity, -21.5f, 0.0f, 0.0f);
         SpawnExplosion_pal(object->position, 0, 25, 20, 20, 20, 45, 1,
                      object->scale * 5.0f, 20.0f, 1, 1, 0, 0);

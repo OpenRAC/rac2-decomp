@@ -238,7 +238,7 @@
 #define cutscene_update_spark_effects       func_L17_00385DE8
 #define bomb_glove_shot_update_l17          func_L17_00390CE0
 #define bomb_glove_shot_update_plain_l17    func_L17_003910F8
-#define gadget_update_lock_on_tether_l17    func_L17_003966D8
+#define lock_on_tether_update_l17           func_L17_003966D8
 #define part_burst_update                   func_L17_003A14A0
 #define gfx_draw_fading_tile_grid           func_L17_003A4740
 #define flashing_update                     func_L17_003BCBC8
@@ -257,7 +257,7 @@
 #define ride_platform_can_start             func_L17_003C5B68
 #define falling_breakable_update            func_L17_003C5C28
 #define ride_platform_is_carrying           func_L17_003C5DF0
-#define platform_is_object_under_player     func_L17_003C5E20
+#define hero_is_on_moby_l17                 func_L17_003C5E20
 #define platform_attach_path_to_transform   func_L17_003C5E78
 #define ride_platform_select_entry          func_L17_003C5F58
 #define UpdateRidePlatform                  func_L17_003C6130
@@ -276,7 +276,7 @@
 #define effect_spawner_update_l17           func_L17_003CC6A8
 #define coll_is_point_inside_bounds         func_L17_003CC798
 #define fan_update_l17                      func_L17_003CC850
-#define hero_find_best_aim_target           func_L17_003D0620
+#define sheepinator_find_aim_target_l17     func_L17_003D0620
 #define grulch_activate_group_members       func_L17_003E3148
 #define grulch_update                       func_L17_003E31E8
 #define grulch_init_state_check_hits        func_L17_003E41A8
@@ -290,7 +290,7 @@
 #define grulch_is_target_reachable          func_L17_003E7010
 #define snapper_update                      func_L17_003E7068
 #define snapper_init_state_check_hits       func_L17_003E8A58
-#define trigger_update_l17                  func_L17_00417DB0
+#define item_trigger_update_l17             func_L17_00417DB0
 #define follower_update_l17                 func_L17_00418A68
 #define hit_burst_update_l17                func_L17_00418D10
 #define spray_effect_update                 func_L17_0041A4C0

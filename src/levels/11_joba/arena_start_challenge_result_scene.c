@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -40,13 +41,13 @@ void arena_start_challenge_result_scene(Moby *obj, int challengeIndex) {
     if (challengeIndex == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 1);
-        give_item(0x13);
-        hero_equip_item(0x13);
+        give_item(ITEM_GRAVITY_BOOTS);
+        hero_equip_item(ITEM_GRAVITY_BOOTS);
         g_hero.pending_item[0] = saved;
     } else if (challengeIndex == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 3);
-        give_item(0x33);
+        give_item(ITEM_INFILTRATOR);
         g_hero.pending_item[0] = saved;
     } else {
         arena_queue_voice_line(obj, math_random_int_below(2) + 0x1E);

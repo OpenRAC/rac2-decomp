@@ -347,8 +347,8 @@ void cloud_puff_init(Moby *moby) {
 
     hero_info->max_health = 2;
     space_enemy_spawn(moby, 1);
-    *(s32 *)(vars + 0x268) = -1;
-    *(f32 *)(vars + 0x180) = 2.0f;
+    ((HrugisBeamVars *)vars)->is_leaving = -1;
+    ((HrugisBeamVars *)vars)->info.health = 2.0f;
     ((u8 *)moby)[0x20] = 1;
     ((u8 *)moby)[0x30] = 0xFF;
     moby->draw_dist = 0x1FF;
@@ -488,7 +488,7 @@ void pulsing_light_init(Moby *moby) {
     hero_info->max_health = 1;
     space_enemy_spawn(moby, 1);
     hero_info->shows_marker = 0;
-    *(f32 *)(vars + 0x180) = 1.0f;
+    ((PulsingLight4362Vars *)vars)->info.health = 1.0f;
     ((u8 *)moby)[0x30] = 0xFF;
     ((u8 *)moby)[0x20] = 1;
     moby->draw_dist = 0x1FF;

@@ -30,7 +30,7 @@ extern unsigned char *g_kilonoid_slots[4] __attribute__((sda));
 extern unsigned char g_sound_state[] __attribute__((nosda));
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void part_place_around_hero(char *, char *);
-extern void synthenoid_update_movement_l00_pal(char *, char *);
+extern void synthenoid_update_movement_pal(char *, char *);
 extern void kilonoid_fire_shot_pal(char *, char *);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, int, float, float, float);
 extern void math_blend_vector_sine_ease(void *, void *, void *, float);
@@ -128,7 +128,7 @@ void kilonoid_update_pal(Moby *object)
         }
         if (vars->shots<vars->max_shots && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
             part_place_around_hero(object, vars);
-            synthenoid_update_movement_l00_pal(object, vars);
+            synthenoid_update_movement_pal(object, vars);
         } else {
             qzero_nc(vars->velocity);
             vars->fade_frames = g_kilonoid_fade_frames;

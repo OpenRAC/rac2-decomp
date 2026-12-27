@@ -3,8 +3,8 @@
 #include "game/render.h"
 #include "game/ui.h"
 
-extern u64 tex_get_effect_descriptor_us2(int);
-extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
+extern u64 GetEffectTextureDescriptor_us2(int);
+extern void FontPrintScaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern float text_fit_scale_to_width_us2(u8 *, int, int, float);
 
 /* label_draw_us2, the USA v2.00 copy of label_draw: the same C with a new start, which sets
@@ -52,6 +52,6 @@ void label_draw_us2(UiLabel *label)
     y = *(float *)((char *)label->base.position + 4) + offset;
     color = *(int *)label->base.colors;
     scale = label->base.scale;
-    texture = tex_get_effect_descriptor_us2(label->style);
-    text_draw_scaled_us2(drawX, y, color, label->text, textWidth, *scale, texture, label->font);
+    texture = GetEffectTextureDescriptor_us2(label->style);
+    FontPrintScaled_us2(drawX, y, color, label->text, textWidth, *scale, texture, label->font);
 }

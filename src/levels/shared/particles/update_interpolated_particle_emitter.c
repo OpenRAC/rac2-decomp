@@ -25,7 +25,7 @@ extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
-extern void gfx_draw_glowing_beam_l03(void *moby);
+extern void gfx_draw_fading_beam_pair_l03(void *moby);
 
 /* Updates a beam that points down and moves from one offset to another, along with its parent. While it is on it hits
    what is below, throws sparks and makes a sound; then it fades out and goes. */
@@ -127,5 +127,5 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
     if (beam->scroll_b > 1) {
         beam->scroll_b -= 1;
     }
-    gfx_add_draw_callback_first(gfx_draw_glowing_beam_l03, moby);
+    gfx_add_draw_callback_first(gfx_draw_fading_beam_pair_l03, moby);
 }

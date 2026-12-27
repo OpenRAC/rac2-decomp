@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -62,7 +63,7 @@ void todano_scene_update_events_us2(void)
         char *slot = (char *)((u8 *)&g_scene_playback_state_l12 + (obj_index) * 4);
 
         obj = *(char **)(slot + 0x18C);
-        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_SCENE_ACTOR) {
             ((Moby *)obj)->flags |= 0x800;
         }
         if (((Moby *)obj)->oclass == MOBY_CLASS_PLAYER_SHIP) {

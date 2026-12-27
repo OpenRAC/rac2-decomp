@@ -55,7 +55,7 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     for (;;) {
         member = (unsigned char *)&moby_table->bsphere[((*id_ptr & 0x7FFF)) * 64];
         if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->oclass == MOBY_CLASS_SECURITY_ROBOT
-            && member->behavior == 6 && *(s16 *)(member->pvars + 0x366) == 1) {
+            && member->behavior == 6 && ((SecurityRobotVars *)member->pvars)->alert_kind == 1) {
             count++;
             if (count >= 3)
                 return 1;

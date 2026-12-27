@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -33,7 +34,7 @@ void feltzin_init_scene_objects_us2(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l05.count; i++) {
         Moby *current = g_scene_playback_state_l05.objects[i];
-        if (current && current->oclass == 0xE29)
+        if (current && current->oclass == MOBY_CLASS_SCENE_ACTOR)
             current->flags |= 0x800;
         if (current->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(current);
         if (current) {

@@ -3,6 +3,7 @@
  * The same C as target_follower_update_l02_pal.
  */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "enums/level.h"
@@ -89,7 +90,7 @@ void target_follower_update_l00_pal(Moby *self)
             self->update_dist = stamp;
         }
         if (st->spawn != 0) {
-            moby = CreateMoby(0xE9B /* moby class 3739 */);
+            moby = CreateMoby(MOBY_CLASS_HIDDEN_TARGET);
             st->moby = moby;
             if (moby != 0) {
                 moby_init_child_from_parent(moby, self);
@@ -102,7 +103,7 @@ void target_follower_update_l00_pal(Moby *self)
             moby_ids = g_moby_group_lists_l00[st->group_b];
             do {
                 moby_id = *moby_ids & 0x7FFF;
-                level_set_record_payload_by_key(st->track, 0, moby_id, *(u8 **)(g_moby_pool_start_l00 + (moby_id << 8) + 0x68) + 0x50);
+                level_set_record_payload_by_key(st->track, 0, moby_id, ((Moby *)(g_moby_pool_start_l00 + (moby_id << 8)))->pvars + 0x50);
             } while ((s16)*moby_ids++ >= 0);
         }
         if (st->moby != 0) {

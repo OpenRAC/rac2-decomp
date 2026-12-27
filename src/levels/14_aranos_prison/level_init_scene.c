@@ -496,13 +496,13 @@ typedef struct {
     float rows[4][4];
     unsigned int colors[4];
     float pairs[4][2];
-} L14Swing;
+} Swing;
 
 /* Works out corner `index` of a wobbling quad: its position is `origin` plus `column` eighths of
    one edge and `row` eighths of the other. Its texture coordinates come from the screen
    projection, offset by a sine wobble that dies away as the object's state progresses, and
    clamped to 0..1. */
-void gfx_calc_wobble_quad_corner(char *object, L14Swing *packet, int index, float *origin, float *column_edge, float *row_edge,
+void gfx_calc_wobble_quad_corner(char *object, Swing *packet, int index, float *origin, float *column_edge, float *row_edge,
                        int row, int column)
 {
     float offset[4];

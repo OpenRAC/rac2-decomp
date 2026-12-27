@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -104,9 +105,9 @@ int vibration_screen_update_l00_pal(UiToggleScreen *object, int buttons)
     char *child = &object->prompts.position;
     int text_a, text_b;
 
-    text_a = GetLocalizedString(0xB72);
-    text_b = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
+    text_a = GetLocalizedString(TEXT_CONTROLS);
+    text_b = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);
@@ -135,9 +136,9 @@ int single_toggle_d_update_l00_pal(UiToggleScreen *object, int buttons)
     char *child = &object->prompts.position;
     int text_a, text_b;
 
-    text_a = GetLocalizedString(0xB72);
-    text_b = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
+    text_a = GetLocalizedString(TEXT_CONTROLS);
+    text_b = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);
@@ -165,9 +166,9 @@ int single_toggle_e_update_l00_pal(UiToggleScreen *object, int buttons)
     char *child = &object->prompts.position;
     int text_a, text_b;
 
-    text_a = GetLocalizedString(0xB72);
-    text_b = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
+    text_a = GetLocalizedString(TEXT_CONTROLS);
+    text_b = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);

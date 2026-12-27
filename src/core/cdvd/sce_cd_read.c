@@ -61,10 +61,19 @@ extern volatile int cd_callback_num;
 extern void cd_read_end_callback();
 
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 sectors;
+    /* 0x08 */ void *unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ void *unk_14;
+} SceCdReadReq;
+
 /* rac1-decomp src/core/00121750.c: func_001253A8 */
 /* Starts reading sectors from the disc into a memory buffer. */
 int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
-    char *req = native_cd_read_request;
+    SceCdReadReq *req = native_cd_read_request;
     int byte_count;
     int rpc_result;
 
@@ -77,14 +86,14 @@ int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
         return 0;
     }
 
-    *(int *)(req + 0x0) = lba;
-    *(int *)(req + 0x4) = sectors;
-    *(void **)(req + 0x8) = buf;
-    req[0xC] = mode[0];
-    req[0xD] = mode[1];
-    req[0xE] = mode[2];
-    *(void **)(req + 0x10) = native_cd_read_completion_buffer;
-    *(void **)(req + 0x14) = &native_cd_read_response;
+    req->unk_00 = lba;
+    req->sectors = sectors;
+    req->unk_08 = buf;
+    ((u8 *)req)[0xC] = mode[0];
+    ((u8 *)req)[0xD] = mode[1];
+    ((u8 *)req)[0xE] = mode[2];
+    req->unk_10 = native_cd_read_completion_buffer;
+    req->unk_14 = &native_cd_read_response;
 
     switch (mode[2]) {
     case 1:

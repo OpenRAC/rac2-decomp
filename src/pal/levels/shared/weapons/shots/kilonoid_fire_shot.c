@@ -13,6 +13,8 @@
 #include "game/particles.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "structs/weapons/kilonoid_fire_shot.h"
+#include "pvars/synthenoid.h"
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern float g_kilonoid_shot_float_param __attribute__((sda));
 extern float g_kilonoid_aim_yaw_degrees __attribute__((sda));
@@ -33,17 +35,6 @@ extern void anim_start_blended_pal(char *,int,int,int);
 extern char *moby_get_target_info(char *);
 extern char *bouncing_explosive_spawn(char *,float *,float *,int,float);
 extern void *homing_shot_spawn_l00_pal(float *,char *,char *);
-typedef struct {
-    char reserved[0x24];
-    unsigned char alternate, shots;
-    char reserved26[2];
-    char *target;
-    char reserved2c[0xc];
-    int frame;
-    float cooldown;
-    int reserved40;
-    short charges;
-} EffectLauncherState;
 
 /* Per-frame fire step: on its cooldown and frame slot, looks for a target (skipping some
  * classes), aims, spawns two particles, fires one of two shot kinds (the first while charges
@@ -67,8 +58,8 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
                               g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1));
     if (obj) {
         if ((obj->oclass == MOBY_CLASS_RECEIVER_BOT || obj->oclass == MOBY_CLASS_RECEIVER_BOT_2
-             || obj->oclass == 0xed4)
-            && *(unsigned char *)(obj->pvars + 0x3b1) == 255) {
+             || obj->oclass == MOBY_CLASS_RECEIVER_BOT_3)
+            && ((SynthenoidVars *)obj->pvars)->unk_3B1 == 255) {
             state->target = 0;
             return;
         }

@@ -1,29 +1,13 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
+#include "structs/ui/special_page_enter.h"
 
-/* 0xE0-byte class records indexed through g_item_slot_to_record. */
-typedef struct {
-    int active;
-    char pad04[0x94];
-    int requirement[3];
-    char pad_a4[0x3C];
-} ClassRecord;
 
-typedef struct {
-    int text_id;
-    int unk04;
-    void *data;
-    int unk0C;
-    int unk10;
-} MenuEntry;
 
-typedef struct {
-    char header[0x40];
-    MenuEntry entries[3];
-} Menu;
 
 extern UiState *g_ui;
 extern int g_extras_unlock_flag_a __attribute__((sda));
@@ -46,7 +30,7 @@ int special_page_enter(void)
         g_extras_unlock_flag_b = 1;
         g_special_items_unlock_flag = 1;
         for (i = 0; i < 56; i++) {
-            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != 9 && i != 10) {
+            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != ITEM_CLANK_ZAPPER && i != ITEM_WRENCH) {
                 if (!g_item_owned_flags[i]) {
                     g_extras_unlock_flag_a = 0;
                     g_extras_unlock_flag_b = 0;

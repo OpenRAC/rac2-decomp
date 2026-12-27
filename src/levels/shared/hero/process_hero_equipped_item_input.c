@@ -51,7 +51,7 @@ int ProcessHeroEquippedItemInput(void)
     mask = g_hero.items[0].button_mask;
     state = g_hero.items[0].item_id;
     switch (state) {
-    case 10: {
+    case ITEM_WRENCH: {
     int action, difference;
     int buffered_window;
     Moby *object;
@@ -137,12 +137,12 @@ clear_action:
     break;
 
     }
-    case 22:
+    case ITEM_CHOPPER:
     case 65:
     if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) break;
     if (!((u32)g_hero.state.control_mode < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
           (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing))) break;
-    if (g_hero.selected_item[0] && g_hero.selected_item[0] != 22 && g_hero.selected_item[0] != 65)
+    if (g_hero.selected_item[0] && g_hero.selected_item[0] != ITEM_CHOPPER && g_hero.selected_item[0] != 65)
         break;
     if (!(g_pad_state.held & PAD_CIRCLE) || g_hero.items[0].ready_frames < 23) break;
     if (get_ammo(state)) {
@@ -155,7 +155,7 @@ clear_action:
     }
     break;
 
-    case 46: {
+    case ITEM_TRACTOR_BEAM: {
     char *target;
     float direction;
     if (!(g_pad_state.pressed & mask)) break;
@@ -181,7 +181,7 @@ clear_action:
     break;
 
     }
-    case 13: {
+    case ITEM_SWINGSHOT: {
     int action;
     hero_find_swingshot_node_in_front();
     hero_find_active_swingshot_node();
@@ -222,10 +222,10 @@ clear_action:
     break;
 
     }
-    case 12:
+    case ITEM_BOMB_GLOVE:
     case 15:
-    case 17:
-    case 31: {
+    case ITEM_DECOY_GLOVE:
+    case ITEM_SYNTHENOID: {
     int action, frame_window;
     if (!((g_hero.state.control_mode == HERO_MODE_IDLE && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) || g_hero.state.control_mode == HERO_MODE_RUN ||
           g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_GRIND ||
@@ -249,7 +249,7 @@ clear_action:
     break;
 
     }
-    case 53: {
+    case ITEM_WALLOPER: {
     int action, frame_window;
     if (!((u32)g_hero.state.control_mode < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)))
         break;

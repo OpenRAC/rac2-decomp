@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/ui.h"
 #include "game/particles.h"
 
@@ -52,16 +53,16 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *context) {
     s32 *color_slot2;
     UiBar *bar_widget;
     UiSprite *backdrop_widget;
-    s32 position_data;
+    UiPool *position_data;
 
     ((s32)menu->pool) = context;
     if (context != 0) {
         position_data = ui_use_cell(0x10, pool_alloc_cell(context));
         ((s32)menu->position) = position_data;
-        (*(s32 *)((s8 *)position_data + 4)) = 0;
-        (*(s32 *)((s8 *)position_data + 8)) = 0;
-        (*(s32 *)((s8 *)position_data + 0xC)) = 0;
-        (*(s32 *)((s8 *)position_data + 0)) = 0;
+        (*(s32 *)((s8 *)&position_data->capacity)) = 0;
+        (*(s32 *)((s8 *)&position_data->cell_size)) = 0;
+        (*(s32 *)((s8 *)&position_data->used)) = 0;
+        (*(s32 *)((s8 *)&position_data->memory)) = 0;
     }
     menu->enabled = 1;
     (*(f32 *)((s8 *)(((s32)menu->position)) + 0)) = 250.0f;
@@ -122,7 +123,7 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *context) {
     *(s32 *)widget_get_colors(icon_widget) = 0x60F0F0B0;
     widget_set_scale(icon_widget, 32.0f, 32.0f, 0.0f, 0.0f);
     sprite_init(backdrop_widget, g_menu_backdrop_desc, context);
-    *(s32 *)widget_get_colors(backdrop_widget) = color;
+    *(s32 *)widget_get_colors(backdrop_widget) = 0x60241700;
     sprite_set_image(backdrop_widget, g_ui->images, 0x29);
     widget_set_scale(backdrop_widget, 1.0f, 1.0f, 0.0f, 0.0f);
     label_init_pal(text210, g_menu_hud_label_desc, context);
@@ -142,7 +143,7 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *context) {
     *(s32 *)widget_get_colors(text2A0) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(text2E8) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(text330) = 0x80F0F0F0;
-    label_set_text(text210, GetLocalizedString(0xB62));
+    label_set_text(text210, GetLocalizedString(TEXT_WEAPONS));
     label_set_text(text258, menu->ammo_text);
     label_set_text(text2A0, menu->name);
     weapon_screen_update_pal(menu, 0);

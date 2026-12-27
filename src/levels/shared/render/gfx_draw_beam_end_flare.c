@@ -17,7 +17,7 @@ extern CameraSystem g_camera_l02 __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
-void gfx_draw_beam_end_flare(Moby *object)
+void gfx_draw_beam_end_flare_l02(Moby *object)
 {
     WorldQuad packet;
     float transform[16];

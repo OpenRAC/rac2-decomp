@@ -17,6 +17,7 @@
 #include "structs/disc_table.h"
 #include "globals/player_bolts.h"
 #include "structs/hud.h"
+#include "structs/bolt_counter.h"
 
 extern int hud_close_element_by_key(int key);
 extern void hud_queue_hint_message(int key, int value);
@@ -188,21 +189,6 @@ void hud_queue_hint_message(int key, int value)
     }
 }
 
-typedef struct {
-    int value;
-    int timer;
-    int age;
-    short reserved;
-    short state;
-} CounterRow;
-typedef struct {
-    CounterRow rows[2];
-    int shown;
-    int base;
-    int pending;
-    int active;
-    int falling;
-} CounterState;
 extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));

@@ -11,6 +11,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "pvars/spark_trail_shot.h"
 
 extern void *part_spawn_cloud_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void UpdateCollisionRing_pal(u8 *);
@@ -26,12 +27,6 @@ extern f32 g_trail_life_range[] MACRO_ADDR;
 extern f32 g_trail_life_range_gp SDATA(D_L07_001B0E78);
 
 /* The state block at object + 0x68; only the fields this function touches are named. */
-typedef struct {
-    f32 position[4];
-    f32 direction[4];
-    u8 *attachment;
-    f32 growth, strength, phase, phase_step;
-} SiberiusTrailState;
 
 /* Updates a spark trail shot: it flies along its direction under gravity leaving particles, and on
    hitting something it turns into a growing, fading burst that is then removed (PAL: 50 Hz timings). */
@@ -41,7 +36,7 @@ void spark_trail_shot_update_pal(Moby *object)
     f32 rotation[12];
     Vec4 previous, displacement, origin, point, velocity, speed;
     f32 magnitude, life, step;
-    SiberiusTrailState *trail = object->pvars;
+    SparkTrailShotVars *trail = object->pvars;
     s32 i, size, count;
     u32 color;
     switch (object->state) {

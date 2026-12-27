@@ -20,15 +20,10 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "globals/scene_trigger.h"
+#include "structs/system/load_level_archive_resources.h"
 
-typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
-                char *p[0x100]; unsigned long long d[0x80]; VecQuad q[0x40]; } Blk;
 
-typedef struct { char *data; int count; int pad8[2]; } MetalPart;
 
-/* The archive of a level, as far as it is read here. */
-typedef struct { int offset; int size; } FilePart;
-typedef struct { FilePart code; FilePart index; FilePart pictures; FilePart others[6]; FilePart data; } CoreArchive;
 
 /* A list of the index, from the start of the index on. */
 #define LIST(name) ((char *)index + index->name)

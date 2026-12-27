@@ -120,9 +120,9 @@ void item_show_message(int item)
     int messageId;
     int i;
 
-    if (item == 10) {
+    if (item == ITEM_WRENCH) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (item == 27) {
+    } else if (item == ITEM_MINIROCKET_TUBE) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
@@ -142,7 +142,7 @@ void item_show_message(int item)
             }
         }
     }
-    if (item == 10) {
+    if (item == ITEM_WRENCH) {
         u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int level = levelEntry[4];
         if (level >= 2) messageId = 0x1296;
@@ -204,41 +204,51 @@ int weapon_copy_row_of_level(ClassRecord *dst, int index, int depth)
     return ret;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+} ReqQueue;
+
 /* Resets a request queue: empties it and fills its slots with the "none" value. */
 void req_reset_queue(u8 *queue) {
-    *(s32 *)(queue + 0x30) = 0;
-    *(s32 *)(queue + 0x34) = 0;
-    *(s32 *)(queue + 0x38) = 0;
+    ((ReqQueue *)queue)->unk_30 = 0;
+    ((ReqQueue *)queue)->unk_34 = 0;
+    ((ReqQueue *)queue)->unk_38 = 0;
     memset(queue + 8, 0xcd, 0x28);
-    *(s32 *)(queue + 0x44) = 0;
-    *(s32 *)(queue + 0x40) = 1;
+    ((ReqQueue *)queue)->unk_44 = 0;
+    ((ReqQueue *)queue)->unk_40 = 1;
 }
 
 /* Takes the oldest request out of the queue and gives back its value and flag. Returns 0 if the queue is empty. */
-s32 req_pop_queue(u8 *queue,s32 *outValue,s32 *outFlag) {
+s32 req_pop_queue(ReqQueue *queue,s32 *outValue,s32 *outFlag) {
  s32 *values,*flags; s32 idx;
- if(*(s32 *)(queue+0x38)==0) return 0;
- if(--*(s32 *)(queue+0x38)==0) *(s32 *)(queue+0x44)=0;
- values=(s32 *)(queue+8); flags=(s32 *)(queue+12);
- *outValue=*(s32 *)((u32)values+(*(s32 *)(queue+0x34)<<3));
- *outFlag=*(s32 *)((u32)flags+(*(s32 *)(queue+0x34)<<3));
- values=(s32 *)((u32)values+(*(s32 *)(queue+0x34)<<3)); *values=-1;
- flags=(s32 *)((u32)flags+(*(s32 *)(queue+0x34)<<3)); *flags=-1;
- idx=*(s32 *)(queue+0x34)+1;
+ if(queue->unk_38==0) return 0;
+ if(--queue->unk_38==0) queue->unk_44=0;
+ values=(s32 *)((u8 *)queue+8); flags=(s32 *)((u8 *)queue+12);
+ *outValue=*(s32 *)((u32)values+(queue->unk_34<<3));
+ *outFlag=*(s32 *)((u32)flags+(queue->unk_34<<3));
+ values=(s32 *)((u32)values+(queue->unk_34<<3)); *values=-1;
+ flags=(s32 *)((u32)flags+(queue->unk_34<<3)); *flags=-1;
+ idx=queue->unk_34+1;
  if(idx==5) idx=0;
- *(s32 *)(queue+0x34)=idx;
+ queue->unk_34=idx;
  return 1;
 }
 
 /* Adds a request to the end of the queue. Returns 0 if the queue is full or locked. */
-s32 req_push_queue(u8 *queue,s32 value) {
+s32 req_push_queue(ReqQueue *queue,s32 value) {
  s32 next;
- if(*(s32 *)(queue+0x38)==5 || *(s32 *)(queue+0x44)!=0) return 0;
- *(s32 *)((u32)queue+(*(s32 *)(queue+0x30)<<3)+8)=value;
- *(u32 *)((u32)queue+(*(s32 *)(queue+0x30)<<3)+12)=(u32)(value-0x20)<0x91;
- next=*(s32 *)(queue+0x30)+1;
+ if(queue->unk_38==5 || queue->unk_44!=0) return 0;
+ *(s32 *)((u32)queue+(queue->unk_30<<3)+8)=value;
+ *(u32 *)((u32)queue+(queue->unk_30<<3)+12)=(u32)(value-0x20)<0x91;
+ next=queue->unk_30+1;
  if(next==5) next=0;
- *(s32 *)(queue+0x38)=*(s32 *)(queue+0x38)+1;
- *(s32 *)(queue+0x30)=next;
+ queue->unk_38=queue->unk_38+1;
+ queue->unk_30=next;
  return 1;
 }

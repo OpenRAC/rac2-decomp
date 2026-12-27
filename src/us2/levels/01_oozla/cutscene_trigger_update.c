@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
 #include "structs/usage_stat.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -30,7 +32,7 @@ extern int g_current_game_mode_l01 __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_black_fade_l01 __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 
 /* Frees the object at 0xD8 of the object at 0x68 and clears its 0xDC flag. */
@@ -46,6 +48,20 @@ extern int subtitle_request_voice_line_us2(int, int);
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
    because g_moby_pool_start_l01 is declared above with its pointer type. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 cuboid;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 moby_index;
+    /* 0x10 */ u8 pad_10[0x28];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x80];
+    /* 0xC0 */ u16 unk_C0;
+    /* 0xC2 */ u16 elapsed;
+    /* 0xC4 */ u32 start;
+} CutsceneTriggerVars;
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
    moby_get_hit names (only when the state's halfword at +0x26 is below 1) and its distance
@@ -67,7 +83,7 @@ extern int subtitle_request_voice_line_us2(int, int);
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself. */
 void cutscene_trigger_update_us2(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    CutsceneTriggerVars *vars = moby->pvars;
     Cuboid *anchor;
     int screen_mode;
 
@@ -83,7 +99,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
-        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid)) {
             vars = &g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
@@ -102,36 +118,36 @@ void cutscene_trigger_update_us2(Moby *moby)
         }
         if (game_is_either_mode_two())
             break;
-        anchor = &g_cuboids_l01[*(int *)(vars + 8)];
+        anchor = &g_cuboids_l01[vars->unk_08];
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
         hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
-        give_item(0x24);
-        hero_equip_item(0x24);
-        value_set_entry_by_index_us2(0x1225, -1);
+        give_item(ITEM_DYNAMO);
+        hero_equip_item(ITEM_DYNAMO);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_DYNAMO, -1);
         MemcardSave(0, -1);
-        if (*(int *)(vars + 0xC) != -1) {
-            vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);
-            if (!*(int *)(vars + 0x3C)) {
-                cam_start_path(*(int *)(vars + 0x38));
-                *(int *)(vars + 0x3C) = 1;
+        if (vars->moby_index != -1) {
+            vars = ((Moby *)(g_moby_pool_start_l01 + (vars->moby_index << 8)))->pvars;
+            if (!vars->unk_3C) {
+                cam_start_path(vars->unk_38);
+                vars->unk_3C = 1;
             }
             vars = g_subtitle_history;
-            if (!*(u16 *)(vars + 0xC0)) {
-                u16 elapsed = *(u16 *)(vars + 0xC2);
-                u32 start = *(u32 *)(vars + 0xC4);
+            if (!vars->unk_C0) {
+                u16 elapsed = vars->elapsed;
+                u32 start = vars->start;
                 u32 now = g_frame_counter;
 
                 if (start + elapsed >= now - 2) {
-                    *(u16 *)(vars + 0xC2) = ++elapsed;
+                    vars->elapsed = ++elapsed;
                     if (elapsed >= 180) {
                         subtitle_request_voice_line_us2(0x9B9, 0x10);
-                        *(u16 *)(vars + 0xC2) = 0;
+                        vars->elapsed = 0;
                     }
                 } else {
                     if (start < now)
-                        *(u32 *)(vars + 0xC4) = now;
-                    *(u16 *)(vars + 0xC2) = 0;
+                        vars->start = now;
+                    vars->elapsed = 0;
                 }
             }
         }

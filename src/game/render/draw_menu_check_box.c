@@ -16,6 +16,7 @@
 #include "game/particles.h"
 #include "globals/page_preview.h"
 #include "globals/save_slot_rows.h"
+#include "structs/page_menu.h"
 extern int g_menu_panel_fill_color __attribute__((sda));
 
 /* Draws a small check box at the given spot, with a tick mark inside when it is on. */
@@ -192,11 +193,6 @@ int save_slot_list_draw(MenuSlotList *list)
     return 2;
 }
 
-typedef struct {
-    u8 pad[0x30];
-    int selection[28];      /* 0x30: selected row per page */
-    int count;              /* 0xA0: rows on the current page */
-} PageMenu;
 
 extern MapOverlay g_map_overlay_state;
 

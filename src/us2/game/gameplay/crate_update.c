@@ -12,21 +12,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/crate_drop_loot.h"
-typedef struct {
-    char pad00[0x24];
-    int flags;                   
-    char pad28[4];
-    float f2C;                   
-} CrateHit;
-typedef struct {
-    float position[4];           
-    Moby *moby;             
-    int f14;                     
-    char pad18[4];
-    float f1C;                   
-    int f20;                     
-    char pad24[0xC];
-} __attribute__((aligned(16))) CrateBurst;
+#include "structs/crate_burst.h"
 extern int g_level_frame_count MACRO_ADDR;
 extern char g_nearby_mobys[];
 extern void UpdateCrateStackMotion_us2(Moby *);

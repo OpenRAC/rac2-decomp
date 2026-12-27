@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -36,12 +37,12 @@ s32 moves_page_draw_us2(void) {
         text_x = text_x + g_popup_text_offset_x;
         text_y = g_popup_box_y;
         text_y = text_y + g_popup_text_offset_y;
-        text_draw_centered_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(0x2BF8), -1);
+        text_draw_centered_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(TEXT_MOVES), -1);
         text_x = g_popup_box_x;
         text_x = text_x + g_popup_right_text_offset_x;
         text_y = g_popup_box_y;
         text_y = text_y + g_popup_right_text_offset_y;
-        text_draw_right_aligned_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(0x2BE5), -1);
+        text_draw_right_aligned_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
     }
     DoGifPaging();
     return 0;

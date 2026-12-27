@@ -39,6 +39,14 @@ extern float g_bouncing_explosive_friction __attribute__((sda));
 extern Particle *SpawnSpinningSparkParticle(Vec4 *, float, float, float, int, const Vec4 *, float, int, int);
 extern int coll_process_hit(Vec4 *, float, int, char *, HitInfo *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 timer;
+} UpdateBouncingExplosiveProperties;
+
 /* Per-frame update of a bouncing explosive. The status byte at +0x20 selects the phase: 0 and 1
    in flight (1 becomes 0 once it starts to fall), 2 sliding along the ground and changing color,
    3 exploding, which damages everything within 6 units and removes it. Hitting something other
@@ -97,12 +105,12 @@ void UpdateBouncingExplosive(Moby *object)
                 particle = SpawnSpinningSparkParticle(&point, 0.025f, one, one, spin, &g_zero_vector_l00,
                                         life * life_range + life_min, (int)0x80808080, 1);
                 if ((char *)particle != 0) {
-                    char *properties;
+                    UpdateBouncingExplosiveProperties *properties;
                     particle->timer = 120;
                     properties = particle->data;
-                    *(int *)(properties + 4) = 2;
-                    *(unsigned char *)(properties + 0xa) = 127;
-                    *(unsigned char *)(properties + 0xb) = particle->timer;
+                    properties->unk_04 = 2;
+                    properties->unk_0A = 127;
+                    properties->timer = particle->timer;
                 }
             }
         }

@@ -284,7 +284,7 @@ int yeedil_small_enemy_can_attack(Moby *moby) {
         if (other == 0)
             break;
         if (other != moby && other->state != 6) {
-            if (*(int *)(other->pvars + 0x280) != 0)
+            if (((YeedilSmallEnemyVars *)other->pvars)->unk_280 != 0)
                 busy++;
             if (busy >= g_yeedil_small_group_limit)
                 return 0;

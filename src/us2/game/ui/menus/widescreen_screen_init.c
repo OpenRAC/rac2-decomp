@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -24,9 +25,9 @@ void widescreen_screen_init_us2(UiToggleScreen *menu, UiPool *owner)
     menu->position[1] = 195.0f;
     prompt = &menu->prompts;
     prompt_bar_init(prompt, owner, g_widescreen_screen_prompt_ids);
-    textA = GetLocalizedString(0x307A);
-    textB = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts(prompt, textA, textB, GetLocalizedString(0x2BE5));
+    textA = GetLocalizedString(TEXT_16_9_WIDESCREEN);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts(prompt, textA, textB, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(prompt, 0.65f);
     menu->selected = 0;

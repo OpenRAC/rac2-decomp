@@ -11,6 +11,8 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "structs/pad.h"
+#include "structs/trail_work.h"
+#include "structs/attachment_work.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
@@ -21,22 +23,6 @@ extern int g_miniturret_shot_param_l00 __attribute__((sda));
 
 extern WeaponRow g_weapon_table_l00[];
 
-typedef struct {
-    VecQuad velocity;
-    VecQuad basis[3];
-    int f40, f44, handle;
-    short f4C;
-    signed char f4E;
-    unsigned char f4F;
-    int f50;
-    int pad54;
-    float f58;
-    int pad5C;
-    int f60, f64;
-    void *owner;
-    int pad6C;
-    int f70;
-} TrailWork;
 
 /* Creates a Miniturret shot at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
 char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
@@ -156,12 +142,6 @@ extern int g_level_frame_count_l00;
 
 extern PadState g_pad_device_state, g_pad_state;
 
-typedef struct {
-    Vec4 basis[2];
-    Vec4 motion[2];
-    int timers[2];
-    char *objects[2];
-} AttachmentWork;
 
 /* The two returns give per-arm loads that jump2 cross-jumps into one lw. */
 static inline int pad_buttons(int i)

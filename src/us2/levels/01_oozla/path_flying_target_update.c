@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/path.h"
 #include "units.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* path_flying_target_update_us2, the USA v2.00 copy of path_flying_target_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+/* path_flying_target_update_us2, the USA v2.00 copy of path_flying_target_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2. */
 #include "enums/level.h"
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
@@ -24,7 +25,7 @@ extern int g_current_map_index MACRO_ADDR;
 extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
 extern void OozlaSpawnSplashParticles(void *);
 extern void part_spawn_scaled_bolts(void *,int,float);
@@ -67,7 +68,7 @@ void path_flying_target_update_us2(Moby *object)
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE]) {
             g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE] = 1;
             snd_play_from_global_bank(1,0,0);
-            value_set_entry_by_index_us2(0x1233,-1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1);
             g_scene_trigger_flag_l01 = mode;
         }
         moby_set_state(object,2,-1);

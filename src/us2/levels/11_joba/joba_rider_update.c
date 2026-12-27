@@ -144,7 +144,7 @@ int joba_rider_update_us2(Moby *moby)
                 moby->collision = 0;
                 moby->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
                 *(char **)((u8 *)state->mount->pvars + 0x27c) = (char *)moby;
-                state->child_280 = CreateMoby(0x911);
+                state->child_280 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
                 if ((void *)state->child_280 == 0) return 1;
                 state->child_280->update_dist = moby->update_dist;
                 state->child_280->in_view = 0;
@@ -154,12 +154,12 @@ int joba_rider_update_us2(Moby *moby)
                     qcopy(child->position, moby->position);
                     child->position[2] += 0.75f;
                 }
-                state->child_278 = CreateMoby(0xff9);
+                state->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
                 if ((void *)state->child_278 == 0) return 1;
                 state->child_278->update_dist = moby->update_dist;
                 state->child_278->draw_dist = (unsigned short)moby->draw_dist;
                 state->child_278->in_view = 1;
-                *(long *)(((char *)state->child_278) + 0x38) = moby->light;
+                ((Moby *)state->child_278)->light = moby->light;
                 refresh_moby_spatial_bounds(state->child_278);
                 moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
                 state->damage_taken = 0;
@@ -203,23 +203,23 @@ int joba_rider_update_us2(Moby *moby)
                 if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 0);
                 if (state->is_jumping != 0) moby_set_state(moby, JOBA_TRIBESMAN_FOLLOWS_ENTER_PATH_ALERT, JOBA_TRIBESMAN_IS_CALM);
             }
-            state->child_29C = CreateMoby(0x9ac);
+            state->child_29C = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if ((void *)state->child_29C == 0) return 1;
             state->child_29C->update_dist = moby->update_dist;
             state->child_29C->draw_dist = (unsigned short)moby->draw_dist;
             state->child_29C->in_view = 1;
-            *(long *)(((char *)state->child_29C) + 0x38) = moby->light;
+            ((Moby *)state->child_29C)->light = moby->light;
             refresh_moby_spatial_bounds(state->child_29C);
             state->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(moby, state->child_29C, 3, 0);
         }
         if (state->linked_moby != -1 && (void *)state->child_278 == 0) {
-            state->child_278 = CreateMoby(0xff9);
+            state->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
             if ((void *)state->child_278 == 0) return 1;
             state->child_278->update_dist = moby->update_dist;
             state->child_278->draw_dist = (unsigned short)moby->draw_dist;
             state->child_278->in_view = 1;
-            *(long *)(((char *)state->child_278) + 0x38) = moby->light;
+            ((Moby *)state->child_278)->light = moby->light;
             refresh_moby_spatial_bounds(state->child_278);
             moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
             state->damage_taken = 0;
@@ -312,8 +312,8 @@ int joba_rider_update_us2(Moby *moby)
                 Moby *candidate;
                 id = *ids;
                 candidate = &g_moby_pool_start_l11[id & 0x7fff];
-                if (candidate->oclass == MOBY_CLASS_JOBA_TRIBESMAN && *(int *)((u8 *)(candidate->pvars) + 0x294) == 0) {
-                    *(int *)((u8 *)(candidate->pvars) + 0x294) = 1;
+                if (candidate->oclass == MOBY_CLASS_JOBA_TRIBESMAN && ((JobaTribesmanVars *)candidate->pvars)->mood == 0) {
+                    ((JobaTribesmanVars *)candidate->pvars)->mood = 1;
                     break;
                 }
                 ++ids;

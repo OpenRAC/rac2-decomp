@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -78,13 +79,13 @@ void list_screen_init_pal(UiListScreen *obj, UiPool *arg)
     sprite_set_image(&obj->sprites[2], g_ui[0]->images, 0x61);
     sprite_set_image(&obj->sprites[3], g_ui[0]->images, 0x62);
     g_list_screen_flag_bytes[0] = 0x12;
-    label_set_text(obj->labels, GetLocalizedString(0xB76));
-    label_set_text(&obj->labels[1], GetLocalizedString(0xB6E));
-    label_set_text(&obj->labels[2], GetLocalizedString(0x1B61));
-    label_set_text(&obj->labels[3], GetLocalizedString(0xB7A));
-    label_set_text(&obj->labels[4], GetLocalizedString(0xB7B));
-    label_set_text(&obj->labels[5], GetLocalizedString(0xB7C));
-    label_set_text(&obj->labels[6], GetLocalizedString(0xB60));
+    label_set_text(obj->labels, GetLocalizedString(TEXT_MAP));
+    label_set_text(&obj->labels[1], GetLocalizedString(TEXT_VIEW_MISSIONS));
+    label_set_text(&obj->labels[2], GetLocalizedString(TEXT_PLAY_MOVIE));
+    label_set_text(&obj->labels[3], GetLocalizedString(TEXT_PREVIOUS_MAP));
+    label_set_text(&obj->labels[4], GetLocalizedString(TEXT_NEXT_MAP));
+    label_set_text(&obj->labels[5], GetLocalizedString(TEXT_TRACK_ZOOM));
+    label_set_text(&obj->labels[6], GetLocalizedString(TEXT_EXIT));
     label_set_text(&obj->labels[7], obj->text);
     list_screen_layout(obj, 0);
 }

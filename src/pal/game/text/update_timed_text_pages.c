@@ -1,27 +1,11 @@
 #include "common.h"
+#include "structs/text/update_timed_text_pages.h"
 
-/* Prototype evidence (Sep 4/Sep 7 2003 builds): function is
- * the timed text/credits page controller in gui/game_menu.cpp.
- * Entry starts at 0x002DC3D0 (848 bytes), resetting timer dispatch.
- */
-typedef struct { char pad[0x1c0]; u64 held; } InputC3;
-typedef struct { char pad[0x14]; u8 *owner; int next; char pad1[0xec-0x1c]; int mode; char pad2[0x134-0xf0]; int active; } CtxC3;
 
 /* UpdateTimedTextPages_pal, the PAL copy of UpdateTimedTextPages (src/game/text/update_timed_text_pages.c): the same C
  * with the PAL text ids and 50 Hz page times (150, 200 and 250 frames for 180, 240 and 300).
  * Its callable entry is 8 bytes in, as in USA v1.01 (FUNCTION_ENTRY_OFFSETS). */
 
-/* A timed text page: each state shows a text for a while, scrolls it, then waits. */
-typedef struct {
-    char pad00[0x34];
-    int text;     /* 0x34: a text id or an address */
-    char pad38[4];
-    int scroll;   /* 0x3C */
-    int timer;    /* 0x40 */
-    char pad44[0x50 - 0x44];
-    int state;    /* 0x50 */
-    int done;     /* 0x54: cleared and tested here, set elsewhere */
-} PageC3;
 
 extern u8 g_pad_state[], g_menu_system[], g_dialog_menu_text_a[], g_dialog_menu_text_b[], g_dialog_menu_text_c[];
 extern u8 g_menu_text_a[] SDATA(D_001ABBA0);

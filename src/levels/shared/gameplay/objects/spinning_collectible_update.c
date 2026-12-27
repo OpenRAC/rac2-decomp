@@ -15,6 +15,7 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "structs/gameplay/spinning_collectible_update.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -35,7 +36,6 @@ extern int g_weapon_wheel_slot_seven_l05[] __attribute__((sda));
 extern void cam_blend_moby_update(void *);
 extern void bobbing_moby_update_l01(void *);
 
-typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
 /* Updates a collectible that spins and floats, then flies away when picked up and marks itself as collected. */
 void spinning_collectible_update(Moby *actor)

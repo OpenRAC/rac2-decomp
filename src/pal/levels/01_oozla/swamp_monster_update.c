@@ -28,6 +28,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 extern s32 coll_process_hit(f32, f32 *, s32, Moby *, f32 *);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init_pal(void *);
@@ -89,6 +90,14 @@ extern u8 g_saved_mission_flags[] NOT_SDA;
 extern Moby *g_moby_pool_start_l01;
 extern Cuboid *g_cuboids_l01;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} SwampMonsterVars2;
+
 /* Updates one swamp monster each frame: runs its state machine (idle, attack, grab, throw, retreat) with the 50 Hz timings (PAL). */
 void swamp_monster_update_pal(Moby *moby) {
     float scratch[20] __attribute__((aligned(16)));
@@ -140,7 +149,7 @@ void swamp_monster_update_pal(Moby *moby) {
     u8 *held_position;
     u8 *held_velocity;
     u8 *throw_velocity_ptr;
-    u8 *held_vars;
+    SwampMonsterVars2 *held_vars;
     SwampMonsterVars *vars;
     Moby *target_moby;
     u8 *arena_row;
@@ -148,7 +157,7 @@ void swamp_monster_update_pal(Moby *moby) {
     Moby *held_moby_ptr;
     Moby *linked_moby;
 
-    vars = (moby->pvars);
+    vars = ((u8 *)moby->pvars);
     swamp_monster_update_hit_reaction();
     moby_state = moby->behavior;
     switch (moby_state) {
@@ -638,7 +647,7 @@ block_149:
             cam_end_override(sound_handle);
             vars->camera = NULL;
         }
-        moby_position = (moby->position);
+        moby_position = moby->position;
         new_held_moby = SpawnGoldBolt_pal(moby_position, 1, -1, -1);
         (vars->grab_camera) = new_held_moby;
         if (new_held_moby != NULL) {
@@ -684,10 +693,10 @@ block_149:
             effect_position = vars->grab_camera->position;
             FastVecAdd(effect_position, effect_position, g_hero.motion.pos);
             held_vars = vars->grab_camera->pvars;
-            held_velocity = held_vars + 0x10;
+            held_velocity = &held_vars->unk_10;
             FastVecSub(held_velocity, moby->position, g_hero.motion.pos);
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);
-            *(f32 *)(held_vars + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(held_vars + 0x10), *(f32 *)(held_vars + 0x14)), 3.1415927f);
+            held_vars->unk_1C = FastAddRotations(fast_arc_tan(held_vars->unk_10, held_vars->unk_14), 3.1415927f);
             FastVecAdd(held_velocity, held_velocity, g_hero.motion.pos);
             refresh_moby_spatial_bounds((vars->grab_camera));
             vars->target[3] = pull_progress;
@@ -696,8 +705,8 @@ block_149:
         if ((held_moby == NULL) || (held_moby->oclass != MOBY_CLASS_GOLD_BOLT) || (held_state = held_moby->state, (held_state == 0xFE)) || (held_state == 0xFD)) {
             SetDeathBits_pal(moby, 0, 3);
 
-            if (moby->mission != MISSION_NONE) {
-                mission_set_done((u32) moby->mission);
+            if ((moby->mission) != MISSION_NONE) {
+                mission_set_done((u32) (moby->mission));
             }
             if (vars->home_cuboid != -1) {
                 FadeToBlack(0xd);

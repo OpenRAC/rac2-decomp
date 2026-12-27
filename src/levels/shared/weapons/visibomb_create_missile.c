@@ -13,19 +13,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/camera.h"
-typedef struct {
-    char *owner;
-    float speed;
-    int field08, field0c, lifetime;
-    char *attachment;
-    int field18, field1c;
-    char *attachment20;
-    void *matrix24, *matrix28;
-    int field2c;
-    char pad30[0x14];
-    float field44, field48;
-    int field4c;
-} TetherState;
+#include "structs/weapons/visibomb_create_missile.h"
 /* The moby fields set at spawn (RAC1 struct Moby: state, update_dist, visible, draw_dist). */
 extern int g_cinematic_phase_flag[] __attribute__((sda)), g_occl_fallback_mode_l00[] __attribute__((sda));
 extern int g_spherical_world_l00;

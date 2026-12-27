@@ -5,7 +5,7 @@
 
 /*
  * Class 4398.
- * Its update: spinning_marker_update, targetable_marker_update.
+ * Its update: spinning_marker_update_l16, spinning_marker_update_l13.
  */
 typedef struct SpinningMarkerVars {
     /* 0x00 */ f32 has_started;

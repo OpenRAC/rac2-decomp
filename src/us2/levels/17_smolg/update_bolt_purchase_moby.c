@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "game/gameplay.h"
@@ -92,7 +93,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x1329, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_TELESCREEN_TRANSMISSION, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -107,7 +108,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             hud_show_bolts_for_l00(180);
-            text_print_localized_formatted(0x132A, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
+            text_print_localized_formatted(TEXT_BUY_TELESCREEN_TRANSMISSION_FOR_BOLTS, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l17, 0x8a)) {
                 req_push_queue(&g_request_queue_l17, 0x12);

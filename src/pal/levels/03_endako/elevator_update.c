@@ -9,17 +9,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/gameplay/elevator_update.h"
 extern char g_sound_state[], g_camera_eye_l02[];
-typedef struct LiftData {
-    char pad0[0x60];
-    int waypoint;
-    char pad64[4];
-    int direction;
-    float velocity;
-    float origin[4];
-    int sound;
-    int latched;
-} LiftData;
 extern Cuboid *g_elevator_stop_cuboids __attribute__((sda));
 extern Cuboid *g_elevator_stop_cuboids_abs MACRO_ADDR;
 /* Updates an elevator that rides between two heights, switching direction when the hero steps on or near it, with its sound. (PAL) */

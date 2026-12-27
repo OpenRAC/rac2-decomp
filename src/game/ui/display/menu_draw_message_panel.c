@@ -428,7 +428,7 @@ void menu_draw_message_panel(void)
             break;
         case 3:
             g_modal_state.input_delay = g_modal_state.elapsed / 60 + 1;
-            sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x31ED), GetLocalizedString(TEXT_CHANGE_WILL_REVERT_IN),
+            sprintf(buf2, g_str_message_format_two, GetLocalizedString(TEXT_PROGRESSIVE_SCAN_QUESTION), GetLocalizedString(TEXT_CHANGE_WILL_REVERT_IN),
                           g_modal_state.input_delay, GetLocalizedString(TEXT_SECONDS));
             icon1 = GetLocalizedString(TEXT_YES);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1,

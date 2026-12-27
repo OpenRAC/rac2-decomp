@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -70,8 +71,8 @@ void mission_screen_init_us2(UiMissionScreen *screen, UiPool *parent)
     sprite_set_image(city, g_mission_screen_resource_table + 0x8710, 0x6c);
     sprite_set_image(planet, g_mission_screen_resource_table + 0x8710, 0x6d);
     sprite_set_image(mission, g_mission_screen_resource_table + 0x8710, 0x6e);
-    label_set_text(name, GetLocalizedString(0x2c5b));
-    label_set_text(description, GetLocalizedString(0x2be5));
+    label_set_text(name, GetLocalizedString(TEXT_MISSIONS));
+    label_set_text(description, GetLocalizedString(TEXT_EXIT));
     label_set_text(details, screen->name);
     mission_screen_place_parts_us2(screen, 0);
 }

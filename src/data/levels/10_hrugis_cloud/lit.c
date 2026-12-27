@@ -71,7 +71,7 @@ f32 g_tether_score_weight_l10 DATA_SECTION(D_L10_001AF1BC) = {
 #include "data_inc/D_L10_001AF1BC.inc"
 };
 
-char g_str_zone_debug_format[56] DATA_SECTION(D_L10_001B0ED0) = {
+char D_L10_001B0ED0[56] DATA_SECTION(D_L10_001B0ED0) = {
 #include "data_inc/D_L10_001B0ED0.inc"
 };
 

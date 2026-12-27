@@ -21,7 +21,7 @@ typedef struct {
     u32 field54;
     u32 field58;
     f32 field5C;
-} L04Target;
+} Target;
 
 /* the level's own object: the blocks the spawner copies into */
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
     u8  pad9C[0xC0 - 0x9C];
     u8  padC0[0x30];
     VecQuad fieldF0;
-} L04Level;
+} Level;
 
 /* Builds the level's spawn record: the caller's blocks are copied into the
    level's object and into the one the spawner allocated, and the colour and
@@ -44,8 +44,8 @@ typedef struct {
 void *level_build_spawn_record(void *levelObj, void *block0, void *block1, void *block2, void *block3, void *block5,
                        s32 divisor, void *userPtr, u32 userValue) {
     Moby *newObject = (Moby *)(u32)CreateMoby(MOBY_CLASS_SPARK_BURST);
-    L04Level *lv = (L04Level *)levelObj;
-    L04Target *targetBlock;
+    Level *lv = (Level *)levelObj;
+    Target *targetBlock;
     u32 red, green, blue;
     u32 packed;
 
@@ -56,7 +56,7 @@ void *level_build_spawn_record(void *levelObj, void *block0, void *block1, void 
         newObject->parent = (u32)levelObj;
         newObject->update_dist = 0xFF;
         *(VecQuad *)newObject->position = lv->field10;
-        targetBlock = (L04Target *)(u32)newObject->pvars;
+        targetBlock = (Target *)(u32)newObject->pvars;
         targetBlock->field48 = (u32)levelObj;
         targetBlock->field50 = lv->field34;
         targetBlock->field00 = *(VecQuad *)block0;

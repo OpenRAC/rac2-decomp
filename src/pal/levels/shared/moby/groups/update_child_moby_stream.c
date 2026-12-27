@@ -7,11 +7,7 @@
 #include "game/gameplay.h"
 
 #include "structs/vector.h"
-typedef struct {
-    u8 pad00[0x04];
-    Moby *children[5];           
-    float offsets[5];            
-} StreamVars;
+#include "pvars/child_moby_stream.h"
 
 /* Keeps five child mobies (class 0xF10 for an owner of class 0xCEF, 0xF0F otherwise)
    streaming along the owner's forward axis, spawning them on the first call: each call
@@ -20,7 +16,7 @@ typedef struct {
    and turns from yellow (252 + 2g, 224g, 6g with g = (1 - t)^4) to red. */
 void UpdateChildMobyStream_pal(Moby *moby)
 {
-    StreamVars *vars = moby->pvars;
+    ChildMobyStreamVars *vars = moby->pvars;
     Moby **children;
     float *offsets;
     Moby *child;

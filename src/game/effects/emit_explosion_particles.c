@@ -9,30 +9,18 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "structs/effects/emit_explosion_particles.h"
 
 extern float g_explosion_angle_scale __attribute__((sda));
 extern float g_explosion_size_scale __attribute__((sda));
 extern int g_explosion_particle_kind __attribute__((sda));
 extern unsigned char *g_part_tex_flash_puffs_table __attribute__((section(".data")));
-typedef struct {
-    char pad0[0xD4];
-    unsigned char *a;
-    char pad1[0x98];
-    unsigned char *b;
-} EffectTextures;
 extern unsigned char *g_particle_texture_table[];
 extern Vec4 g_zero_vector __attribute__((sda));
 extern CameraSystem g_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
-typedef struct {
-    int unused, mode;
-    char pad[2];
-    unsigned char alpha, life;
-    char padC[16];
-    float growth;
-} EffectParticleData;
 
 /* Emits the explosion layers, debris and spinning sparks configured by the object. */
 void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float distance)

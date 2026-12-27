@@ -2,14 +2,8 @@
 #include "game/moby.h"
 
 #include "structs/moby.h"
+#include "structs/levels/moby_start_path_movement.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilMobyStartVars {
-    /* 0x00 */ u8 pad_00[0xA4];
-    /* 0xA4 */ void *path;
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ s32 unk_AC;
-} YeedilMobyStartVars;
 
 extern float g_path_movement_seconds __attribute__((sda));
 

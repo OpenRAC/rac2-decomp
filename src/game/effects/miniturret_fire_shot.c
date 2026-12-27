@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/weapon_row.h"
@@ -36,7 +37,7 @@ void miniturret_fire_shot(Moby *moby)
                     FastVecScale(target_motion, target->rot_rows[2], target_info->aim_height);
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
-                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
+                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[ITEM_MINITURRET_GLOVE]]);
                 speed = weapon_def->shot_speed * PER_SEC(1);
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
@@ -47,7 +48,7 @@ void miniturret_fire_shot(Moby *moby)
                 vars->unk_44 = 6;
                 if (--vars->shot_delay <= 0)
                     moby->state = MINITURRET_EXPLODES;
-                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
+                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[ITEM_MINITURRET_GLOVE]]);
                 vars->timer_5C = 1.0f / weapon_def->shots_per_second;
             }
         }

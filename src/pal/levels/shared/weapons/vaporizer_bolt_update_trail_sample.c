@@ -5,23 +5,8 @@
 
 #include "structs/vector.h"
 #include "game/math.h"
-typedef struct {
-    VecQuad pos;
-    VecQuad a;
-    VecQuad b;
-    VecQuad c;
-    VecQuad d;
-    short flag;
-    short count;
-    float t;
-    float u;
-    float rate;
-} TrailSlot;
-typedef struct {
-    char pad0[0x18];
-    short index;
-    short id;
-} TrailSource;
+#include "structs/trail_node.h"
+#include "structs/trail_slot.h"
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 

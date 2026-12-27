@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -18,7 +19,7 @@ extern int g_debris_life_max_l16 __attribute__((nosda));
 /* Spawns a bouncing debris piece from a parent moby with random scale, spin, angle and lifetime (PAL: 50 Hz lifetime). */
 char *bouncing_debris_create_pal(char *parent,char *position,char *rotation)
 {
-    Moby *object=CreateMoby(0xa80);
+    Moby *object=CreateMoby(MOBY_CLASS_BOUNCING_DEBRIS);
     BouncingDebris2Vars *state;
     float factor;
     if (object != 0) {

@@ -15,11 +15,11 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/pool_effect_slots.h"
+#include "pvars/dynamo.h"
 
 /* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
-typedef struct { char pad0[0x18]; char *target; } DynamoState;
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
@@ -42,7 +42,7 @@ void dynamo_update_us2(Moby *moby)
     float muzzle_position[4];
     float marker_position[4];
     HitInfo hit;
-    DynamoState *vars = moby->pvars;
+    DynamoVars *vars = moby->pvars;
     float distance;
     int i;
 

@@ -12,6 +12,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/levels/enemy_update_state_machine.h"
 
 /* enemy_update_state_machine is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
@@ -22,10 +23,6 @@
      its argument setup. */
 
 typedef struct Moby_003BF9B0 Moby_003BF9B0;
-typedef struct {
-    u8 reserved_00[0x18]; u8 enabled,count,kind;
-    u8 reserved_1b[0x65]; u8 payload[1];
-} SDataCallDispatchContext;
 extern int g_boss_part_age_counter,g_enemy_effect_param;
 extern u8 *g_selected_moby;
 extern float g_mothership_surface_radius,g_mothership_effect_radius,g_mothership_impact_param;

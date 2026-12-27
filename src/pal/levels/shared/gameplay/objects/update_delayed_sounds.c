@@ -9,17 +9,12 @@
 
 #include "structs/hero.h"
 #include "game/animation.h"
-typedef struct {
-    short pending;
-    short id;
-    short timer;
-    short arg;
-} DelayedSlot_9CA8;
+#include "structs/delayed_slot.h"
 extern struct {
     u8 pad0[0x149D];
     u8 b149D;
     u8 pad149e[0x23EC - 0x149E];
-    DelayedSlot_9CA8 slots[8];
+    DelayedSlot slots[8];
 } D_00189E20_9CA8;
 extern void hero_play_footstep_sound_dust_pal(int, int, int, int);
 

@@ -29,19 +29,19 @@ typedef struct {
     u8 pad54[0x58 - 0x54];
     s32 other;              /* 0x58 */
     s32 mode;               /* 0x5C */
-} Vars7CA8;
+} BarrierFieldUpdateVars;
 
 typedef struct {
     u8 pad00[0x10];
     V position;             /* 0x10 */
     u8 state;               /* 0x20 */
     u8 pad21[0x68 - 0x21];
-    Vars7CA8 *vars;         /* 0x68 */
+    BarrierFieldUpdateVars *vars;         /* 0x68 */
     u8 pad6C[0xB2 - 0x6C];
     u16 uid;                /* 0xB2 */
     u8 padB4[0xF0 - 0xB4];
     V rotation;             /* 0xF0 */
-} Moby7CA8;
+} MobyData;
 
 extern Cuboid *g_cuboids_l12[] __attribute__((sda));
 extern Cuboid *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
@@ -61,11 +61,11 @@ extern s32 tracked_object_is_open(void);
 extern void gfx_draw_barrier_field_strips(void);
 
 /* Updates a barrier field. It checks how deep the hero has pushed into it, knocks the hero back, and counts progress when the end is reached. */
-void barrier_field_update(Moby7CA8 *self)
+void barrier_field_update(MobyData *self)
 {
     V offset, direction, rotation[3], matrix[4], hit, ray_start, ray_end, push_dir, point, normal, tmp;
     u8 impulse[0x30] __attribute__((aligned(16)));
-    Vars7CA8 *vars = self->vars;
+    BarrierFieldUpdateVars *vars = self->vars;
     f32 length;
     s32 index;
     u16 rawIndex;

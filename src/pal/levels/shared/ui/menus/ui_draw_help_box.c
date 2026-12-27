@@ -5,7 +5,7 @@ extern UiState *g_ui_l00 __attribute__((sda));
 extern void hud_draw_help_box_l00(int);
 
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
-void module_l00_call_handler_2_l00_pal(void)
+void ui_draw_help_box_l00_pal(void)
 {
     UiState *ui = g_ui_l00;
 

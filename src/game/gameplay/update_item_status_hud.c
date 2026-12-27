@@ -12,11 +12,9 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/ui.h"
+#include "structs/item_status_slot.h"
+#include "structs/gameplay/update_item_status_hud.h"
 
-typedef unsigned int UIWord;
-typedef union { UIWord word; unsigned char bytes[4]; } UIColor;
-typedef struct { int present; char pad[20]; int item; } MenuSlot;
-typedef struct { MenuSlot *slots; } MenuSlots;
 
 
 extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
@@ -53,12 +51,12 @@ void UpdateItemStatusHud(UiHud *self)
     int selX, selY, selColor;
     int selected, present;
     int previous, item, threshold, low;
-    UIWord limit;
+    u32 limit;
     UiBar *widget;
     float scale, width;
     UiMorph *ammoWidgetA;
     UiMorph *bolt;
-    UIWord slotWord;
+    u32 slotWord;
     self->other_item_count = count_free_platinum_bolts();
     if (g_radial_menu_pages[0]) {
         int i;
@@ -131,7 +129,7 @@ heroFallback:
     keyframes_update(&self->ring_frame_scale, 1);
     keyframes_update(&self->ring_icon_fade, 1);
     {
-        UIWord w = widget_get_colors(self->ring_icons)->word;
+        u32 w = widget_get_colors(self->ring_icons)->word;
         {
             int i;
             for (i = 1; i < 8; i++) {
@@ -156,10 +154,10 @@ heroFallback:
                 if (rec->is_weapon && !g_item_ammo_counts[item] && rec->round_price) {
                     UiSprite *w = (UiSprite *)&self->ring_slots[previous];
                     /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail */
-                    do { UIWord color = 0x70202080;
+                    do { u32 color = 0x70202080;
                     widget_get_colors(w)->word = color; } while (0);
                 } else {
-                    UIWord color = 0x60442D00;
+                    u32 color = 0x60442D00;
                     widget_get_colors(&self->ring_slots[previous])->word = color;
                 }
             }
@@ -174,14 +172,14 @@ heroFallback:
         c->word = (c->word & 0xFFFFFF) | ((slotWord >> 24) << 24);
     }
     {
-        UIWord promptAlpha = widget_get_colors(&self->ring_frame)->word & 0xFF000000;
+        u32 promptAlpha = widget_get_colors(&self->ring_frame)->word & 0xFF000000;
         {
             UIColor *c = widget_get_colors(&self->ring_cursor);
             c->word = (c->word & 0xFFFFFF) | promptAlpha;
         }
     }
     {
-        UIWord alpha, alpha2;
+        u32 alpha, alpha2;
         alpha = widget_get_colors(&self->ammo_label)->word & 0xFF000000;
         alpha2 = widget_get_colors(&self->weapon_icon)->word & 0xFF000000;
         limit = widget_get_colors(self)->word & 0xFF000000;
@@ -288,7 +286,7 @@ heroFallback:
     keyframes_update(&self->low_ammo_scale, 1);
     {UiMorph *ammoWidget0 = &self->ammo_panel_morph;
     if (ammoWidget0->running || !present) {
-        UIWord alpha, alpha2;
+        u32 alpha, alpha2;
         alpha = widget_get_colors(self)->word & 0xFF000000;
         alpha2 = widget_get_colors(&self->ammo_frame)->word & 0xFF000000;
         if (limit < alpha) alpha = limit;

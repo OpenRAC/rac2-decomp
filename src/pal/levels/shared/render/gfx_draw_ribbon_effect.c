@@ -14,14 +14,14 @@
 #include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct GfxL06DrawRibbonEffectVars {
+typedef struct GfxDrawRibbonEffectVars {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ u8 pad_10[0x24];
     /* 0x34 */ s32 unk_34;
-} GfxL06DrawRibbonEffectVars;
+} GfxDrawRibbonEffectVars;
 
 extern Moby *g_moby_pool_start_l06;
 extern CameraSystem g_camera_l06;
@@ -36,7 +36,7 @@ extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
 void gfx_draw_ribbon_effect_l06_pal(Moby *moby) {
-    GfxL06DrawRibbonEffectVars *data = moby->pvars;
+    GfxDrawRibbonEffectVars *data = moby->pvars;
     char *base = g_moby_pool_start_l06[data->unk_0C].pvars;
     char scratch[(unsigned int)data->unk_04 * 0x40];
     struct {

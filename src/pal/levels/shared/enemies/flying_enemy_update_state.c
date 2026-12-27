@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-/* flying_enemy_update_state_pal, the PAL copy of flying_enemy_update_state: the same C at 50 Hz, where the last
+/* flying_enemy_update_state_l19_pal, the PAL copy of flying_enemy_update_state_l19: the same C at 50 Hz, where the last
  * argument of every anim_start_blended_pal call, 10, becomes 8, object[0xBC] is scaled by 5/6 and the
  * moby_set_controller_speed_limits floats change. */
 #include "structs/moby.h"
@@ -31,7 +31,7 @@ typedef struct { u8 pad[0x30]; u8 pos[0x10]; u8 rest[0x40]; } TargetRecord;
 
 
 /* Updates a small flying enemy: it idles, patrols, chases a target, dives at a nearby object, and splits into pieces when hit (PAL: 50 Hz timings). */
-void flying_enemy_update_state_pal(Moby *object)
+void flying_enemy_update_state_l19_pal(Moby *object)
 {
     u8 temp[16] __attribute__((aligned(16)));
     u8 saved_pos[16] __attribute__((aligned(16)));

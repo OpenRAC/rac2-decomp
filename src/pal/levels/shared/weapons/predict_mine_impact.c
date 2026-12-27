@@ -19,9 +19,16 @@ extern int g_current_game_mode_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u8 *unk_30;
+    /* 0x34 */ s16 frames;
+    /* 0x36 */ s16 unk_36;
+} PredictMineImpactMotion;
+
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
-int PredictMineImpact_pal(char *motion, Moby *object, int mode)
+int PredictMineImpact_pal(PredictMineImpactMotion *motion, Moby *object, int mode)
 {
     ArcVector position;
     ArcVector velocity;
@@ -48,16 +55,16 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         }
         timer = 100;
     } else {
-        vars = *(char **)(*(char **)(motion + 0x30) + 0x68);
+        vars = *(char **)(motion->unk_30 + 0x68);
         qcopy(position, object->position);
         qcopy(velocity, motion);
         {
-            short frames = *(short *)(motion + 0x34);
+            short frames = motion->frames;
             int flag = *(int *)(vars + 0x50);
 
             timer = frames;
             if (flag != 0)
-                *(short *)(motion + 0x36) = 1;
+                motion->unk_36 = 1;
         }
     }
     {
@@ -67,7 +74,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
             if (GetCollHitMaterial() != 0 && g_collision_hit_l00.surface > 0) {
-                qcopy(motion + 0x10, g_collision_hit_l00.point.f);
+                qcopy((u8 *)motion + 0x10, g_collision_hit_l00.point.f);
             }
         }
     }
@@ -83,7 +90,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         if (GetCollHitMaterial() == 0 && 0.0f < velocity[2])
             continue;
         if (g_collision_hit_l00.surface > 0) {
-            qcopy(motion + 0x10, g_collision_hit_l00.point.f);
+            qcopy((u8 *)motion + 0x10, g_collision_hit_l00.point.f);
             break;
         }
     }
@@ -99,9 +106,9 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         }
         {
             float *camera = g_camera_l00.pos;
-            char *impact = motion + 0x10;
+            char *impact = (u8 *)motion + 0x10;
 
-            vec_copy(motion + 0x20, g_collision_hit_l00.normal.f);
+            vec_copy((u8 *)motion + 0x20, g_collision_hit_l00.normal.f);
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -9,11 +10,12 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/particles.h"
-/* spinning_collectible_update_us2, the USA v2.00 copy of spinning_collectible_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+/* spinning_collectible_update_us2, the USA v2.00 copy of spinning_collectible_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2. */
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
 #include "structs/hero.h"
+#include "structs/gameplay/spinning_collectible_update.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -31,11 +33,10 @@ extern Moby *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_cutscene_active_flag_l05 __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l05[] __attribute__((sda));
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 extern void cam_blend_moby_update(void *);
 extern void bobbing_moby_update_l01(void *);
 
-typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
 /* Spinning collectible: sets up the spin, bobs and sparkles, and is collected when the hero gets near (v2.00 copy). */
 void spinning_collectible_update_us2(Moby *actor)
@@ -75,7 +76,7 @@ void spinning_collectible_update_us2(Moby *actor)
             part_spawn_sparkle_drift(actor);
         if (fast_vec_dist(g_pickup_first_moby->position, actor->position) < 1.5f) {
             g_collectible_spin_timer = 180;
-            value_set_entry_by_index_us2(0x124B, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_PLATINUM_BOLT, -1);
             g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             MemcardSave(0, -1);
@@ -105,7 +106,7 @@ void spinning_collectible_update_us2(Moby *actor)
             set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
         if (actor->seq == 0 && fast_dec_word_timer(&state->idle_frames) != 0) {
             g_collectible_spin_timer = 180;
-            value_set_entry_by_index_us2(0x1234, -1);
+            msg_box_show_short_text_id_us2(TEXT_GOT_A_GOLD_BOLT, -1);
             g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_cutscene_active_flag_l05 = 0;

@@ -1,4 +1,4 @@
-/* lava_l00_gun_update_l00_pal, the PAL copy of lava_gun_update_l00: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f. */
+/* lava_gun_update_l00_pal, the PAL copy of lava_gun_update_l00: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f. */
 #include "common.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
@@ -19,12 +19,10 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "pvars/damosel_lava_gun.h"
+#include "structs/lava_gun_effects.h"
 
 /* The private data of the object, as far as this file uses it. */
 
-typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
-typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
-typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));
@@ -41,7 +39,7 @@ extern void part_update_effect_slots_2_l00_pal(char *);
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */
-void lava_l00_gun_update_l00_pal(Moby *object)
+void lava_gun_update_l00_pal(Moby *object)
 {
     float vector[4];
     union { VecQuad word; float v[4]; } direction;
@@ -50,7 +48,7 @@ void lava_l00_gun_update_l00_pal(Moby *object)
     DamoselLavaGunVars *state = object->pvars;
     char **target;
     if (g_hero.items[0].state==HERO_ITEM_RELEASED && g_lava_gun_ring_entries) {
-        for (;i<35;i++) { char *entry=g_lava_gun_ring_entries+i*64; if (*(int *)(entry+0x38)>=0) { effect_slot_free(*(int *)(entry+0x38)); *(int *)(entry+0x38)=-1; } }
+        for (;i<35;i++) { char *p=g_lava_gun_ring_entries+i*64; if (*(int *)(p+0x38)>=0) { effect_slot_free(*(int *)(p+0x38)); *(int *)(p+0x38)=-1; } }
     }
     if (!((unsigned char *)object)[0x20]) {
         state->handle_2=AcquireEntitySlot(object,0,&unused);

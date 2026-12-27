@@ -19,6 +19,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/particles.h"
+#include "pvars/lamp_controller.h"
+#include "pvars/blinking_lamp.h"
 
 typedef struct RouteNode {
     int path;
@@ -410,18 +412,8 @@ int moby_aim_move_record_at_target(Moby *moby, char *target_position, float hori
 }
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct LampControllerVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 unk_0C;
-} LampControllerVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BlinkingLampVars {
-    /* 0x00 */ u8 pad_00[0x74];
-    /* 0x74 */ u16 timer;
-    /* 0x76 */ u8 pad_76[0x16];
-    /* 0x8C */ u32 unk_8C;
-} BlinkingLampVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyFinishVars {
@@ -543,18 +535,35 @@ extern int math_lerp_int_fraction(int a0, int a1, float f12);
 extern unsigned char *g_enemy_spawn_id_ptr;
 extern int rand(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s16 *unk_04;
+    /* 0x08 */ s16 *range;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} EnemySpawnRecordConfig;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *config;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ u8 pad_16[0x2];
+    /* 0x18 */ s32 extra;
+} EnemySpawnRecordAim;
+
 /* Build one enemy record: pick its kind, place it, and aim it. */
-void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag, int extra) {
+void *enemy_spawn_record(void *origin, void *direction, EnemySpawnRecordConfig *config, void *flag, int extra) {
     float offset[4];
     Particle *rec;
-    unsigned char *aim;
+    EnemySpawnRecordAim *aim;
     short *range;
     short *values;
     int *pair;
     float roll;
     float fraction;
 
-    rec = (unsigned char *)part_alloc(0x56);
+    rec = (unsigned char *)part_alloc(PARTICLE_KEYFRAMED);
     if (rec != 0) {
         rec->draw_range = (unsigned char)(FloatToInt(0.04f) - 0x60);
         rec->blend = (flag != 0) ? 0x48 : 0x44;
@@ -563,25 +572,25 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
         rec->spin = (unsigned char)rand();
         roll = math_random_float_range(0.0f, 1.0f);
 
-        range = *(short **)((char *)config + 8);
+        range = config->range;
         fraction = roll / IntToFloat(range[1] - range[0]);
 
         pair = *(int **)(config);
         rec->color = math_lerp_int_fraction(pair[0], pair[1], fraction);
 
-        values = *(short **)((char *)config + 4);
+        values = config->unk_04;
         rec->size = ((float)values[0] + fraction * (float)(values[1] - values[0])) * 1000.0f;
 
         FastVecScale(offset, direction, roll);
         FastVecAdd(rec->position, origin, offset);
 
-        rec->timer = (short)(*(int *)((char *)config + 0x10) - (roll > 0.5f));
+        rec->timer = (short)(config->unk_10 - (roll > 0.5f));
 
         aim = rec->data;
-        FastVecScale(aim, direction, roll * *(float *)((char *)config + 0x14));
-        *(int *)(aim + 0x18) = extra;
-        *(void **)(aim + 0x10) = config;
-        *(short *)(aim + 0x14) = 0;
+        FastVecScale(aim, direction, roll * config->unk_14);
+        aim->extra = extra;
+        aim->config = config;
+        aim->unk_14 = 0;
     }
 
     return rec;
@@ -626,7 +635,7 @@ void lamp_controller_update(Moby *controller) {
         break;
     case 1:
         /* each walk has its own idPtr and entity: retail gives the two walks different registers */
-        if (vars->unk_0C != -1 && coll_point_inside_region(g_camera_l02.pos, vars->unk_0C) != 0) {
+        if (vars->unk_0_c != -1 && coll_point_inside_region(g_camera_l02.pos, vars->unk_0_c) != 0) {
             unsigned short *idPtr;
             Moby *entity;
 
@@ -647,7 +656,7 @@ void lamp_controller_update(Moby *controller) {
             gfx_add_draw_callback_first(lamp_draw_all_glows, controller);
         break;
     case 2:
-        if (coll_point_inside_region(g_camera_l02.pos, vars->unk_0C) == 0) {
+        if (coll_point_inside_region(g_camera_l02.pos, vars->unk_0_c) == 0) {
             unsigned short *idPtr;
             Moby *entity;
 
@@ -677,10 +686,10 @@ void blinking_lamp_update(Moby *moby) {
         return;
     if (FastDecTimer(&vars->timer) != 0) {
         vars->timer = 0x32;
-        vars->unk_8C = (vars->unk_8C == 0);
+        vars->unk_8_c = (vars->unk_8_c == 0);
     }
     moby->glow_color = FastTweenColor(moby->glow_color,
-        vars->unk_8C != 0 ? 0x50787878 : 0x50141414, 0.15f);
+        vars->unk_8_c != 0 ? 0x50787878 : 0x50141414, 0.15f);
 }
 
 extern void lamp_draw_group_glows_a(Moby *moby);

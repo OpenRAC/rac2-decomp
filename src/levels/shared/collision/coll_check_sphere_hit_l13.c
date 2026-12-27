@@ -1,0 +1,33 @@
+#include "common.h"
+#include "structs/collision.h"
+#include "structs/moby_blocks.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+
+extern CollisionHit g_collision_hit_l13;
+
+/* Tests whether a creature would hit something and, if so, moves it to the contact point. */
+int coll_check_sphere_hit_l13(Moby *object, MoveController *record) {
+    int result;
+    Vec4 position;
+    Vec4 offset;
+    Vec4 initial;
+    char *origin = object->position;
+    initial.q = 0;
+    initial.f[2] = record->clearance + record->radius;
+    offset.q = (VecQuad)initial.q;
+    matrix_mul_vec3(&offset, &offset, object->rot_rows);
+    FastVecAdd(&position, origin, &offset);
+    if (!coll_test_point(&position, record->flags & 2, object, record->radius)) {
+        result = 0;
+    } else {
+        record->wall_moby = g_collision_hit_l13.moby;
+        qcopy(record->wall_point, &g_collision_hit_l13.point);
+        qcopy(&position, g_collision_hit_l13.pushed.f);
+        FastVecSub(origin, &position, &offset);
+        result = 1;
+    }
+    return result;
+}

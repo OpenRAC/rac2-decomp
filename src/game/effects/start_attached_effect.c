@@ -50,6 +50,13 @@ static __inline__ int EffectThird(int kind)
     return result;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 green;
+    /* 0x06 */ u8 blue;
+} StartAttachedEffectVars;
+
 /* Attaches a timed health drain from the given weapon to a moby, using the first free of 30
    slots. It requires flag bit 3 to be set for the weapon and a target that is alive, damageable
    and not already affected. Returns 0 when it started and 1 otherwise. */
@@ -83,11 +90,11 @@ int StartAttachedEffect(Moby *target, int weapon_id, int tag)
         slot->rate = g_effect_params_table[alternate][weapon_id].scale * 0.01666667f;
         flags = target->flags;
         if (flags & 0x20) {
-            char *colour = *(char **)(target->pvars + 0x10);
+            StartAttachedEffectVars *colour = *(char **)(target->pvars + 0x10);
             if (colour && *(short *)colour) {
-                red = *(unsigned char *)(colour + 4);
-                green = *(unsigned char *)(colour + 5);
-                blue = *(unsigned char *)(colour + 6);
+                red = colour->unk_04;
+                green = colour->green;
+                blue = colour->blue;
                 found = 1;
             }
         }

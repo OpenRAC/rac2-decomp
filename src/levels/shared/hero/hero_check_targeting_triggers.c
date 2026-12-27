@@ -360,7 +360,7 @@ void cam_update_blend_angles(void)
 
     yaw_angle = 0.0f;
     item_id = hero_slot_item_id(0);
-    if (item_id == 27 || item_id == 44) {
+    if (item_id == ITEM_MINIROCKET_TUBE || item_id == ITEM_RYNO_II) {
         float max_yaw = 40.0f * DEG(1);
 
         yaw_angle = strength * max_yaw;
@@ -434,7 +434,7 @@ s32 hero_is_slot_item_boots(s32 index)
 {
     s32 value = hero_slot_item_id(index);
 
-    if (value == 19 || value == 52 || value == 54 || value == 20)
+    if (value == ITEM_GRAVITY_BOOTS || value == ITEM_GRINDBOOTS_52 || value == ITEM_CHARGE_BOOTS || value == ITEM_GRINDBOOTS)
         return 1;
     return 0;
 }

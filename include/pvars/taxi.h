@@ -22,7 +22,8 @@ typedef struct TaxiVars {
     /* 0x094 */ s32 approach[5];
     /* 0x0A8 */ s32 depart[5];
     /* 0x0BC */ s32 back[5];
-    /* 0x0D0 */ u8 pad_0D0[0x18];
+    /* 0x0D0 */ u8 pad_0D0[0x14];
+    /* 0x0E4 */ s32 unk_0E4;
     /* 0x0E8 */ f32 bob_speed;
     /* 0x0EC */ f32 bob_phase;
     /* 0x0F0 */ f32 wobble_phase;

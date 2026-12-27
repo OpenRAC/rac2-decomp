@@ -19,12 +19,12 @@ void actor_reset_pose_register_child(Moby *self, void *position) {
     anim_start_immediate((s8 *)self, 0, 0);
     moby_transform_joint_point(self, 0, transform);
     copy_matrix3x4((state->linked_mobys) + 0xC0, transform);
-    *(VecQuad *)((state->linked_mobys) + 0x10) = transform[3];
+    *(VecQuad *)((Moby *)state->linked_mobys)->position = transform[3];
     self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     self->collision = self->pclass->collision;
-    *(u16 *)((state->linked_mobys) + 0x34) &= 0xFFBE;
-    *(u16 *)((state->linked_mobys) + 0x34) |= 0x1000;
-    *(int *)((state->linked_mobys) + 0x98) = *(int *)(*(char **)((state->linked_mobys) + 0x24) + 0x10);
+    ((Moby *)state->linked_mobys)->flags &= 0xFFBE;
+    ((Moby *)state->linked_mobys)->flags |= 0x1000;
+    ((Moby *)state->linked_mobys)->collision = *(int *)(*(char **)((state->linked_mobys) + 0x24) + 0x10);
     self->death_count = 0;
     moby_fuse_linked_objects(self, position, self->rot, &state->linked_mobys, 1);
 }

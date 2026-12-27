@@ -14,15 +14,10 @@
 #include "game/render.h"
 #include "globals/particle_template.h"
 #include "structs/gs_packet.h"
+#include "structs/levels/snivelak_draw_laser_beam.h"
 
 extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
 
-typedef struct {
-    float position[4][4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long packet[4];
-} BeamBatch __attribute__((aligned(16)));
 extern float g_snivelak_muzzle_offset[4] __attribute__((sda));
 extern float g_laser_beam_side_offsets[2] __attribute__((sda));
 extern int g_laser_beam_texture_table[2] __attribute__((sda));

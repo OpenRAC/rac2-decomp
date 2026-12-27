@@ -18,14 +18,8 @@
 #include "structs/collision.h"
 #include "structs/pad.h"
 #include "game/particles.h"
+#include "structs/goal_controller.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
-typedef struct {
-    Vec4f goals[2];
-    unsigned char gap20[0x28];
-    char *targets[2];
-    unsigned char gap50[0x10];
-    int scores[2];
-} ControllerOwnerState;
 extern int g_current_game_mode_l00;
 extern int g_game_l00_mode_gp SDATA(D_L00_001A8F00);
 extern int g_goal_trail_flags[] __attribute__((sda));

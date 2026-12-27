@@ -5,7 +5,7 @@
 
 /*
  * Class 3709 (MOBY_CLASS_SHEEP).
- * Its update: sheep_update.
+ * Its update: sheep_update_l00.
  */
 typedef struct SheepVars {
     /* 0x00 */ MobyBlocks blocks;

@@ -39,7 +39,7 @@ extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, in
 /* Returns the height of the object with the given index, or 0 when there is none. */
 float moby_get_height(int moby_index) {
     if (moby_index != -1)
-        return *(float *)(g_moby_pool_start_l08 + ((unsigned int)moby_index << 8) + 0x18);
+        return ((Moby *)(g_moby_pool_start_l08 + ((unsigned int)moby_index << 8)))->position[2];
     return 0.0f;
 }
 

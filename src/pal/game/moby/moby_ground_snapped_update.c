@@ -4,8 +4,8 @@
 
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
+#include "structs/moby/moby_ground_snapped_update.h"
 
-typedef struct { char prefix[0x18]; char *target; char reserved[0xC]; float height; } ContactView;
 extern char g_ground_snap_collision_hit[];
 
 /* Keeps an object on the floor. It finds the ground below, rides any moving platform, and falls with gravity when in the air (PAL build). */
@@ -43,10 +43,10 @@ void moby_ground_snapped_update_pal(Moby *object)
         if (contact->target) {
             if (moby_is_in_special_class_range(contact->target)) {
                 float x, y;
-                x = *(float *)(contact->target + 0x10);
+                x = ((Moby *)contact->target)->position[0];
                 data->gravity_offset[0] = x;
                 object->position[0] = x;
-                y = *(float *)(contact->target + 0x14);
+                y = ((Moby *)contact->target)->position[1];
                 data->gravity_offset[1] = y;
                 object->position[1] = y;
                 object->position[2] = contact->height;

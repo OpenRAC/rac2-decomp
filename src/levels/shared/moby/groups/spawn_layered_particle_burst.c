@@ -11,6 +11,16 @@ typedef float Vector[4] __attribute__((aligned(16)));
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 timer;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ f32 unk_1C;
+} SpawnLayeredParticleBurstTail;
+
 /* Spawn layered particles and two falling streaks at the supplied position. */
 void SpawnLayeredParticleBurst(void *owner, void *position)
 {
@@ -46,14 +56,14 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
         particle = SpawnSpinningSparkParticle(jitter, 0.0f, 1.0f, 1.01f, spin,
                                  *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
-            char *tail = particle->data;
+            SpawnLayeredParticleBurstTail *tail = particle->data;
             particle->blend = 0x44;
             particle->timer = 60;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(tail + 0x1C) = IntToFloat(5);
-            *(int *)(tail + 4) = 3;
-            *(unsigned char *)(tail + 0xA) = 0x30;
-            *(unsigned char *)(tail + 0xB) = particle->timer;
+            tail->unk_1C = IntToFloat(5);
+            tail->unk_04 = 3;
+            tail->unk_0A = 0x30;
+            tail->timer = particle->timer;
         }
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.6f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.6f);

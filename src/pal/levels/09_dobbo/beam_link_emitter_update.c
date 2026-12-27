@@ -10,7 +10,7 @@
 #include "structs/vector.h"
 #include "pvars/beam_link_emitter.h"
 
-/* beam_link_emitter_update_pal, the PAL copy of UpdateBeamLinkEmitter: the same C, where the reloaded
+/* UpdateBeamLinkEmitter_pal, the PAL copy of UpdateBeamLinkEmitter: the same C, where the reloaded
    timers are scaled to 50 Hz and the frame time 1/60 becomes 0.02. */
 
 extern LevelChunks g_level_chunks_l09;
@@ -29,7 +29,7 @@ extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
    pair only when both links spawned, then moves to 3; 3 waits for the timer and moves to 4; 4
    moves back to 1 once the animation flag is set; 5 does the same to 4; and 6 destroys the
    emitter in an explosion. Every state but 6 then steps the emitter's counter and timers. */
-void beam_link_emitter_update_pal(Moby *moby)
+void UpdateBeamLinkEmitter_pal(Moby *moby)
 {
     BeamLinkEmitterVars *vars;
     Moby *first_link;
@@ -85,7 +85,7 @@ void beam_link_emitter_update_pal(Moby *moby)
         break;
     case 2:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            *(short *)((u8 *)vars + 0x92) = ((s32)*(short *)((u8 *)vars + 0x9C) * 5 + 2) / 6;
+            ((BeamLinkEmitterVars *)vars)->timer = ((s32)*(short *)((u8 *)vars + 0x9C) * 5 + 2) / 6;
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, 3);
             PlayMobySound(2, 0, moby);
@@ -115,7 +115,7 @@ void beam_link_emitter_update_pal(Moby *moby)
         break;
     case 3:
         if (!vars->timer) {
-            *(short *)((u8 *)vars + 0x92) = ((s32)*(short *)((u8 *)vars + 0x9E) * 5 + 2) / 6;
+            ((BeamLinkEmitterVars *)vars)->timer = ((s32)*(short *)((u8 *)vars + 0x9E) * 5 + 2) / 6;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 3);
             moby_set_state(moby, 4, -1);
@@ -131,7 +131,7 @@ void beam_link_emitter_update_pal(Moby *moby)
     case 5:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             vars->color = vars->on_color;
-            *(short *)((u8 *)vars + 0x92) = ((s32)*(short *)((u8 *)vars + 0x9E) * 5 + 2) / 6;
+            ((BeamLinkEmitterVars *)vars)->timer = ((s32)*(short *)((u8 *)vars + 0x9E) * 5 + 2) / 6;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 1);
             moby_set_state(moby, 4, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -61,7 +62,7 @@ void bomb_glove_shot_update_plain_l01(Moby *object) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l01.moby;
-                if (((int)model->update) != g_debris_model_id_l01 || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l01 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     object->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l01.point;

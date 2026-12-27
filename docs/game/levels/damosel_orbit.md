@@ -65,7 +65,7 @@ The robots are 25 mobys that are used again and again (`g_mothership_crowd_mobys
 | [`boss_update_damage_phases.c`](../../../src/levels/23_damosel_orbit/boss_update_damage_phases.c) | Move through the encounter's damage phases, detaching pieces and spawning debris |
 | [`boss_update_effect_pools.c`](../../../src/levels/23_damosel_orbit/boss_update_effect_pools.c) | Refresh the active effect pools, then choose a new free spawn position |
 | [`cam_play_effect_on_target.c`](../../../src/levels/23_damosel_orbit/cam_play_effect_on_target.c) | Plays a camera or hero effect on a target, either with extra settings or without |
-| [`cam_update_control_zone.c`](../../../src/levels/23_damosel_orbit/cam_update_control_zone.c) | Controls the camera while the player is in this zone: it blends the camera distance and angles by how far the player has moved, and hands the camera back when the player leaves |
+| [`cam_update_zone_control.c`](../../../src/levels/23_damosel_orbit/cam_update_zone_control.c) | Controls the camera while the player is in this zone: it blends the camera distance and angles by how far the player has moved, and hands the camera back when the player leaves |
 | [`child_update_orientation.c`](../../../src/levels/23_damosel_orbit/child_update_orientation.c) | Turns the helper object to face the right way each frame, twisting it by a timed amount |
 | [`counter_effect_init_position.c`](../../../src/levels/23_damosel_orbit/counter_effect_init_position.c) | Sets up the object the first time it runs: places it at a fixed spot and starts its first state |
 | [`draw_colored_ribbon_with_halo.c`](../../../src/levels/23_damosel_orbit/draw_colored_ribbon_with_halo.c) | Draws the narrow ribbon and its camera-facing halo along the point chain |
@@ -120,4 +120,4 @@ The robots are 25 mobys that are used again and again (`g_mothership_crowd_mobys
 | [`update_aim_turn.c`](../../../src/levels/23_damosel_orbit/update_aim_turn.c) | Update the aiming direction and its signed turn rate |
 | [`update_path_following.c`](../../../src/levels/23_damosel_orbit/update_path_following.c) | Steers the enemy along its path nodes toward its target, dodging sideways when blocked and stopping to wait when it must |
 | [`update_shield_hits_and_strength.c`](../../../src/levels/23_damosel_orbit/update_shield_hits_and_strength.c) | the boss shield: while it is down, takes the hits of the shots that reach it; while it is up, sums the strength of the live generators into the shield measure |
-| [`weapon_find_best_aim_target.c`](../../../src/levels/23_damosel_orbit/weapon_find_best_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/23_damosel_orbit/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |

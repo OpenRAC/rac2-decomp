@@ -18,6 +18,7 @@
 #include "game/particles.h"
 #include "game/ui.h"
 #include "pvars/bomb_glove_shot.h"
+#include "pvars/bolt_effect.h"
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_ignored_update_func_l08 __attribute__((sda));
@@ -27,15 +28,6 @@ extern WeaponRow g_thrown_weapon_table_l08[];
 extern char *moby_spawn_scaled_effect(void *, float);
 extern void effect_slot_free(int);
 
-typedef struct {
-    float velocity[4];                       /* 0x00 */
-    float f10;                               /* 0x10 */
-    int f14;                                 /* 0x14 */
-    int owner;                               /* 0x18 */
-    short frames_left, lifetime_frames;      /* 0x1C */
-    float hero_distance;                     /* 0x20 */
-    int was_approaching, flyby_sound_played; /* 0x24 */
-} Bolt;
 
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
@@ -273,8 +265,17 @@ void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, i
         anim_start_blended(moby, animation, frames, flags);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u32 owner;
+    /* 0x20 */ s32 unk_20;
+} PartFillEffectRecordOut;
+
 /* Fills a sound/effect record with the owner object, its position and two speeds. Returns -1 if the owner has no usable data. */
-s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 speed_a, f32 speed_b) {
+s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, PartFillEffectRecordOut *out, f32 speed_a, f32 speed_b) {
     MobyClass *definition;
     if (owner == 0)
         return -1;
@@ -283,12 +284,12 @@ s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 
         return -1;
     if (((s32)definition->sounds) == 0)
         return -1;
-    *(u32 *)(out + 0x1C) = (u32)owner;
-    *(f32 *)(out + 0x14) = speed_b * 0.016666668f;
-    *(f32 *)(out + 0x10) = speed_a * 0.016666668f;
+    out->owner = (u32)owner;
+    out->unk_14 = speed_b * 0.016666668f;
+    out->unk_10 = speed_a * 0.016666668f;
     vec_copy(out, owner->position);
-    *(s32 *)(out + 0x18) = value_b;
-    *(s32 *)(out + 0x20) = value_a;
+    out->unk_18 = value_b;
+    out->unk_20 = value_a;
     return 1;
 }
 
@@ -375,7 +376,7 @@ void bomb_glove_shot_update_l08(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_thrown_coll_result_l08.moby;
-                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_thrown_coll_result_l08.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_thrown_coll_result_l08.normal);
@@ -447,7 +448,7 @@ void bomb_glove_shot_update_plain_l08(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_bouncing_coll_result_l08.moby;
-                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == 0x336) {
+                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_bouncing_coll_result_l08.point;
@@ -489,7 +490,7 @@ Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifetime)
     float pos_copy[4] __attribute__((aligned(16)));
     float dir_copy[4] __attribute__((aligned(16)));
     Moby *moby;
-    Bolt *pvars;
+    BoltEffectVars *pvars;
     int trail_lifetime;
     float *pos_ptr = pos_copy;
     float *dir_ptr = dir_copy;
@@ -509,8 +510,8 @@ Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifetime)
         moby->rot[2] = fast_arc_tan(dir_copy[0], dir_ptr[1]);
         qcopy(moby->position, pos_ptr);
         qcopy(pvars->velocity, dir_ptr);
-        pvars->f10 = math_random_float_range(-PER_SEC(DEG(90)), PER_SEC(DEG(90)));
-        pvars->f14 = 0;
+        pvars->unk_10 = math_random_float_range(-PER_SEC(DEG(90)), PER_SEC(DEG(90)));
+        pvars->unk_14 = 0;
         pvars->frames_left = lifetime;
         pvars->lifetime_frames = lifetime;
         pvars->hero_distance = fast_vec_dist(moby->position, g_hero.motion.pos);
@@ -534,7 +535,7 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 void bolt_effect_update(Moby *moby) {
     struct { Vec4 old; HitInfo collision; Vec4 velocity, random; } frame;
     HitInfo *input;
-    Bolt *state = moby->pvars;
+    BoltEffectVars *state = moby->pvars;
     float distance = fast_vec_dist(moby->position, g_hero.motion.pos);
     qcopy(&frame.old, moby->position);
     FastVecAdd(moby->position, moby->position, state);

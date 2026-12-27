@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "pal_units.h"
@@ -52,10 +53,10 @@ extern int g_hero_flag_a __attribute__((sda));
 extern void *g_water_surface __attribute__((sda));
 extern void *g_water_ripple_state_l22 __attribute__((sda));
 extern void *g_hit_moby_list_l22[];
-extern void part_emit_hero_side_particles_pal(int, int);
-extern void part_emit_hero_trail_spark_pal(int, int);
+extern void part_emit_hero_bow_wave_pal(int, int);
+extern void part_emit_hero_water_drop_pal(int, int);
 extern void EmitHeroRandomizedMotionEffects_pal(int, int, int);
-extern void part_emit_hero_dust_and_debris_pal(int, int, int);
+extern void part_emit_hero_splash_pal(int, int, int);
 extern void EmitHeroTimedEffects_pal(void);
 extern float AdjustHeroAnimationSpeedForTargetFrame(float, float, float, float);
 extern void hero_start_pose_offset(float, float, float);
@@ -427,7 +428,7 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         EmitHeroRandomizedMotionEffects_pal((17-g_hero.state_timer)/3+1,1,0);
     if (g_hero.state.step==1) {
         if (g_hero.state_timer==1) {
-            part_emit_hero_dust_and_debris_pal(3,16,0);
+            part_emit_hero_splash_pal(3,16,0);
             if (g_water_surface)
                 RippleDisturb(g_water_surface,g_water_ripple_state_l22,0,g_hero.motion.pos[0],g_hero.motion.pos[1],0.4f,-0.3f);
             g_hero.splash_effect_timer=58;
@@ -634,8 +635,8 @@ case HERO_STATE_DYING_UNDERWATER:
 case HERO_STATE_WATER_SURFACE_MOVE: case HERO_STATE_WATER_SURFACE_ENTRY:
 {
     if (g_hero.state.current==HERO_STATE_WATER_SURFACE_ENTRY) part_spawn_jittered_after_delay(15,30);
-    if (g_hero.motion.flat_speed>0.030000001f) part_emit_hero_trail_spark_pal(4,12);
-    if (g_hero.state.current==HERO_STATE_WATER_SURFACE_MOVE && g_hero.motion.flat_speed>0.020000001f) part_emit_hero_side_particles_pal(0,1);
+    if (g_hero.motion.flat_speed>0.030000001f) part_emit_hero_water_drop_pal(4,12);
+    if (g_hero.state.current==HERO_STATE_WATER_SURFACE_MOVE && g_hero.motion.flat_speed>0.020000001f) part_emit_hero_bow_wave_pal(0,1);
     if (g_hero.splash_effect_timer) {
         int count;
         --(u16)g_hero.splash_effect_timer;count=(s16)(u16)g_hero.splash_effect_timer>>3;
@@ -1262,8 +1263,8 @@ case HERO_STATE_GLOVE_THROW:
         f32 k, lim, m, heading;
         if (g_hero.in_water && g_hero.water_depth < 0.25f) c = 1;
         if (g_hero.wading || c) {
-            if (g_hero.motion.flat_speed > 0.020000001f) part_emit_hero_side_particles_pal(0, 2);
-            if (g_hero.motion.flat_speed > 0.010000001f) part_emit_hero_trail_spark_pal(2, 4);
+            if (g_hero.motion.flat_speed > 0.020000001f) part_emit_hero_bow_wave_pal(0, 2);
+            if (g_hero.motion.flat_speed > 0.010000001f) part_emit_hero_water_drop_pal(2, 4);
             EmitHeroRandomizedMotionEffects_pal(5, 2, 0);
         }
         if (g_hero.locked_on == 0) {
@@ -1451,7 +1452,7 @@ case HERO_STATE_CHARGE_BOOTS:
 
     case HERO_STATE_SLIDE: {
         f32 prev, d, t;
-        if (g_current_map_index == 0 || (g_current_map_index == 1 && PH_D1 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || (g_current_map_index == LEVEL_OOZLA && PH_D1 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
         if ((u32)g_current_map_index < 2) {
             EmitHeroRandomizedMotionEffects_pal(4, 2, 1);
         } else {
@@ -1961,7 +1962,7 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
     }
     if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
         if (g_hero.state_timer == 17) {
-            part_emit_hero_dust_and_debris_pal(3, 16, 1);
+            part_emit_hero_splash_pal(3, 16, 1);
             if (g_water_surface)
                 RippleDisturb(g_water_surface, g_water_ripple_state_l22, 0,
                               g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.35f);

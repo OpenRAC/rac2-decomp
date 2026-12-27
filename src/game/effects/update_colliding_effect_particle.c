@@ -5,32 +5,8 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/collision.h"
-typedef struct ParticleConfig_BB100 {
-    float force[4];
-    float minimum[4];
-    float maximum[4];
-    float sizeStep, spinStep, alphaStep, bounce, damping;
-    float alphaMin, alphaMax;
-    float colorStep[3], colorMin[3], colorMax[3];
-    int flags;
-    float sizeMin, sizeMax;
-    char *owner;
-} ParticleConfig_BB100;
-typedef struct ParticleMotion_BB100 {
-    float velocity[3];
-    ParticleConfig_BB100 *config;
-    float alpha, spin;
-    u8 fractional[3], direction;
-} ParticleMotion_BB100;
-typedef struct Particle_BB100 {
-    u8 type[4];
-    int color;
-    u8 spin, mode;
-    short life;
-    float size;
-    float position[4];
-    ParticleMotion_BB100 motion;
-} Particle_BB100;
+#include "structs/colliding_effect.h"
+#include "structs/effects/update_colliding_effect_particle.h"
 extern CollisionHit g_collision_hit;
 /* Returns value * scale converted to an integer. */
 static __inline__ int frac_byte(float value, float scale)
@@ -43,15 +19,15 @@ static __inline__ int frac_byte(float value, float scale)
     return result;
 }
 /* Moves an effect particle each frame. It bounces off walls, changes colour, fade, size and spin, and is removed when it is out of range or invisible. */
-void UpdateCollidingEffectParticle(Particle_BB100 *particle)
+void UpdateCollidingEffectParticle(ParticleData *particle)
 {
     float next[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
-    ParticleMotion_BB100 *motion = &particle->motion;
-    ParticleConfig_BB100 *config;
+    ParticleMotion *motion = &particle->motion;
+    ParticleConfig *config;
     float r,g,b;
     int ri,gi,bi,ai,packed;
     float x,y,z;

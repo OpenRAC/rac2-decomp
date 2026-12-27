@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
@@ -33,9 +34,9 @@ int progressive_scan_screen_update_pal(UiToggleScreen *object, int mask)
     int *anchor;
 
     sub = &object->prompts;
-    text = GetLocalizedString(0x1B73);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(sub, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_ADJUST_SCREEN);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(sub, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(sub);
     anchor = (int *)object->position;
     prompt_bar_set_position(sub, *(float *)anchor, *(float *)(anchor + 1));
@@ -85,7 +86,7 @@ void progressive_scan_screen_draw_pal(UiToggleScreen *object)
 
     prompt_bar_draw_pal(&object->prompts);
     FontSetWindow(scratch, 0x96, 0x167, 44, 468, 254, 180, 20, 3);
-    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(0x1B6E), -1);
+    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(TEXT_USE_DIRECTIONAL_BUTTONS_TO_ADJUST_SCREEN), -1);
 }
 
 /* Destroys the prompt bar of the screen adjust menu and returns the object (PAL). */
@@ -180,18 +181,18 @@ void sound_screen_draw_pal(UiSoundScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_sound_screen_text_pair;
     format = g_str_sound_screen_format;
-    first = GetLocalizedString(0xE34);
+    first = GetLocalizedString(TEXT_SOUND_EFFECTS_VOLUME);
     sprintf(buffer, format, first);
     text_draw_right_aligned_medium(0x100, 0x91, color, buffer, -1);
     bar_draw(&object->first_bar);
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    middle = GetLocalizedString(0xE35);
+    middle = GetLocalizedString(TEXT_MUSIC_VOLUME);
     sprintf(buffer, format, middle);
     text_draw_right_aligned_medium(0x100, 0xBE, color, buffer, -1);
     bar_draw(&object->second_bar);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
     format2 = g_str_menu_option_format_l00;
-    last = GetLocalizedString(0xE36);
+    last = GetLocalizedString(TEXT_TOGGLE_STEREO_MONO);
     second = GetLocalizedString(pair.ids[*(int *)0x1A7C20 != 0]);
     sprintf(buffer, format2, last, second);
     text_draw_centered_medium(0x100, 0xE1, color, buffer, -1);
@@ -240,7 +241,7 @@ void subtitles_screen_draw_pal(UiToggleScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0xBAA);
+    first = GetLocalizedString(TEXT_SUBTITLES);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7C1E != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, color, buffer, -1);
@@ -268,9 +269,9 @@ int vibration_screen_update_pal(UiToggleScreen *object, int flags)
     char *text, *second;
 
     child = &object->prompts;
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     vec = object->position;
     prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
@@ -299,9 +300,9 @@ int single_toggle_d_update_pal(UiToggleScreen *object, int flags)
     char *text, *second;
 
     child = &object->prompts;
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     vec = object->position;
     prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
@@ -330,9 +331,9 @@ int single_toggle_e_update_pal(UiToggleScreen *object, int flags)
     char *text, *second;
 
     child = &object->prompts;
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(child);
     vec = object->position;
     prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
@@ -367,9 +368,9 @@ int list_page_update_pal(UiListPage *object, int flags)
     float *position;
     char *text, *label;
 
-    text = GetLocalizedString(0xBB1);
-    label = GetLocalizedString(0xB86);
-    prompt_bar_set_texts_pal(first, text, label, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_LANGUAGE);
+    label = GetLocalizedString(TEXT_SELECT);
+    prompt_bar_set_texts_pal(first, text, label, GetLocalizedString(TEXT_EXIT));
     prompt_bar_update_pal(first);
     second = &object->list;
     position = object->position;

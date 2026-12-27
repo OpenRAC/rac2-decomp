@@ -2,20 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "structs/aranos_actor_vars.h"
 
-typedef struct AranosActorPlayVars {
-    /* 0x000 */ u8 pad_000[0x700];
-    /* 0x700 */ f32 point[4];
-    /* 0x710 */ u8 pad_710[0x30];
-    /* 0x740 */ f32 unk_740;
-    /* 0x744 */ f32 unk_744;
-    /* 0x748 */ u8 pad_748[0x20];
-    /* 0x768 */ f32 unk_768;
-    /* 0x76C */ u8 pad_76C[0xA];
-    /* 0x776 */ s16 unk_776;
-    /* 0x778 */ u8 pad_778[0x2];
-    /* 0x77A */ s16 unk_77A;
-} AranosActorPlayVars;
 
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
 void actor_play_bone_anim(Moby *object)

@@ -3,16 +3,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/gameplay/gate_move_along_path.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct Gate2Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ void *controller;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 speed;
-    /* 0x14 */ s32 path_node;
-    /* 0x18 */ void *path;
-} Gate2Vars;
 
 extern Moby *g_moby_pool_start_l02;
 
@@ -36,7 +28,7 @@ int gate_move_along_path(Moby *object) {
                 }
                 {
                     char *linked2 = *(char **)((state->controller) + 0x1C);
-                    *(unsigned short *)(linked2 + 0x34) &= 0xFFBE;
+                    ((Moby *)linked2)->flags &= 0xFFBE;
                 }
                 snd_play_from_class_bank(3, 0, object, 0x896);
                 return 2;

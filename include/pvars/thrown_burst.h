@@ -5,7 +5,7 @@
 
 /*
  * Class 3031.
- * Its update: falling_debris_update_2_l04, thrown_burst_projectile_update.
+ * Its update: thrown_burst_update_l04, thrown_burst_update_l00.
  */
 typedef struct ThrownBurstVars {
     /* 0x00 */ f32 velocity[4];

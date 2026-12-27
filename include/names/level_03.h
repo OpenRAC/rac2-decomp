@@ -537,7 +537,7 @@
 #define hero_update_state_machine_l03       func_L03_002BF8F0
 #define hero_set_move_state_l03             func_L03_002C6F08
 #define hero_decide_state_l03               func_L03_002CCB70
-#define hero_solve_motion_collision_time    func_L03_002D3498
+#define hero_find_collision_time_l03        func_L03_002D3498
 #define register_camera_update_callback     func_L03_002D84F0
 #define SpawnParticleBurst                  func_L03_002ECF08
 #define scale_matrix_rows                   func_L03_002EFB60
@@ -552,7 +552,7 @@
 #define enemy_aim_toward_target             func_L03_0032CFD8
 #define effect_create_timed                 func_L03_00339128
 #define part_start_effect_if_active         func_L03_00339268
-#define menu_fill_choice_table              func_L03_003564C0
+#define menu_build_level_rows_l03           func_L03_003564C0
 #define hit_spark_update                    func_L03_00383FE8
 #define linked_effect_group_update          func_L03_00384340
 #define linked_effect_spawn_particles       func_L03_003844D8
@@ -637,7 +637,7 @@
 #define trash_can_debris_update             func_L03_003D0300
 #define UpdateInterpolatedParticleEmitter   func_L03_003D04E0
 #define part_create_interpolated_emitter    func_L03_003D09D0
-#define gfx_draw_glowing_beam_l03           func_L03_003D0AE0
+#define gfx_draw_fading_beam_pair_l03       func_L03_003D0AE0
 #define part_spawn_emitter_pair             func_L03_003D0FC8
 #define break_on_hit_update                 func_L03_003D1100
 #define part_emit_debris_burst              func_L03_003D11E0
@@ -650,7 +650,7 @@
 #define shared_record_reset_update          func_L03_003D21F8
 #define camera_trigger_area_update          func_L03_003D22C8
 #define cam_compute_aim_and_angles          func_L03_003D2518
-#define aim_find_target_in_cone_l03         func_L03_003D5788
+#define sheepinator_find_aim_target_l03     func_L03_003D5788
 #define spark_shot_update_l03               func_L03_003D9578
 #define spark_shot_spawn                    func_L03_003D9820
 #define object_spawn_and_init               func_L03_003E18D8
@@ -747,7 +747,7 @@
 #define moby_create_configured              func_L03_0042B6F8
 #define moby_init_between_points            func_L03_0042B868
 #define moby_set_packed_fields              func_L03_0042B908
-#define entity_age_and_blend                func_L03_0042B930
+#define falling_debris_update_l03           func_L03_0042B930
 #define global_record_reset                 func_L03_0043AC40
 #define cam_apply_target_offset             func_L03_0043AC78
 #define timer_tick_countdown                func_L03_0043ACD8

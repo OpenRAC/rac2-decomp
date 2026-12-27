@@ -7,20 +7,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "pvars/platform_rider.h"
 
-typedef struct {
-    char pad0[0x20];
-    char x20[0x3C];
-    int flags;
-    int index;
-    float phase;
-    float angle;
-    char pad6c[8];
-    float local_x;
-    float local_y;
-    float local_z;
-    int slot;
-} PlatformRiderState;
 extern void elevator_l02_update_l02_pal();
 extern Cuboid *g_cuboids_l02;
 extern float g_platform_rider_amplitude __attribute__((sda));
@@ -28,7 +16,7 @@ extern float g_platform_rider_angle_speed __attribute__((sda));
 
 /* Attaches a rider moby to a moving platform surface and bobs it up and down on it (PAL). */
 void platform_rider_update_pal(Moby *actor) {
-    PlatformRiderState *state = actor->pvars;
+    PlatformRiderVars *state = actor->pvars;
     float prevPos[4];
     float prevVel[4];
     float offset[4];
@@ -51,22 +39,22 @@ void platform_rider_update_pal(Moby *actor) {
         state->flags |= 0x10;
         FastVecSub(offset, actor->position, g_cuboids_l02[state->index].position);
         matrix_mul_vec3(offset, offset, g_cuboids_l02[state->index].inverse[0]);
-        state->angle = state->phase * (2 * PI) - PI;
-        state->local_x = offset[0];
-        state->local_z = offset[2];
+        state->angle = state->t * (2 * PI) - PI;
+        state->lx = offset[0];
+        state->lz = offset[2];
         state->slot = -1;
         moby_set_state(actor, 2, -1);
         break;
     case 2:
         state->angle = FastAddRotations(state->angle, g_platform_rider_angle_speed * PAL_SPEED(DEG_PER_SEC(1)));
-        state->local_y = g_platform_rider_amplitude * FastSin(state->angle);
+        state->ly = g_platform_rider_amplitude * FastSin(state->angle);
         soundSlot = VOICE_ROW(state->slot);
         if ((int)soundSlot->voice.moby != (int)actor || soundSlot->voice.state == VOICE_FREE)
             state->slot = PlayMobySound(0, 4, actor);
         *(VecQuad *)localPoint = 0;
-        localPoint[0] = state->local_x;
-        localPoint[1] = state->local_y;
-        localPoint[2] = state->local_z;
+        localPoint[0] = state->lx;
+        localPoint[1] = state->ly;
+        localPoint[2] = state->lz;
         localPoint[3] = 1.0f;
         quad = *(VecQuad *)localPoint;
         *(VecQuad *)offset = quad;
@@ -74,5 +62,5 @@ void platform_rider_update_pal(Moby *actor) {
         break;
     }
     FastVecSub(offset, actor->position, prevPos);
-    moby_ride_from_poses(state->x20, offset, prevVel, actor->rot);
+    moby_ride_from_poses(state->unk_20, offset, prevVel, actor->rot);
 }

@@ -8,8 +8,8 @@
 #include "structs/vector.h"
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 extern float g_snivelak_spark_value __attribute__((sda));
-extern s32 g_snivelak_spark_part_id_a __attribute__((sda));
-extern s32 g_snivelak_spark_part_id_b __attribute__((sda));
+extern s32 g_dust_puff_effect_main_l16 __attribute__((sda));
+extern s32 g_dust_puff_effect_side_l16 __attribute__((sda));
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 
 /* Spawns the 0xF7A object at the position with the velocity, hands it to its owner, and
@@ -43,8 +43,8 @@ u8 *snivelak_spawn_spark_projectile_pal(Moby *owner, VecQuad *velocity, VecQuad 
         obj->flags |= MOBY_OWN_MATRIX;
         state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(pos, 12, g_snivelak_spark_part_id_a, 0, 10, &g_zero_vector_l16, scale * 0.3f, scale, 0.0f, 0);
-        part_spawn_ground_effect(pos, 12, g_snivelak_spark_part_id_b, 1, -10, &g_zero_vector_l16, scale * 0.04f, scale * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(pos, 12, g_dust_puff_effect_main_l16, 0, 10, &g_zero_vector_l16, scale * 0.3f, scale, 0.0f, 0);
+        part_spawn_ground_effect(pos, 12, g_dust_puff_effect_side_l16, 1, -10, &g_zero_vector_l16, scale * 0.04f, scale * 0.4f, 0.0f, 0);
     }
     return obj;
 }

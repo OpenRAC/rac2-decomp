@@ -164,12 +164,12 @@ typedef struct {
     unsigned char b6A;
     unsigned char pad6B[0xA8 - 0x6B];
     float fA8;
-} L13_CD48Vars;
+} LevelListAddKeyVars;
 
 /* Keeps an enemy object alive, and when its health runs out makes a small explosion and removes it. */
 void enemy_update_explode(Moby *moby)
 {
-    L13_CD48Vars *pvars = moby->pvars;
+    LevelListAddKeyVars *pvars = moby->pvars;
     float explosion_pos[4] __attribute__((aligned(16)));
     float offset_axis_c0[4] __attribute__((aligned(16)));
     float offset_axis_d0[4] __attribute__((aligned(16)));
@@ -213,10 +213,10 @@ int rps_judge(Moby *object)
 
     if (entity->oclass == MOBY_CLASS_GUARD) {
         mine = state->rps_hand;
-        other = *(int *)(entity->pvars + 0x2CC);
+        other = ((GuardVars *)entity->pvars)->rps_hand;
     } else if (entity->oclass == MOBY_CLASS_GUARD_ALT) {
         mine = state->rps_hand;
-        other = *(int *)(entity->pvars + 0x2C4);
+        other = ((GuardVars *)entity->pvars)->plays_rps;
     } else {
         other = state->rps_hand;
         mine = other;

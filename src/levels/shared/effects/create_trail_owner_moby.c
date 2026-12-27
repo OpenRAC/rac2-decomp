@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -8,6 +9,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "structs/moby.h"
+#include "structs/effects/create_trail_owner_moby.h"
 
 /* Kept in its own -G8 unit: CreateTrailOwnerMoby reads and writes small data through $gp. */
 
@@ -23,16 +25,6 @@ extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
 
-/* State block of the created object; only the fields used here. */
-typedef struct {
-    float f00;
-    char pad04[0xC - 0x4];
-    int f0C;
-    int f10;
-    int countdown;
-    short entries[4];
-    int words[4];
-} OwnerState;
 
 /* Creates the single object of this kind (0x1192 when mode is set, 0xA5C otherwise) unless one
    exists or the gate refuses, builds its basis from its angles, stores the scaled basis
@@ -53,7 +45,7 @@ unsigned char *CreateTrailOwnerMoby(int mode)
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }
-    if (weapon_spend_ammo(45, 1) == 0) {
+    if (weapon_spend_ammo(ITEM_SHIELD_CHARGER, 1) == 0) {
         AllocateSoundVoice(*(char **)(g_moby_classes_l00[g_voice_bank_index[0]] + 0x28),
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;

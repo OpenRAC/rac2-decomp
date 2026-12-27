@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -8,6 +9,7 @@
 #include "game/audio.h"
 #include "structs/usage_stat.h"
 #include "enums/skill_point.h"
+#include "structs/region_scan.h"
 
 /* region_scan_objects_pal, the PAL copy of region_scan_objects: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
@@ -23,22 +25,10 @@ extern unsigned char g_skill_points[] __attribute__((sda)), g_has_sheepinator[] 
 extern short g_missed_experience[] __attribute__((sda));
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_release_busy_flag[] __attribute__((sda)), g_scene_trigger_flag_l09[] __attribute__((sda));
-typedef struct {
-    int region[4];
-    int entered;
-    int hint14;
-    int hint18;
-    int hint1c;
-    char pad20[0xc];
-    int f2c;
-    char pad30[0x28];
-    int scan;
-    int count;
-} RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
 extern Moby *g_moby_pool_start_l09 MACRO_ADDR, *g_moby_pool_end_l09 MACRO_ADDR;
 extern int subtitle_request_voice_line_pal(int, int);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 
 /* Scans the nearby objects of this region and reacts to the ones it finds (PAL: 50 Hz clock). */
 void region_scan_objects_pal(Moby *object)
@@ -91,7 +81,7 @@ void region_scan_objects_pal(Moby *object)
                 if (!s->count && !g_skill_points[SKILL_POINT_OLD_SKOOL]) {
                     g_skill_points[SKILL_POINT_OLD_SKOOL] = 1;
                     snd_play_from_global_bank(1, 0, 0);
-                    value_set_entry_by_index_pal(0x1233, -1);
+                    msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                     g_scene_trigger_flag_l09[0] = 1;
                 }
                 s->scan = 0;

@@ -1,0 +1,85 @@
+#include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "pal_units.h"
+#include "enums/level.h"
+#include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "globals/default_effect_vector.h"
+
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+
+#include "pvars/spinning_marker.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
+extern void make_hit_descriptor(char *,Moby *,int,float,DefaultEffectVector *);
+extern void hero_record_death_pal(void);
+extern int g_current_map_index;
+extern CollisionHit g_collision_hit_l13 NOT_SDA;
+extern Vec4 g_zero_vector_l13 MACRO_ADDR;
+extern float g_marker_rotation_speed __attribute__((sda));
+extern float g_marker_rise_speed_l13 __attribute__((sda));
+extern float g_marker_value_speed __attribute__((sda));
+
+/* Glowing marker: sets itself up, treats hits from the hero on level 16, and animates its pulsing glow strip. */
+void spinning_marker_update_l13_pal(Moby *object)
+{
+    MarkerWorkspace work;
+    SpinningMarkerVars *vars=object->pvars;
+    float value;
+    int i;
+    switch (object->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
+
+        vars->has_started=1.0f;
+        vars->angle=math_random_angle();
+        vars->fade_b=0.5f;
+        vars->fade_a=0.0f;
+        vars->has_started=1.0f;
+        for(i=3;i>=0;i--) ((float *)vars)[i+4]=1.0f;
+        object->update_dist=0xff;
+        moby_set_state((unsigned char *)object,1,-1);
+        object->in_view=0;
+        object->flags|=MOBY_HIDDEN;
+    goto common;
+active:
+    if (g_current_map_index==LEVEL_SNIVELAK) {
+
+        qcopy(&work.position,g_hero.motion.pos);
+        vec_scale_to_length(&work.offset,g_hero.moby->rot_rows[2],0.75f);
+        FastVecAdd(&work.position,&work.position,&work.offset);
+        if (coll_test_point(&work.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l13.moby!=0 && (char *)g_collision_hit_l13.moby==object) {
+            make_hit_descriptor((char *)&work.request,object,1,100.0f,(DefaultEffectVector *)&g_zero_vector_l13);
+            work.request.source_class=(u16)object->oclass;
+            hero_record_death_pal();
+        }
+        if (g_hero.ground_moby!=0 && g_hero.ground_moby==object && g_hero.grounded_frames!=0) {
+            ((float *)&work.direction)[0]=0.0f;
+            ((float *)&work.direction)[1]=1.0f;
+            ((float *)&work.direction)[2]=0.0f;
+            ((float *)&work.direction)[3]=1.0f;
+            vec_scale_to_length(&work.direction,&work.direction,10.0f);
+            make_hit_descriptor((char *)&work.request,object,1,10.0f,(DefaultEffectVector *)&work.direction);
+            work.request.source_class=(u16)object->oclass;
+            hero_record_death_pal();
+        }
+    }
+common:
+    if (vars->has_started!=0.0f) {
+        scale_vector(&work.position,object,0.0009765625f);
+        vars->angle=FastAddRotations(vars->angle,g_marker_rotation_speed*PAL_SPEED(DEG_PER_SEC(1)));
+        vars->height+=(g_marker_rise_speed_l13+math_random_signed_float_range(0.25f,0.5f))*PAL_SPEED(PER_SEC(1));
+        if (vars->height>1.0f) vars->height-=1.0f;
+        for(i=1;i<=2;i++) {
+            value=((float *)vars)[i]+g_marker_value_speed*PAL_SPEED(PER_SEC(1));
+            ((float *)vars)[i]=value;
+            if(value>1.0f) ((float *)vars)[i]=value-1.0f;
+        }
+        gfx_add_draw_callback_first(gfx_draw_pulsing_glow_strip,object);
+        ApproachValue(vars,1.0f,PAL_SPEED(PER_SEC_SQ(30)));
+    }
+}

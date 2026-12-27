@@ -11,38 +11,20 @@
 #include "game/render.h"
 #include "structs/disc_table.h"
 #include "game/movie.h"
+#include "structs/gameplay/initialize_level_runtime.h"
 
 /* InitializeLevelRuntime: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the
  * moby classes and the HUD class, then lays out the moby and particle buffers
  * and the sound banks. RAC1's counterpart is initialize_level_runtime. */
 
-typedef struct {
-    char pad[0x2c0];
-    int x, y;
-    float time;
-    char gap[0x1fc4];
-    int flag;
-} LoadEngine;
 extern LoadEngine g_hero_state_scene_view;
 
 extern HeroMobyDefault g_hero_moby_default;
 
-typedef struct {
-    int texture, data, textureCount, textureInfo;
-    int mobyCount, mobys, classCount, classes;
-    int partCount, parts, pointCount, points;
-    int classData, partData, textureData, partInfo;
-    int unknown40, unknown44, sky;
-    int unknown4c, unknown50, unknown54, unknown58, unknown5c, unknown60;
-    int sound[5];
-} ArchiveHeader;
-typedef struct { int offset; unsigned short dimension, pad6; int pad8[2]; } TextureRecord;
-typedef struct { int offset, id, special, padC; char map[16]; } MobyRecord;
 
 extern LevelMemory g_level_memory;
 
-typedef struct { char pad[0x28]; int left, right; } BankVolume;
 
 extern float g_black_fade __attribute__((sda));
 extern int g_packet_buffer_size __attribute__((sda));

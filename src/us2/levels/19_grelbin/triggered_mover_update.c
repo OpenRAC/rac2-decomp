@@ -20,7 +20,7 @@ extern CheckpointState g_level_checkpoint_l18;
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TriggeredL19MoverUpdateVars {
+typedef struct TriggeredMoverUpdateVars {
     /* 0x00 */ u8 pad_00[0x5C];
     /* 0x5C */ s32 unk_5C;
     /* 0x60 */ f32 unk_60[4];
@@ -35,7 +35,7 @@ typedef struct TriggeredL19MoverUpdateVars {
     /* 0x90 */ u8 pad_90[0x4];
     /* 0x94 */ s32 unk_94;
     /* 0x98 */ s32 unk_98;
-} TriggeredL19MoverUpdateVars;
+} TriggeredMoverUpdateVars;
 
 typedef union { int i; float f; } Word;
 #define R(p,o) (((Word *)((u8 *)(p)+(o)))->f)
@@ -60,14 +60,14 @@ void triggered_mover_update_l19_us2(Moby *moby)
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    TriggeredL19MoverUpdateVars *state = moby->pvars;
+    TriggeredMoverUpdateVars *state = moby->pvars;
     float ease_t;
     vec_copy(old_position, moby->position);
     vec_copy(old_rotation, moby->rot);
     switch ((*(&moby->state))) {
     case 0:
         if (state->unk_80==-1) {
-            moby->flags|=2;
+            moby->flags|=MOBY_NO_UPDATE;
             moby_set_state(moby,4,-1);
             return;
         }
@@ -80,7 +80,7 @@ void triggered_mover_update_l19_us2(Moby *moby)
             (state->unk_98!=-1 && coll_point_inside_region(g_hero.motion.pos,state->unk_98))) {
             qcopy_nc(moby->position,g_cuboids_l18[state->unk_80].position);
             qcopy_nc(moby->rot,g_cuboids_l18[state->unk_80].rotation);
-            moby->flags|=2;
+            moby->flags|=MOBY_NO_UPDATE;
             if (!(*((u8 *)(state)+0x91))) { DeleteMoby(moby); return; }
             moby_set_state(moby,3,-1);
         } else moby_set_state(moby,1,-1);
@@ -102,7 +102,7 @@ void triggered_mover_update_l19_us2(Moby *moby)
             FastVecAdd(offset,moby->position,moby->rot_rows[2]);
             SpawnExplosionEffects(moby,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris(moby,31,3,6,3,6,delta,255);
-            moby->flags|=1;
+            moby->flags|=MOBY_HIDDEN;
             (*(&moby->in_view))=0;
             moby->collision=0;
             if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
@@ -128,7 +128,7 @@ void triggered_mover_update_l19_us2(Moby *moby)
     case 3:
         if (state->unk_94!=-1 && (*((u8 *)(&g_moby_pool_start_l18[state->unk_94])+0xBC))) break;
         if ((*((u8 *)(state)+0x90))) { g_camera_l18.in_water=0; hero_detach_from_object_us2(0); }
-        moby->flags|=2;
+        moby->flags|=MOBY_NO_UPDATE;
         break;
     }
     if ((*(&moby->state))<3) {

@@ -17,7 +17,7 @@ extern int g_current_game_mode_l00 MACRO_ADDR;
 
 extern void hero_update_move_decider_l00_us2(void);
 extern void hero_update_zapper_us2(void);
-extern void hero_play_collection_voice_line_us2(void);
+extern void hero_play_voice_line_for_progress_us2(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
 
@@ -92,7 +92,7 @@ void hero_update_frame_2_l00_us2(void) {
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
     hero_update_zapper_us2();
-    hero_play_collection_voice_line_us2();
+    hero_play_voice_line_for_progress_us2();
     hero_update_items_frame();
     {
         Hero *q = &g_hero;

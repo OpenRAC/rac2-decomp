@@ -10,14 +10,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
-typedef struct {
-    char pad00[0x10];
-    short frames, mode;
-    float rate;
-    short slot, handle;
-    char *target;
-    VecQuad velocity, origin;
-} BeamState;
+#include "structs/effects/beam_spawn_moving.h"
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern CameraSystem g_camera_l00;

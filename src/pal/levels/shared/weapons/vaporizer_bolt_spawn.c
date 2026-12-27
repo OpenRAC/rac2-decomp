@@ -16,21 +16,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
+#include "structs/weapons/vaporizer_bolt_spawn.h"
 
-typedef struct { char prefix[0x30]; unsigned char stamp,enabled; short tag; } HeaderView;
 
-typedef struct {
-    char pad00[0x10];
-    int frames;
-    float rate;
-    short slot, id;
-    char *target;
-    short age, fadeFrames;
-    float fadeRate;
-    int mode;
-    char pad2C[4];
-    VecQuad velocity, origin;
-} BoltState;
 
 extern void vaporizer_bolt_start_trail_sample_pal(char *);
 extern int vaporizer_bolt_test_hit_pal(char *,char *);

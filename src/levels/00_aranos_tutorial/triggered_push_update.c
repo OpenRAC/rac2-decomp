@@ -30,8 +30,8 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/levels/triggered_push_update.h"
 
-typedef struct { f32 first; f32 second; s32 flag; s32 pad; } StackArgs;
 /* Waits for a trigger, then pushes the object along its heading for about 100 frames and removes it. */
 void triggered_push_update(Moby *object) {
     TriggeredPushVars *state  = object->pvars;

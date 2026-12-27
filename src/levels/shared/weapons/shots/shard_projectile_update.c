@@ -11,23 +11,15 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/weapons.h"
+#include "structs/museum_shard.h"
 
-typedef struct {
-    char pad00[0x14];
-    float life;
-    float fade;
-    char pad1C[0x26 - 0x1C];
-    s16 timer;
-    char pad28[0x34 - 0x28];
-    s32 stuck;
-} Shard;
 
 extern CollisionHit g_collision_hit_l00;
 
 /* Moves a shard flying through the air. It bursts when it hits something or runs out of time, and is removed if it leaves the map. */
 void shard_projectile_update(Moby *obj)
 {
-    Shard *st;
+    ShardVars *st;
     Vec4 from, dir, at;
 
     st = obj->pvars;

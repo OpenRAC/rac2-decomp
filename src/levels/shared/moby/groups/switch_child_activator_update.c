@@ -4,12 +4,12 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/math.h"
-typedef struct { int unused, timer, remaining, cooldown; int index[4]; char *child[4]; } SwitchState;
+#include "pvars/switch_child_activator.h"
 extern Moby *g_moby_pool_start_l00;
 extern int g_switch_activator_timer __attribute__((sda)), g_switch_activator_cooldown __attribute__((sda));
 /* Activates one waiting child at a time and expires after three trigger contacts. */
 void switch_child_activator_update(Moby *actor) {
-    SwitchState *state = actor->pvars;
+    SwitchChildActivatorVars *state = actor->pvars;
     Impact *contact;
     char **slot;
     Moby *child;

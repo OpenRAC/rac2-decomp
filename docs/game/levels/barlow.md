@@ -152,7 +152,7 @@ The code is in [`src/levels/04_barlow/`](../../../src/levels/04_barlow) (43 file
 | [`object_pull_toward_hero.c`](../../../src/levels/04_barlow/object_pull_toward_hero.c) | Pulls the object toward the hero while it shrinks |
 | [`screen_query_point_value.c`](../../../src/levels/04_barlow/screen_query_point_value.c) | Projects the object's position onto the screen and, if it lands inside the view, looks up a value for that spot; returns -1 when it does not |
 | [`snd_update_ambient_volume.c`](../../../src/levels/04_barlow/snd_update_ambient_volume.c) | Updates an ambient sound inside a transformed volume, including its voice position |
-| [`tether_update_lock_on.c`](../../../src/levels/04_barlow/tether_update_lock_on.c) | Updates the lock-on tether, a chain of twenty points from the player's hand to up to two locked targets |
+| [`lock_on_tether_update.c`](../../../src/levels/04_barlow/lock_on_tether_update.c) | Updates the lock-on tether, a chain of twenty points from the player's hand to up to two locked targets |
 | [`tribesman_update_common.c`](../../../src/levels/04_barlow/tribesman_update_common.c) | Shared enemy update for the Tribesman: sets up its stats and linked parts on the first frame, then handles hits, targeting and falling |
 | [`update_hero_ground_material_flags.c`](../../../src/levels/04_barlow/update_hero_ground_material_flags.c) | Checks what kind of ground the hero stands on (ice, water, slippery) and sets the matching flags |
 | [`water_draw_ripple_surface.c`](../../../src/levels/04_barlow/water_draw_ripple_surface.c) | Draws the rippling water surface around the object, with waves that move up and down and a texture that scrolls |

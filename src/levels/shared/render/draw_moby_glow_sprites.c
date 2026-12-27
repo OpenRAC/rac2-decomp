@@ -10,27 +10,10 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "structs/world_quad.h"
+#include "structs/render/draw_moby_glow_sprites.h"
 
 typedef float V4[4] __attribute__((aligned(16)));
 
-typedef struct {
-    f32 ang[6];
-    s32 pad18;
-    s16 t1C;
-    s16 t1E;
-    f32 k20;
-    f32 k24;
-    s16 n28;
-    s16 n2A;
-    f32 k2C;
-    f32 k30;
-    s16 t34;
-    s16 t36;
-    f32 k38;
-    f32 k3C;
-    s32 t40;
-    f32 k44;
-} Pv;
 
 extern f32 g_glow_size_max __attribute__((sda));
 extern f32 g_glow_size_min __attribute__((sda));

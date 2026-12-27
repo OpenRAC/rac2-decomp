@@ -13,16 +13,8 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/collision.h"
+#include "pvars/bolt_effect.h"
 
-typedef struct {
-    float velocity[4];                       /* 0x00 */
-    float f10;                               /* 0x10 */
-    int f14;                                 /* 0x14 */
-    int owner;                               /* 0x18 */
-    short frames_left, lifetime_frames;      /* 0x1C */
-    float hero_distance;                     /* 0x20 */
-    int was_approaching, flyby_sound_played; /* 0x24 */
-} Bolt;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 
@@ -69,7 +61,7 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 void bolt_effect_update_pal(Moby *moby) {
     struct { Vec4 old; HitInfo collision; Vec4 velocity, random; } frame;
     HitInfo *input;
-    Bolt *state = moby->pvars;
+    BoltEffectVars *state = moby->pvars;
     float distance = fast_vec_dist(moby->position, g_hero.motion.pos);
     qcopy(&frame.old, moby->position);
     FastVecAdd(moby->position, moby->position, state);

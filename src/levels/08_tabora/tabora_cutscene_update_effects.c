@@ -4,6 +4,7 @@
  * rematerializing PRE's spilled reaching register for %hi(g_scene_playback_state_l08).
  */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
@@ -18,14 +19,8 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "globals/tabora_effect_entry.h"
+#include "structs/levels/tabora_cutscene_update_effects.h"
 
-typedef struct TaboraParticleData {
-    int pad00;
-    int kind;
-    short pad08;
-    unsigned char alpha;
-    unsigned char lifetime;
-} TaboraParticleData;
 extern ScenePlaybackState g_scene_playback_state_l08;
 extern CameraSystem g_camera_l08;
 extern TaboraEffectEntry g_tabora_effect_entries[];
@@ -59,7 +54,7 @@ void tabora_cutscene_update_effects(void) {
         Moby *moby;
         for (; j < g_scene_playback_state_l08.count; ++j) {
             moby = (Moby *)g_scene_playback_state_l08.objects[j];
-            if (moby && moby->oclass==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
+            if (moby && moby->oclass==MOBY_CLASS_SCENE_ACTOR) moby->flags |= 0x800;
             if (moby->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(moby);
             if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && moby->pvars)
             moby_pulse_glow(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));

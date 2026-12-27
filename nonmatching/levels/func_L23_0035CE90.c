@@ -1,5 +1,5 @@
 /* 3 November 2026: entry defect resolved in FUNCTION_ENTRY_OFFSETS.
- * Matching C now lives in src/levels/shared/ui/menus/menu_init_entry_table.c.
+ * Matching C now lives in src/levels/shared/ui/menus/menu_build_level_rows_l23.c.
  * The earlier diagnosis below is retained as history. */
 /* func_L23_0035CE90 -- NEAR MISS, not integrated. THE CATALOGUE ROW IS WRONG.
    The row starts at 0x0035CE90 with 288 bytes, but its first 16 bytes are padding after

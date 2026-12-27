@@ -23,7 +23,7 @@ extern void bar_set_max(void *, int);
 extern void bar_set_value(void *, int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
-extern int quick_select_screen_update(void *, int);
+extern int radial_menu_update(void *, int);
 extern UiState *g_ui;
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[];
 extern char g_menu_backdrop_desc[], g_radial_menu_hud_desc_first[], g_menu_hud_desc_body[], g_radial_menu_hud_desc_second[], g_radial_menu_hud_desc_third[];
@@ -156,5 +156,5 @@ void quick_select_screen_init(UiQuickSelectScreen *self, UiPool *owner)
     bar_set_other_colors(base + (0x260 - 0x400), 0x50F0C070, 0x50F0C070);
     bar_set_back_color(base + (0x260 - 0x400), 0x80000000);
     bar_set_unk_38(base + (0x260 - 0x400), 0);
-    quick_select_screen_update(self, 0);
+    radial_menu_update(self, 0);
 }

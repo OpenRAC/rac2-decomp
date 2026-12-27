@@ -1,6 +1,7 @@
 /* level_script_update_us2, the USA v2.00 copy of level_script_update: the same C,
  * where the 0xFA0 objects also skip the call while g_current_map_index is 0x33. */
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -50,7 +51,7 @@ void level_script_update_us2(void *incoming)
         for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
             object = g_scene_playback_state_l20.objects[i];
-            if (object && object->oclass == 0xE29 /* moby class 3625 */)
+            if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR)
                 object->flags |= 0x800;
             if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
                 ship_update_parts(object);

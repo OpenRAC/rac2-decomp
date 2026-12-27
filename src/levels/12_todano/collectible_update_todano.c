@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/text_id.h"
 #include "kill_counts.h"
 #include "units.h"
@@ -68,9 +69,9 @@ update:
     gfx_draw_sparkle_trail_to_hero(object);
     if (vec_distance_xy(object->position, g_hero.motion.pos) < 1.5f) {
         msg_box_show_short_text_id(TEXT_YOU_GOT_THE_SHEEPINATOR, 0x1F4);
-        give_item(0x10);
+        give_item(ITEM_SHEEPINATOR);
         moby_switch(&g_moby_pool_start_l12[state->linked_moby], 1);
-        hero_equip_item(0x10);
+        hero_equip_item(ITEM_SHEEPINATOR);
         INCREMENT_OBJECT_COUNTER((u8 *)object);
         DeleteMoby(object);
     }

@@ -4,12 +4,12 @@
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct GiantL09ClankPadUpdateVars {
+typedef struct GiantClankPadUpdateVars {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ f32 unk_04;
     /* 0x08 */ u8 pad_08[0x8];
     /* 0x10 */ f32 unk_10;
-} GiantL09ClankPadUpdateVars;
+} GiantClankPadUpdateVars;
 
 extern int math_random_int_below(int a);
 extern int math_random_int_range(int a, int b);
@@ -27,7 +27,7 @@ extern u8 g_dobbo_spin_angle_base __attribute__((sda));
 
 /* Update for the Giant Clank Pad (moby class 3712): it picks a light colour and turns its spinning light (PAL: 50 Hz rates). */
 void giant_clank_pad_update_l09_pal(Moby *moby) {
-    GiantL09ClankPadUpdateVars *vars = moby->pvars;
+    GiantClankPadUpdateVars *vars = moby->pvars;
     char *basis;
     float spin_vec[3];
     int n;

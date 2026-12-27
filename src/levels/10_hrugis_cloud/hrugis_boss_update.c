@@ -110,10 +110,10 @@ void hrugis_boss_update(Moby *moby) {
         pvars->part_330.attached = 0;
         pvars->part_370.attached = 0;
         pvars->part_3B0.attached = 0;
-        child = *(u8 **)(pvars->list_2C0->pvars + 0x18);
+        child = ((HrugisCloudBossVars *)pvars->list_2C0->pvars)->blocks.move;
         if (child)
             DeleteMoby(child);
-        child = *(u8 **)(pvars->list_2C4->pvars + 0x18);
+        child = ((HrugisCloudBossVars *)pvars->list_2C4->pvars)->blocks.move;
         if (child)
             DeleteMoby(child);
         DeleteMoby(pvars->list_2C0);

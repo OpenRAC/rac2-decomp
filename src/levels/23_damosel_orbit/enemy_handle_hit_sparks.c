@@ -9,20 +9,12 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "structs/moby_blocks.h"
+#include "structs/levels/enemy_handle_hit_sparks.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEnemyHandleVars {
-    /* 0x000 */ u8 pad_000[0x20];
-    /* 0x20 */ f32 damage_ratio;
-    /* 0x024 */ u8 pad_024[0x2];
-    /* 0x26 */ s16 timer;
-    /* 0x028 */ u8 pad_028[0x118];
-    /* 0x140 */ ColorFade fade;
-} DamoselEnemyHandleVars;
 
 /* enemy_handle_hit_sparks is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
-   (the effect flying_enemy_init_and_update and cam_update_control_zone use). The division stays in a statement of
+   (the effect flying_enemy_init_and_update and cam_update_zone_control_l23 use). The division stays in a statement of
    its own for that label.
    Measured on this body:
    - the three float constants of the loop are locals set at the top of the `if` block, in the

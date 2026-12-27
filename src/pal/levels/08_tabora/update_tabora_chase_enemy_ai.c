@@ -83,7 +83,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
     case CRAWLER_WAITS_TO_RISE:
         if(fast_dec_word_timer(&state->delay)) {
             if(object->next_seq!=4) anim_start_blended_pal(object,4,0,10);
-            object->in_view=1; object->flags&=0xFFFE;moby_set_state(object,CRAWLER_DIGS,0);
+            object->in_view=1; object->flags&=~MOBY_HIDDEN;moby_set_state(object,CRAWLER_DIGS,0);
         }
         break;
     case CRAWLER_DIGS:
@@ -93,14 +93,14 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         }
         if(object->anim_flags&2) {
             switch(object->behavior) { case 0: {
-                object->flags&=0xFFFE; object->in_view=1; object->flags|=0x1000;
+                object->flags&=~MOBY_HIDDEN; object->in_view=1; object->flags|=MOBY_IS_TARGET;
                 state->delay=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;crawler_choose_goal(object);
                 if(object->next_seq!=9) anim_start_blended_pal(object,9,0,10);
                 moby_set_state(object,CRAWLER_WANDERS,1);
             break; } case 1: {
                 object->flags&=0xEFFF;
                 if(object->next_seq!=11) anim_start_blended_pal(object,11,0,10);
-                state->delay=0; object->in_view=0; object->flags|=1;
+                state->delay=0; object->in_view=0; object->flags|=MOBY_HIDDEN;
                 moby_set_state(object,CRAWLER_WAITS,-1);
             break; } }
         }
@@ -125,8 +125,8 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                 if(collision_moby->oclass==0x945 || collision_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
             } else {
                 if(object->position[2]<=state->ground_z+1.5f+0.1f && state->reaction.velocity[2]<0) {
-                    ground->flags|=0x1000;
-                    ground->collision=ground->pclass->collision;ground->in_view=1;ground->flags&=0xFFFE;
+                    ground->flags|=MOBY_IS_TARGET;
+                    ground->collision=ground->pclass->collision;ground->in_view=1;ground->flags&=~MOBY_HIDDEN;
                     state->delay=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;crawler_choose_goal(object);
                     if(object->next_seq!=15) anim_start_blended_pal(object,15,0,5);
                     moby_set_state(object,CRAWLER_LANDS,-1);

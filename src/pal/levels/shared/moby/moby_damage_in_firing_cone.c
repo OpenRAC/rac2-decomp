@@ -43,7 +43,15 @@ typedef struct {
     int unk20;
     int unk24;
     int pad[2];
-} B990Impact;
+} ImpactData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ void *source;
+    /* 0x78 */ u8 pad_78[0x4];
+    /* 0x7C */ f32 unk_7C;
+} MobyDamageInFiringConeVarsBytes;
 
 /* Hits the mobys around m inside its firing cone, then traces the cone's edge rays and
    leaves an effect where one is blocked. gcse numbers the two spilled pointers in hash-bucket
@@ -51,8 +59,8 @@ typedef struct {
    and the initial values of angle, angle0, angle1, sign and i supply them, and leave no code. */
 void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
 {
-    unsigned char *vars_bytes = vars_arg;
-    float radius = *(float *)(vars_bytes + 0x70) * *(float *)(vars_bytes + 0x7C);
+    MobyDamageInFiringConeVarsBytes *vars_bytes = vars_arg;
+    float radius = vars_bytes->unk_70 * vars_bytes->unk_7C;
     float angle = 0.0f, angle_from = 0.0f, angle_to = 0.0f, sign = 0.0f;
     int index, count, side, i = 0;
     int sound_id = 10, sound_arg = 0;
@@ -60,10 +68,10 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
     void *ray_result = 0;
     int spark_kind = 8, spark_arg = 0;
     if (radius < 0.75f) radius = 0.75f;
-    count = coll_process_hit(radius, moby->position, 16, *(void **)(vars_bytes + 0x74), 0);
+    count = coll_process_hit(radius, moby->position, 16, vars_bytes->source, 0);
     for (index = 0; index < count; index++) {
-        if (g_nearby_mobys_l04[index] == *(unsigned char **)(vars_bytes + 0x74)) continue;
-        if (*(float *)(vars_bytes + 0x7C) > 0) {
+        if (g_nearby_mobys_l04[index] == vars_bytes->source) continue;
+        if (vars_bytes->unk_7C > 0) {
             angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[index] + 0x10) - moby->position[0],
                                   *(float *)(g_nearby_mobys_l04[index] + 0x14) - moby->position[1]);
             if (FastDiffRots(angle, moby->rot[2]) > 0.741765f) continue;
@@ -72,8 +80,8 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
             if (FastDiffRots(angle, -moby->rot[1]) > 0.52359885f) continue;
         }
         if (fast_vec_dist(moby->position, (char *)g_nearby_mobys_l04[index] + 0x10) > radius * 0.75f) {
-            B990Impact impact;
-            impact.source = *(void **)(vars_bytes + 0x74);
+            ImpactData impact;
+            impact.source = vars_bytes->source;
             impact.flags = 0x230000;
             impact.unk18 = 2;
             impact.unk19 = 3;
@@ -87,7 +95,7 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
             impact.vector[2] = 1.0f;
             impact.vector[3] = 5627.925f;
             QueueMobyImpact(g_nearby_mobys_l04[index], &impact);
-            PlayMobySound(sound_id, sound_arg, *(void **)(vars_bytes + 0x74));
+            PlayMobySound(sound_id, sound_arg, vars_bytes->source);
         }
     }
     {
@@ -102,7 +110,7 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
             vec_build_spherical_offset(ray[1], range, FastAddRotations(angle_to, moby->rot[2]), -moby->rot[1]);
             add_vectors(ray[2], ray[0], moby->position);
             add_vectors(ray[2], ray[1], moby->position);
-            if (CollLine(ray[0], ray[1], ray_mask, *(void **)(vars_bytes + 0x74), ray_result)) {
+            if (CollLine(ray[0], ray[1], ray_mask, vars_bytes->source, ray_result)) {
                 vec_build_spherical_offset(ray[2], PAL_SPEED(PER_SEC(20)), moby->rot[2], -moby->rot[1]);
                 part_spawn_burst_l04_pal((Vec4 *)g_collision_hit_l04.point.i, ray[2], spark_kind, spark_arg);
             }

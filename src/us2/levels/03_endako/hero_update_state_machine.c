@@ -93,6 +93,20 @@ extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineVec20;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineVec10;
+
 /* Runs the hero's state machine once per frame in Endako: moves and collides the hero for the current state and picks the animation. (USA v2.00) */
 void hero_update_state_machine_l03_us2(void) {
     f32 speed;
@@ -782,9 +796,9 @@ void hero_update_state_machine_l03_us2(void) {
             vec_scale_to_length(vec40, &g_hero, 2.0f);
             make_hit_descriptor(vec10, g_hero.moby, 0x10000, 2.0f, vec40);
             vec10[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)vec20+9)) = 1;
-            (*(u16*)((u8*)vec20+0xA)) = 0x47;
-            (*(u8*)((u8*)vec20+8)) = 0;
+            (((HeroUpdateStateMachineVec20 *)vec20)->unk_09) = 1;
+            (((HeroUpdateStateMachineVec20 *)vec20)->unk_0A) = 0x47;
+            (((HeroUpdateStateMachineVec20 *)vec20)->unk_08) = 0;
             coll_process_hit(0.4f, vec0, 0x10, g_hero.moby, vec10);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1053,11 +1067,11 @@ void hero_update_state_machine_l03_us2(void) {
                     vec30[1] = 2.0f * FastSin(g_hero.motion.rot[2]);
                     vec30[2] = 1.3f;
                     make_hit_descriptor(vec0, g_hero.moby, 0x30000, 3.0f, vec30);
-                    (*(u8*)((u8*)vec10+9)) = 3;
+                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_09) = 3;
                     vec0[3] = HIT_PUSH_MARK;
-                    (*(u8*)((u8*)vec10+8)) = 0;
+                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_08) = 0;
                     probe_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec10+0xA)) = ((u16)held_moby->oclass);
+                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_0A) = ((u16)held_moby->oclass);
                     vec40[0] = FastCos(probe_angle) * 0.8f;
                     probe_y_center = FastSin(probe_angle) * 0.8f;
                     vec40[2] = 0.55f;
@@ -1322,7 +1336,7 @@ void hero_update_state_machine_l03_us2(void) {
         ptr20 = g_hero.items[0].item_id;
         can_lean = 0;
         aims_item = ((&g_weapon_table_l03[g_item_slot_to_record[(s32)ptr20]])->hold_type != 0);
-        if ((s32)ptr20 == 0xD) {
+        if ((s32)ptr20 == ITEM_SWINGSHOT) {
             aims_item = 0;
         }
         if (aims_item != 0) {

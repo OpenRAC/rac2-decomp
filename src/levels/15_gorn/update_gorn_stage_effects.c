@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -36,7 +37,7 @@ void UpdateGornStageEffects(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l15.count; i++) {
         Moby *obj = g_scene_playback_state_l15.objects[i];
-        if (obj && obj->oclass == 0xE29) {
+        if (obj && obj->oclass == MOBY_CLASS_SCENE_ACTOR) {
             obj->flags |= 0x800;
         }
         if (obj->oclass == MOBY_CLASS_PLAYER_SHIP) {

@@ -16,6 +16,7 @@
 #include "structs/level_memory.h"
 #include "game/camera.h"
 #include "game/movie.h"
+#include "structs/movie/transition_update_scene.h"
 
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
 extern char g_effect_record_table_2[];
@@ -33,12 +34,9 @@ extern int g_transition_pending_sound __attribute__((sda));
 extern int g_loader_archives;
 extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sda));
 extern int g_packet_buffer_size;
-typedef struct { int pad, data_offset; char gap[0x48]; int scenes[5]; } TransitionHeader;
-typedef struct { int offset, size; } TransitionChunk;
 extern LevelMemory g_level_memory;
 extern int g_transition_sound_table[];
 extern char g_transition_vec_table[];        /* 16-byte entries */
-typedef struct { char pad[0xc0]; Vec4f basis[3]; } MatrixEntity;
 extern Vec4f g_transition_vector MACRO_ADDR;
 extern char g_transition_vec_a[] SDATA(D_001AC0C0);
 extern char g_transition_vec_b[] SDATA(D_001AC0D0);

@@ -12,7 +12,7 @@
 
 #include "structs/moby.h"
 #include "structs/gs_packet.h"
-typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
+#include "structs/door_packet.h"
 extern DoorPacket g_effect_quad_packets_a, g_effect_quad_packets_b, g_effect_quad_packets_c;
 extern u8 *g_moby_pointer_table[];
 extern int g_level_frame_count_l08 MACRO_ADDR;

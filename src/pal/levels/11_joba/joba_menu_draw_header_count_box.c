@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "game/text.h"
@@ -64,7 +65,7 @@ void joba_menu_draw_header_count_box_pal(Moby *moby) {
     joba_menu_draw_help_prompts(moby, 0);
     half = 0.5f;
     state = moby->pvars;
-    text = (char *)GetLocalizedString(0xe6a);
+    text = (char *)GetLocalizedString(TEXT_CONGRATULATIONS);
     one = 1;
     scale = g_hud_scale_l11;
     x = (float)g_header_box_title_x[g_pal_region_mode];
@@ -78,18 +79,18 @@ void joba_menu_draw_header_count_box_pal(Moby *moby) {
     FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, boxH,
                   g_header_box_window_last_arg, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
-        text = (char *)GetLocalizedString(0xebb);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_THE_GRAVITY_BOOTS);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else if (state->selected_challenge == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
-        text = (char *)GetLocalizedString(0xebc);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_THE_INFILTRATOR);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {
-        text = (char *)GetLocalizedString(0xe87);
-        unitText = (char *)GetLocalizedString(0xe83);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_WON);
+        unitText = (char *)GetLocalizedString(TEXT_BOLTS);
         sprintf(lineBuf, g_str_count_line_format, text, state->score, unitText);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, strlen(lineBuf));
     }
-    text = (char *)GetLocalizedString(0xe6c);
+    text = (char *)GetLocalizedString(TEXT_EXIT_THE_ARENA_OR_CONTINUE_FIGHTING_TO_EARN);
     {
         float half = 0.5f;
         int one = 1;

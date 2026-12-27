@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+
 extern DL00001b8c801 g_camera_l00;
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
 extern f32 ApproachValue(char *,float,float);
@@ -18,20 +19,20 @@ extern Moby *g_moby_pool_start_l00 MACRO_ADDR;
 
 /* Per-frame swing shot update: eases the height and distance, turns the camera toward the next swing
    node (or the hero's facing) with a spring and places the camera behind it. */
-void cam_swingshot_update_pal(char *moby)
+void cam_swingshot_update_pal(Camera *camera)
 {
  char out[16] __attribute__((aligned(16)));
  char diff[16] __attribute__((aligned(16)));
  char unit[16] __attribute__((aligned(16)));
  float axis[4] __attribute__((aligned(16)));
- TargetCameraState *vars=*(char **)(moby+0x70);
+ TargetCameraState *vars=camera->state_buf;
  char *cfg=&vars->distance;
  TargetCameraFollow *part=&vars->follow;
  char *angle=&vars->yaw;
  Moby *swing;
  Moby *best_node;
- Moby *node;
  char *turn;
+ Moby *node;
  float height,dist,aim_dot,score,closest;
  short *list;
  if(g_hero.swing_target_moby && g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
@@ -53,7 +54,7 @@ void cam_swingshot_update_pal(char *moby)
    list=g_moby_group_lists_l00[swing->group];
    if(list) do {
     node=&g_moby_pool_start_l00[*list&0x7FFF];
-    if(node!=swing && (node->oclass==MOBY_CLASS_SWINGSHOT_NODE_2 || node->oclass==MOBY_CLASS_SWINGSHOT_NODE)) {
+    if(node!=swing && (*(short *)(&node->oclass)==MOBY_CLASS_SWINGSHOT_NODE_2 || *(short *)(&node->oclass)==MOBY_CLASS_SWINGSHOT_NODE)) {
      FastVecSub(diff,node->position,swing->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);
@@ -82,5 +83,5 @@ void cam_swingshot_update_pal(char *moby)
  vec_scale_to_length(out,part->dir,-*(float *)cfg);
  *(float *)(out+8)+=*(float *)(cfg+0x10);
  FastVecAdd(out,out,g_hero.motion.pos);
- if(FastDecTimer(&vars->unk_1E)) {qcopy(moby+0x30,out);} else {qcopy(moby+0x30,out);}
+ if(FastDecTimer(&vars->unk_1E)) {qcopy(camera->pos,out);} else {qcopy(camera->pos,out);}
 }

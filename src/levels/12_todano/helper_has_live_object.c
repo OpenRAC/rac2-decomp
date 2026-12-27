@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "pvars/sweeping_beam.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoMobyResetVars {
@@ -16,10 +17,6 @@ typedef struct TodanoMobyResetVars {
 } TodanoMobyResetVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TodanoHelperPushVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40;
-} TodanoHelperPushVars;
 
 typedef struct {
     char pad0[0x110];
@@ -37,13 +34,13 @@ typedef struct {
     u16 f34;                /* 0x34 */
     char pad36[0xAA - 0x36];
     s16 fAA;                /* 0xAA */
-} Sub114B;
+} HelperHasLiveObjectSub;
 
 typedef struct {
     char pad00[0x2F0];
-    Sub114B *f2F0[2];       /* 0x2F0 */
-    Sub114B *f2F8;          /* 0x2F8 */
-} Moby49B8;
+    HelperHasLiveObjectSub *f2F0[2];       /* 0x2F0 */
+    HelperHasLiveObjectSub *f2F8;          /* 0x2F8 */
+} MobyData;
 
 extern LevelPath *g_paths_l12[];
 
@@ -129,8 +126,8 @@ void helper_clear_states(Moby *moby)
 /* Walks the moby's two sub-objects, re-arms each one's parent link and releases it. */
 void guard_reattach_helpers(Moby *guard)
 {
-    Moby49B8 *moby = guard->pvars;
-    Sub114B *head = moby->f2F8;
+    MobyData *moby = guard->pvars;
+    HelperHasLiveObjectSub *head = moby->f2F8;
     s32 i;
 
     if (head == 0)
@@ -181,13 +178,13 @@ void moby_reset_to_saved_position(Moby *self)
    frame. */
 void helper_push_objects(Moby *self)
 {
-    TodanoHelperPushVars *vars = self->pvars;
+    SweepingBeamVars *vars = self->pvars;
     u8 **slot = (u8 **)((u8 *)vars + 8);
     s32 i;
 
     for (i = 1; i >= 0; i--, slot++) {
         if (*slot != 0) {
-            f32 scale = (*(f32 *)((u8 *)slot + 0x2C) + vars->unk_40 * 0.5f)
+            f32 scale = (*(f32 *)((u8 *)slot + 0x2C) + vars->width * 0.5f)
                     * 0.16666667f;
             f32 size;
 

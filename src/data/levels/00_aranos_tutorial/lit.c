@@ -337,7 +337,7 @@ char g_shadowed_sprite_packet[] DATA_SECTION(D_L00_001AC820) = {
 #include "data_inc/D_L00_001AC820.inc"
 };
 
-s32 g_projectile_model_ref DATA_SECTION(D_L00_001AC850) = {
+s32 D_L00_001AC850 DATA_SECTION(D_L00_001AC850) = {
 #include "data_inc/D_L00_001AC850.inc"
 };
 
@@ -941,7 +941,7 @@ f32 g_chain_jitter_min DATA_SECTION(D_L00_001AF334) = 0;
 
 f32 g_chain_jitter_max DATA_SECTION(D_L00_001AF338) = 0;
 
-u32 g_ribbon_simple_core_color DATA_SECTION(D_L00_001AF344) = {
+u32 D_L00_001AF344 DATA_SECTION(D_L00_001AF344) = {
 #include "data_inc/D_L00_001AF344.inc"
 };
 
@@ -2053,7 +2053,7 @@ s32 g_tesla_timer_length DATA_SECTION(D_L00_001AFF90) = {
 
 s32 g_trail_owner DATA_SECTION(D_L00_001AFF98) = 0;
 
-f32 g_aim_target_cone_degrees_l00 DATA_SECTION(D_L00_001AFFA0) = {
+f32 D_L00_001AFFA0 DATA_SECTION(D_L00_001AFFA0) = {
 #include "data_inc/D_L00_001AFFA0.inc"
 };
 
@@ -2597,7 +2597,7 @@ s32 g_small_projectile_particle_color DATA_SECTION(D_L00_001B0518) = {
 #include "data_inc/D_L00_001B0518.inc"
 };
 
-s32 g_burst_projectile_initialized DATA_SECTION(D_L00_001B0528) = 0;
+s32 D_L00_001B0528 DATA_SECTION(D_L00_001B0528) = 0;
 
 f32 g_glowing_trail_scroll DATA_SECTION(D_L00_001B05B4) = 0;
 
@@ -3897,7 +3897,7 @@ s32 g_explosion_particle_kind_l00 DATA_SECTION(D_L00_001B1038) = {
 #include "data_inc/D_L00_001B1038.inc"
 };
 
-char g_str_zone_trigger_debug_l00[56] DATA_SECTION(D_L00_001B1210) = {
+char D_L00_001B1210[56] DATA_SECTION(D_L00_001B1210) = {
 #include "data_inc/D_L00_001B1210.inc"
 };
 

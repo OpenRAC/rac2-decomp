@@ -3,7 +3,7 @@
  * equipment part loop tests each part's top bit directly and takes position x and z from g_display_mode_flag
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "moby_classes.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -23,12 +23,9 @@
 #include "structs/weapon_row.h"
 #include "game/system.h"
 #include "globals/hero_moby_default.h"
+#include "structs/gameplay/prepare_vendor_selection_preview.h"
 
 typedef struct PreviewMoby PreviewMoby;
-typedef struct {
-    char pad[0x10]; unsigned char frames, unused11, unused12, triggers;
-    char pad14[8]; unsigned int data[1];
-} PreviewAnimation;
 struct PreviewMoby {
     char pad00[0x20];
     unsigned char state, unk21, unk22, unk23;
@@ -92,7 +89,7 @@ void PrepareVendorSelectionPreview_us2(void)
         g_vendor_menu_state.model_count = 0;
         classes = g_preview_classes;
         if (g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor == 0) {
-            shop_set_message_text(((char *)GetLocalizedString(TEXT_THUGS_4_LESS_HENCHMAN)));
+            shop_set_message_text(((char *)GetLocalizedString(TEXT_CANT_BUY_ANY_ARMOR)));
         } else {
             if (g_loaded_armor[0] != g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor)
                 tex_load_level_pack_us2((void *)g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor);

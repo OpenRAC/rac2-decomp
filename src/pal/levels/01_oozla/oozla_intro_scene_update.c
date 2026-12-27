@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -12,17 +13,10 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "globals/ship_trail_state.h"
+#include "structs/levels/oozla_intro_scene_update.h"
 
 /* oozla_intro_scene_update_pal, the PAL copy of oozla_intro_scene_update: the same C, where the frame limits take the
    50 Hz scale, the step and angle constants change, and the third actor test also requires g_current_map_index != 0x33. */
-/* The clear proves an 80-byte state span; this view covers that span. */
-typedef struct TrailCamera {
-    float target[4];
-    float position[4];
-    float unused20;
-    float distance;
-    unsigned char tail[0x28];
-} TrailCamera;
 
 extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
@@ -31,7 +25,7 @@ extern int g_beam_reset_flag_l01;
 extern ScenePlaybackState g_scene_playback_state_l01;
 extern TrailCamera g_beam_level_params_first_l01;
 
-extern void update_equipment_pieces_pal(char *);
+extern void ship_update_parts_pal(char *);
 extern void initialize_bolt_point_chain_pal(char *);
 extern void beam_update_chain_points_pal(char *);
 extern void beam_draw_ribbons_level_pal(void *);
@@ -48,11 +42,11 @@ void oozla_intro_scene_update_pal(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l01.count; ++i) {
         actor = (s32 *)g_scene_playback_state_l01.objects[i];
-        if (actor && actor->oclass == 0xE29) {
+        if (actor && actor->oclass == MOBY_CLASS_SCENE_ACTOR) {
             actor->flags |= 0x800;
         }
         if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
-            update_equipment_pieces_pal(actor);
+            ship_update_parts_pal(actor);
         if (actor) {
             int kind = 0xFA0; /* MOBY_CLASS_TV_SCREENS */
             if (actor->oclass == kind && g_current_map_index != 0x33 && actor->pvars)

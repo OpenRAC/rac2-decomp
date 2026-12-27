@@ -102,7 +102,7 @@ void bomb_glove_shot_update_l16_us2(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
                     model = g_thrown_coll_result_l08.moby;
-                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_thrown_coll_result_l08.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_thrown_coll_result_l08.normal);
@@ -172,7 +172,7 @@ void bomb_glove_shot_update_plain_l16_us2(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_bouncing_coll_result_l08.moby;
-                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == 0x336) {
+                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_bouncing_coll_result_l08.point;

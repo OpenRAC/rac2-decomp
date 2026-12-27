@@ -9,8 +9,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/gate_context.h"
 
-typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_moby_group_lists_l00[];
 extern Moby *g_moby_pool_start_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
@@ -32,7 +32,7 @@ void gate_update_l00(Moby *gate)
             short *group_entry=g_moby_group_lists_l00[context->group];
             do {
                 Moby *member=moby_base+(*group_entry&0x7fff);
-                member->flags|=0x43;
+                member->flags|=MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 member->collision=0;
             } while(*group_entry++>=0);
         }
@@ -47,7 +47,7 @@ void gate_update_l00(Moby *gate)
                 short *group_entry=g_moby_group_lists_l00[context->group];
                 do {
                     Moby *member=moby_base+(*group_entry&0x7fff);
-                    member->flags&=0xffbc;
+                    member->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
                     member->collision=((MobyClass *)member->pclass)->collision;
                 } while(*group_entry++>=0);
             }

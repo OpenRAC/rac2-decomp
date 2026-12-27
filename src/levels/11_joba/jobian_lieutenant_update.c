@@ -15,6 +15,8 @@
 #include "structs/world_quad.h"
 #include "game/particles.h"
 #include "game/hero.h"
+#include "structs/effect_quad_frame.h"
+#include "pvars/saur_beast.h"
 
 extern void *g_moby_group_lists_l11[];
 
@@ -111,14 +113,14 @@ s32 jobian_lieutenant_update(Moby *object) {
                 object->collision = 0;
                 object->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
                 *(u8 **)(data->mount->pvars + 0x27C) = object;
-                data->child_280 = CreateMoby(0x911 /* moby class 2321 */);
+                data->child_280 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
                 if (!data->child_280) return 1;
                 (((u8 *)data->child_280))[0x30] = object->update_dist;
                 (((u8 *)data->child_280))[0x31] = 0;
                 refresh_moby_spatial_bounds(data->child_280);
                 qcopy_nc(data->child_280->position, object->position);
                 data->child_280->position[2] += 0.75f;
-                data->child_278 = CreateMoby(0xFF9 /* moby class 4089 */);
+                data->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
                 if (!data->child_278) return 1;
                 (((u8 *)data->child_278))[0x30] = object->update_dist;
                 data->child_278->draw_dist = (u16)object->draw_dist;
@@ -152,7 +154,7 @@ s32 jobian_lieutenant_update(Moby *object) {
                 moby_set_state(object, TRIBE_FIGHTER_FOLLOWS_ENTER_PATH, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
-            data->child_29C = CreateMoby(0x9AC /* moby class 2476 */);
+            data->child_29C = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if (!data->child_29C) return 1;
             (((u8 *)data->child_29C))[0x30] = object->update_dist;
             data->child_29C->draw_dist = (u16)object->draw_dist;
@@ -161,7 +163,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             refresh_moby_spatial_bounds(data->child_29C);
             data->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, data->child_29C, 3, 0);
-            data->child_278 = CreateMoby(0xFF9 /* moby class 4089 */);
+            data->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
             if (!data->child_278) return 1;
             (((u8 *)data->child_278))[0x30] = object->update_dist;
             data->child_278->draw_dist = (u16)object->draw_dist;
@@ -247,8 +249,8 @@ s32 jobian_lieutenant_update(Moby *object) {
             ids = g_moby_group_lists_l11[object->group];
             do {
                 Moby *entry = &g_moby_pool_start_l11[*ids & 0x7FFF];
-                if (entry->oclass == MOBY_CLASS_TRIBE_FIGHTER && !*(s32 *)((entry->pvars) + 0x294)) {
-                    *(s32 *)((entry->pvars) + 0x294) = 1;
+                if (entry->oclass == MOBY_CLASS_TRIBE_FIGHTER && !((TribeFighterVars *)entry->pvars)->mood) {
+                    ((TribeFighterVars *)entry->pvars)->mood = 1;
                     break;
                 }
             } while (*(s16 *)ids++ >= 0);
@@ -267,8 +269,8 @@ s32 jobian_lieutenant_update(Moby *object) {
             u16 *deathIds = g_moby_group_lists_l11[object->group];
             do {
                 Moby *entry = &g_moby_pool_start_l11[*deathIds & 0x7FFF];
-                if (!*(s32 *)((entry->pvars) + 0x294)) {
-                    *(s32 *)((entry->pvars) + 0x294) = 1;
+                if (!((TribeFighterVars *)entry->pvars)->mood) {
+                    ((TribeFighterVars *)entry->pvars)->mood = 1;
                     break;
                 }
             } while (*(s16 *)deathIds++ >= 0);
@@ -301,20 +303,10 @@ void saur_beast_flag_id_list(Moby *moby) {
         Moby *entry = (unsigned char *)&moby_table->bsphere[((*id_ptr & 0x7FFF)) * 64];
 
         if ((s8)entry->state >= 0 && entry->oclass == MOBY_CLASS_JOBIAN_SAUR_BEAST)
-            *(s16 *)(entry->pvars + 0x276) = 1;
+            ((SaurBeastVars *)entry->pvars)->was_hit = 1;
     } while (*(s16 *)id_ptr++ >= 0);
 }
 
-/* The flat quad the effect submits: four positions, four colours, four uv
-   pairs and the four GS words (primitive, texture, mode, registers). */
-typedef struct {
-    VecQuad saved;
-    WorldQuad quad;
-    float a[4];
-    float b[4];
-    float c[4];
-    VecQuad corner;
-} EffectQuadFrame;
 
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_saur_beast_beam_uv_u[] __attribute__((sda));

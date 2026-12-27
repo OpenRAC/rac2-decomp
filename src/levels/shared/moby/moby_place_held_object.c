@@ -16,6 +16,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "globals/callback_timer.h"
+#include "structs/moby/moby_place_held_object.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyIsVars {
@@ -61,23 +62,12 @@ extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void moby_switch(u8 *entity, s32 enabled);
 
-typedef struct {
-    u8 pad0[0x110];
-    f32 f110;
-    f32 f114;
-    u8 pad118[0x220 - 0x118];
-    u32 f220;
-    u8 pad224[0x340 - 0x224];
-    f32 f340[4];
-    u8 pad350[0x358 - 0x350];
-    u8 *f358;
-} L03_5EE8Vars;
 
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
 void moby_place_held_object(Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 test[4] __attribute__((aligned(16)));
-    L03_5EE8Vars *vars = moby->pvars;
+    MobyPlaceHeldObjectVars *vars = moby->pvars;
 
     route_set_node_enabled_flag(vars->f220, vars->f358 + 0x10, 0);
     route_choose_target_point(vars->f358, g_hero.motion.pos, pos);
@@ -138,7 +128,7 @@ void toggling_moby_update(Moby *moby) {
 
 /* Checks another object against a test value stored in this object. Returns 1 if it passes. */
 u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
-    return IsPointInCuboid(other, *(u32 *)(moby->pvars + 0x60)) != 0;
+    return IsPointInCuboid(other, ((InfiltratorLockVars *)moby->pvars)->completed) != 0;
 }
 
 /* moby_compute_opposite_points lives in the -g8 sibling: its first call reads a float
@@ -270,7 +260,7 @@ extern s32 path_puzzle_is_step_target(u8 *, u32);
    with 255. */
 void choice_list_build(u8 *a0) {
     u32 rec = (u32)((Moby *)a0)->pvars;
-    u32 v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + *(short *)(rec + 0x50) * 24);
+    u32 v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + ((TimedPathPuzzleVars *)rec)->node * 24);
     s32 count = 0;
     u32 n = 0;
     u32 ok;
@@ -280,8 +270,8 @@ void choice_list_build(u8 *a0) {
         u32 list = rec + 0x40;
 
         do {
-            if (*(short *)(rec + 0x64) == 0 &&
-                v == *(u8 *)(*(short *)(rec + 0x62) + flags + 1)) {
+            if (((TimedPathPuzzleVars *)rec)->depth == 0 &&
+                v == *(u8 *)(((TimedPathPuzzleVars *)rec)->cursor + flags + 1)) {
                 ok = 1;
             } else if (path_puzzle_is_step_target(a0, v)) {
                 ok = 1;
@@ -295,7 +285,7 @@ void choice_list_build(u8 *a0) {
             count++;
             if (count >= 6)
                 break;
-            v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + count * 4 + *(short *)(rec + 0x50) * 24);
+            v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + count * 4 + ((TimedPathPuzzleVars *)rec)->node * 24);
         } while (v != 255);
     }
     *(u8 *)(rec + n + 0x40) = 255;
@@ -351,7 +341,7 @@ void gadget_reset_state(Moby *moby) {
 
 /* Turns on a flag in the object's data. */
 void moby_set_flag_on(Moby *moby) {
-    *(u32 *)(moby->pvars + 0x60) = 1;
+    ((InfiltratorLockVars *)moby->pvars)->completed = 1;
 }
 
 /* Tells whether the object's height is almost exactly a stored height. */
@@ -465,14 +455,14 @@ typedef struct {
     u8 pad[0x80];
     u8 nodes[0x400];
     s32 count;
-} L03RouteState;
+} RouteState;
 
 /* Asks ComputeRegionRouteHeading about the two points on the object's route graph; the
    heading it writes and both node indices stay local. */
 s32 route_check_object_points(Moby *object, u8 *first, u8 *second) {
     float angle;
     s32 firstIndex, secondIndex;
-    L03RouteState *record = object->pvars;
+    RouteState *record = object->pvars;
     firstIndex = -1;
     secondIndex = -1;
     return ComputeRegionRouteHeading(first, second, &angle, record->nodes,
@@ -482,7 +472,7 @@ s32 route_check_object_points(Moby *object, u8 *first, u8 *second) {
 
 /* Returns the node of the indexed record's route graph that holds a1, or -1. */
 s32 FindRouteNodeIndex(u32 a0, f32 *a1) {
-    L03RouteState *state = *(L03RouteState **)((u8 *)g_moby_pool_start_l03 + (a0 << 8) + 0x68);
+    RouteState *state = *(RouteState **)((u8 *)g_moby_pool_start_l03 + (a0 << 8) + 0x68);
     s32 out = -1;
 
     path_find_route_node_containing_point(a1, state->nodes, state->count, &out);

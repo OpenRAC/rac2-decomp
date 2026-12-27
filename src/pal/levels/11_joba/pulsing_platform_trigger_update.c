@@ -9,15 +9,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/voice.h"
+#include "pvars/joba_subtitle_triggers.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct JobaSubtitleTriggersUpdateVars {
-    /* 0x00 */ s32 cuboid_index;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 timer_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 timer_10;
-} JobaSubtitleTriggersUpdateVars;
 
 extern Moby *g_moby_pool_start_l11;
 extern void *g_moby_group_lists_l11[];
@@ -131,7 +125,7 @@ extern s32 g_arena_active_l11[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
 void joba_subtitle_triggers_update_pal(Moby *object) {
-    JobaSubtitleTriggersUpdateVars *state = object->pvars;
+    JobaSubtitleTriggersVars *state = object->pvars;
 
     if (object->state == 0) {
         object->state = 1;
@@ -143,7 +137,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
         return;
     }
     if (g_has_levitator[0]) {
-        trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, state->unk_04, -1);
+        trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, state->area_04, -1);
     }
     if (g_arena_active_l11[0] != 0 && g_level_frame_count_l11 >= 3) {
         g_level_id_word = 0xFFFF;
@@ -157,7 +151,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
         }
     }
     if (g_has_levitator[0x2E]) {
-        trigger_subtitle_in_cuboid_pal(0xA03, 0x5A, 0, state->unk_0C, -1);
+        trigger_subtitle_in_cuboid_pal(0xA03, 0x5A, 0, state->area_0C, -1);
     }
     if (g_has_levitator[0xB]) {
         if (g_arena_flag_word == 0) {

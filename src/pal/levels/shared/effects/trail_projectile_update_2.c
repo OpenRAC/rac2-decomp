@@ -10,12 +10,12 @@
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TrailL03L03ProjectileUpdatePal2Vars {
+typedef struct TrailProjectileUpdatePal2Vars {
     /* 0x00 */ u8 pad_00[0x12];
     /* 0x12 */ s16 unk_12;
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
-} TrailL03L03ProjectileUpdatePal2Vars;
+} TrailProjectileUpdatePal2Vars;
 
 extern void part_spawn_spark_burst_3_l00_pal(void *,int,int);
 extern int FastDecTimer(void *);
@@ -25,7 +25,7 @@ extern CollisionHit g_collision_hit_l03;
 /* Advances the trail, resolves a collision, then settles and fades the object. (PAL: 50 Hz timers) */
 void trail_l03_projectile_update_pal_2_l03(Moby *moby) {
  float next_position[4],matrix[12],trail_position[4],trail_step[4],particle_position[4];
- TrailL03L03ProjectileUpdatePal2Vars *vars=moby->pvars;int i,color;float size;
+ TrailProjectileUpdatePal2Vars *vars=moby->pvars;int i,color;float size;
  switch(moby->state) {
  case 0:
  FastVecAdd(next_position,moby->position,vars);

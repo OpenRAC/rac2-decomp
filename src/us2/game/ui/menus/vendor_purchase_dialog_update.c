@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -109,10 +110,10 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
                             g_player_bolts -= total;
                         }
                         shop_build_vendor_weapon_list(0);
-                        shop_set_message_text(GetLocalizedString(0x2C61));
+                        shop_set_message_text(GetLocalizedString(TEXT_THANK_YOU));
                         PlayMobySound(7, 17, g_vendor_menu_state.moby);
                     } else {
-                        shop_set_message_text(GetLocalizedString(0x2C62));
+                        shop_set_message_text(GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
                         PlayMobySound(0, 17, g_vendor_menu_state.moby);
                     }
                 } else PlayMobySound(0, 17, g_vendor_menu_state.moby);
@@ -148,10 +149,10 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
                     g_vendor_menu_state.ammo_hud = -1;
                     if (ROW.is_ammo == 1) hud_show_ammo_for(ROW.item, 0x112A880);
                     else if (g_vendor_menu_state.selected > g_vendor_menu_state.row_count - 1) g_vendor_menu_state.selected = g_vendor_menu_state.row_count - 1;
-                    shop_set_message_text(GetLocalizedString(0x2C61));
+                    shop_set_message_text(GetLocalizedString(TEXT_THANK_YOU));
                     PlayMobySound(7, 17, g_vendor_menu_state.moby);
                 } else {
-                    shop_set_message_text(GetLocalizedString(0x2C62));
+                    shop_set_message_text(GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
                     PlayMobySound(0, 17, g_vendor_menu_state.moby);
                 }
             }

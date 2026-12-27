@@ -16,13 +16,14 @@
 #include "structs/level_memory.h"
 #include "game/movie.h"
 #include "game/camera.h"
+#include "structs/movie/transition_update_scene.h"
 
 extern void game_update_idle_frame_counters_pal(void);
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
 extern void scene_start_sequence_for_state_pal(void);
 extern char g_effect_record_table_2[];
 extern void snd_StopAllSounds(void);
-extern void update_equipment_pieces_pal(int);
+extern void ship_update_parts_pal(int);
 
 extern float g_black_fade MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;        /* controller state */
@@ -36,12 +37,9 @@ extern int g_transition_pending_sound __attribute__((sda));
 extern int g_loader_archives;
 extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sda));
 extern int g_packet_buffer_size;
-typedef struct { int pad, data_offset; char gap[0x48]; int scenes[5]; } TransitionHeader;
-typedef struct { int offset, size; } TransitionChunk;
 extern LevelMemory g_level_memory;
 extern int g_transition_sound_table[];
 extern char g_transition_vec_table[];        /* 16-byte entries */
-typedef struct { char pad[0xc0]; Vec4f basis[3]; } MatrixEntity;
 extern Vec4f g_transition_vector MACRO_ADDR;
 extern char g_transition_vec_a[] SDATA(D_001AC0C0);
 extern char g_transition_vec_b[] SDATA(D_001AC0D0);
@@ -213,7 +211,7 @@ after:
                     }
                 }
             } else {
-                update_equipment_pieces_pal(g_scene_playback_state.equipment_moby);
+                ship_update_parts_pal(g_scene_playback_state.equipment_moby);
             }
             actor->behavior = 0xE8;
         }

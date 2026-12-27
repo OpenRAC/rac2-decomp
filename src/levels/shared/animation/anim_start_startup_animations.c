@@ -18,6 +18,13 @@ extern unsigned char g_startup_anim_slots_l00[];
 extern float g_startup_anim_param __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 scale;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} AnimStartStartupAnimationsSlot;
+
 /* Starts the configured startup animation for eligible objects in the level. */
 void anim_start_startup_animations(void)
 {
@@ -39,11 +46,11 @@ void anim_start_startup_animations(void)
                             break;
                     }
                     if (k < 7) {
-                        unsigned char *slot = g_startup_anim_slots_l00 + k * 64;
+                        AnimStartStartupAnimationsSlot *slot = g_startup_anim_slots_l00 + k * 64;
                         AttachManipulator(object, table.entries[j].animation, slot);
-                        *(float *)(slot + 0x20) = scale;
-                        *(float *)(slot + 0x24) = scale;
-                        *(float *)(slot + 0x28) = scale;
+                        slot->scale = scale;
+                        slot->unk_24 = scale;
+                        slot->unk_28 = scale;
                     }
                 }
             }

@@ -29,7 +29,7 @@ extern s16 snd_pump_music_and_disc_read_pal(int);
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data_pal(int);
 extern int cutscene_apply_camera_key_pal(void);
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void render_environment_mapped_object_pal(void);
 extern s32 UpdateSoundVoices_pal(void);
 extern void game_update_idle_frame_counters_pal(void);
@@ -104,7 +104,7 @@ int cutscene_update_scripted_actors_pal(void)
             type = actor->oclass;
             if (type == 0xD54) {
                 actor->metal_dist = 8;
-                update_equipment_pieces_pal(actor);
+                ship_update_parts_pal(actor);
                 if (!g_transition_effect_list || g_transition_effect_list->oclass == type)
                     gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, actor);
             }

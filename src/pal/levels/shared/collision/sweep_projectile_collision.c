@@ -158,13 +158,34 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
 extern unsigned char *bike_find_aim_target(void *, void *, void *, float *, float *, float *, float, float);
 extern void SweepProjectileCollision_any(void *, void *, void *, void *, void *, void *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x14];
+    /* 0x20 */ void *owner;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ void *target;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s16 unk_4C;
+    /* 0x4E */ s16 unk_4E;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+} HomingRocketSpawnVars;
+
 /* Spawns a homing rocket for an owner: picks a target if none is given, sets its speed, turning and lifetime values and starts it moving. */
 unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
     Moby *target, float x, float y, float z, float angle, float tilt)
 {
     float origin[4], matrix[16], position[4];
     Moby *rocket = CreateMoby(MOBY_CLASS_HOMING_ROCKET);
-    unsigned char *state;
+    HomingRocketSpawnVars *state;
 
     if (rocket != 0) {
         rocket->update_dist = 0xFF;
@@ -174,7 +195,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
         rocket->rot[2] = angle;
         rocket->rot[1] = tilt;
         rocket->scale =
-            *(float *)(*(unsigned char **)(&rocket->pclass) + 0x24) * 3.0f;
+            ((MobyClass *)(*(unsigned char **)(&rocket->pclass)))->scale * 3.0f;
         state = rocket->pvars;
         if (target == 0) {
             vec_build_spherical_offset(matrix, PAL_SPEED(PER_SEC(20)), angle, tilt);
@@ -182,30 +203,30 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
             target = bike_find_aim_target(rocket, position, matrix, &x, &y, &z,
                 0.3490659f, 30.0f);
         }
-        *(void **)(state + 0x20) = owner;
+        state->owner = owner;
         qcopy(rocket->position, pos);
-        *(int *)(state + 0x48) = 1;
-        *(float *)(state + 0x44) = 1.0000001f;
-        *(int *)(state + 0x34) = 0;
-        *(int *)(state + 0x38) = 0;
-        *(int *)(state + 0x30) = 0;
-        *(int *)(state + 0x54) = -1;
-        *(int *)(state + 0x50) = -1;
-        *(void **)(state + 0x28) = target;
-        *(float *)(state + 0x3C) = x;
-        *(float *)(state + 0x40) = y;
-        *(int *)(state + 0x24) = 250;
+        state->unk_48 = 1;
+        state->unk_44 = 1.0000001f;
+        state->unk_34 = 0;
+        state->unk_38 = 0;
+        state->unk_30 = 0;
+        state->unk_54 = -1;
+        state->unk_50 = -1;
+        state->target = target;
+        state->unk_3C = x;
+        state->unk_40 = y;
+        state->unk_24 = 250;
         if (target != 0) {
             qcopy(state, target->position);
-            *(float *)(state + 8) += z;
-            *(float *)(state + 0x2C) = z;
+            state->unk_08 += z;
+            state->unk_2C = z;
         }
         if (owner != 0 && owner->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
-            *(short *)(state + 0x4E) = 50;
-            *(short *)(state + 0x4C) = 50;
+            state->unk_4E = 50;
+            state->unk_4C = 50;
         } else {
-            *(short *)(state + 0x4E) = 1;
-            *(short *)(state + 0x4C) = 1;
+            state->unk_4E = 1;
+            state->unk_4C = 1;
         }
         vec_copy(origin, owner->position);
         origin[2] = pos[2];
@@ -225,21 +246,21 @@ typedef struct {
     unsigned char *owner;
     int timer;
     float age;
-} L04_C678Vars;
+} SweepProjectileCollisionVars;
 extern float StepAngleTowardTarget(void *, int, float, float);
-extern void moby_damage_in_firing_cone_pal(unsigned char *, L04_C678Vars *);
+extern void moby_damage_in_firing_cone_pal(unsigned char *, SweepProjectileCollisionVars *);
 extern void DrawDomeEffect_pal(void);
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* Updates the shield dome: follows its owner, ages, fades out and frees itself when its timer ends, and otherwise damages what is inside. */
 void blast_effect_update_pal(Moby *moby)
 {
-    L04_C678Vars *vars = moby->pvars;
+    SweepProjectileCollisionVars *vars = moby->pvars;
     int sound_handle;
     VoicePoolRow *slot;
 
     vec_copy(moby->position, vars->owner + 0x10);
-    StepAngleTowardTarget(&moby->rot[2], 0, *(float *)(vars->owner + 0xF8), PAL_SPEED(PER_SEC(DEG(90))));
+    StepAngleTowardTarget(&moby->rot[2], 0, ((Moby *)vars->owner)->rot[2], PAL_SPEED(PER_SEC(DEG(90))));
     vars->age = vars->age + 1.0f;
     if (vars->timer != 0 && fast_dec_word_timer(&vars->timer) != 0) {
         sound_handle = g_shield_dome_sound_handle;

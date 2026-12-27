@@ -8,31 +8,10 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "structs/system/init_rail_group_members.h"
 
 
-typedef struct Rail {
-    int count;
-    int unused[3];
-    float point[0][4];
-} Rail;
 
-typedef struct PrivateData {
-    int railIndex;
-    float f04, f08;
-    int i0c;
-    float position, step;
-    int i18, i1c;
-    float vector20[4];
-    float primary[3][4];
-    Rail *rail;
-    int i64;
-    float f68, f6c;
-    u16 closed, enabled, u74, u76;
-    float scale, spacing, phase, speed;
-    int i88;
-    char pad8c[0x14];
-    float secondary[3][4];
-} PrivateData;
 
 extern short *g_moby_group_lists_l02[];
 extern LevelPath *g_paths_l02[];

@@ -8,20 +8,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "pvars/rotating_object_group.h"
 
 
-typedef struct {
-    int ids[4];
-    int direction;
-    float initialHeight;
-    float stopFrame;
-    int timer;
-    int duration;
-    int selected;
-    int sound;
-    float turnSpeed;
-    float targetAngle;
-} Private8010;
 
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern char g_str_debug_stub_message[];
@@ -32,7 +21,7 @@ extern void STUB_printf(void *);
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
 void UpdateRotatingObjectGroup(Moby *moby_ptr)
 {
-    Private8010 *vars = moby_ptr->pvars;
+    RotatingObjectGroupVars *vars = moby_ptr->pvars;
     unsigned char part_pos[16] __attribute__((aligned(16))),
         old_pos[16] __attribute__((aligned(16))),
         delta[16] __attribute__((aligned(16))),
@@ -44,13 +33,13 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
 
         moby_ptr->update_dist = 128;
         moby_ptr->draw_dist = 128;
-        vars->initialHeight = initialZ;
-        vars->stopFrame = 30;
+        vars->initial_height = initialZ;
+        vars->stop_frame = 30;
         vars->selected = 2;
         vars->sound = -1;
-        vars->targetAngle = FastAddRotations(moby_ptr->rot[2], DEG(90));
+        vars->target_angle = FastAddRotations(moby_ptr->rot[2], DEG(90));
         if (vars->direction)
-            vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
+            vars->target_angle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
         anim_start_blended(moby_ptr, 1, 0, 0);
         moby_set_state(moby_ptr, 1, -1);
         {
@@ -60,7 +49,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 char *part_vars;
                 part = &g_moby_pool_start_l04[vars->ids[i]];
                 part_vars = part->pvars;
-                *(int *)(part_vars + 0x5C) |= 1;
+                ((RotatingObjectGroupVars *)part_vars)->unk_5C |= 1;
                 part->update_dist = 128;
                 part->draw_dist = 128;
             }
@@ -79,10 +68,10 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
         if ((char *)part->voice.moby != moby_ptr || !part->voice.state)
             vars->sound = PlayMobySound(0, 4, moby_ptr);
         if (!vars->direction)
-            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->target_angle, &vars->turn_speed,
                          DEG_PER_SEC_SQ(40), DEG_PER_SEC_SQ(40), PER_SEC(DEG(240)), 0);
         else
-            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->target_angle, &vars->turn_speed,
                          DEG_PER_SEC_SQ(40), DEG_PER_SEC_SQ(40), PER_SEC(DEG(240)), 0);
         euler_rotation_basis(moby_ptr->rot_rows, moby_ptr->rot);
         {
@@ -105,14 +94,14 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                     moby_ride_from_poses(part_vars + 0x20, delta, rot, rot);
             }
         }
-        if (frame == vars->stopFrame) {
+        if (frame == vars->stop_frame) {
             vars->timer = vars->duration;
             moby_ptr->anim_speed = 0;
-            vars->stopFrame += 30;
-            if (vars->stopFrame >= 120)
-                vars->stopFrame = 0;
+            vars->stop_frame += 30;
+            if (vars->stop_frame >= 120)
+                vars->stop_frame = 0;
             moby_set_state(moby_ptr, 2, -1);
-            vars->turnSpeed = 0;
+            vars->turn_speed = 0;
         }
         break;
     }
@@ -133,14 +122,14 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
             }
-            vars->targetAngle = FastAddRotations(moby_ptr->rot[2], DEG(90));
+            vars->target_angle = FastAddRotations(moby_ptr->rot[2], DEG(90));
             if (vars->direction)
-                vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
+                vars->target_angle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
             moby_set_state(moby_ptr, 1, -1);
-            moby_ptr->position[2] = vars->initialHeight;
+            moby_ptr->position[2] = vars->initial_height;
             moby_ptr->anim_speed = 1.0f / 3;
         } else if (vars->timer < 25) {
-            moby_ptr->position[2] = vars->initialHeight;
+            moby_ptr->position[2] = vars->initial_height;
             moby_ptr->position[2] += -FastSin(IntToFloat(vars->timer) * 0.12566361f) * 0.25f;
         }
         {

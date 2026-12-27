@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -41,9 +42,9 @@ int cheats_page_draw_pal(void)
     gfx_draw_scaled_object_two_axes((char *)r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_b, 1.0f, g_menu_alpha_scale, z);
     r = image_table_find(g_ui->images, 0x8D);
     gfx_draw_scaled_object_two_axes((char *)r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_b, 1.0f, g_menu_alpha_scale, z);
-    text_draw_centered_small(g_screen_width / 2, 0x41, 0x80F0F0F0ULL, GetLocalizedString(0xC22), -1);
-    text_draw_centered_small(g_screen_width / 2, 0x141, 0x80F0F0F0ULL, GetLocalizedString(0xB5F), -1);
-    text_draw_centered_small(g_screen_width / 2, 0x15A, 0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
+    text_draw_centered_small(g_screen_width / 2, 0x41, 0x80F0F0F0ULL, GetLocalizedString(TEXT_CHEATS), -1);
+    text_draw_centered_small(g_screen_width / 2, 0x141, 0x80F0F0F0ULL, GetLocalizedString(TEXT_TOGGLE), -1);
+    text_draw_centered_small(g_screen_width / 2, 0x15A, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     for (i = 0, y = 0x70; i < 12; i++) {
         limit = g_unlockable_shop_table[i].limit;
         if (limit == 100) continue;
@@ -56,11 +57,11 @@ locked:
         {
             color = 0x80808080;
             if (i == g_unlockable_options_cursor) color = 0x7029A1FF;
-            text_draw_medium(0x2B, y, color, GetLocalizedString(0xBD1), -1);
+            text_draw_medium(0x2B, y, color, GetLocalizedString(TEXT_QUESTION_MARKS), -1);
             if (limit == 90)
-                sprintf(buf, g_str_localized_text_fmt, GetLocalizedString(0xC38));
+                sprintf(buf, g_str_localized_text_fmt, GetLocalizedString(TEXT_THATS_IMPOSSIBLE));
             else
-                sprintf(buf, g_str_count_fmt, limit, GetLocalizedString(0xC20));
+                sprintf(buf, g_str_count_fmt, limit, GetLocalizedString(TEXT_SKILL_POINTS));
             style = color;
             gfx_disable_screen_flag();
             r = strlen(buf);

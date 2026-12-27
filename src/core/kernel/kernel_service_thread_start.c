@@ -56,7 +56,7 @@ typedef struct {
     int waitType;
     int waitId;
     int wakeupCount;
-} ThreadParam_1195A0;
+} ThreadParamData;
 
 typedef struct {
     int currentCount;
@@ -65,7 +65,7 @@ typedef struct {
     int numWaitThreads;
     unsigned int attr;
     unsigned int option;
-} SemaParam_1195A0;
+} SemaParamData;
 
 extern int deci2_open_workspace;
 
@@ -77,8 +77,8 @@ extern int Deci2Call(int, void *);
 /* rac1-decomp src/core/00119328.c: func_001195A0 */
 /* Starts the background service thread once, with its own semaphore. Returns -1 if it is already running or fails. */
 int kernel_service_thread_start(void) {
-    ThreadParam_1195A0 tp;
-    SemaParam_1195A0 sp;
+    ThreadParamData tp;
+    SemaParamData sp;
     int tid;
 
     if (top_thread_id > 0) {

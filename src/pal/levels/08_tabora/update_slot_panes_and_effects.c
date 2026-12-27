@@ -12,6 +12,7 @@
 /* update_slot_panes_and_effects_pal, the PAL copy of update_slot_panes_and_effects: the same C, where rename part_spawn_short_lived becomes part_spawn_short_lived_pal. */
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
@@ -22,6 +23,14 @@ extern CollisionHit g_collision_hit_l08;
 extern PointLight g_point_lights_l08[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
 extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x2];
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ s32 unk_18;
+} UpdateSlotPanesAndEffectsData;
+
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
    lights at the ends.  RAC1's counterpart is update_slot_panes_and_effects.
@@ -39,10 +48,11 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],enddelta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
     f32 spacing,previous,advance,height,half,angleStep,weight,wave,twist,sway,sway_amount,twist_cos,random_value,index_f,k_f;
+    UpdateSlotPanesAndEffectsData *data;
+    char *light_data, *light_data2;
     Particle *effect;
-    char *data, *light_data, *light_data2;
     Moby *owner;
-    f32 (*first_row)[4],(*second_row)[4];
+    f32 (*strip_row)[4],(*strip2Row)[4];
     s32 index=slot;
 
     if(!game_is_playing()) return;
@@ -87,11 +97,11 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         weight=(IntToFloat(i)/IntToFloat(20))*0.3f+0.1f;
         wave=math_wrap_angle_to_pi(g_beam_wave_angles[index]+index_f*angleStep);
         weight=weight*FastSin(wave);
-        first_row=g_slot_pane_points[first];
-        first_row[i][1]=0;
-        first_row[i][3]=1;
-        first_row[i][0]=spacing*index_f;
-        first_row[i][2]=weight-height;
+        strip_row=g_slot_pane_points[first];
+        strip_row[i][1]=0;
+        strip_row[i][3]=1;
+        strip_row[i][0]=spacing*index_f;
+        strip_row[i][2]=weight-height;
     }
     qcopy_nc(basis[3],g_slot_pane_matrices[index][3]);
     FastVecSub(enddelta,g_beam_targets[index],basis[3]);
@@ -101,21 +111,21 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     FastVecCross(basis[2],basis[1],basis[0]);
     transform_vector(end,g_slot_pane_points[first][18],basis);
     vec_copy(g_beam_end_positions[index], (end));
-    second_row=g_slot_pane_points[second];
+    strip2Row=g_slot_pane_points[second];
     for(k=0;k<19;k++){
         k_f=(f32)k;
-        (*second_row)[2]=0;
+        (*strip2Row)[2]=0;
         twist=math_wrap_angle_to_pi(g_beam_twist_angles[index]+k_f*DEG(57));
         sway=math_wrap_angle_to_pi(g_beam_sway_angles[index]+k_f*0.20944f);
         sway_amount=FastSin(sway)*0.5f;
         twist_cos=FastSin(twist);
         random_value=math_random_signed_float_range(0,0.2f);
-        (*second_row)[2]=g_slot_pane_points[first][k][2];
-        (*second_row)[2]=(*second_row)[2]+sway_amount*twist_cos+random_value;
-        (*second_row)[1]=FastCos(twist)*0.3f;
-        (*second_row)[3]=1;
-        (*second_row)[0]=spacing*k_f;
-        second_row++;
+        (*strip2Row)[2]=g_slot_pane_points[first][k][2];
+        (*strip2Row)[2]=(*strip2Row)[2]+sway_amount*twist_cos+random_value;
+        (*strip2Row)[1]=FastCos(twist)*0.3f;
+        (*strip2Row)[3]=1;
+        (*strip2Row)[0]=spacing*k_f;
+        strip2Row++;
     }
     random_value=math_random_float_range(0.03f,0.12f);
     *(VecQuad *)velocity=0;
@@ -129,28 +139,28 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     if(!math_random_int_below(3)){
         FastVecScale(temp,g_slot_pane_matrices[index],0.3f);
         FastVecAdd(temp,temp,g_slot_pane_matrices[index][3]);
-        effect=part_spawn_short_lived_pal(temp,&g_zero_vector_l08,127,g_beam_slot_key[index]);
+        effect=part_spawn_short_lived_pal(temp,(float *)&g_zero_vector_l08,127,g_beam_slot_key[index]);
         if(effect){
             effect->timer=3;
             effect->size=120000.0f;
-            data=(char *)effect->data;
-            *(f32 *)(data+0x10)=1.0f/IntToFloat(3);
-            *(s32 *)(data+0x18)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=1;
+            data=effect->data;
+            data->unk_10=1.0f/IntToFloat(3);
+            data->unk_18=0x7F7F7F;
+            if(g_beam_modes[index]==1) data->unk_16=1;
         }
     }
     math_random_float_range(0.01f,0.05f);
     part_spawn_random_direction_effect(velocity,0.01f,0.05f);
     part_spawn_short_lived_pal(end,velocity,127,g_beam_slot_key[index]);
     if(!math_random_int_below(3)){
-        effect=part_spawn_short_lived_pal(end,&g_zero_vector_l08,127,g_beam_slot_key[index]);
+        effect=part_spawn_short_lived_pal(end,(float *)&g_zero_vector_l08,127,g_beam_slot_key[index]);
         if(effect){
             effect->timer=3;
             effect->size=120000.0f;
-            data=(char *)effect->data;
-            *(f32 *)(data+0x10)=1.0f/IntToFloat(3);
-            *(s32 *)(data+0x18)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=2;
+            data=effect->data;
+            data->unk_10=1.0f/IntToFloat(3);
+            data->unk_18=0x7F7F7F;
+            if(g_beam_modes[index]==1) data->unk_16=2;
         }
     }
     if(g_beam_light_masks[index]){

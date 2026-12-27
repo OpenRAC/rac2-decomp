@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/scene_playback_state.h"
 #include "structs/camera.h"
@@ -41,7 +42,7 @@ void snivelak_room_scene_update_us2(void)
     anim_start_startup_animations();
     for (; i < g_scene_playback_state_l16.count; i++) {
         Moby *entry = g_scene_playback_state_l16.objects[i];
-        if (entry && entry->oclass == 0xe29)
+        if (entry && entry->oclass == MOBY_CLASS_SCENE_ACTOR)
             entry->flags |= 0x800;
         if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(entry);

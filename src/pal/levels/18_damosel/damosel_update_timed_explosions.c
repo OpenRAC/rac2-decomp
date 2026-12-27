@@ -1,3 +1,4 @@
+#include "moby_classes.h"
 #include "names.h"
 /* damosel_update_timed_explosions_pal, the PAL copy of UpdateDamoselTimedExplosions: per-frame update of Damosel's scene.
  * The object scan is the one in feltzin_init_scene_objects, with a level test added to its last case; then,
@@ -28,7 +29,7 @@ extern Moby *g_moby_pool_end_l18 MACRO_ADDR;
 extern CameraSystem g_camera_l18;
 extern ExplosionSpots g_explosion_spots[];
 
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 void damosel_update_timed_explosions_pal(void)
@@ -44,11 +45,11 @@ void damosel_update_timed_explosions_pal(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l18.count; i++) {
         object = g_scene_playback_state_l18.objects[i];
-        if (object && object->oclass == 0xE29) {
+        if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR) {
             object->flags |= 0x800;
         }
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP) {
-            update_equipment_pieces_pal(object);
+            ship_update_parts_pal(object);
         }
         if (object) {
             int type = MOBY_CLASS_TV_SCREENS;

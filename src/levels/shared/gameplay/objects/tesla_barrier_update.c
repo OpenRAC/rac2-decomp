@@ -19,6 +19,7 @@
 #include "game/system.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/help_entry_state.h"
+#include "structs/gameplay/tesla_barrier_update.h"
 
 /* tesla_barrier_update: per-frame update of an electric-arc effect moby (both oclass 0xA5C and 0x1192):
    sound upkeep, colour fade, eight particle pairs, area damage, target locking and five ribbon arcs.
@@ -57,9 +58,7 @@ extern int g_tesla_effect_color __attribute__((sda));
 extern float g_tesla_ribbon_spread __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, int);
 extern char *lightning_arc_spawn(void *,int);
-typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
-typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
 typedef struct { char pad0[2]; unsigned char sprite; char pad3; int colour; char pad8[4]; float size; float x,y,z; char pad1c[4]; ParticleOwner owner; char pad3c[0xb8-0x3c]; Moby *source; } Particle;
 struct EffectContext { float value; short flash_timer; short pad6; int colour; int sound; float spark_cooldown; int lock; short target_timers[4]; Moby *targets[4]; };
 extern Moby *g_nearby_mobys_l00[];

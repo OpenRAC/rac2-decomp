@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -8,9 +9,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/particles.h"
-typedef struct {
-    char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
-} TutorialSceneObjectsContext;
+#include "structs/levels/tutorial_scene_objects_update.h"
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_engine_flame_velocity_l00[4] __attribute__((sda));
 extern TutorialSceneObjectsContext g_scene_playback_state_l00;
@@ -22,7 +21,7 @@ void tutorial_scene_objects_update(void) {
     anim_start_startup_animations();
     for(i=0;i<g_scene_playback_state_l00.count;i++) {
             Moby *obj=(char *)g_scene_playback_state_l00.objects[i];
-            if (obj && obj->oclass==0xE29 /* moby class 3625 */) obj->flags|=0x800;
+            if (obj && obj->oclass==MOBY_CLASS_SCENE_ACTOR) obj->flags|=0x800;
             if (obj->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(obj);
             if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && obj->pvars) {
                 moby_pulse_glow(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));

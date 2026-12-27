@@ -22,7 +22,7 @@ typedef struct {
     void *owner;
     void *callback;
     void *callback2;
-} L08SpawnBlock;
+} SpawnBlock;
 extern char g_water_spawn_table_zero[];
 extern char g_water_spawn_table_one[];
 extern char g_water_spawn_table_two[];
@@ -32,8 +32,8 @@ extern u16 g_water_small_spawn_table[] SDATA(D_L08_001B01C8);
 extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
-extern void water_init_object_pal(L08SpawnBlock *);
-extern void water_update_controller_pal(L08SpawnBlock *);
+extern void water_init_object_pal(SpawnBlock *);
+extern void water_update_controller_pal(SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
@@ -41,7 +41,7 @@ extern void water_update_controller_pal(L08SpawnBlock *);
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 void water_update_pal(Moby *object)
 {
-    L08SpawnBlock spawn_block;
+    SpawnBlock spawn_block;
     Moby *hero = g_hero.ship_moby;
     WaterVars *vars;
     int spawn_count;

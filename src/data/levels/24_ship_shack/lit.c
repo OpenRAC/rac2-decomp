@@ -1,7 +1,7 @@
 /* Level 24: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_bounce_model_pointer DATA_SECTION(D_L24_001AC790) = {
+s32 D_L24_001AC790 DATA_SECTION(D_L24_001AC790) = {
 #include "data_inc/D_L24_001AC790.inc"
 };
 

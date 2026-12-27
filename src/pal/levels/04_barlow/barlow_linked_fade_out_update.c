@@ -20,7 +20,7 @@ void barlow_linked_fade_out_update_pal(Moby *obj)
     s32 i;
 
     if (obj->state == 0) {
-        obj->light = *(u64 *)(g_pHeroMoby[0] + 0x38);
+        obj->light = ((Moby *)g_pHeroMoby[0])->light;
         obj->flags |= 0x800;
         obj->state = 1;
     }

@@ -26,7 +26,7 @@ extern unsigned char g_challenge_mode_count;
 /* Absolute suffix view shared with snd_clamp_copy_volumes. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_us2(int, void *);
-extern s32 gorn_reward_panel_draw_us2(void);
+extern s32 hud_draw_reward_panel_l15_us2(void);
 extern void ResetGornStageCounters(void *);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)
@@ -50,7 +50,7 @@ void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)
     if (g_ui_l15 && !g_reward_active_flag_l15) {
         int times_done, reward;
         FadeToBlack(30);
-        level_store_value_pair_us2(0, gorn_reward_panel_draw_us2);
+        level_store_value_pair_us2(0, hud_draw_reward_panel_l15_us2);
         times_done = g_feltzin_challenge_data_l15[stage_num];
         reward = g_gorn_reward_table[stage_num][times_done < 3 ? times_done : 2];
         g_reward_active_flag_l15 = 1;

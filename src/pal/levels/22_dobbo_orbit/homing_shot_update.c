@@ -12,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/tracking_effect.h"
 
 extern float g_homing_shot_turn_a __attribute__((sda));
 extern float g_homing_shot_turn_b __attribute__((sda));
@@ -22,16 +23,6 @@ extern float g_homing_shot_offset_scale __attribute__((sda));
 extern float g_homing_shot_params[] __attribute__((sda));
 extern u8 g_effect_position_params[] __attribute__((sda));
 extern CollisionHit g_collision_result_l22;
-typedef struct {
-    float v[4] __attribute__((aligned(16)));
-    u8 *obj;
-    s32 flags;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    float f1C;
-    s32 f20;
-} L22Rec;
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
@@ -46,7 +37,7 @@ void homing_shot_update_l22_pal(Moby *moby) {
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
-    L22Rec damage;
+    TrackingEffectQuery damage;
     DobboOrbitHomingShotVars *vars;
     Moby *hit_moby;
     Moby *struck_moby;

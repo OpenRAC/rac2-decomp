@@ -9,12 +9,13 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/system.h"
+#include "pvars/miniturret.h"
 
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
 void moby_place_part_from_direction_l00(Moby *owner, char *input)
 {
     Vec4 local[7];
-    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(((MiniturretVars *)owner->pvars)->slot);
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -32,7 +33,7 @@ void moby_place_part_from_direction_l00(Moby *owner, char *input)
 void moby_place_part_from_direction_2_l00(Moby *owner, char *input)
 {
     Vec4 local[7];
-    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(((MiniturretVars *)owner->pvars)->slot);
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;

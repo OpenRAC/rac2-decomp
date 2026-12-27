@@ -1,0 +1,213 @@
+#include "common.h"
+#include "pvars/carrier_platform.h"
+#include "structs/path.h"
+#include "moby_classes.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "structs/moby.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+
+/* UpdateCarrierPlatform_pal, the PAL copy of UpdateCarrierPlatform: the same C, where the periods
+   D * 60 become the 50 Hz (D * 300 + 2) / 6, the flash period 60/15 becomes 50/12, and the spin
+   and sway rates grow by 6/5. The platform height is a local of its own rather than a reuse of
+   bob: PAL's longer live ranges would otherwise put it in $f23 instead of $f21. */
+
+extern Moby *g_moby_pool_start_l17 MACRO_ADDR;
+extern int g_level_frame_count_l17[] __attribute__((sda));
+extern LevelPath *g_paths_l17[];
+extern char g_str_carrier_debug_a[] NOT_SDA, g_str_carrier_debug_b[] NOT_SDA;
+/* A fixed scalar: storing it does not alias the struct loads scheduled after it. */
+extern int g_carrier_moby_state MACRO_ADDR;
+extern int g_carrier_platform_state __attribute__((sda));
+extern float g_carrier_bob_period __attribute__((sda));
+extern float g_carrier_bob_default __attribute__((sda));
+extern float g_carrier_bob_no_platform __attribute__((sda));
+extern float g_carrier_sway_amplitude __attribute__((sda));
+extern float g_carrier_sway_period __attribute__((sda));
+extern float g_carrier_tilt_period __attribute__((sda));
+extern float g_carrier_hit_seconds __attribute__((sda));
+extern float g_carrier_wait_seconds __attribute__((sda));
+extern float g_carrier_move_seconds __attribute__((sda));
+extern float g_carrier_height_offset_a __attribute__((sda));
+extern float g_carrier_snap_distance __attribute__((sda));
+extern float g_carrier_height_offset_b __attribute__((sda));
+extern float g_carrier_height_offset_c __attribute__((sda));
+extern float g_carrier_z_step_a __attribute__((sda));
+extern float g_carrier_z_step_b __attribute__((sda));
+extern int platform_is_waiting(void *);
+extern void DrawIndexedRibbonSegments(void *);
+extern void STUB_printf(void *);
+
+/* -ffast-math: combine folds K - (-x) to K + x with K first, retail's add.s order. It would also
+   re-associate a literal 0.5f factor, so that value is held in a local. */
+/* Runs a carrier: a bobbing, spinning object with a platform beneath it. When its passenger is hit
+   the platform drops to the destination and back, with sounds (PAL: 50 Hz timings). */
+void UpdateCarrierPlatform_pal(Moby *moby)
+{
+    Vec4 offset, target, rotation, result;
+    Vec4 *rotation_ptr;
+    CarrierVars *vars = moby->pvars;
+    Moby *platform, *destination, *passenger;
+    CarrierVars *destination_vars;
+    float bob, ratio, wave, half, distance, blend, angle, pitch;
+    float height, height_delta, random_spin, travel_distance;
+    int color, lo, hi, ready, flash;
+    if (vars->platform == -1) bob = g_carrier_bob_no_platform;
+    else bob = g_carrier_bob_default;
+    flash = (g_level_frame_count_l17[0] + moby->uid) % PAL_FRAMES(60) < PAL_FRAMES(15);
+    color = flash ? 0x80FFFFFF : 0x80404040;
+    moby->glow_color = color;
+    if (moby->state == 0) {
+        vars->idle_sound = -1;
+        if (vars->source != -1) {
+            qcopy_nc(moby->position,g_moby_pool_start_l17[vars->source].position);
+            moby->position[2] += g_carrier_z_step_a;
+            qcopy_nc(g_moby_pool_start_l17[vars->platform].position,g_moby_pool_start_l17[vars->source].position);
+            g_moby_pool_start_l17[vars->platform].position[2] += g_carrier_z_step_b;
+            moby_set_state(moby,1,-1);
+            return;
+        }
+        if (vars->destination != -1 && vars->path != -1) {
+            LevelPath *path = g_paths_l17[vars->path];
+            moby->position[2] = path->points[path->count-1].z + g_carrier_height_offset_a + g_carrier_height_offset_b + 10.0f;
+        }
+        if (vars->platform != -1)
+            g_moby_pool_start_l17[vars->platform].position[2] = moby->position[2] - g_carrier_height_offset_c - g_carrier_height_offset_a;
+        vars->base_z = moby->position[2];
+        random_spin = math_random_float_range(0.0052359886f,0.015707966f);
+        if (math_random_int_below(2)) random_spin = -random_spin;
+        vars->spin = random_spin;
+        moby_set_state(moby,1,-1);
+    }
+    if (vars->source != -1) {
+        gfx_add_draw_callback_first(DrawIndexedRibbonSegments,moby);
+        qcopy_nc(moby->position,g_moby_pool_start_l17[vars->source].position);
+        moby->position[2] += g_carrier_z_step_a;
+        qcopy_nc(g_moby_pool_start_l17[vars->platform].position,g_moby_pool_start_l17[vars->source].position);
+        g_moby_pool_start_l17[vars->platform].position[2] += g_carrier_z_step_b;
+        return;
+    }
+    if (vars->platform == -1) {
+        switch (vars->motion_state) {
+        case 0:
+            vars->base_z = moby->position[2];
+            vars->rise = math_random_float_range(vars->min_rise,vars->max_rise);
+            if (math_random_int_below(2)) { moby->position[2] += vars->rise; vars->motion_state=3; }
+            else vars->motion_state=1;
+            lo=FloatToInt((vars->min_wait*300.0f+2.0f)*0.16666667f); hi=FloatToInt((vars->max_wait*300.0f+2.0f)*0.16666667f);
+            vars->motion_timer=math_random_int_range(lo,hi);
+            vars->motion_timer=math_random_int_range(0,vars->motion_timer);
+            break;
+        case 1:
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->rise_time*300.0f+2.0f)*0.16666667f); vars->motion_state=2; }
+            moby->position[2]=vars->base_z; break;
+        case 2:
+            if (fast_dec_word_timer(&vars->motion_timer)) {
+                moby->position[2]=vars->base_z+vars->rise; vars->motion_state=3;
+                lo=FloatToInt((vars->min_wait*300.0f+2.0f)*0.16666667f); hi=FloatToInt((vars->max_wait*300.0f+2.0f)*0.16666667f);
+                vars->motion_timer=math_random_int_range(lo,hi);
+            } else {
+                ratio=IntToFloat(vars->motion_timer)/((vars->rise_time*300.0f+2.0f)*0.16666667f);
+                wave=FastCos(ratio*3.141593f);
+                half=0.5f;
+                moby->position[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
+            } break;
+        case 3:
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->fall_time*300.0f+2.0f)*0.16666667f); vars->motion_state=4; }
+            moby->position[2]=vars->base_z+vars->rise; break;
+        case 4:
+            if (fast_dec_word_timer(&vars->motion_timer)) {
+                moby->position[2]=vars->base_z; vars->motion_state=1;
+                lo=FloatToInt((vars->min_wait*300.0f+2.0f)*0.16666667f); hi=FloatToInt((vars->max_wait*300.0f+2.0f)*0.16666667f);
+                vars->motion_timer=math_random_int_range(lo,hi);
+            } else {
+                ratio=IntToFloat(vars->motion_timer)/((vars->fall_time*300.0f+2.0f)*0.16666667f);
+                wave=FastCos((1.0f-ratio)*3.141593f);
+                half=0.5f;
+                moby->position[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
+            } break;
+        }
+    } else moby->position[2]=vars->base_z;
+    moby_bob(moby,&vars->bob_phase,&vars->bob_offset,bob,360.0f/g_carrier_bob_period*PAL_SPEED(DEG_PER_SEC(1)),moby->position[2]);
+    moby_wobble(moby,&vars->sway_phase,&vars->tilt_phase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*PAL_SPEED(DEG_PER_SEC(1)),360.0f/g_carrier_tilt_period*PAL_SPEED(DEG_PER_SEC(1)));
+    moby->rot[2]=FastAddRotations(moby->rot[2],vars->spin);
+    qzero(&offset); offset.f[2]=g_carrier_height_offset_c;
+    matrix_mul_vec3(&offset,&offset,moby->rot_rows);
+    add_vectors(&target,&offset,moby->position);
+    if ((Moby *)g_sound_state.voices[vars->idle_sound].moby != moby || !g_sound_state.voices[vars->idle_sound].state)
+        vars->idle_sound=PlayMobySound(2,4,moby);
+    if (vars->platform == -1 || g_moby_pool_start_l17[vars->platform].oclass != MOBY_CLASS_COLOR_PULSE) return;
+    gfx_add_draw_callback_first(DrawIndexedRibbonSegments,moby);
+    if (vars->passenger == -1 || vars->path == -1 || vars->destination == -1) return;
+    destination=&g_moby_pool_start_l17[vars->destination]; destination_vars=destination->pvars;
+    platform=&g_moby_pool_start_l17[vars->platform]; passenger=&g_moby_pool_start_l17[vars->passenger];
+    target.q=*(VecQuad *)destination->position;
+    target.f[2]+=g_carrier_height_offset_b;
+    height=offset.f[2]-g_carrier_height_offset_a;
+    height_delta=height-target.f[2];
+    *(VecQuad *)platform->position=offset.q; platform->position[2]=height;
+    switch (moby->state) {
+    case 1:
+        if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
+        vars->sound=-1;
+        if (passenger->command) { moby_set_state(moby,2,-1); vars->timer=FloatToInt((g_carrier_hit_seconds*300.0f+2.0f)*0.16666667f); }
+        platform->position[2]=height; vars->stopped=0; break;
+    case 2:
+        ratio=IntToFloat(vars->timer)/((g_carrier_hit_seconds*300.0f+2.0f)*0.16666667f);
+        platform->position[2]=height-height_delta*FastSin((1.0f-ratio)*1.5707965f);
+        if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(0,4,moby);
+        STUB_printf(g_str_carrier_debug_a); vars->stopped=0;
+        if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt((g_carrier_wait_seconds*300.0f+2.0f)*0.16666667f); }
+        break;
+    case 3:
+        if (moby_enters_state(moby)) PlayMobySound(0,0,platform);
+        platform->position[2]=height-height_delta; ready=0;
+        if (platform_is_waiting(destination)) {
+            if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
+            vars->sound=-1;
+        } else if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
+        if (vars->destination && destination->oclass==MOBY_CLASS_TWO_TRIGGER_PATH_PLATFORM && destination_vars) {
+            if ((((CarrierVars *)destination_vars)->unk_AC==2 || ((CarrierVars *)destination_vars)->unk_A0==-1) && ((CarrierVars *)destination_vars)->unk_BC!=3) {
+                ready=1; *(VecQuad *)platform->position=target.q; vars->timer=0;
+            } else if (((CarrierVars *)destination_vars)->unk_AC==1 && fast_vec_dist(platform->position,&target)<1.0f) { vars->timer=0; ready=1; }
+        }
+        if (!ready && fast_dec_word_timer(&vars->timer)) {
+            if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
+            vars->sound=-1; moby_set_state(moby,4,-1); snd_play_from_class_bank(1,0,moby,0x93B); vars->timer=FloatToInt((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
+        } break;
+    case 4:
+        ratio=IntToFloat(vars->timer)/((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
+        platform->position[2]=height-height_delta*FastSin(ratio*1.5707965f);
+        passenger->command=0;
+        if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
+        STUB_printf(g_str_carrier_debug_b);
+        if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby,1,-1);
+        break;
+    }
+    distance=fast_vec_dist(&target,platform->position);
+    if (distance<g_carrier_snap_distance && distance>0.01f) {
+        blend=1.0f-distance/g_carrier_snap_distance;
+        travel_distance=offset.f[2]-platform->position[2];
+        angle=vec_distance_xy(&offset,&target);
+        pitch=-fast_arc_tan(angle,target.f[2]-offset.f[2]);
+        pitch=1.5707965f-(1.5707965f-pitch)*blend;
+        rotation_ptr=&rotation;
+        angle=fast_arc_tan(target.f[0]-offset.f[0],target.f[1]-offset.f[1]);
+        pitch=-pitch;
+        vec_build_spherical_offset(rotation_ptr,travel_distance,angle,pitch);
+        FastVecAdd(&result,&offset,rotation_ptr);
+        *(VecQuad *)platform->position=result.q;
+        platform->rot[1]=FastAddRotations(pitch,DEG(90));
+        moby->rot[1]=FastAddRotations(moby->rot[1],platform->rot[1]);
+        g_carrier_moby_state=moby->state; g_carrier_platform_state=platform->state;
+        if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
+        vars->sound=-1;
+    }
+}

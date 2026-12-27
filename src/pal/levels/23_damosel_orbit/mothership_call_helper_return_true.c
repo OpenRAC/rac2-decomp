@@ -1,7 +1,7 @@
+#include "common.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef signed int s32;
 extern void ui_update_help_box_l00(void);
 extern s32 g_effect_pool_total __attribute__((sda));
 extern s32 g_effect_pool_counts[3] __attribute__((sda));

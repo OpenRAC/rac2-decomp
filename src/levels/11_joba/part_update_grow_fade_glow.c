@@ -5,9 +5,10 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/levels/part_update_grow_fade_glow.h"
 
 extern void part_spawn_particle_burst(void *moby);
-extern void gfx_draw_random_ribbon(void *moby);
+extern void gfx_draw_random_glow_strip_l11(void *moby);
 extern void gfx_draw_facing_quad(void *moby);
 extern f32 g_glow_start_scale __attribute__((sda));
 extern f32 g_glow_end_scale __attribute__((sda));
@@ -19,24 +20,12 @@ extern s32 g_glow_fade_frames __attribute__((sda));
 extern s32 g_glow_colors[] __attribute__((sda));
 
 
-typedef struct {
-    f32 velocity[4];
-    Moby *target;
-    s32 savedModeBits;
-    f32 scale;
-    f32 scaleStep;
-    f32 speed;
-    s32 point;
-    f32 extent;
-    f32 curExtent;
-    s32 color;
-} Grow;
 
 /* Three-state controller: saves and sets its target moby's mode bits; then, for
    g_glow_grow_frames frames, moves the target by its velocity, scales one of the target's
    vectors by a growing factor and raises the target's alpha; then, for g_glow_fade_frames
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
-   frame it queues gfx_draw_random_ribbon and gfx_draw_facing_quad with itself. */
+   frame it queues gfx_draw_random_glow_strip_l11 and gfx_draw_facing_quad with itself. */
 /* Makes a target object swell and glow, then fade back to normal, as a short effect. */
 void part_update_grow_fade_glow(Moby *moby) {
     Grow *vars = moby->pvars;
@@ -97,7 +86,7 @@ void part_update_grow_fade_glow(Moby *moby) {
         break;
     }
     }
-    gfx_add_draw_callback_third(gfx_draw_random_ribbon, moby);
+    gfx_add_draw_callback_third(gfx_draw_random_glow_strip_l11, moby);
     gfx_add_draw_callback_third(gfx_draw_facing_quad, moby);
     if (moby->state_time < 0xFFFF)
         ++moby->state_time;

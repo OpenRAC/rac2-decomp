@@ -1,0 +1,49 @@
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "structs/camera.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaGfxDraw3Vars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+} JobaGfxDraw3Vars;
+
+extern void gfx_init_square_packet(char *);
+extern CameraSystem g_camera_l11 __attribute__((nosda));
+extern u32 g_effect_quad_color __attribute__((sda));
+
+/* Submit one billboarding flare at the object's current endpoint. */
+/* Same body as gfx_draw_beam_end_flare_l02, with this function's own callees. */
+/* Draws a bright flare that always faces the camera. */
+void gfx_draw_beam_end_flare_l11(Moby *object)
+{
+    WorldQuad packet;
+    float transform[16];
+    float rotation[4];
+    JobaGfxDraw3Vars *state=object->pvars;
+    float size;
+    u32 color;
+    gfx_init_square_packet((char *)&packet);
+    packet.tex0=GetEffectTextureDescriptor(11);
+    packet.tex1=GS_TEX1_SMOOTH;
+    packet.alpha=GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.clamp=0;
+    color=(g_effect_quad_color&0xFFFFFF)+(math_random_int_range(32,48)<<24);
+    packet.colors[3]=color; packet.colors[2]=color; packet.colors[1]=color; packet.colors[0]=color;
+    rotation[3]=0;
+    rotation[2]=fast_arc_tan(g_camera_l11.pos[0]-object->position[0],g_camera_l11.pos[1]-object->position[1]);
+    rotation[1]=-fast_arc_tan(vec_distance_xy(object->position,g_camera_l11.pos),g_camera_l11.pos[2]-object->position[2]);
+    rotation[0]=math_random_angle();
+    euler_to_matrix(transform,rotation);
+    transform[12]=object->position[0]; transform[13]=object->position[1]; transform[14]=object->position[2]; transform[15]=1;
+    size=math_random_float_range(0.35f,0.45f)*state->unk_60;
+    FastVecScale(packet.corners[0],packet.corners[0],size);
+    FastVecScale(packet.corners[1],packet.corners[1],size);
+    FastVecScale(packet.corners[2],packet.corners[2],size);
+    FastVecScale(packet.corners[3],packet.corners[3],size);
+    draw_world_quad(&packet,transform,0);
+}

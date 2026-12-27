@@ -13,18 +13,10 @@
 #include "structs/collision.h"
 #include "structs/hud.h"
 #include "game/gameplay.h"
+#include "structs/particles/part_update_falling_drift.h"
 
 /* ---- Particles ---- */
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    f32 floor_z; /* it is gone below this */
-    u8 spin_speed;
-    u8 unk_15[3];
-    f32 gravity; /* works from the end of the timer on */
-    f32 *carry_velocity; /* added to its own */
-} FallingDrift;
 
 extern u8 *g_part_tex_falling_drift_table[];
 extern float g_falling_spin_param __attribute__((sda));

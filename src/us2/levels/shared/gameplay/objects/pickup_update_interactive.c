@@ -1,5 +1,6 @@
 /* pickup_update_interactive_us2, the USA v2.00 copy of pickup_update_interactive: the same C, where rename ship_update_parts becomes ship_update_parts_us2. */
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "globals/hero_moby_default.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
@@ -13,17 +14,9 @@
 #include "globals/sound_state_params.h"
 #include "structs/vendor.h"
 #include "structs/weapon_row.h"
+#include "structs/gameplay/pickup_update_interactive.h"
 
-typedef struct PickupVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-} PickupVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct PickupUpdateInteractiveVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-} PickupUpdateInteractiveVars;
 
 /* Measured purchase-panel layout and pricing records. */
 /* Layouts measured from the selected-item panel. */
@@ -102,7 +95,7 @@ void pickup_update_interactive_us2(Moby *object) {
     }
     if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
     if (private->unk_0C) {
-        available = TryClaimNotice(2, 0x12ea, 1) != 0;
+        available = TryClaimNotice(2, TEXT_ENTER_SHIP, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {
             offset.q = 0;
             angles.q = 0;

@@ -1,6 +1,6 @@
 #include "names.h"
-#include "enums/text_id.h"
-/* shop_draw_vendor_item_select_list_us2, the v2.00 copy of DrawVendorItemSelectList: the same C, where the bottom y 382
+#include "enums/text_id_us2.h"
+/* shop_draw_vendor_item_select_list_l00_us2, the v2.00 copy of DrawVendorItemSelectList: the same C, where the bottom y 382
  * becomes 388, the two text ids become 0x30f5 and 0x2c5f, and the text sits one unit further left. */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -20,7 +20,7 @@ extern void draw_large_text_edge_faded_us2(float,float,unsigned long,float,char 
 #define screen_y(y) ((int)(g_pal_aspect_scale[0] * (y) + 0.5f) + (g_is_pal_video ? 4 : 0))
 
 /* Draws the vendor's scrolling list of items with their icons, fading at the edges, and the owned or sold-out label. */
-void shop_draw_vendor_item_select_list_us2(void)
+void shop_draw_vendor_item_select_list_l00_us2(void)
 {
     int pulse;
     int i, index, y, icon, kind, special, alpha0, alpha1;
@@ -63,11 +63,11 @@ void shop_draw_vendor_item_select_list_us2(void)
             colors[3] = colors[1] = alpha1 | color;
             hud_draw_sprite_gradient(icon,y+4,screen_y(329),40,(int)(g_pal_aspect_scale[0]*40.0f+0.5f),colors);
             if (g_vendor_menu_state.rows.items[index].is_upgrade) {
-                char *text = GetLocalizedString(TEXT_GRAVITY_BOMB_30F5);
+                char *text = GetLocalizedString(TEXT_MEGA);
                 int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             } else if (g_vendor_menu_state.rows.items[index].is_ammo == 1) {
-                char *text = GetLocalizedString(0x2c5f);
+                char *text = GetLocalizedString(TEXT_AMMO);
                 int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             }

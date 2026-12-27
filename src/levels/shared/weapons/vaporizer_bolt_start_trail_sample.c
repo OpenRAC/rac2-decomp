@@ -5,25 +5,10 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "structs/moby.h"
+#include "structs/trail_node.h"
+#include "structs/trail_sample.h"
 
-typedef struct {
-    Vec4 pos;            /* 0x00 */
-    Vec4 a;              /* 0x10 */
-    Vec4 b;              /* 0x20 */
-    Vec4 c;              /* 0x30 */
-    Vec4 d;              /* 0x40 */
-    short flag;         /* 0x50 */
-    short count;        /* 0x52 */
-    float t;            /* 0x54 */
-    float u;            /* 0x58 */
-    float rate;         /* 0x5C */
-} VaporizerBoltTrailSlot;
 
-typedef struct {
-    char pad0[0x18];
-    short index;        /* 0x18 */
-    short id;           /* 0x1A */
-} Source;
 
 extern int g_spherical_world_l00 MACRO_ADDR;
 extern short g_vaporizer_trail_sample_count __attribute__((sda));
@@ -34,15 +19,15 @@ extern int *level_get_slot_header(int, int);
    so its trail starts here. */
 void vaporizer_bolt_start_trail_sample(Moby *self)
 {
-    VaporizerBoltTrailSlot *slots;
-    Source *source;
+    TrailSample *slots;
+    TrailSource *source;
     Vec4 m, dir, tmp;
     char *base;
 
     source = self->pvars;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(MOBY_CLASS_VAPORIZER, source->id);
-    slots = (VaporizerBoltTrailSlot *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, source->id));
+    slots = (TrailSample *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, source->id));
     vec_scale_to_length(&m, source, 1.0f);
     dir.q = 0;
     dir.f[2] = 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "moby_classes.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -12,7 +13,7 @@ extern int g_level_frame_count_l02[] __attribute__((sda));
 extern unsigned char g_skill_point_vandalize __attribute__((nosda));
 extern unsigned char g_skill_point_destroy_all_breakables __attribute__((nosda));
 extern int g_scene_trigger_flag_l02 __attribute__((nosda));
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* Counts the hovering objects when the level loads, then plays the reward sound and sets the one-shot flag once few enough are left (USA v2.00, maps 2 and 3). */
 void enemy_count_trigger_update_us2(Moby *object) {
@@ -54,14 +55,14 @@ void enemy_count_trigger_update_us2(Moby *object) {
             if (g_hovering_object_count >= 11 || g_skill_point_vandalize) return;
             g_skill_point_vandalize = state;
             snd_play_from_global_bank(1, 0, 0);
-            value_set_entry_by_index_us2(0x1233, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_l02 = state;
         } else if (g_current_map_index[0] == LEVEL_ENDAKO) {
             if (g_level_frame_count_l02[0] == 2) g_hovering_object_count = 0x70;
             if (g_hovering_object_count >= 12 || g_skill_point_destroy_all_breakables) return;
             g_skill_point_destroy_all_breakables = state;
             snd_play_from_global_bank(1, 0, 0);
-            value_set_entry_by_index_us2(0x1233, -1);
+            msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_l02 = state;
         }
         break;

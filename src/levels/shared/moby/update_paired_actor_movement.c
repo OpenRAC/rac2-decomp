@@ -9,21 +9,13 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "pvars/paired_actor_movement.h"
 
 /* A quadword vector: .q moves or clears all four floats at once. */
 
 /* The moby fields this unit reads. */
 
 /* The instance data of the pair moby: one actor per controller. */
-typedef struct {
-    Moby *actors[2];
-    float steering[2];
-    Vec4 positions[2];
-    Vec4 velocities[2];
-    int timers[2];
-    int scores[2];
-    int phase;
-} PairContext;
 
 /* Prefix of a controller state (RAC1 include/pad.h PadState); the full size is not measured. */
 
@@ -56,7 +48,7 @@ void UpdatePairedActorMovement(Moby *object)
     Vec4 impulse;
     Vec4 local;
     Vec4 muzzle;
-    PairContext *context = object->pvars;
+    PairedActorMovementVars *context = object->pvars;
     Moby *actor;
     int i;
 

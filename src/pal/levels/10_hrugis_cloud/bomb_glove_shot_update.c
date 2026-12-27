@@ -18,7 +18,7 @@
 #include "enums/item_id.h"
 #include "pvars/bomb_glove_shot.h"
 
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern void part_emit_sparkle_pal(void *);
@@ -99,7 +99,7 @@ void bomb_glove_shot_update_l10_pal(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0xF1) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l00.normal);
@@ -170,7 +170,7 @@ void bomb_glove_shot_update_plain_l10_pal(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0xF2) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;

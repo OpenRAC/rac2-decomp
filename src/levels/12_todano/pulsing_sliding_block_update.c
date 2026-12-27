@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "pvars/pulsing_sliding_block.h"
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
 typedef struct { unsigned short value; } Flag;
 extern Flag g_tether_flag_state NOT_SDA;
@@ -15,13 +16,12 @@ extern float g_block_max_position __attribute__((sda));
 extern float g_block_pull_strength __attribute__((sda));
 extern float g_block_spring_strength __attribute__((sda));
 extern float g_block_damping __attribute__((sda));
-typedef struct { float origin[4]; float position, velocity, angle; } PulsingSlidingBlockState;
 
 /* Todano's copy of tether_anchor_update: the same pulsing actor and spring-driven slide. */
 /* Moby class 2731 and 2732 update: a glowing block that pulses, then slides out on a spring
    once the hero hits it. */
 void pulsing_sliding_block_update(Moby *actor) {
-    PulsingSlidingBlockState *vars = actor->pvars;
+    PulsingSlidingBlockVars *vars = actor->pvars;
     VecQuad offset_vec;
     int brightness;
     float slide_dir;

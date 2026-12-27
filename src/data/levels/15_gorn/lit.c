@@ -13,7 +13,7 @@ char g_cutscene_particle_vel_c[16] DATA_SECTION(D_L15_001A9440) = {
 #include "data_inc/D_L15_001A9440.inc"
 };
 
-s32 g_bounce_model_ptr DATA_SECTION(D_L15_001AC810) = {
+s32 D_L15_001AC810 DATA_SECTION(D_L15_001AC810) = {
 #include "data_inc/D_L15_001AC810.inc"
 };
 

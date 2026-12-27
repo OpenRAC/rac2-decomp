@@ -11,7 +11,7 @@
 #include "game/text.h"
 #include "structs/space_mission.h"
 
-extern void UpdateFeltzinMissionReward(u8 *a0, s32 a1);
+extern void feltzin_mission_reward_update(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
 
 extern s32 g_feltzin_challenge_active __attribute__((sda));
@@ -61,7 +61,7 @@ void feltzin_mission_two_update(Moby *moby)
         }
     }
     if (g_space_mission_state_l05.enemies == 0 && g_level_frame_count_l05 >= 6) {
-        UpdateFeltzinMissionReward(moby, 1);
+        feltzin_mission_reward_update(moby, 1);
         return;
     }
     if (fast_dec_word_timer(&vars->delay) != 0)

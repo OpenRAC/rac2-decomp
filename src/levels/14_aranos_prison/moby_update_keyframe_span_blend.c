@@ -46,7 +46,7 @@ void moby_update_keyframe_span_blend(Moby *self)
             position = state->timer;
         } else if (state->next_key >= 0) {
             position = state->timer;
-            nextKey = *(int *)(((char *)((Moby *)state->member)->pvars) + 0x34);
+            nextKey = ((KeyedGroupVars *)(char *)((Moby *)state->member)->pvars)->wrap_count;
         } else {
             nextKey = (s16)state->timer;
             position = state->timer;

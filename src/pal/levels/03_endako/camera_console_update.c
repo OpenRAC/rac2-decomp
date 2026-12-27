@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* camera_console_update_pal, the PAL copy of camera_console_update: the same C, where 0x27BE becomes
    0x1310; 0x27A8 becomes 0x12FA; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; ui_clear_late_hook
@@ -61,10 +62,10 @@ void camera_console_update_pal(Moby *obj)
                 moby_set_state(obj, 2, -1);
             if (local_pos[0] < 4.0f && local_pos[0] > 0.0f && local_pos[1] < 2.5f && local_pos[1] > -2.5f) {
                 if (obj->state == 1) {
-                    TryClaimNotice(8, 0x1310, 1);
+                    TryClaimNotice(8, TEXT_CRANE_CONTROLS_OFFLINE, 1);
                     break;
                 }
-                TryClaimNotice(8, 0x12FA, 1);
+                TryClaimNotice(8, TEXT_ACTIVATE_THE_CRANE, 1);
                 if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed & PAD_TRIANGLE)) {
                     moby_set_state(obj, 3, -1);
                     *(VecQuad *)pos = 0;

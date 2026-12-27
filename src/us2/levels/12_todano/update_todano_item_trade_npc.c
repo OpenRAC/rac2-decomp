@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -16,15 +18,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-typedef struct UpdateVars {
-    u8 pad[0x100];
-    float direction[4];
-    int pad110;
-    int timer114;
-    int timer118;
-    int timer11C;
-    u8 *partner;
-} UpdateVars;
+#include "pvars/todano_item_trade_npc.h"
+
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f;
@@ -34,7 +29,7 @@ extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
 extern int ui_show_help_short_l00_us2(void *,int);
 extern void text_print_localized_formatted(int,int);
-extern void value_set_entry_by_index_us2(int,int);
+extern void msg_box_show_short_text_id_us2(int,int);
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
    the first call. */
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate) {
@@ -43,7 +38,7 @@ static __inline__ void TurnJoint(void *self, void *joint, int index, float rate)
 
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero, and keeps turning its head to follow the hero or look around. (USA v2.00) */
 void UpdateTodanoItemTradeNpc_us2(Moby *self) {
-    UpdateVars *vars = self->pvars;
+    TodanoItemTradeNpcVars *vars = self->pvars;
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -55,7 +50,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     switch (self->state) {
     case 0:
         if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
-            partner = CreateMoby(0x127B);
+            partner = CreateMoby(MOBY_CLASS_ARMOR_MAGNETIZER_SHOWN);
             vars->partner = partner;
             if (partner) {
                 partner->draw_dist = (u16)self->draw_dist;
@@ -116,7 +111,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     case 4:
         if (!g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,3,-1);
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
-            text_print_localized_formatted(0x1326,-1);
+            text_print_localized_formatted(TEXT_TRADE_QWARK_FIGURE_FOR_ARMOR_MAGNETIZER,-1);
             level_apply_index_for_key(self);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l12,0x76)) {
                 req_launch_queued(&g_request_queue_l12);
@@ -148,8 +143,8 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
-                give_item(7);
-                value_set_entry_by_index_us2(0x1245,-1);
+                give_item(ITEM_ARMOR_MAGNETIZER);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_ARMOR_MAGNETIZER,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(self);
                 return;
@@ -158,8 +153,8 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         break;
     }
     if (self->state != 0) {
-        if (self->next_seq < 2 && fast_dec_word_timer(&vars->timer11C)) {
-            vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
+        if (self->next_seq < 2 && fast_dec_word_timer(&vars->timer11_c)) {
+            vars->timer11_c = FloatToInt(math_random_float_range(1200.0f,2400.0f));
             if (self->next_seq != 2) anim_start_blended(self,2,0,10);
         }
         else if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq == math_random_int_below(2))

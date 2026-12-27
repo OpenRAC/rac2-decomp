@@ -8,10 +8,20 @@
 extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
-extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc, float fd, int v, char *local,
+extern char *SpawnSpinningSparkParticle_pal(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
 extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
                            float fa, float fb, float fc, float fd, float fe);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ f32 unk_1C;
+} PartSpawnImpactSparkBurstExtra;
 
 /* Twenty times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
@@ -31,7 +41,7 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
     int id;
     int i;
     Particle *particle;
-    char *extra;
+    PartSpawnImpactSparkBurstExtra *extra;
 
     FastVecSub(toCamera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(toCamera[0], toCamera[1]);
@@ -44,16 +54,16 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = part_spawn_spinning_spark_pal((char *)spawnPos, 0.0f, 1.0f, 1.01f, randomValue, id, (char *)dir, 0x7F202020, 1);
+        particle = SpawnSpinningSparkParticle_pal((char *)spawnPos, 0.0f, 1.0f, 1.01f, randomValue, id, (char *)dir, 0x7F202020, 1);
         if (particle != 0) {
             extra = particle->data;
             particle->blend = 0x44;
             particle->timer = 0x4B;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(extra + 0x1C) = IntToFloat(4);
-            *(int *)(extra + 4) = 3;
-            *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = particle->timer;
+            extra->unk_1C = IntToFloat(4);
+            extra->unk_04 = 3;
+            extra->unk_0A = 0x30;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, DEG(80));
@@ -66,7 +76,6 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
                       math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }
-
 
 /* Twenty rounds: take the angle of the constant vector at g_camera_eye_l00 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a

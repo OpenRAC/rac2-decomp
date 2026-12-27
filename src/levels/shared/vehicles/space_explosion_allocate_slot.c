@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -54,7 +55,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
         }
     }
     for (i = 0; i < 5 && g_spawned_effect_mobys[i] != 0; i++) {}
-    object = CreateMoby(0x986);
+    object = CreateMoby(MOBY_CLASS_SPACE_EXPLOSION);
     if (object) {
         state = object->pvars;
         object->update_dist = 255;

@@ -11,12 +11,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    Vec4 point, position;
-} CameraCollision;
+#include "structs/hero/update_player_relative_camera_position.h"
 extern CameraDef *g_camera_defs_l04;
 extern Moby *g_moby_pool_start_l04;
 extern float g_cam_offset_x __attribute__((sda));

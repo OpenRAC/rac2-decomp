@@ -4,15 +4,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "structs/gfx_beam_frame.h"
 
-typedef struct {
-    WorldQuad packet;
-    float beam_dir[4];
-    float side[4];
-    float normal[4];
-    VecQuad origin;
-    VecQuad width_offset;
-} GfxBeamBetweenFrame;
 
 extern void gfx_fill_quad_from_template(void *);
 extern char g_beam_between_points_view_position[];
@@ -20,7 +13,7 @@ extern char g_beam_between_points_view_position[];
 /* Fills an effect packet (texture 14, corners from the state block's two reference points) and draws it. */
 void gfx_draw_beam_between_points(Moby *moby)
 {
-    GfxBeamBetweenFrame work;
+    GfxBeamFrame work;
     char *pvars = moby->pvars;
     char *start_point;
     char *end_point;

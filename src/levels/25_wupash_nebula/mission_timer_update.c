@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "hud_scale.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
@@ -72,7 +73,7 @@ void mission_timer_update(Moby *mission_moby)
         g_space_mission_state_l25.enabled=1;
         g_mission_timer_reset_value=540;
         g_space_mission_state_l25.controller=mission_moby;
-        if (g_hero.moby) g_hero.moby->flags|=0x41;
+        if (g_hero.moby) g_hero.moby->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
     case 1:
         
         if (!g_subtitle_history[109].count) subtitle_request_voice_line(0xa16,0x6d);
@@ -110,7 +111,7 @@ void mission_timer_update(Moby *mission_moby)
         } else {
             if (fast_dec_word_timer(&vars->timer_2C)) {
                 space_reset_enemy_kinds(); level_store_value_pair(0,0);
-                g_mission_active_flag=1; level_leave_for(2,1);
+                g_mission_active_flag=1; level_leave_for(LEVEL_MAKTAR_NEBULA,1);
             } else {
                 if (!g_mission_family_mobys_removed) {
                     effect_remove_family_mobys(); g_mission_family_mobys_removed=1;

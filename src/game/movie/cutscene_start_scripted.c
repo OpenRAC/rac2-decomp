@@ -7,6 +7,7 @@
 #include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 #include "globals/scene_music_state.h"
+#include "structs/movie/cutscene_start_scripted.h"
 extern unsigned int g_scene_played_bits[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR;
 extern char g_big_head_manipulator[] MACRO_ADDR;
@@ -19,7 +20,6 @@ extern int g_white_fade __attribute__((sda));
 extern void moby_spawn_model_parts(void), level_select_data_bank(void);
 extern ScenePlaybackState g_scene_playback_state;
 extern LevelMemory g_level_memory;
-typedef struct { char pad0[4]; short mode; char pad6[0x1e]; int destination, count; char pad2c[0x40]; short progress; char pad6e[4]; short state; } Transition;
 extern SceneMusicState g_scene_music_state;
 extern int scene_load_chunk_data(int), sceGsSyncV(int);
 /* Scene start for `id`: sets its bit in g_scene_played_bits, maps it to an index

@@ -1,5 +1,6 @@
 /* InitializeHero_us2, the USA v2.00 copy of InitializeHero: the same C, where rename hero_update_collection_progress becomes hero_update_collection_progress_us2. */
 #include "common.h"
+#include "enums/item_id.h"
 #include "globals/player_stats.h"
 #include "structs/collision.h"
 #include "moby_classes.h"
@@ -12,16 +13,8 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/animation.h"
+#include "structs/hero/initialize_hero.h"
 
-typedef union {
-    unsigned char b[0x2540];
-    unsigned short h[0x12A0];
-    int i[0x950];
-    float f[0x950];
-    Moby *m[0x950];
-    VecQuad q[0x254];
-} HeroStateView;
-typedef struct { Vec4 pos, rot; } Placement;
 
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_chosen_items[] __attribute__((sda));
@@ -78,7 +71,7 @@ void InitializeHero_us2(void)
         (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_chosen_items[0] == 0)
-        g_chosen_items[0] = 30;
+        g_chosen_items[0] = ITEM_LANCER;
 
     for (i = 0; i < 40; i++) {
         g_hero_joint_eases[i].attached = 0;

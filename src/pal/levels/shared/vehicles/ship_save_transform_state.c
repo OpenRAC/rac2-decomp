@@ -13,22 +13,32 @@ extern VecQuad g_ship_saved_matrix_row1 MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row2 MACRO_ADDR;
 extern void ship_camera_init_pal(char *);
 
+typedef struct {
+    /* 0x00 */ VecQuad unk_00;
+    /* 0x10 */ VecQuad unk_10;
+    /* 0x20 */ VecQuad unk_20;
+    /* 0x30 */ VecQuad g_ship_saved_position;
+    /* 0x40 */ u8 pad_40[0x44];
+    /* 0x84 */ s16 unk_84;
+    /* 0x86 */ s16 unk_86;
+} ShipSaveTransformState;
+
 /* Saves the four 16-byte blocks of the state record and hands its bound block on. */
 void ship_save_transform_state_pal(void)
 {
-    char *state = (char *)g_camera_l05.current;
+    ShipSaveTransformState *state = (char *)g_camera_l05.current;
 
-    if (*(short *)(state + 0x86) != 0x19)
+    if (state->unk_86 != 0x19)
         return;
     ship_camera_init_pal(state);
-    g_ship_saved_position = *(VecQuad *)(state + 0x30);
-    g_ship_saved_matrix_row0 = *(VecQuad *)(state + 0x00);
-    g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);
-    g_ship_saved_matrix_row2 = *(VecQuad *)(state + 0x20);
+    g_ship_saved_position = *(VecQuad *)(&state->g_ship_saved_position);
+    g_ship_saved_matrix_row0 = *(VecQuad *)(&state->unk_00);
+    g_ship_saved_matrix_row1 = *(VecQuad *)(&state->unk_10);
+    g_ship_saved_matrix_row2 = *(VecQuad *)(&state->unk_20);
     {
-        ShipCameraInfo *sub = g_camera_defs_l05[*(short *)(state + 0x84)].info;
+        ShipCameraInfo *sub = g_camera_defs_l05[state->unk_84].info;
         char *dst = g_moby_pool_start_l05[sub->ship_moby].position;
 
-        vec_copy(dst, state + 0x30);
+        vec_copy(dst, &state->g_ship_saved_position);
     }
 }

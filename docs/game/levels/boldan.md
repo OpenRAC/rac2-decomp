@@ -42,8 +42,8 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 | 3834 | [`cam_set_value_from_trigger_boxes`](../../../src/levels/13_boldan/boldan_init_level_objects.c) | Sets a camera distance value depending on which of two trigger boxes the player is in. | 3 |
 | 3872 | [`flag_nodes_effect_update`](../../../src/levels/13_boldan/flag_nodes_effect_update.c) | Starts an effect, then in state 1 marks every live object of four kinds with a flag while the level is in a special mode. | 1 |
 | 3925 | [`push_zone_update`](../../../src/levels/13_boldan/push_zone_update.c) | Checks up to eight trigger boxes. When the player is inside one, it pushes the player along a set direction and sets a speed value. | 1 |
-| 3950 | [`reward_switch_update`](../../../src/levels/13_boldan/reward_switch_update.c) | A switch that waits for the player, checks the needed items, then gives its reward (item, message or sound) and removes itself. | 2 |
-| 4398 | [`targetable_marker_update`](../../../src/levels/13_boldan/targetable_marker_update.c) | Updates a floating marker the player can target. It spins, glows, and reacts when the player aims at it or touches it. | 5 |
+| 3950 | [`item_trigger_update_l13`](../../../src/levels/13_boldan/item_trigger_update.c) | A switch that waits for the player, checks the needed items, then gives its reward (item, message or sound) and removes itself. | 2 |
+| 4398 | [`spinning_marker_update_l13`](../../../src/levels/13_boldan/spinning_marker_update.c) | Updates a floating marker the player can target. It spins, glows, and reacts when the player aims at it or touches it. | 5 |
 | 4412 | [`rising_platform_sound_update`](../../../src/levels/13_boldan/boldan_init_level_objects.c) | Waits for another object to reach its active state, then lifts this object up to its top height and starts a sound. | 1 |
 | 4432 | [`linked_door_update_l13`](../../../src/levels/13_boldan/boldan_init_level_objects.c) | Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. | 20 |
 | 4461 | [`UpdateBoldanVerticalPlatform`](../../../src/levels/13_boldan/update_boldan_vertical_platform.c) | Moves a platform between its starting height and a point one travel distance below, toward the player or when ridden, with a looping sound and an optional camera override. It also pulses the platform's tint on a one-second cycle. | 9 |
@@ -105,7 +105,7 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 |---|---|
 | [`bomb_glove_shot_update_plain.c`](../../../src/levels/13_boldan/bomb_glove_shot_update_plain.c) | A Bomb Glove bomb in the air, the plain kind |
 | [`bomb_glove_shot_update.c`](../../../src/levels/13_boldan/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |
-| [`hero_find_aim_target.c`](../../../src/levels/13_boldan/hero_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/13_boldan/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_set_move_state.c`](../../../src/levels/13_boldan/hero_set_move_state.c) | Changes the hero's move state to `action`: saves the old one, sets up the new state's movement values and, when `animate` is set, starts its animation |
 | [`lightning_beam_build.c`](../../../src/levels/13_boldan/lightning_beam_build.c) | Builds a new random lightning beam for the object, with its path points, branches and sparks |
-| [`lock_on_tether_update_boldan.c`](../../../src/levels/13_boldan/lock_on_tether_update_boldan.c) | Draws and updates the lock-on chain that links the player to up to two targets, with glow spots and sparks |
+| [`lock_on_tether_update.c`](../../../src/levels/13_boldan/lock_on_tether_update.c) | Draws and updates the lock-on chain that links the player to up to two targets, with glow spots and sparks |

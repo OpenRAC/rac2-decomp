@@ -13,6 +13,16 @@ extern CameraSystem g_camera_l00;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x88];
+    /* 0xAC */ f32 unk_AC;
+    /* 0xB0 */ u8 pad_B0[0x44];
+    /* 0xF4 */ u8 *target;
+} CamFollowUpdateTargetCam;
+
 /* cam_follow_update_target_us2, the USA v2.00 copy of cam_follow_update_target: the same C, where the smaller of
    the hero's and the partner's distances to the camera becomes the hero's distance alone. */
 /* Camera follow step for a target object: aims at a point offset from the target and
@@ -20,13 +30,13 @@ extern void cam_set_target_and_weight(char *, void *, float, void *);
 int cam_follow_update_target_us2(Camera *self, Moby *target)
 {
     Vec4 offset, pos;
-    char *cam = self->state_buf;
-    float *orbit = (float *)(cam + 0x64);
+    CamFollowUpdateTargetCam *cam = self->state_buf;
+    float *orbit = (float *)((u8 *)cam + 0x64);
     VisibombMissile172Vars *info;
     float angle;
     float d;
 
-    *(char **)(cam + 0xF4) = target;
+    cam->target = target;
     if (target != 0) {
         offset.q = 0;
         offset.f[0] = g_cam_target_offset[0];
@@ -42,7 +52,7 @@ int cam_follow_update_target_us2(Camera *self, Moby *target)
             cam_set_target_and_weight(self, orbit, 0.0f, &pos);
         }
         if (info->life <= 0) {
-            *(float *)(cam + 0xAC) = FastAddRotations(*(float *)(cam + 0xAC), info->camera_roll);
+            cam->unk_AC = FastAddRotations(cam->unk_AC, info->camera_roll);
             info->camera_roll *= 0.97f;
             angle = FastDiffRots(fast_arc_tan(g_camera_l00.pos[0] - g_hero.motion.pos[0],
                                                 g_camera_l00.pos[1] - g_hero.motion.pos[1]),
@@ -50,23 +60,23 @@ int cam_follow_update_target_us2(Camera *self, Moby *target)
             d = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00.pos);
             if (d < 0.77f) {
                 if (angle < DEG(90)) {
-                    *(float *)(cam + 0x1C) -= 0.7f - d;
+                    cam->unk_1C -= 0.7f - d;
                     info->camera_shake = 0;
                 } else {
-                    *(float *)(cam + 0x1C) += 0.7f - d;
+                    cam->unk_1C += 0.7f - d;
                 }
             } else {
-                *(float *)(cam + 0x1C) += info->camera_shake;
+                cam->unk_1C += info->camera_shake;
                 info->camera_shake *= 0.97f;
             }
-            qcopy(cam + 0x80, &pos);
-            vec_transform_or_copy(cam + 0x80, cam + 0x80);
+            qcopy((u8 *)cam + 0x80, &pos);
+            vec_transform_or_copy((u8 *)cam + 0x80, (u8 *)cam + 0x80);
             return 0;
         }
-        *(float *)(cam + 0xAC) = target->rot[0] * 0.5f;
-        *(float *)(cam + 0x20) += (target->rot[1] - *(float *)(cam + 0x20)) * 0.05f;
-        qcopy(cam + 0x80, &pos);
-        qcopy(cam + 0xC0, target->rot);
+        cam->unk_AC = target->rot[0] * 0.5f;
+        cam->unk_20 += (target->rot[1] - cam->unk_20) * 0.05f;
+        qcopy((u8 *)cam + 0x80, &pos);
+        qcopy((u8 *)cam + 0xC0, target->rot);
     }
     return 1;
 }

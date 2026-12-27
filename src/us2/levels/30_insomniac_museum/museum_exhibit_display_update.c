@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "kill_counts.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -250,7 +251,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             exhibit->completed=0;
         }
         ForceClaimNotice(1,0,1);
-        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=0x118A || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
+        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=MOBY_CLASS_MUSEUM_TWEAK_MENU || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         break;
     }
 }

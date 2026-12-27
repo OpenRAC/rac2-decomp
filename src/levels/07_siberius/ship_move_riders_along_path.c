@@ -18,6 +18,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/levels/ship_move_riders_along_path.h"
 
 extern void path_compute_heading_and_tilt(void *,f32,void *,f32);
 extern void snow_emitter_update_effect(f32);
@@ -31,7 +32,6 @@ extern CameraSystem g_camera_l07;
 extern f32 g_ship_rider_height_step __attribute__((sda));
 extern f32 g_ship_rider_turn_step __attribute__((sda));
 extern f32 g_ship_rider_bend __attribute__((sda));
-typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} ShipMoveRidersState;
 /* Moves the five path riders along their path every frame and updates their sounds and effects. Also handles the player standing on one of them. */
 void ship_move_riders_along_path(Moby *moby)
 {
@@ -72,7 +72,7 @@ void ship_move_riders_along_path(Moby *moby)
   for(joint_index=0;joint_index<8;joint_index++) *(f32 *)(state+0x15b4+joint_index*0x20)=FastAddRotations(*(f32 *)(state+0x15b4+joint_index*0x20),step);
   FastVecSub(delta,child->position,oldpos);
   moby_ride_from_poses(state+0x20,delta,oldrot,child->rot);
-  if(g_hero.platform_moby==child || (*(u8 **)(state+0x108) && g_hero.platform_moby==*(u8 **)(state+0x108)) || (*(u8 **)(state+0x10c) && g_hero.platform_moby==*(u8 **)(state+0x10c))) {
+  if(g_hero.platform_moby==child || (((SiberiusShipVars *)state)->unk_0108 && g_hero.platform_moby==((SiberiusShipVars *)state)->unk_0108) || (((SiberiusShipVars *)state)->unk_010C && g_hero.platform_moby==((SiberiusShipVars *)state)->unk_010C)) {
    g_turret_target_moby_l07=child;
    snow_emitter_update_effect(path_state->pathpos[i]);
   }

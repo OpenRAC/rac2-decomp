@@ -31,6 +31,7 @@
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
 #include "globals/scene_playback_state.h"
+#include "structs/ui/update_shop_menu_input.h"
 
 #undef TOC_002F5D40
 
@@ -40,11 +41,6 @@
    the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
    chunk's sector and size from the table of contents. Finally it restores the texture, clears
    the slot and either chains the next scene or returns to the game. */
-/* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
-typedef union {
-    VecQuad raw[14];
-    struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
-} F6510Record;
 
 extern VendorState g_vendor_menu_state;
 

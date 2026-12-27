@@ -8,15 +8,7 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/moby.h"
-typedef struct {
-    Moby *actors[2];
-    float steering[2];
-    Vec4 positions[2];
-    Vec4 velocities[2];
-    int timers[2];
-    int scores[2];
-    int phase;
-} PairContext;
+#include "pvars/paired_actor_movement.h"
 #define PAD_CROSS  0x0040
 #define PAD_CIRCLE 0x0020
 #define PAD_SQUARE 0x0080
@@ -46,7 +38,7 @@ void update_paired_actor_movement_pal(Moby *object)
     Vec4 impulse;
     Vec4 local;
     Vec4 muzzle;
-    PairContext *context = object->pvars;
+    PairedActorMovementVars *context = object->pvars;
     Moby *actor;
     int i;
 

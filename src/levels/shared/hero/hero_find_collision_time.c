@@ -13,7 +13,7 @@ extern CollisionHit g_collision_hit_l00;
 
 /* Solve the forward collision time for each of the resident movement modes. */
 /* Works out how long the hero can keep moving before it hits the ground or a wall, for each way of moving. */
-float hero_find_collision_time(float time, float acceleration, float height)
+float hero_find_collision_time_l00(float time, float acceleration, float height)
 {
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;

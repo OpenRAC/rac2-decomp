@@ -8,24 +8,17 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
+#include "structs/particle_flash.h"
 
 extern void part_spawn_explosion_burst_l16_pal(char *, char *);
 extern CameraSystem g_camera_l00;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 
 /* Spawns a flash effect facing the camera, sets its colors and timers, and starts the explosion burst when on screen (PAL timings). */
 char *part_create_flash_pal(float size, char *position, int trigger, int puff_count, int puff_count_2, int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave, int unk_1C)
 {
     VecQuad direction[1], view[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_TIMED_EFFECT);
-    SpawnState *vars;
+    FlashSpawnState *vars;
     Moby *moby;
     char *camera;
     float angle;

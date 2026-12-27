@@ -48,11 +48,11 @@ extern void gfx_draw_item_with_pass();
 extern void hud_update_record_handlers_pal();
 extern int color_ping_pong_pal();
 extern void DrawVendorItemSelectList_pal();
-extern void draw_vendor_purchase_prompt_pal();
+extern void draw_vendor_purchase_prompt_l00_pal();
 extern void shop_draw_price_and_description_pal();
 extern void shop_draw_upgrade_price_lines_pal();
 extern void draw_selected_item_info_panel_pal();
-extern void draw_purchase_affordability_prompt_pal();
+extern void shop_draw_purchase_action_prompts_pal();
 extern void draw_item_purchase_button_labels_pal();
 extern void shop_draw_buy_back_labels_pal();
 extern void draw_selected_item_purchase_panel_pal();
@@ -186,8 +186,8 @@ void shop_draw_purchase_menu_scene_pal(void)
         if (g_shop_sub_menu_flag_l00 >= 1.0f) {
             stub_nop_3_any();
             if (g_vendor_menu_state_l00.mode == 0) {
-                draw_vendor_purchase_prompt_pal();
-                draw_purchase_affordability_prompt_pal();
+                draw_vendor_purchase_prompt_l00_pal();
+                shop_draw_purchase_action_prompts_pal();
                 DrawVendorPurchasePanel();
                 DrawVendorItemSelectList_pal();
                 text_draw_scrolling_help();

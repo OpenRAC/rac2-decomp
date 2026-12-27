@@ -31,16 +31,16 @@ typedef struct {
 extern float g_beam_damping_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
 extern PointLight g_point_lights_l00[];
-extern int g_tether_reset_flag_l00 __attribute__((sda)), g_tether_beam_cooldown __attribute__((sda));
+extern int g_tether_reset_flag_l00 __attribute__((sda)), g_tether_timer_l00 __attribute__((sda));
 extern u32 g_frame_counter, g_current_map_index;
 extern UsageStat g_statistics_table[], g_progress_statistics[];
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern s16 gfx_add_point_light(void *, float, float, int);
-extern void InitializeElectricWaterBoltEffect(char *), hero_tether_beam_update(char *), beam_draw_ribbons(void *);
+extern void InitializeElectricWaterBoltEffect(char *), lock_on_tether_update_l00(char *), beam_draw_ribbons(void *);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 /* Per-frame update of the Tesla Claw moby. */
-void tesla_claw_update(Moby *actor) {
+void tesla_claw_update_l00(Moby *actor) {
     Vec4 direction, offset;
     float local[4] __attribute__((aligned(16)));
     DualBeamState *beam;
@@ -130,7 +130,7 @@ void tesla_claw_update(Moby *actor) {
                 FastVecAdd(&beam->end, &beam->start, &beam->end);
             }
             InitializeElectricWaterBoltEffect(actor);
-            hero_tether_beam_update(actor);
+            lock_on_tether_update_l00(actor);
             gfx_register_overlay_draw_callback(beam_draw_ribbons, actor);
             } else {
                 beam->target = 0;
@@ -178,7 +178,7 @@ void tesla_claw_update(Moby *actor) {
         beam->secondaryReady = 0;
         beam->secondaryTimer = 0;
         beam->targetTimer = 0;
-        g_tether_beam_cooldown = 10;
+        g_tether_timer_l00 = 10;
         break;
     case 1:
         fast_dec_word_timer(&beam->timer);

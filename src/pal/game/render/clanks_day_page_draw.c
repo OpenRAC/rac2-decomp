@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -25,7 +26,7 @@ s32 clanks_day_page_draw_pal(void) {
     sprite = image_table_find(g_ui->images, 0xE0);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)g_001ABA5C, 1.0f, g_menu_alpha_scale, z);
     DrawMenuNavigationFramesAndLabels(g_001ABA58 != 0, g_001ABA58 != 0x11);
-    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(0xB60), -1);
+    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

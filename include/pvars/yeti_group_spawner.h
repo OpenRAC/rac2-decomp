@@ -12,9 +12,12 @@ typedef struct YetiGroupSpawnerVars {
     /* 0x020 */ TargetInfo info;
     /* 0x050 */ AimTarget aim;
     /* 0x070 */ HitReaction reaction;
-    /* 0x120 */ u8 pad_120[0x8];
+    /* 0x120 */ s32 unk_120;
+    /* 0x124 */ u8 pad_124[0x4];
     /* 0x128 */ f32 force;
-    /* 0x12C */ u8 pad_12C[0x24];
+    /* 0x12C */ u8 pad_12C[0xC];
+    /* 0x138 */ s32 unk_138;
+    /* 0x13C */ u8 pad_13C[0x14];
 } YetiGroupSpawnerVars;
 
 typedef char YetiGroupSpawnerVarsSizeCheck[(sizeof(YetiGroupSpawnerVars) == 0x150) ? 1 : -1];

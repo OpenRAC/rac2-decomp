@@ -26,7 +26,7 @@ void value_set_and_smooth_pal(void *moby, float *vars, float value, int target, 
 }
 
 /* Looks up a text string by number and passes it with a second value to the first menu panel (PAL). */
-void value_set_entry_by_index_pal(int first, int second)
+void msg_box_show_short_text_id_pal(int first, int second)
 {
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }

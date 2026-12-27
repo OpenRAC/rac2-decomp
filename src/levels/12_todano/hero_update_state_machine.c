@@ -22,6 +22,7 @@
 #include "structs/hero_attack.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "structs/particle.h"
 
 extern int moby_is_in_special_class_range(struct Moby *moby);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
@@ -1284,9 +1285,9 @@ block_224:
             vec_scale_to_length(v40, &g_hero, 2.0f);
             make_hit_descriptor(v10, g_hero.moby, 0x10000, 2.0f, v40);
             v10[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)v20+9)) = 1;
-            (*(u16*)((u8*)v20+0xA)) = 0x47;
-            (*(u8*)((u8*)v20+8)) = 0;
+            (((Particle *)v20)->draw_range) = 1;
+            (((Particle *)v20)->timer) = 0x47;
+            (((Particle *)v20)->spin) = 0;
             coll_process_hit(v0, 0.4f, 0x10, g_hero.moby, v10);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1590,11 +1591,11 @@ block_224:
                     v30[1] = 2.0f * FastSin(g_hero.motion.rot[2]);
                     v30[2] = 1.3f;
                     make_hit_descriptor(v0, g_hero.moby, 0x30000, 3.0f, v30);
-                    (*(u8*)((u8*)v10+9)) = 3;
+                    (((Particle *)v10)->draw_range) = 3;
                     v0[3] = HIT_PUSH_MARK;
-                    (*(u8*)((u8*)v10+8)) = 0;
+                    (((Particle *)v10)->spin) = 0;
                     swing_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)v10+0xA)) = ((u16)weapon_moby->oclass);
+                    (((Particle *)v10)->timer) = ((u16)weapon_moby->oclass);
                     v40[0] = FastCos(swing_angle) * 0.8f;
                     swing_offset_y = FastSin(swing_angle) * 0.8f;
                     v40[2] = 0.55f;

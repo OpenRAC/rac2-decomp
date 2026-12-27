@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 
 extern void text_draw_medium(int a, int b, long c, void *d, int e);
 extern void gfx_enable_screen_flag(void);
@@ -16,22 +17,22 @@ int map_page_buttons_draw_pal(int *object)
     VU1_addGSregister(66, 68);
     VU1_addGSregister(71, 11);
     SetupGifPaging(0);
-    maxWidth = text_measure_width_medium(GetLocalizedString(2926), -1);
-    width = text_measure_width_medium(GetLocalizedString(2938), -1);
+    maxWidth = text_measure_width_medium(GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
     if (*(int *)0x1A7A78 != 0) {
-        width = text_measure_width_medium(GetLocalizedString(2927), -1);
+        width = text_measure_width_medium(GetLocalizedString(TEXT_PLAY_INFOBOT), -1);
         if (width >= maxWidth)
             maxWidth = width;
     }
-    width = text_measure_width_medium(GetLocalizedString(2939), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_NEXT_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = text_measure_width_medium(GetLocalizedString(2940), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = text_measure_width_medium(GetLocalizedString(2912), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_EXIT), -1);
     if (width >= maxWidth)
         maxWidth = width;
     xPos = (object[8] - maxWidth) >> 1;
@@ -40,15 +41,15 @@ int map_page_buttons_draw_pal(int *object)
     rowStep = object[9] / (*(int *)0x1A7A78 != 0 ? 7 : 6);
     gfx_disable_screen_flag();
     yPos = rowStep - 6;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2926), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2938), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2939), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_NEXT_MAP), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2940), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2912), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_EXIT), -1);
     gfx_enable_screen_flag();
     DoGifPaging();
     return 2;

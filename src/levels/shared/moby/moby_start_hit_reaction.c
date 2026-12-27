@@ -15,7 +15,7 @@ extern int g_spherical_world_l05;
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
 
 /* Select a reaction animation and initialize its velocity and timers. */
-int moby_start_hit_reaction(Moby *object, HitReaction *state, float *vector, int reaction)
+int moby_start_hit_reaction_l05(Moby *object, HitReaction *state, float *vector, int reaction)
 {
     float forward[4];
     float projected[4];

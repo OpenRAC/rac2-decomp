@@ -625,19 +625,19 @@ s32 g_snivelak_attach_offset DATA_SECTION(D_L16_001B18E0) = 0;
 
 s32 g_snivelak_attach_rotation DATA_SECTION(D_L16_001B18F0) = 0;
 
-s32 g_snivelak_spark_part_id_a DATA_SECTION(D_L16_001B1908) = {
+s32 D_L16_001B1908 DATA_SECTION(D_L16_001B1908) = {
 #include "data_inc/D_L16_001B1908.inc"
 };
 
-s32 g_snivelak_spark_part_id_b DATA_SECTION(D_L16_001B190C) = {
+s32 D_L16_001B190C DATA_SECTION(D_L16_001B190C) = {
 #include "data_inc/D_L16_001B190C.inc"
 };
 
-f32 g_glow_sprite_scale DATA_SECTION(D_L16_001B1948) = {
+f32 D_L16_001B1948 DATA_SECTION(D_L16_001B1948) = {
 #include "data_inc/D_L16_001B1948.inc"
 };
 
-f32 g_glow_second_scale_mult DATA_SECTION(D_L16_001B194C) = {
+f32 D_L16_001B194C DATA_SECTION(D_L16_001B194C) = {
 #include "data_inc/D_L16_001B194C.inc"
 };
 

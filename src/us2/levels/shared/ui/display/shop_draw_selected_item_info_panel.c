@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "structs/font_window.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
@@ -51,7 +51,7 @@ void shop_draw_selected_item_info_panel_us2(void) {
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
                   -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(TEXT_THE_UNKNOWN_THIEF), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_COST_RARITANIUM), -1);
     text_format_number_with_separators(text, g_vendor_menu_state_l00.rows.ship_parts[index].price);
     text_draw_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
@@ -84,22 +84,22 @@ void shop_draw_selected_item_purchase_panel_us2(void) {
     if (model->buy_step != 0) {
         if (model->rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(0x31C7), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_YES), -1, 82, 0.7f);
             text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(0x31C4), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_NO), -1, 82, 0.7f);
         } else {
             int top;
             mode = g_is_pal_video;
             y = (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f);
             top = mode ? y - 11 : y;
             text_draw_shrunk_to_width_us2(444, top, 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(TEXT_QWARK_STARTS_A_NEW_JOB), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_BACK), -1, 82, 0.7f);
         }
     } else {
         text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(TEXT_QWARK_GETS_TO_TEST_THE_CROTCHITIZER_OUCH), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
         text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x2BE5), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_EXIT), -1, 82, 0.7f);
     }
     {
         int icon = GetIconFrame(0xEAA8, 1);
@@ -108,9 +108,9 @@ void shop_draw_selected_item_purchase_panel_us2(void) {
         hud_draw_sprite(icon, 402, mode ? y - 3 : y, 89, (int)(g_pal_aspect_scale_l00 * 115.0f + 0.5f), 64);
     }
     text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 130.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x30A8), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_ROTATE), -1);
     text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 148.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x30A9), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_SHIP), -1);
 }
 
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
@@ -143,7 +143,7 @@ void shop_draw_vendor_purchase_panel_us2(void) {
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
             copy.y = (short)((float)(copy.top + 12) * g_pal_aspect_scale_l00 + 0.5f);
-            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B3), -1);
+            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_HOW_MANY), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
             copy.y = (short)((float)(copy.top + 40) * g_pal_aspect_scale_l00 + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, text, -1);
@@ -169,7 +169,7 @@ void shop_draw_vendor_purchase_panel_us2(void) {
     text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(message), -1);
     return;
 no_money:
-    text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B4), -1);
+    text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
 }
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
@@ -197,9 +197,9 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
     if (g_player_bolts >= model->rows.armor[model->selected].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B5), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_PURCHASE), -1);
     } else {
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B4), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
     }
 }
 
@@ -229,14 +229,14 @@ void shop_step_message_states_l00_us2(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[0].rac1_save == 1) {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_BUY_AMMO));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_NO_WEAPONS));
                 } else if (g_memcard_state.card[0].rac1_save >= 3) {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3138));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPONS));
                 } else {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_USE_TRACTOR));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPON));
                 }
             } else {
-                shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3137));
+                shop_set_message_text((char *)GetLocalizedString(TEXT_NO_RAC1_SAVE));
             }
             shop_mark_bought_special_items_owned();
             if (g_vendor_menu_state.special_step != 0) {
@@ -259,14 +259,14 @@ void shop_step_message_states_l00_us2(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[1].rac1_save == 1) {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_BUY_AMMO));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_NO_WEAPONS));
                 } else if (g_memcard_state.card[1].rac1_save >= 3) {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3138));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPONS));
                 } else {
-                    shop_set_message_text((char *)GetLocalizedString(TEXT_USE_TRACTOR));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_RAC1_SAVE_FREE_WEAPON));
                 }
             } else {
-                shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3137));
+                shop_set_message_text((char *)GetLocalizedString(TEXT_NO_RAC1_SAVE));
             }
             shop_mark_bought_special_items_owned();
             g_vendor_menu_state.special_step = 6;

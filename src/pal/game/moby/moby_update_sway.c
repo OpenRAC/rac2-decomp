@@ -12,25 +12,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "structs/moby/moby_update_sway.h"
 
 
-typedef struct {
-    VecQuad anchor;
-    VecQuad offset;
-    VecQuad rotation;
-    float position[3];
-    float velocity[3];
-    float spring[3];
-    float damping[3];
-    float limit[3];
-    float scale[3];
-    float kick[3];
-    float phase[3];
-    float speed[3];
-    float amplitude[3];
-    int unused;
-    int timer;
-} Sway;
 
 
 

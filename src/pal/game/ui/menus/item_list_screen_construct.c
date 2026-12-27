@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -70,7 +71,7 @@ void item_list_screen_init_pal(UiItemListScreen *self, UiPool *argument)
     sprite_set_image(&self->frame, g_ui[0]->images, 0x9B);
     label_set_text(&self->title_label, self->title);
     label_set_text(&self->text_label, self->text);
-    label_set_text(&self->hint, (void *)GetLocalizedString(0xB60));
+    label_set_text(&self->hint, (void *)GetLocalizedString(TEXT_EXIT));
     label_set_alignment(&self->hint, 2);
     item_list_screen_set_title_mode_pal((u8 *)self, 0);
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);

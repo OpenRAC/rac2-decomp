@@ -9,6 +9,7 @@
 #include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "structs/camera/follow_camera_hide_obstructions.h"
 
 /* follow_camera_hide_obstructions_pal: -G8 for the $gp tuning value, -g for the line labels around the
  * division and the hold test, and -fstrict-aliasing as in its neighbour L00_004240D8:
@@ -26,9 +27,6 @@ extern int coll_process_hit(void *,int,void *,int,float);
 extern float FastArcSin(float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
 extern int coll_is_point_in_grid(void *);
-typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
-typedef struct { char pad[44]; float distance; } Move243;
-typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } FollowCameraHideState;
 /* Hides the mobs between the camera and the hero for the frame (restoring them afterwards), turns
    the camera away from nearby blockers, probes for collisions, eases the follow distance back out
    and resets the camera when it stays blocked. */

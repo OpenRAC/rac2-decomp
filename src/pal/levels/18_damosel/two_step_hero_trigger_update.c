@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 #include "enums/skill_point.h"
 
 extern s32 subtitle_request_voice_line_pal(s32 key, s32 selection);
-extern void value_set_entry_by_index_pal(s32 first, s32 second);
+extern void msg_box_show_short_text_id_pal(s32 first, s32 second);
 extern u16 g_two_step_trigger_flag;
 extern u8 g_has_mapper[] __attribute__((sda));
 extern u8 g_skill_points[] MACRO_ADDR;
@@ -55,7 +56,7 @@ void two_step_hero_trigger_update_pal(Moby *moby) {
             if (g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] == 0) {
                 g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] = step;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_pal(0x1233, -1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l18[0] = step;
             }
         }

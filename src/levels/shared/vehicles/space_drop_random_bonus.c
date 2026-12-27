@@ -20,7 +20,7 @@ extern void moby_spawn_and_count(char *);
    kind falls back to another drop). A nonzero bonus adds a second roll whose
    chance in 100 comes from a per-level table, capped at 22. */
 /* Drops a random reward where the object was, with a possible bonus drop. */
-void space_drop_random_bonus(char *object, int bonus)
+void space_drop_random_bonus_l05(char *object, int bonus)
 {
     int slot;
     int chance;

@@ -19,6 +19,8 @@
 #include "game/particles.h"
 #include "game/system.h"
 #include "pvars/moving_beam.h"
+#include "structs/trail_slot.h"
+#include "structs/slot_entry.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -54,18 +56,6 @@ void trail_reset_slots(void)
     FastMemZero16(g_effect_path_node_table, 0x1C00);
 }
 
-typedef struct {
-    VecQuad pos;
-    VecQuad a;
-    VecQuad b;
-    VecQuad c;
-    VecQuad d;
-    short flag;
-    short count;
-    float t;
-    float u;
-    float rate;
-} TrailSlot;
 
 
 extern float g_trail_time_step __attribute__((sda));
@@ -105,8 +95,6 @@ int trail_update_slot(Moby *self)
 extern short g_fireboot_debris_count_base __attribute__((sda));
 extern unsigned char g_fireboot_debris_kind_base __attribute__((sda));
 extern int g_level_frame_count_l00 MACRO_ADDR;
-/* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
-typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
 extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,float);
@@ -126,7 +114,7 @@ void fireboot_weapon_update(Moby *moby)
     char *entry;
 
     while (!stop && g_trail_slot_tail != g_trail_slot_head) {
-        if (g_level_frame_count_l00 - ((SlotEntry1270 *)g_effect_path_node_table)[g_trail_slot_tail].used < 480)
+        if (g_level_frame_count_l00 - ((SlotEntry *)g_effect_path_node_table)[g_trail_slot_tail].used < 480)
             stop = 1;
         else
             node_free_slot(g_trail_slot_tail);

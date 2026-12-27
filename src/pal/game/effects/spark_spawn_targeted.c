@@ -14,25 +14,8 @@
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 #include "structs/orbit_spark.h"
+#include "structs/spark_targeted.h"
 
-typedef struct {
-    float out0[4];          /* 0x00: ang0 through the two angle helpers, times amp0 */
-    float out1[4];          /* 0x10: the same for ang1 */
-    float start[4];         /* 0x20: copied from the owner's position each frame */
-    float pos[4];           /* 0x30: follows the target */
-    float ang0[3];          /* 0x40 */
-    float rate0[3];         /* 0x4C */
-    float amp0[3];          /* 0x58 */
-    float ang1[3];          /* 0x64 */
-    float rate1[3];         /* 0x70 */
-    float amp1[3];          /* 0x7C */
-    int life;               /* 0x88: timer, frees the record when it expires */
-    char *owner;            /* 0x8C */
-    Moby *target;           /* 0x90 */
-    int time;               /* 0x94: timer, also counts the approach */
-    int duration;           /* 0x98 */
-    int hit;                /* 0x9C */
-} SparkTargetedSlot;
 
 extern int g_spark_slot_pool MACRO_ADDR;
 

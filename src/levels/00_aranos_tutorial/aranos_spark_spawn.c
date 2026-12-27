@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -26,43 +27,11 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/vehicles.h"
+#include "structs/aranos_sparks.h"
 
-typedef struct {
-    char pad00[0x24];
-    float f24;
-} AranosModel;
 
 /* Context of the child objects spawned by aranos_spark_burst_update. */
 
-/* The generic object these functions work on: position at 0x10, state at 0x20, context at 0x68. */
-typedef struct AranosMoby {
-    char pad00[0x10];
-    Vec4 position;
-    unsigned char state;
-    char pad21[2];
-    unsigned char f23;
-    AranosModel *model;
-    char pad28[4];
-    float f2C;
-    char pad30;
-    unsigned char f31;
-    char pad32[2];
-    unsigned short flags;
-    char pad36[0x2E];
-    void (*hook)(void *);
-    void *ctx;
-    char pad6C[0x10];
-    unsigned short f7C;
-    char pad7E[0x1A];
-    int f98;
-    char pad9C[0xC];
-    unsigned char fA8;
-    char padA9;
-    short classId;
-    char padAC[0x14];
-    char matrix[0x30];
-    Vec4 rotation;
-} AranosMoby;
 
 extern float g_frame_time_scale_l00 __attribute__((sda));
 extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
@@ -70,7 +39,7 @@ extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 
@@ -302,7 +271,7 @@ void projectile_falling_update(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 <= 0x121) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
@@ -369,7 +338,7 @@ void projectile_bouncing_update(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0x122) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;
@@ -639,13 +608,6 @@ void random_turner_update(Moby *obj) {
     }
 }
 
-/* Context of aranos_spark_burst_update's object: the sparks it spawned and their decay rates. */
-typedef struct {
-    AranosMoby *sparks[16];
-    float decay[16];
-    int hold;
-    int timer;
-} AranosSparkerCtx;
 
 /* Spawns a burst of sparks around the object, then fades them until the timer runs out. */
 void aranos_spark_burst_update(AranosMoby *obj) {

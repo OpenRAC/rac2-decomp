@@ -17,6 +17,7 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "pvars/damosel_robot.h"
 
 
 extern float vec_distance_squared_xy(void *, void *);
@@ -24,15 +25,11 @@ extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state(unsigned char *, int);
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
-typedef unsigned char BatchA_A18_u8;
 
-typedef int BatchA_A18_s32;
 
-typedef short BatchA_A18_BatchAs16;
 
 /* Frozen Batch A A09-cond-select-36; acknowledged claim 3dadb64036892dfb357f8b3f0f7b47fc608b60613dcd8c823ef8df1bc26f7e5b. */
 
-typedef int BatchA_A09_s32;
 
 /* hero_update_frame_input */
 extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
@@ -163,12 +160,12 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     }
 }
 
-extern BatchA_A18_s32 SetHeroMoveState(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
+extern s32 SetHeroMoveState(s32 a0, s32 a1);
 
 /* When g_hero.vehicle_mode is 0 or 4, calls the handler with id 0 or 0x8D respectively, probably
    to play a sound. The handler's second argument is 2 if alternate is nonzero, else 1. */
-void snd_start_mode_sound(BatchA_A18_s32 alternate) {
-    BatchA_A18_s32 play_arg = alternate ? 2 : 1;
+void snd_start_mode_sound(s32 alternate) {
+    s32 play_arg = alternate ? 2 : 1;
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         SetHeroMoveState(0, play_arg);
@@ -191,31 +188,31 @@ int text_draw_fixed(unsigned char *text, int count) {
 
 /* Sets byte 2 of entry index in the table of 32-byte entries at moby+0x98. Returns 0 if there is
    no table or the index is out of range, else 1. */
-BatchA_A18_s32 moby_set_table_entry_byte(Moby *moby, BatchA_A18_s32 index, BatchA_A18_s32 value) {
-    BatchA_A18_u8 *table = (BatchA_A18_u8 *)moby->collision;
+s32 moby_set_table_entry_byte(Moby *moby, s32 index, s32 value) {
+    u8 *table = (u8 *)moby->collision;
     if (table == 0) {
         return 0;
     }
-    if (index >= (*(BatchA_A18_s32 *)(table + 0x4) >> 5)) {
+    if (index >= (*(s32 *)(table + 0x4) >> 5)) {
         return 0;
     }
     table += ((index << 5) + 0x10);
-    *(table + 2) = (BatchA_A18_u8)value;
+    *(table + 2) = (u8)value;
     return 1;
 }
 
-extern BatchA_A18_s32 point_in_path_xy(BatchA_A18_s32 a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
+extern s32 point_in_path_xy(s32 a0, s32 a1, s32 a2);
 extern LevelPath *g_paths_alt3[];
 
 /* Tests a point against the polygon of path path_id in the XY plane and returns the result.
    Returns default_value when the id is -1, the path is missing or it has no points. */
-BatchA_A18_s32 point_in_path_xy_by_id(BatchA_A18_s32 point, BatchA_A18_s32 path_id, BatchA_A18_s32 default_value) {
+s32 point_in_path_xy_by_id(s32 point, s32 path_id, s32 default_value) {
     LevelPath *path;
     if (path_id != -1) {
         path = g_paths_alt3[path_id];
         if (path != 0) {
             if (path->count != 0) {
-                return point_in_path_xy(point, (BatchA_A18_s32)path->points, path->count);
+                return point_in_path_xy(point, (s32)path->points, path->count);
             }
         }
     }
@@ -225,11 +222,11 @@ BatchA_A18_s32 point_in_path_xy_by_id(BatchA_A18_s32 point, BatchA_A18_s32 path_
 extern float path_find_best_point(void *a0, void *a1, void *a2, char *a3, float f12);
 
 /* Looks up a path by number and finds the best point on it; returns -1 if there is no path. */
-float path_find_best_point_by_id(void *out, void *origin, void *direction, BatchA_A18_s32 path_id, float scale) {
+float path_find_best_point_by_id(void *out, void *origin, void *direction, s32 path_id, float scale) {
     if (path_id == -1) {
         return -1.0f;
     }
-    path_id = (BatchA_A18_s32)g_paths_alt3[path_id];
+    path_id = (s32)g_paths_alt3[path_id];
     if (path_id == 0) {
         return -1.0f;
     }
@@ -321,12 +318,12 @@ int protopet_is_action_finished(Moby *moby) {
     return result;
 }
 
-extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
+extern s32 protopet_is_in_either_active_state(u8 *s);
 
 /* Returns 1 if the other moby is within 5.0 units (probably a distance test) and is in one of
    the two states protopet_is_in_either_active_state accepts. */
-BatchA_A18_s32 protopet_is_near_pickup_ready(Moby *moby, BatchA_A18_u8 *other) {
-    BatchA_A18_s32 result = 0;
+s32 protopet_is_near_pickup_ready(Moby *moby, u8 *other) {
+    s32 result = 0;
     if (vec_distance_xy(moby->position, other + 0x10) < 5.0f) {
         result = protopet_is_in_either_active_state(other) != 0;
     }
@@ -357,7 +354,7 @@ int protopet_is_target_close_front(char *self, float *point)
     return result;
 }
 
-extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
+extern u8 *protopet_count_group(s32 a0, u8 *a1);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
@@ -372,9 +369,9 @@ s32 protopet_find_for_group(Moby *moby) {
     return 0;
 }
 
-extern void moby_set_state(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
 extern void DeleteMoby(void *);
-extern void protopet_reset_to_idle(BatchA_A18_u8 *a0);
+extern void protopet_reset_to_idle(u8 *a0);
 
 /* Ends the object's current action: clears its state and either hands off to the next step or removes it. */
 void protopet_end_action(void *self, void *immediate_arg)
@@ -405,9 +402,9 @@ void protopet_end_action(void *self, void *immediate_arg)
 }
 
 /* Resets the object's flags and puts it back in its idle state. */
-void protopet_reset_to_idle(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)((Moby *)moby)->pvars;
-    *(unsigned short *)((char *)pvars + 0x88) = 0;
+void protopet_reset_to_idle(u8 *moby) {
+    s32 pvars = (s32)((Moby *)moby)->pvars;
+    ((ProtopetVars *)pvars)->reaction.flags = 0;
     ((Moby *)moby)->collision = 0;
     ((Moby *)moby)->flags =
         (unsigned short)((((Moby *)moby)->flags & ~MOBY_IS_TARGET) | 0x43);
@@ -427,11 +424,11 @@ extern int g_moby_group_count_l18[] __attribute__((sda));
 /* Counts the entities of kind 0xB69 in state 1 that the group's id list names, stores the count
    through a1 and returns the last of them (0 when there is none). Retail compares the state with
    0xFE and 0xFD before testing it for 1. */
-u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
+u8 *protopet_count_group(s32 group, u8 *count_out) {
     unsigned short *entry;
     Moby *entity;
     Moby *last;
-    BatchA_A18_s32 *count = (BatchA_A18_s32 *)count_out;
+    s32 *count = (s32 *)count_out;
 
     *count = 0;
     if (group == -1)
@@ -449,7 +446,7 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
             last = entity;
         }
     }
-    return (BatchA_A18_s32)last;
+    return (s32)last;
 }
 
 /* the object's state flags and aim angle are set, then the target is handed
@@ -509,7 +506,7 @@ void protopet_choose_anim_by_target(u8 *self) {
     moby_set_state(moby, PROTOPET_LANDS, -1);
 }
 
-extern void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
+extern void protopet_choose_anim_by_target(u8 *a0);
 /* Runs the animation choice only when the object is in the right mode. */
 void protopet_choose_anim_if_active(Moby *moby) {
     if (moby->behavior == 1) {
@@ -538,7 +535,7 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
     self->flags = flags;
     value = ((void *)info->collision);
     *(void **)&self->collision = value;
-    moby_set_state((BatchA_A18_u8 *)self, 5, 2);
+    moby_set_state((u8 *)self, 5, 2);
     vars = self->pvars;
     *(void **)((char *)vars + 0x74C) = link;
     if (anchor != 0) {
@@ -547,7 +544,7 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
         FastVecAdd(self->position, anchor_point, offset);
         self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
         angle = fast_arc_tan(*(float *)anchor_point - self->position[0],
-                           *(float *)(anchor_point + 4) - self->position[1]);
+                           ((Moby *)anchor_point)->bsphere[1] - self->position[1]);
         self->rot[2] = angle;
         euler_rotation_basis(self->rot_rows, self->rot);
         *(void **)((char *)vars + 0x750) = anchor;
@@ -558,14 +555,14 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
 /* A18-void-store-16 freshly exact-verified under family reservation */
 /* Sets a flag on the object so it counts as ready. */
 void protopet_set_ready_flag(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(BatchA_A18_BatchAs16 *)((char *)pvars + 0x768) = 1;
+    s32 pvars = (s32)moby->pvars;
+    *(s16 *)((char *)pvars + 0x768) = 1;
 }
 
 /* A18-cond-select twin of 003F8E80: two independent state gates */
 /* Tells if the object is in one of two particular states. */
-BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 result = 0;
+s32 protopet_is_in_either_active_state(u8 *moby) {
+    s32 result = 0;
     if ((((Moby *)moby)->state == 5 && ((Moby *)moby)->command == 1) || (((Moby *)moby)->state == 3 && ((Moby *)moby)->prev_state == 5)) {
         result = 1;
     }
@@ -574,18 +571,18 @@ BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *moby) {
 
 /* A09-cond-select-36 freshly exact-verified under family reservation */
 /* Tells if the object is in a particular state and sub-state. */
-BatchA_A09_s32 protopet_is_in_state_substate(Moby *moby) {
-    BatchA_A09_s32 result = 0;
+s32 protopet_is_in_state_substate(Moby *moby) {
+    s32 result = 0;
     if (moby->state == 6) { result = (moby->command == 2); }
     return result;
 }
 
 /* Puts the object into its starting animation and clears its links. */
 void protopet_reset_to_start_anim(Moby *moby) {
-    BatchA_A18_s32 pvars = ((BatchA_A18_s32)moby->pvars);
+    s32 pvars = ((s32)moby->pvars);
     anim_start_blended(moby, 0, 0, 3);
     moby->anim_speed = 0;
-    *(unsigned short *)((char *)pvars + 0x98) = 0;
+    ((DamoselRobotVars *)pvars)->reaction.flags = 0;
     moby->collision = 0;
     moby->flags =
         (unsigned short)((moby->flags | 0x41) & 0xEFFF);
@@ -735,11 +732,11 @@ void protopet_reset_group_members(Moby *owner) {
 }
 
 /* Uses up one count from the object's counter if there is any left. */
-BatchA_A18_s32 protopet_try_use_counter(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    if (*(short *)((char *)pvars + 0xA8) > 0) {
-        *(unsigned short *)((char *)pvars + 0xA8) =
-            (unsigned short)(*(unsigned short *)((char *)pvars + 0xA8) - 1);
+s32 protopet_try_use_counter(Moby *moby) {
+    s32 pvars = (s32)moby->pvars;
+    if (((DamoselGroupTriggerVars *)pvars)->is_started > 0) {
+        ((DamoselGroupTriggerVars *)pvars)->is_started =
+            (unsigned short)(((DamoselGroupTriggerVars *)pvars)->is_started - 1);
         return 1;
     }
     return 0;
@@ -747,9 +744,9 @@ BatchA_A18_s32 protopet_try_use_counter(Moby *moby) {
 
 /* Adds one to the object's counter. */
 void protopet_increment_counter(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(unsigned short *)((char *)pvars + 0xA8) =
-        (unsigned short)(*(unsigned short *)((char *)pvars + 0xA8) + 1);
+    s32 pvars = (s32)moby->pvars;
+    ((DamoselGroupTriggerVars *)pvars)->is_started =
+        (unsigned short)(((DamoselGroupTriggerVars *)pvars)->is_started + 1);
 }
 
 /* Returns the group ID at index i in the array that starts at pvars + base. */
@@ -853,7 +850,7 @@ fail:
 }
 
 /* Starts one of two animations on the object and clears its links. */
-void protopet_start_enter_anim(Moby *moby, BatchA_A18_s32 alternate) {
+void protopet_start_enter_anim(Moby *moby, s32 alternate) {
     if (alternate != 0) {
         moby_set_state(moby, 3, -1);
     } else {
@@ -866,14 +863,14 @@ void protopet_start_enter_anim(Moby *moby, BatchA_A18_s32 alternate) {
 
 /* store -1 into field 0x74 of the object at s[0x68] */
 void protopet_clear_link_minus_one(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(BatchA_A18_s32 *)((char *)pvars + 0x74) = -1;
+    s32 pvars = (s32)moby->pvars;
+    *(s32 *)((char *)pvars + 0x74) = -1;
 }
 
 /* Clears the object's saved link value to zero. */
 void protopet_clear_link_zero(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(BatchA_A18_s32 *)((char *)pvars + 0x74) = 0;
+    s32 pvars = (s32)moby->pvars;
+    *(s32 *)((char *)pvars + 0x74) = 0;
 }
 
 /* Sets the object to its default look with mid-grey color. */
@@ -888,21 +885,21 @@ void moby_reset_color_grey(Moby *moby) {
     set_moby_color(moby, 0x80, 0x80, 0x80);
 }
 
-extern void set_hero_animation(BatchA_A18_u8 *a0, BatchA_A18_s32 a1);
+extern void set_hero_animation(u8 *a0, s32 a1);
 
 /* While moby byte 0xBC is 0, starts anim_id with a blend unless it is already playing. Otherwise
    passes anim_id and start_frame to another routine instead. */
-void moby_start_or_forward_anim(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A18_s32 start_frame, float blend_frames) {
+void moby_start_or_forward_anim(Moby *moby, s32 anim_id, s32 start_frame, float blend_frames) {
     if (moby->command == 0) {
         if (moby->next_seq != anim_id) {
-            anim_start_blended(moby, anim_id, start_frame, (BatchA_A18_s32)blend_frames);
+            anim_start_blended(moby, anim_id, start_frame, (s32)blend_frames);
         }
     } else {
-        set_hero_animation((BatchA_A18_u8 *)anim_id, start_frame);
+        set_hero_animation((u8 *)anim_id, start_frame);
     }
 }
 
-extern void moby_set_controller_speed_limits(BatchA_A18_u8 *, float, float, float, float);
+extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern int fast_dec_word_timer(void *a0);
 
 /* Gives the speeds of a walker, which are per second, to its move controller when they are new. */
@@ -924,43 +921,53 @@ extern int fast_dec_word_timer(void *a0);
 
 /* Releases the shared resource used by the object, if it holds one. */
 void moby_release_shared_resource(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    if (moby->group != 0xFF && *(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
-        fast_dec_word_timer(*(void **)(pvars + 0x3AC));
+    s32 pvars = (s32)moby->pvars;
+    if (moby->group != 0xFF && ((ReceiverBotVars *)pvars)->has_jump_slot != 0) {
+        fast_dec_word_timer(((ReceiverBotVars *)pvars)->jumper_count);
     }
-    *(BatchA_A18_u8 *)(pvars + 0x3B0) = 0;
+    ((ReceiverBotVars *)pvars)->has_jump_slot = 0;
 }
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x1CA];
+    /* 0x1CA */ s16 unk_1CA;
+    /* 0x1CC */ u8 pad_1CC[0x1C0];
+    /* 0x38C */ void *unk_38C;
+    /* 0x390 */ u8 pad_390[0x1C];
+    /* 0x3AC */ s32 use_count;
+    /* 0x3B0 */ u8 unk_3B0;
+} MobyVars;
 
 /* Takes a hold on the shared resource used by the object, if it does not have one yet. */
 void moby_acquire_shared_resource(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    BatchA_A18_s32 use_count;
+    s32 pvars = (s32)moby->pvars;
+    s32 use_count;
     if (moby->group == 0xFF) {
         return;
     }
-    if (*(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
+    if (((MobyVars *)pvars)->unk_3B0 != 0) {
         return;
     }
-    use_count = *(BatchA_A18_s32 *)(pvars + 0x3AC);
-    (*(BatchA_A18_s32 *)use_count)++;
-    *(BatchA_A18_u8 *)(pvars + 0x3B0) = 1;
+    use_count = ((MobyVars *)pvars)->use_count;
+    (*(s32 *)use_count)++;
+    ((MobyVars *)pvars)->unk_3B0 = 1;
 }
 
-extern BatchA_A18_s32 path_measure_moby_against_entry(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, float f12);
-extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32 a1,
-                                        BatchA_A18_s32 a2, BatchA_A18_s32 a3);
+extern s32 path_measure_moby_against_entry(u8 *a0, s32 a1, float f12);
+extern s32 path_apply_entry_to_moby(u8 *a0, s32 a1,
+                                        s32 a2, s32 a3);
 
 /* Records path_id in the moby's pvars and, unless it is -1, tries to put the moby on that path.
    Returns the short at pvars+0x1C8 on success, else -1. */
-BatchA_A18_s32 moby_set_path(Moby *moby, BatchA_A18_s32 path_id, BatchA_A18_s32 a2) {
+s32 moby_set_path(Moby *moby, s32 path_id, s32 a2) {
     ReceiverBotVars *pvars = moby->pvars;
-    BatchA_A18_s32 measure;
-    *(BatchA_A18_s32 *)(&pvars->path) = path_id;
+    s32 measure;
+    *(s32 *)(&pvars->path) = path_id;
     if (path_id == -1) {
-        *(BatchA_A18_BatchAs16 *)(&pvars->move.path_point) = (BatchA_A18_BatchAs16)path_id;
+        *(s16 *)(&pvars->move.path_point) = (s16)path_id;
         return -1;
     }
-    measure = path_measure_moby_against_entry((BatchA_A18_u8 *)moby->position, path_id, 0.0f);
+    measure = path_measure_moby_against_entry((u8 *)moby->position, path_id, 0.0f);
     if (path_apply_entry_to_moby(moby, path_id, a2, measure) != 0) {
         return pvars->move.path_point;
     }
@@ -970,14 +977,14 @@ BatchA_A18_s32 moby_set_path(Moby *moby, BatchA_A18_s32 path_id, BatchA_A18_s32 
 
 /* Toggles the short at pvars+0x1CA: clears it and returns 0 if set, otherwise fills it with the
    entry id of the stored path and returns 1. */
-BatchA_A18_s32 moby_toggle_anim_helper(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    if (*(short *)((char *)pvars + 0x1CA) != 0) {
-        *(BatchA_A18_BatchAs16 *)((char *)pvars + 0x1CA) = 0;
+s32 moby_toggle_anim_helper(Moby *moby) {
+    s32 pvars = (s32)moby->pvars;
+    if (((MobyVars *)pvars)->unk_1CA != 0) {
+        ((MobyVars *)pvars)->unk_1CA = 0;
         return 0;
     }
-    *(BatchA_A18_BatchAs16 *)((char *)pvars + 0x1CA) =
-        (BatchA_A18_BatchAs16)path_get_entry_id(*(void **)((char *)pvars + 0x38C));
+    ((MobyVars *)pvars)->unk_1CA =
+        (s16)path_get_entry_id(((MobyVars *)pvars)->unk_38C);
     return 1;
 }
 

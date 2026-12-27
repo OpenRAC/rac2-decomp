@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "structs/vendor.h"
 
@@ -30,6 +30,6 @@ void shop_draw_buy_back_labels_pal(void)
         text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                           0x80F0F0F0ULL, GetLocalizedString(TEXT_BUY), -1);
         text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
-                          0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
+                          0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     }
 }

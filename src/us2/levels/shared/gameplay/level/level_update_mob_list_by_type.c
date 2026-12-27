@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ void level_update_mob_list_by_type_us2(void) {
     for (i = 0; i < g_level_update_mob_list.count; i++) {
         Moby *mob = g_level_update_mob_list.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */) {
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR) {
             mob->flags |= 0x800;
         }
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {

@@ -9,6 +9,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "globals/ship_path_entry.h"
+#include "structs/gameplay/walk_path_update.h"
+#include "structs/random_path.h"
 
 extern void arena_push_point_out(void *point, float extra);
 extern void *memset(void *, int, int);
@@ -18,15 +20,9 @@ extern void *memset(void *, int, int);
 extern void level_run_update(void);
 extern int math_get_float_bit(int, float);
 
-typedef union F32Bits {
-    float f;
-    unsigned int u;
-} F32Bits;
 
 extern ShipPathEntry *g_ship_path_table[];
 
-typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
-typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
 extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void lane_store_nearest_point_as_current(void *, int);
@@ -344,11 +340,6 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     lane_remember_chosen(moby, lane_slot);
 }
 
-typedef struct PathRec {
-    int count;
-    int pad[3];
-    VecQuad pts[1];
-} PathRec;
 extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
 
@@ -365,7 +356,7 @@ void pickup_spawn_initial(Moby *moby) {
         VecQuad point, low, normal;
     } work;
     SpaceShipVars *vars = moby->pvars;
-    PathRec *special_path;
+    RandomPath *special_path;
     int segment_total = 0, i, j, next, unused, segment, duplicate, point_count, spawn_count;
     VecQuad *path_point;
 
@@ -405,7 +396,7 @@ void pickup_spawn_initial(Moby *moby) {
             SpawnRandomKindAt(&work.point, 0);
         }
     }
-    special_path = (PathRec *)g_ship_path_table[vars->other_id];
+    special_path = (RandomPath *)g_ship_path_table[vars->other_id];
     point_count = special_path->count;
     for (i = 0, spawn_count = 0; i < point_count && spawn_count < 27; i++) {
         unused = i % 3;

@@ -14,18 +14,13 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/weapons.h"
+#include "structs/weapons/ammo_pickup_update.h"
 
 extern int g_item_ammo_counts[];
-typedef struct {
-    char pad_00[0x38]; s16 multiple_sound; s16 single_sound;
-    char pad_3C[2]; s16 moby_class;
-    char pad_40[0x4E]; u16 capacity;
-    char pad_90[0x50];
-} PickupResource;
 
 extern int g_spherical_world_l00[] __attribute__((sda));
 extern int g_level_frame_count_l00[] __attribute__((sda));
-extern int g_sound_last_frame[] MACRO_ADDR;
+extern int g_pickup_time_l00[] MACRO_ADDR;
 
 extern void part_reset_effects(int,int,int);
 extern int spheres_intersect(void *,void *);
@@ -99,8 +94,8 @@ check_enabled:
             moby_set_state(moby,2,-1);
             vars->pull_speed=PER_SEC(8);
             vec_clear_128(vars);
-            if(subtract_integer_with_clamp(g_level_frame_count_l00[0]-g_sound_last_frame[0])>10) {
-                PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_level_frame_count_l00[0];
+            if(subtract_integer_with_clamp(g_level_frame_count_l00[0]-g_pickup_time_l00[0])>10) {
+                PlayMobySound(0,0,moby);g_pickup_time_l00[0]=g_level_frame_count_l00[0];
             }
         }
         break;

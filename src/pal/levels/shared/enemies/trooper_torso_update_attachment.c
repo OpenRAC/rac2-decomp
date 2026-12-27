@@ -9,7 +9,7 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "pvars/trooper.h"
-extern void trooper_draw_flame_sprays_pal(char *);
+extern void guard_spray_flame_sprites_l09_pal(char *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
 
 /* Keeps the trooper's torso attached to its legs: copies colour, aims the arms and spawns flame sprays (PAL). */
@@ -32,7 +32,7 @@ void trooper_torso_update_attachment_pal(Moby *object)
     moby_transform_joint_to_world(object,0,data->torso->position);
     math_approach_target_with_direction_mode(&data->torso->rot[2],&data->torso_turn_velocity,0,data->torso_yaw,data->move.turn_accel,data->move.turn_braking,data->move.max_turn_speed);
     data->torso->anim_speed=object->anim_speed;
-    if ((unsigned)(object->state-1)<3 || object->state==16) trooper_draw_flame_sprays_pal(object);
+    if ((unsigned)(object->state-1)<3 || object->state==16) guard_spray_flame_sprites_l09_pal(object);
     if (data->aim.found==1 && !data->is_blind) {
         moby_transform_joint_to_world(data->torso,4,point);
         FastVecSub(point,data->aim.position,point);

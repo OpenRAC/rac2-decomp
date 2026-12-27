@@ -6,10 +6,10 @@
 #include "structs/menu.h"
 
 typedef struct { short fields[12]; } MenuTextRectangle;
+
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_skill_points[] MACRO_ADDR, g_language MACRO_ADDR;
 extern void SetupGifPaging(int);
-
 
 /* Draws a list of menu rows with the highlighted row in a different color. */
 int menu_plain_list_draw_us2(MenuList *object)

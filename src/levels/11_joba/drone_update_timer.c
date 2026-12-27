@@ -52,7 +52,7 @@ extern Moby *g_nearby_mobys_l11[];
 
 extern int coll_sweep_from_object(void *a0, void *a1, float f12, int a2, float f13, float f14, int a3, int t0, int t1);
 extern void gfx_draw_beam_strips_l11();
-extern void gfx_draw_billboard_flare_l11();
+extern void gfx_draw_beam_end_flare_l11();
 extern void joba_effect_spawn_quad();
 
 extern void MobyAnimAdvance(void *a0);
@@ -164,7 +164,7 @@ void drone_init_state(Moby *moby, int delay, int mode)
     if (vars->flash != 0) {
         vars->flash = 0;
         set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
-        *(s16 *)((u8 *)vars + 0x52) = 1;
+        ((JobaFighterVars *)vars)->reaction.fade.goes_back = 1;
     }
 }
 
@@ -524,7 +524,7 @@ void joba_effect_update_particles(char *moby)
     int i;
 
     gfx_draw_beam_strips_l11(moby);
-    gfx_draw_billboard_flare_l11(moby);
+    gfx_draw_beam_end_flare_l11(moby);
     for (i = 4; i >= 0; i--)
         joba_effect_spawn_quad(moby);
 }

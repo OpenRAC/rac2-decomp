@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
-typedef struct { f32 first; f32 second; s32 flag; s32 pad; } StackArgs;
+#include "structs/levels/triggered_push_update.h"
 
 /* Waits for a trigger, then pushes the object along its heading for about 100 frames and removes it (PAL: 50 Hz speed). */
 void triggered_push_update_pal(Moby *object) {

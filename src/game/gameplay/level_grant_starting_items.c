@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -42,18 +43,18 @@ extern s8 g_vendor_item_second;
 /* Gives the starting items when the player does not have them yet, then checks the item list. */
 void level_grant_starting_items(void) {
     if (g_has_lancer == 0) {
-        give_item(0x1E);
-        hero_equip_item(0x1E);
+        give_item(ITEM_LANCER);
+        hero_equip_item(ITEM_LANCER);
         g_vendor_item_list = 0x5E;
         g_chosen_items = 0x1E;
     }
     if (g_has_gravity_bomb == 0) {
-        give_item(0x2A);
-        hero_equip_item(0x2A);
+        give_item(ITEM_GRAVITY_BOMB);
+        hero_equip_item(ITEM_GRAVITY_BOMB);
         g_vendor_item_second = 0x6A;
     }
     if (g_has_megacorp_helmet == 0) {
-        give_item(0x2F);
+        give_item(ITEM_MEGACORP_HELMET);
         g_chosen_head_item = 0x2F;
     }
     if (g_has_commando_suit == 0) {

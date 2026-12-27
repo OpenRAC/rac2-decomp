@@ -11,15 +11,8 @@
 #include "structs/menu.h"
 #include "structs/collision.h"
 #include "globals/screen_width.h"
+#include "structs/ui/menu_enter_pause_state.h"
 
-typedef struct {
-    int a;
-    int b;
-    int *c;
-    u8 pad[0x8C - 0xC];
-    void (*init)(int);
-    void (*upd)(void);
-} Cutscene;
 
 /* menu_enter_pause_state_us2 (1,316 bytes), the USA v2.00 copy of menu_enter_pause_state (src/game/ui/menus/menu_enter_pause_state.c):
  * the same C, plus the 0x30-byte copy into the pause state (+0x200); the view reset and its three

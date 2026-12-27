@@ -17,13 +17,13 @@
 typedef struct {
     char pad0[0x46];
     short kind;
-} Type2318;
+} Type;
 typedef struct {
     char pad0[0x10];
     float pos[4];
     unsigned char state;
     char pad1[3];
-    Type2318 *type;
+    Type *type;
     char pad2[0x34 - 0x28];
     unsigned short flags;
     char pad3[0x78 - 0x36];

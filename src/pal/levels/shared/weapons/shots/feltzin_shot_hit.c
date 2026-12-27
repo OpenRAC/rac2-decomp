@@ -13,7 +13,7 @@
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern CollisionHit g_collision_hit_l05;
-extern char *part_spawn_spinning_spark_pal(void *, int, float, float, float, void *, int, int, float);
+extern char *SpawnSpinningSparkParticle_pal(void *, int, float, float, float, void *, int, int, float);
 
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is a special one (PAL). */
 void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
@@ -52,7 +52,7 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
             yaw = math_random_angle();
             pitch = math_random_angle();
             vec_build_spherical_offset(vel, 0.060000002f, yaw, pitch);
-            particle = part_spawn_spinning_spark_pal(output, math_random_int_range(-3, 3), 0.0f, 1.0f, 1.0f, vel, 0x7FFFFFFF, 0, scale * 210000.0f);
+            particle = SpawnSpinningSparkParticle_pal(output, math_random_int_range(-3, 3), 0.0f, 1.0f, 1.0f, vel, 0x7FFFFFFF, 0, scale * 210000.0f);
             if (particle) {
                 char *particle_data = particle->data;
                 particle->timer = 100;

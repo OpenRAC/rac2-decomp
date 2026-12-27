@@ -79,7 +79,7 @@ the hero (`g_hero.vent_updraft`).
 | 3211 | [`hero_proximity_value_update`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Sets a global value to 30 when the hero is inside the area, otherwise to 95. | 1 |
 | 3290 | [`part_spawn_three_bursts`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Spawns three particle bursts at the object. | 4 |
 | 3859 | [`aranos_controller_update`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Updates the Aranos controller object, which runs the two scripted camera and object sequences. | 1 |
-| 3950 | [`trigger_zone_update_l00`](../../../src/levels/00_aranos_tutorial/trigger_zone_update.c) | Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. | 3 |
+| 3950 | [`item_trigger_update_l00`](../../../src/levels/00_aranos_tutorial/item_trigger_update.c) | Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. | 3 |
 | 4419 | [`hit_flash_update_l00`](../../../src/levels/00_aranos_tutorial/hit_flash_update.c) | Spawns a small flash effect where the object hits something, then removes itself. | 27 |
 | 4857 | [`linked_pair_watcher_update`](../../../src/levels/00_aranos_tutorial/linked_pair_watcher_update.c) | Waits until the two linked objects are gone, then plays a spark effect and removes itself. | 3 |
 | 4912 | [`aranos_launch_update`](../../../src/levels/00_aranos_tutorial/aranos_launch_update.c) | State machine for the launch object: drives its child along a path, then hands off to the next state. | 1 |
@@ -94,7 +94,7 @@ the hero (`g_hero.vent_updraft`).
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 2329 | [`cam_override_moby_update`](../../../src/levels/shared/gameplay/objects/cam_override_moby_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 8 |
 | 2503 | [`target_follower_update_l00`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 2 |
-| 2616 | [`tracked_state_update`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 6 |
+| 2616 | [`turn_record_update_l00`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 6 |
 | 2755 | [`proximity_trigger_update`](../../../src/levels/shared/effects/owner_effect_draw_active.c) | Per-frame update of a trigger object. | 2 |
 | 2756 | [`gate_update_l00`](../../../src/levels/shared/gameplay/objects/gate_update.c) | Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. | 4 |
 | 2826 | [`flying_enemy_update_l00`](../../../src/levels/shared/enemies/flying_enemy_update.c) | **MSR II - Flamethrower Model**. Per-frame update of a flying enemy. It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. | 14 |
@@ -117,9 +117,9 @@ the hero (`g_hero.vent_updraft`).
 | File | What is in it |
 |---|---|
 | [`gfx_draw_scrolling_rings.c`](../../../src/levels/00_aranos_tutorial/gfx_draw_scrolling_rings.c) | Draws two rings of glowing points around the object that scroll slowly |
-| [`hero_find_aim_target.c`](../../../src/levels/00_aranos_tutorial/hero_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/00_aranos_tutorial/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_set_move_state.c`](../../../src/levels/00_aranos_tutorial/hero_set_move_state.c) | Changes the player's action, initializes its movement parameters and selects animation |
-| [`hero_tether_beam_update.c`](../../../src/levels/00_aranos_tutorial/hero_tether_beam_update.c) | Updates the player's tether beam: finds the best nearby target, locks on to it and animates the rope |
-| [`menu_fill_entries_from_item_list.c`](../../../src/levels/00_aranos_tutorial/menu_fill_entries_from_item_list.c) | Fills the menu entry list from the saved item list and selects the entry that is currently chosen |
+| [`lock_on_tether_update.c`](../../../src/levels/00_aranos_tutorial/lock_on_tether_update.c) | Updates the player's tether beam: finds the best nearby target, locks on to it and animates the rope |
+| [`menu_build_level_rows.c`](../../../src/levels/00_aranos_tutorial/menu_build_level_rows.c) | Fills the menu entry list from the saved item list and selects the entry that is currently chosen |
 | [`tutorial_probe_points_update.c`](../../../src/levels/00_aranos_tutorial/tutorial_probe_points_update.c) | While the timer is in its window, builds four points around the 0xD54 moby and selects an object |
 | [`tutorial_scene_objects_update.c`](../../../src/levels/00_aranos_tutorial/tutorial_scene_objects_update.c) | Sets up the scene objects each frame and draws the highlighted screen object for the current step |

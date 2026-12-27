@@ -21,7 +21,7 @@ typedef struct {
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, int);
 extern void find_point_across_line(void *, void *);
-extern void barlow_creature_release_target(unsigned char *);
+extern void object_release_linked(unsigned char *);
 extern Cuboid *g_cuboids_l04 __attribute__((sda));
 extern CameraSystem g_camera_l04;
 
@@ -108,7 +108,7 @@ int barlow_enemy_update_core(Moby *moby)
         moby->shadow_range = 22;
     }
     if (vars->info.morph == 2) {
-        barlow_creature_release_target(moby);
+        object_release_linked(moby);
         return 1;
     }
     if (vars->home_slots[0] != -1) {

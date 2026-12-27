@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "structs/space_ship_ammo.h"
 #include "game/text.h"
@@ -202,7 +202,7 @@ int DrawSpaceCombatHud_us2(void) {
     }
     if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
-        case 0: ui_show_help_short_l00(GetLocalizedString(TEXT_PLANET_BUSTER), -1); break;
+        case 0: ui_show_help_short_l00(GetLocalizedString(TEXT_HEALTH_ACQUIRED), -1); break;
         case 2: GetLocalizedString(TEXT_GOT_BOMB_AMMO); msg_box_show_text_id(TEXT_GOT_BOMB_AMMO, ctl->second_ammo_step, -1); break;
         case 1: GetLocalizedString(TEXT_GOT_MISSILE_AMMO); msg_box_show_text_id(TEXT_GOT_MISSILE_AMMO, g_pickup_message_amount, -1); break;
         }
@@ -213,7 +213,7 @@ int DrawSpaceCombatHud_us2(void) {
     if (g_space_hud_show_hint) {
         FontSetWindow(text_window, 240, 480, 44, 468, 256, hud_label_y_with(ctl, 320.0f, g_space_hud_hint_y_scale, 0.5f, 1), 16, 3);
         label = GetLocalizedString(TEXT_GIANT_CLANK_CONTROLS);
-        hint = GetLocalizedString(TEXT_ZOOMS);
+        hint = GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START);
         level_forward_draw_args(text_window, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
     ui_draw_help_box_l00();

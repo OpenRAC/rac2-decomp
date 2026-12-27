@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -33,7 +34,7 @@ void hrugis_update_scene_effects_us2(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l10.count; i++) {
         Moby *object = g_scene_playback_state_l10.objects[i];
-        if (object && object->oclass == 0xE29)
+        if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR)
             object->flags |= 0x800;
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(object);
         if (object) {

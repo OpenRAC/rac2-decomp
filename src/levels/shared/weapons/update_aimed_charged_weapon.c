@@ -20,16 +20,13 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "structs/weapon_reticle.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) WeaponVec;
 extern WeaponRow g_weapon_table_l01[];
 typedef struct { float values[18]; char pad[8]; WeaponVec a, b; char tail[16]; } WeaponEffect;
 extern WeaponEffect g_charge_weapon_effect_table_l01[];
 extern CameraSystem g_camera_l01;
 extern unsigned char g_charged_beam_weapon_index NOT_SDA;
-/* These measured fields share the block at g_weapon_effects. Its full 0x20-byte
- * extent keeps the reticle reset absolute while the small globals below use GP.
- */
-typedef struct { int active; char gap[0x18]; float reticle; } WeaponEffects;
 extern WeaponEffects g_weapon_effects __attribute__((sda));
 extern char *g_nearby_mobys_l01[];
 extern int g_weapon_charge_state __attribute__((sda)), g_weapon_charge_initialized __attribute__((sda)), g_weapon_charge_cooldown __attribute__((sda));
@@ -153,7 +150,7 @@ void UpdateAimedChargedWeapon(Moby *obj) {
                 for(i=0;i<count;i++) {
                     Moby *candidate=g_nearby_mobys_l01[i];
                     TargetInfo *details=moby_get_target_info(candidate);
-                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==0xECC /* moby class 3788 */) continue;
+                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);

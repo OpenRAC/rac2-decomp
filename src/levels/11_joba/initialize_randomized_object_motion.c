@@ -45,7 +45,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
         spin_rate = -spin_rate;
     pvars->spin_rate = spin_rate;
     moby->hit_slot = MOBY_NO_HIT;
-    moby->flags &= 0xFEFF;
+    moby->flags &= ~MOBY_OWN_MATRIX;
     limit = g_limit_min_l11 + (g_limit_max_l11 - g_limit_min_l11) * blend;
     duration = g_duration_min_l11 + (g_duration_max_l11 - g_duration_min_l11) * blend;
     pvars->limit = limit;

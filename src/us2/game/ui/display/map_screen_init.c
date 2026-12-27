@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -69,8 +70,8 @@ void map_screen_init_us2(UiMapScreen *self, UiPool *owner)
     widget_set_scale(&self->map, 240.0f, 194.0f, 0.0f, 0.0f);
     widget_set_scale(&self->arrow, 32.0f, 32.0f, 0.0f, 0.0f);
     self->unk_1D0 = 0;
-    label_set_text(&self->title, GetLocalizedString(0x2BF6));
-    label_set_text(&self->right_hint, GetLocalizedString(0x2BE5));
-    label_set_text(&self->left_hint, GetLocalizedString(0x2C0B));
+    label_set_text(&self->title, GetLocalizedString(TEXT_GALACTIC_MAP));
+    label_set_text(&self->right_hint, GetLocalizedString(TEXT_EXIT));
+    label_set_text(&self->left_hint, GetLocalizedString(TEXT_SELECT));
     map_screen_update_layout(self, 0);
 }

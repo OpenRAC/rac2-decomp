@@ -18,24 +18,11 @@
 #include "globals/sheepinator_slot_entry.h"
 #include "globals/pool_particles.h"
 #include "globals/pool_trails.h"
+#include "structs/moby/spawn_particle_pool_moby.h"
 
 /* Measured partial layouts (moby fields named after rac1-decomp's Moby); original types and
    game roles are unknown. */
 
-typedef struct {
-    float direction[4];
-    int lifetime;
-    int slot;
-    float scale;
-    int field_1C;
-    char pad_20[0x10];
-    int timer;
-    int field_34;
-    int field_38;
-    int value;
-    int owner_field_AA;
-    int effect_slot;
-} L00PoolState;
 
 extern SheepinatorSlotEntry g_sheepinator_slot_table[];
 extern unsigned int g_sheepinator_record_count __attribute__((sda));
@@ -56,7 +43,7 @@ Moby *SpawnParticlePoolMoby_pal(Moby *owner, int value, void *position, void *di
 {
     char saved[16] __attribute__((aligned(16)));
     Moby *object;
-    L00PoolState *state;
+    PoolState *state;
     char *p;
     float scale;
     int i;
@@ -69,7 +56,7 @@ Moby *SpawnParticlePoolMoby_pal(Moby *owner, int value, void *position, void *di
     object = CreateMoby(MOBY_CLASS_THROWN_SHOT);
     if (object != 0) {
         object->update_dist = object->draw_dist = 255;
-        state = (L00PoolState *)object->pvars;
+        state = (PoolState *)object->pvars;
         object->state = 0;
         vec_copy(object->position, position);
         scale = PAL_SPEED(1.0f);

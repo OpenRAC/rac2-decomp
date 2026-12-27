@@ -18,6 +18,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/switch.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -58,12 +59,6 @@ extern LevelPath *g_paths_l17[];
 void target_pad_update(u8 *obj);
 
 /* switch_update_l17_pal's state record. */
-typedef struct {
-    s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
-    f32 marker;                 /* 0x4: point w values equal to it are cleared */
-    s32 trigger;                /* 0x8: nonzero activates the object as well */
-    f32 phase;                  /* 0xC: colour pulse angle */
-} L17SwitchVars;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
@@ -72,7 +67,7 @@ typedef struct {
    its path that equals the marker. */
 void switch_update_l17_pal(Moby *obj)
 {
-    L17SwitchVars *vars = obj->pvars;
+    SwitchVars *vars = obj->pvars;
     s32 shade;
 
     switch (obj->state) {

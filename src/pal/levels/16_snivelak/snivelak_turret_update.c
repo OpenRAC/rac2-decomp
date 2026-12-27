@@ -16,21 +16,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"
-typedef struct {
-    char pre[0x80];
-    float x, y;
-    char pad[0x154];
-    short timer;
-    char pad2[0x15e];
-    char *target;
-    int active;
-    char pad3[0x14ec];
-    char *owner;
-    char pad4[0xa60];
-    int mode;
-    char pad5[0x234];
-    int flag;
-} Global;
+#include "structs/levels/snivelak_turret_update.h"
 extern Vec4 g_camera_eye_alt2;
 extern int g_snivelak_voice_cue_count;
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));

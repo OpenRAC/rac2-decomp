@@ -27,9 +27,10 @@
 #include "game/ui.h"
 #include "structs/impact.h"
 #include "structs/voice.h"
+#include "pvars/todano_item_trade_npc.h"
 
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern void guard_spray_flame_sprites(u8 *);
+extern void guard_spray_flame_sprites_l12(u8 *);
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
 extern Impact g_impact_queue_l12[];
@@ -46,15 +47,6 @@ extern u16 *g_moby_group_lists_l12[];
 
 extern s32 g_current_map_index __attribute__((sda));
 
-typedef struct UpdateVars {
-    u8 pad[0x100];
-    float direction[4];
-    int pad110;
-    int timer114;
-    int timer118;
-    int timer11C;
-    u8 *partner;
-} UpdateVars;
 /* An offset from a small symbol is retail's tied lui/load and lui $at/store, kept out of delay
    slots: these globals are read and written as elements, not as bare symbols. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -101,7 +93,7 @@ static __inline__ void TurnJoint(void *self, void *joint, int index, float rate)
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero,
    and keeps turning its head to follow the hero or look around. */
 void UpdateTodanoItemTradeNpc(Moby *self) {
-    UpdateVars *vars = self->pvars;
+    TodanoItemTradeNpcVars *vars = self->pvars;
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -113,7 +105,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     switch (self->state) {
     case 0:
         if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
-            partner = CreateMoby(0x127B /* moby class 4731 */);
+            partner = CreateMoby(MOBY_CLASS_ARMOR_MAGNETIZER_SHOWN);
             vars->partner = partner;
             if (partner) {
                 partner->draw_dist = (u16)self->draw_dist;
@@ -206,7 +198,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
             if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
-                give_item(7);
+                give_item(ITEM_ARMOR_MAGNETIZER);
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_ARMOR_MAGNETIZER,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(self);
@@ -216,8 +208,8 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
         break;
     }
     if (self->state != 0) {
-        if (self->next_seq < 2 && fast_dec_word_timer(&vars->timer11C)) {
-            vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
+        if (self->next_seq < 2 && fast_dec_word_timer(&vars->timer11_c)) {
+            vars->timer11_c = FloatToInt(math_random_float_range(1200.0f,2400.0f));
             if (self->next_seq != 2) anim_start_blended(self,2,0,10);
         }
         else if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq == math_random_int_below(2))
@@ -433,7 +425,7 @@ void guard_aim_partner_hands(Moby *moby) {
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8, vars->torso_yaw, &vars->torso_turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);
         vars->torso->anim_speed=moby->anim_speed;
-        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites(moby);
+        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites_l12(moby);
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,offset);
             FastVecSub(offset,vars->aim.position,offset);

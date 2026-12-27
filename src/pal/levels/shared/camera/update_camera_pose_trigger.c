@@ -182,7 +182,7 @@ extern ScreenWidth g_screen_width MACRO_ADDR;
 extern int g_tile_int_table[];
 
 /* Tiles an alpha-blended texture over the current viewport. */
-void tile_texture_fade_draw_pal(Moby *moby) {
+void gfx_draw_tiled_screen_overlay_l01_pal(Moby *moby) {
     TileTextureFadeDrawVars *state = moby->pvars;
     u64 texture;
     int color;

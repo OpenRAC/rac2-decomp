@@ -28,13 +28,20 @@
  */
 extern void *InitBlockData NOT_SDA;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ void *unk_08;
+    /* 0x0C */ void *unk_0C;
+} TtyRingInitSelf;
+
 /* rac1-decomp src/core/00119868.c: func_00119868 */
 /* Sets up an empty character ring buffer and returns it. */
 void *tty_ring_init(void *ring_size) {
-    char *self = (char *)&InitBlockData;
+    TtyRingInitSelf *self = (char *)&InitBlockData;
     InitBlockData = ring_size;
-    *(int *)(self + 0x4) = 0;
-    *(void **)(self + 0xC) = self + 0x10;
-    *(void **)(self + 0x8) = self + 0x10;
+    self->unk_04 = 0;
+    self->unk_0C = (u8 *)self + 0x10;
+    self->unk_08 = (u8 *)self + 0x10;
     return self;
 }

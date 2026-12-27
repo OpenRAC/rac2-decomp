@@ -127,7 +127,7 @@ s32 g_fading_beam_color_pair[2] DATA_SECTION(D_L07_001AFF30) = {
 #include "data_inc/D_L07_001AFF30.inc"
 };
 
-f32 g_aim_cone_half_angle_deg DATA_SECTION(D_L07_001B0010) = {
+f32 D_L07_001B0010 DATA_SECTION(D_L07_001B0010) = {
 #include "data_inc/D_L07_001B0010.inc"
 };
 

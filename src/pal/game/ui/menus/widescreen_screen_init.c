@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -29,9 +30,9 @@ void widescreen_screen_init_pal(UiToggleScreen *menu, UiPool *owner)
     menu->position[1] = 195.0f;
     prompt = &menu->prompts;
     prompt_bar_init_pal(prompt, owner, g_widescreen_screen_prompt_ids);
-    textA = GetLocalizedString(0x10FC);
-    textB = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(prompt, textA, textB, GetLocalizedString(0xB60));
+    textA = GetLocalizedString(TEXT_16_9_WIDESCREEN);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(prompt, textA, textB, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(prompt, 0.65f);
     menu->selected = 0;
@@ -61,9 +62,9 @@ void camera_screen_init_pal(UiToggleScreen *self, UiPool *owner)
     self->position[1] = 195.0f;
     prompt = &self->prompts;
     prompt_bar_init_pal(prompt, owner, g_child_params_a);
-    first_text = GetLocalizedString(0xBA9);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(0xB60));
+    first_text = GetLocalizedString(TEXT_CAMERA);
+    second_text = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(prompt, 0.65f);
     self->selected = 0;
@@ -94,9 +95,9 @@ void helpdesk_screen_init_pal(UiToggleScreen *self, UiPool *owner)
     self->position[1] = 195.0f;
     prompt = &self->prompts;
     prompt_bar_init_pal(prompt, owner, g_child_params_b);
-    first_text = GetLocalizedString(0xBA4);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(0xB60));
+    first_text = GetLocalizedString(TEXT_HELPDESK);
+    second_text = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(prompt, 0.2f);
     self->selected = 0;
@@ -127,9 +128,9 @@ void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *argument)
     object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_child_params_c);
-    text = GetLocalizedString(0xBAA);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_SUBTITLES);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.3f);
     object->selected = 0;
@@ -160,9 +161,9 @@ void controls_screen_init_pal(UiToggleScreen *object, UiPool *argument)
     object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_child_params_d);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;
@@ -193,9 +194,9 @@ void vibration_screen_init_pal(UiToggleScreen *object, UiPool *argument)
     object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_child_params_e);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.3f);
     object->selected = 0;
@@ -226,9 +227,9 @@ void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *argument)
     object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_child_params_f);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;
@@ -259,9 +260,9 @@ void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *argument)
     object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_child_params_g);
-    text = GetLocalizedString(0xB72);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;

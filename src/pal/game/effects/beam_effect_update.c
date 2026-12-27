@@ -7,21 +7,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-typedef struct {
-    s32 i0;
-    char pad4[4];
-    s32 i8;
-    s32 iC;
-    char pad10[0x10];
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    f32 f34;
-    f32 f38;
-    f32 f3C;
-} BeamEffectVec;
+#include "structs/effects/beam_effect_update.h"
 extern void draw_joint_aligned_beam_effect_pal(void), beam_spawn_trail_particles_pal(void *);
 extern s32 ref_PAL_0030A560_00(s32);
 

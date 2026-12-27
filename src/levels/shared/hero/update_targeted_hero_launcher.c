@@ -34,12 +34,21 @@ extern float g_hero_launcher_cam_elv __attribute__((sda));
 extern VecQuad g_hero_launcher_cam_dir __attribute__((sda));
 typedef struct { s32 targetIndex, objectIndex, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; CamOverride *effect; } LaunchState;
 extern void moby_get_launch_target_pos(u8 *,void *);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x18];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} UpdateTargetedHeroLauncherTarget;
+
 /* Updates a launch pad (moby class 3845): it picks up the player, flings them toward a target, fades, and plays its looping sound. */
 void UpdateTargetedHeroLauncher(Moby *object)
 {
     float difference[4],value,distance,rate,multiplier;
     LaunchState *state=object->pvars;
-    u8 *target;
+    UpdateTargetedHeroLauncherTarget *target;
     CamOverride *effect;
     int handle;
     if (g_current_game_mode_l16[0]==2) return;
@@ -48,11 +57,11 @@ void UpdateTargetedHeroLauncher(Moby *object)
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
         if (state->targetIndex!=-1) {
             target=(u8 *)((state->targetIndex<<7)+(u32)g_cuboids_l16);
-            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x30),object->position[1]-*(float *)((u8 *)target + 0x34));
+            object->rot[2]=fast_arc_tan(object->position[0]-target->unk_30,object->position[1]-target->unk_34);
         } else {
             if (state->objectIndex==-1) { DeleteMoby(object); return; }
             target=(u8 *)((state->objectIndex<<8)+(u32)objects_gp);
-            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x10),object->position[1]-*(float *)((u8 *)target + 0x14));
+            object->rot[2]=fast_arc_tan(object->position[0]-target->unk_10,object->position[1]-target->unk_14);
         }
         state->sound=-1;
         object->update_dist=255;
@@ -81,7 +90,7 @@ void UpdateTargetedHeroLauncher(Moby *object)
                 moby_set_state(object,2,-1);
             }
         } else if ((g_level_frame_count_l16&15)==(((s32)object>>8)&15)) {
-            if (state->objectIndex!=-1 && (*(u16 *)(objects_gp[state->objectIndex]+0x34)&1)) moby_set_state(object,3,-1);
+            if (state->objectIndex!=-1 && (((Moby *)objects_gp[state->objectIndex])->flags&1)) moby_set_state(object,3,-1);
         }
         break;
     case 2:

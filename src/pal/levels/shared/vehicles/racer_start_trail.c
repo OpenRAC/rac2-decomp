@@ -22,7 +22,7 @@ typedef struct {
     s32 active;
     u8 *owner;
     u8 pad14C[0x150 - 0x14C];
-} L04_5EE8Bolt;
+} Bolt;
 
 extern RacerTrailEntry g_racer_trail_pool[];
 /* trail_update_active_entries is a near miss: nonmatching/levels/func_L04_00415E28.c */
@@ -34,11 +34,11 @@ void racer_start_trail_pal(Moby *owner, f32 *pos, f32 *to, f32 *from)
 {
     f32 start_offset[4] __attribute__((aligned(16)));
     f32 owner_matrix[16] __attribute__((aligned(16)));
-    L04_5EE8Bolt *trail;
+    Bolt *trail;
     s32 i;
 
     for (i = 0; i < 140; i++) {
-        trail = &((L04_5EE8Bolt *)g_racer_trail_pool)[i];
+        trail = &((Bolt *)g_racer_trail_pool)[i];
         if (trail->active == 0) {
             trail->active = 1;
             FastVecAdd(start_offset, from, pos);

@@ -49,7 +49,7 @@ s32 g_level_script_upper_b DATA_SECTION(D_L20_001A9440) = {
 #include "data_inc/D_L20_001A9440.inc"
 };
 
-s32 g_bounce_projectile_model DATA_SECTION(D_L20_001AC810) = {
+s32 D_L20_001AC810 DATA_SECTION(D_L20_001AC810) = {
 #include "data_inc/D_L20_001AC810.inc"
 };
 

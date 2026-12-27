@@ -1,3 +1,4 @@
+#include "enums/item_id.h"
 #include "names.h"
 #include "kill_counts.h"
 #include "globals/view_params.h"
@@ -11,7 +12,6 @@
 #include "pvars/challenge_controller.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
-#include "units.h"
 #include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "enums/hero_anim.h"
@@ -36,6 +36,7 @@
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "pal_frames.h"
+#include "pal_units.h"
 
 typedef struct { Vec4 row[4]; } Matrix;
 
@@ -101,6 +102,15 @@ extern void part_update_pulsing_glow_tint_pal(char *), spark_emitter_update_pal(
 extern void pulse_group_moby_colors_pal(char *, u32, u32);
 extern void spawn_opposed_particles_pal(void *, int, u32, int, u32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 *unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 *unk_18;
+} ChallengeControllerVars2;
+
 /* Runs the challenge controller's state machine: places the gates, platforms and rotators,
    starts and times the run and handles the player's result. */
 void challenge_controller_update_pal(Moby *object)
@@ -155,13 +165,13 @@ void challenge_controller_update_pal(Moby *object)
                     gfx_pack_render_command_fields(actor, 0x505010, 14, 14, 14);
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED && state->gate_count < 20) {
                     state->gates[state->gate_count] = actor;
-                    *(float *)((actor->pvars) + 0x10) = (float)state->turn_speed * 0.020000001f;
+                    *(float *)((actor->pvars) + 0x10) = (float)state->turn_speed * PAL_SPEED(0.016666668f);
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->gate_count++;
                 }
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED_B && state->platform_count < 20) {
                     state->platforms[state->platform_count] = actor;
-                    *(float *)((actor->pvars) + 4) = (float)state->turn_speed * 0.020000001f;
+                    *(float *)((actor->pvars) + 4) = (float)state->turn_speed * PAL_SPEED(0.016666668f);
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->platform_count++;
                 }
@@ -214,7 +224,7 @@ void challenge_controller_update_pal(Moby *object)
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].moby_class[0]);
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 state->saved_item = g_hero.items[0].item_id;
-                g_hero.pending_item[0] = 0x26;
+                g_hero.pending_item[0] = ITEM_ELECTROLYZER;
                 moby_show_angles_debug(object);
                 moby_set_state(object, 4, -1);
             }
@@ -440,11 +450,11 @@ void challenge_controller_update_pal(Moby *object)
                 case 3:
                     vars = ((char **)state->gates[i3]->pvars);
                     actor = &g_moby_pool_start_l02[*(int *)vars];
-                    if (*(int *)(*(char **)(vars + 8) + 8) != 0) {
+                    if (*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 8) != 0) {
                         qcopy(&position, actor->position);
                         position.f[2] += 1.0f;
                         spawn_opposed_particles_pal(&position, 6, 0x88FF1010, 4, 0x7F6F6FFF);
-                        --*(int *)(*(char **)(vars + 8) + 8);
+                        --*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 8);
                     }
                     break;
                 case 1:
@@ -589,8 +599,8 @@ void challenge_controller_update_pal(Moby *object)
             for (i = 0; i < state->gate_count; i++) {
                 actor = state->gates[i];
                 vars = actor->pvars;
-                if (*(int *)(*(char **)(vars + 8) + 4) != 1) {
-                    if (*(int *)(vars + 0x14) >= **(int **)(vars + 0x18) - 1) {
+                if (*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 4) != 1) {
+                    if (((ChallengeControllerVars2 *)vars)->unk_14 >= *((ChallengeControllerVars2 *)vars)->unk_18 - 1) {
                         position.q = *(VecQuad *)actor->position;
                         spawn_opposed_particles_pal(&position, 6, 0x5026A883, 4, 0x7F6F6FFF);
                         if (object->state_time < 2) {
@@ -642,7 +652,7 @@ void challenge_controller_update_pal(Moby *object)
         completed = 0;
         for (i1 = 0; i1 < state->rotator_count; i1++) {
             vars = ((char *)state->rotators[i1]->pvars);
-            angle = FastDiffRots(*(float *)(vars + 0x10), state->rotators[i1]->rot[2]);
+            angle = FastDiffRots(((ChallengeControllerVars2 *)vars)->unk_10, state->rotators[i1]->rot[2]);
             if (math_fabs(angle) >= 0.08f) {
                 state->rotators[i1]->rot[2] = FastAddRotations(state->rotators[i1]->rot[2], 0.052359883f);
                 euler_rotation_basis(state->rotators[i1]->rot_rows, state->rotators[i1]->rot);
@@ -653,7 +663,7 @@ void challenge_controller_update_pal(Moby *object)
         if (completed == state->rotator_count) {
             for (i2 = 0; i2 < state->rotator_count; i2++) {
                 vars = ((char *)state->rotators[i2]->pvars);
-                state->rotators[i2]->rot[2] = *(float *)(vars + 0x10);
+                state->rotators[i2]->rot[2] = ((ChallengeControllerVars2 *)vars)->unk_10;
                 euler_rotation_basis(state->rotators[i2]->rot_rows, state->rotators[i2]->rot);
             }
             moby_set_state(object, 6, -1);

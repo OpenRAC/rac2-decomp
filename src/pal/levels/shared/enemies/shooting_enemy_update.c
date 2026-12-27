@@ -44,7 +44,7 @@ extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
 extern void moby_wobble(float, float, char *, char *, float, char *);
 
-/* shooting_enemy_update_pal, the PAL copy of shooting_enemy_update: the same C, with the 50 Hz rates and timers. */
+/* shooting_enemy_update_pal, the PAL copy of hover_enemy_update_l00: the same C, with the 50 Hz rates and timers. */
 void shooting_enemy_update_pal(Moby *moby)
 {
     f32 muzzle_pos[4] __attribute__((aligned(16)));

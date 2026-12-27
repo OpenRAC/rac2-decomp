@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "pvars/pulsing_group.h"
 
 extern u16 g_moby_init_state_value __attribute__((sda));
 
@@ -28,38 +29,32 @@ extern Moby *g_moby_pool_start_l12[3] __attribute__((sda));
 extern int g_level_frame_count_l12[3] __attribute__((sda));
 extern int D_L12_001B29C8_s __asm__("D_L12_001B29C8") __attribute__((sda));
 
-typedef struct L12PairWord {
+typedef struct PairWord {
     int a;
     int b;
-} L12PairWord;
+} PairWord;
 
-extern L12PairWord g_pulsing_group_color_pair __attribute__((nosda));
+extern PairWord g_pulsing_group_color_pair __attribute__((nosda));
 
 /* The kind's private block at +0x68 of the object and of each entity. */
-typedef struct L12Kind348 {
-    char pad[0x348];
-    float f348;
-    float f34C;
-    int f350;
-} L12Kind348;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_level_frame_count_l12 differs from the object's word at +0x350, walks the object's group
    and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */
 void pulsing_group_update(Moby *moby) {
-    L12Kind348 *vars = moby->pvars;
-    L12PairWord colorPair = g_pulsing_group_color_pair;
+    PulsingGroupVars *vars = moby->pvars;
+    PairWord colorPair = g_pulsing_group_color_pair;
     float wave;
     unsigned short *groupEntry;
     Moby *entity;
-    L12Kind348 *entityVars;
+    PulsingGroupVars *entityVars;
 
-    wave = FastAddRotations(vars->f348, PER_SEC(DEG(720)));
-    vars->f348 = wave;
+    wave = FastAddRotations(vars->unk_348, PER_SEC(DEG(720)));
+    vars->unk_348 = wave;
     wave = FastSin(wave);
-    vars->f34C = wave * 0.5f + 0.5f;
-    moby->glow_color = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
-    if (vars->f350 != D_L12_001B29C8_s) {
+    vars->f34_c = wave * 0.5f + 0.5f;
+    moby->glow_color = FastTweenColor(colorPair.a, colorPair.b, vars->f34_c);
+    if (vars->unk_350 != D_L12_001B29C8_s) {
         for (groupEntry = g_moby_group_lists_l12[moby->group];
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && groupEntry != 0 &&
              ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l12[moby->group]);
@@ -70,7 +65,7 @@ void pulsing_group_update(Moby *moby) {
             if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 entityVars = entity->pvars;
                 moby_transform_joint_point(entity, 0, (char *)entityVars + 0x240);
-                entityVars->f350 = g_level_frame_count_l12[0];
+                entityVars->unk_350 = g_level_frame_count_l12[0];
             }
         }
         gfx_add_draw_callback_first(group_draw_entity_glows, moby);
@@ -88,7 +83,7 @@ void pulsing_group_update(Moby *moby) {
    words each load is one instruction and the second argument's takes the slot. */
 extern int D_L12_001B2EB8_a[3] __asm__("D_L12_001B2EB8") __attribute__((sda));
 extern char g_pulsing_group_glow_vector[8] __attribute__((sda));
-extern L12PairWord g_pulsing_group_tween_colors;
+extern PairWord g_pulsing_group_tween_colors;
 
 /* Turns the entities of the object's group that are kind 0x11EB and in use (flag byte at +0x31
    set, state byte at +0x20 not 0xFE or 0xFD): the vector at g_pulsing_group_glow_vector is turned by the
@@ -115,10 +110,10 @@ void group_draw_entity_glows(Moby *moby) {
             break;
         if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
             pvars = entity->pvars;
-            FastVecScale(glow_position, g_pulsing_group_glow_vector, *(float *)(pvars + 0x344));
+            FastVecScale(glow_position, g_pulsing_group_glow_vector, ((PulsingGroupVars *)pvars)->unk_344);
             transform_vector(glow_position, glow_position, pvars + 0x240);
-            color = FastTweenColor(g_pulsing_group_tween_colors.a, g_pulsing_group_tween_colors.b, *(float *)(pvars + 0x34C));
-            gfx_draw_billboard_quad_l00(glow_position, color, *(float *)(pvars + 0x344) * 0.2f, 0.08f);
+            color = FastTweenColor(g_pulsing_group_tween_colors.a, g_pulsing_group_tween_colors.b, ((PulsingGroupVars *)pvars)->f34_c);
+            gfx_draw_billboard_quad_l00(glow_position, color, ((PulsingGroupVars *)pvars)->unk_344 * 0.2f, 0.08f);
         }
     }
 }

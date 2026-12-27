@@ -1,3 +1,4 @@
+#include "enums/item_id.h"
 #include "names.h"
 #include "enums/text_id.h"
 #include "enums/progress_flag.h"
@@ -39,6 +40,7 @@
 #include "game/text.h"
 #include "globals/joba_lights.h"
 #include "structs/camera.h"
+#include "structs/levels/arena_controller_update.h"
 
 extern int TryClaimNotice(int owner, int text_id, int style);
 extern int is_challenge_mode(void);
@@ -108,17 +110,7 @@ typedef struct JobaState {
     s32 trackVolume;     /* 0x304 */
 } JobaState;
 
-/* One 26-byte class record: the six target counts, then the flag bytes. */
-typedef struct {
-    s16 h[10];
-    u8 b[6];
-} JobaRecord;
 
-typedef struct {
-    s16 count;
-    JobaRecord *records;
-    s32 id;
-} JobaClass;
 
 /* A moby record of the level's moby array (0x100 bytes). */
 
@@ -197,7 +189,7 @@ extern void UpdateJobaClassSelectionMenu(u8 *);
 extern void joba_hud_draw_challenge(u8 *);
 extern void joba_menu_select_next(char *);
 extern s32 arena_queue_voice_line(u8 *, s32);
-extern void hud_draw_fade_bar(u8 *);
+extern void gfx_draw_screen_wipe_l11(u8 *);
 extern void joba_boss_pick_action_by_target(u8 *);
 extern void joba_update_ribbon_scale(u8 *);
 extern void part_emit_robot_laser(u8 *);
@@ -285,7 +277,7 @@ void arena_controller_update(u8 *obj) {
             moby_set_state(obj, 2, -1);
             state_set_flag_one();
             st->fade = g_arena_fade_value[0];
-            gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l11, obj);
             OBJ->state_time = 0x1F;
         }
         break;
@@ -306,7 +298,7 @@ void arena_controller_update(u8 *obj) {
             moby_set_state(obj, 2, -1);
             state_set_flag_one();
             st->fade = g_arena_fade_value[0];
-            gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l11, obj);
             OBJ->state_time = 0x1F;
         }
         g_arena_active_l11 = 0;
@@ -331,7 +323,7 @@ void arena_controller_update(u8 *obj) {
                 f32 camera_pos[4] __attribute__((aligned(16)));
 
                 st->fade = g_arena_fade_value[0];
-                gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
+                gfx_add_draw_callback_first(gfx_draw_screen_wipe_l11, obj);
                 if (g_level_chunks_l11.current != 1) {
                     level_load_chunk(1, st->music);
                 }
@@ -345,7 +337,7 @@ void arena_controller_update(u8 *obj) {
                 OBJ->command = 2;
             }
         } else if (OBJ->command == 2) {
-            gfx_add_draw_callback_third(hud_draw_fade_bar, obj);
+            gfx_add_draw_callback_third(gfx_draw_screen_wipe_l11, obj);
             g_black_fade_l11 = 0.0f;
             if (st->fade <= 0) {
                 OBJ->command = 3;
@@ -653,11 +645,11 @@ void arena_controller_update(u8 *obj) {
             }
         }
         if (st->cls == 7) {
-            hero_equip_item(10);
+            hero_equip_item(ITEM_WRENCH);
             g_hero.item_select_blocked = 1;
         }
         if (st->cls == 8) {
-            hero_equip_item(30);
+            hero_equip_item(ITEM_LANCER);
         }
         gfx_add_draw_callback_first(joba_hud_draw_challenge, obj);
         arena_update_camera_guide(obj);

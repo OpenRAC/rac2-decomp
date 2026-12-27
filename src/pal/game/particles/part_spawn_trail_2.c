@@ -13,7 +13,7 @@ typedef struct {
     short hA;
     int xC;
     Vec4 v10, v20, v30;
-} Particle6DD8;
+} ParticleData;
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
 extern unsigned char *g_part_tex_drifting;
 

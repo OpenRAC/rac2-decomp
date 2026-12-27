@@ -21,6 +21,7 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "pvars/launch_platform.h"
 
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
@@ -37,32 +38,13 @@ extern float g_launch_platform_spawn_offset[4] __attribute__((sda));
 extern float g_launch_platform_direction[4] __attribute__((sda));
 extern Vec4 g_zero_vector_l20 MACRO_ADDR;
 
-typedef struct {
-    u8 pad00[0x20];
-    float timer;
-    s16 initialized;
-    u8 pad26[0x30 - 0x26];
-    float scale;
-    u8 pad34[0x50 - 0x34];
-    u8 effect[0x10];
-    float spin_x;
-    float spin_y;
-    u8 pad68[0x70 - 0x68];
-    int start_id;
-    int stop_id;
-    int group;
-    float rest_height;
-    float vertical_speed;
-    int spawn_timer;
-    int sound;
-} PlatformState;
 
 
 /* The sound slots: 0x70 bytes apart, the owner at +0x88 and the active byte at +0x74. */
 
 /* Runs the launch platform (moby class 4588). It shakes and bounces while the hero is on it, then fires out its cargo and blows up. (PAL: 50 Hz timings) */
 void launch_platform_update_pal(Moby *self) {
-    PlatformState *s = self->pvars;
+    LaunchPlatformVars *s = self->pvars;
     float dt;
     float zero;
     int count;

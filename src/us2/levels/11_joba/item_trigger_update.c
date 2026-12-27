@@ -29,8 +29,8 @@ extern char g_str_item_trigger_debug_l11[];
 extern int g_level_frame_count_l11;
 extern Cuboid *g_cuboids_l11;
 extern RequestQueue g_request_queue_l11;
-extern short **g_trigger_entry_lists_by_map[];
-extern char g_str_debug_trigger[];
+extern short **g_item_trigger_entry_lists_l11[];
+extern char g_str_item_trigger_debug_2_l11[];
 
 
 /* Updates a trigger moby: it waits for the hero to step in, checks the needed items, plays the message, gives the reward item and then removes itself. (USA v2.00) */
@@ -68,9 +68,9 @@ void item_trigger_update_l11_us2(Moby *moby)
             break;
         fail = 1;
         missing = 1;
-        if (g_trigger_entry_lists_by_map[g_current_map_index] != 0 && g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list] != 0) {
-            for (i = 0; g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int entry = g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list][i];
+        if (g_item_trigger_entry_lists_l11[g_current_map_index] != 0 && g_item_trigger_entry_lists_l11[g_current_map_index][vars->request_list] != 0) {
+            for (i = 0; g_item_trigger_entry_lists_l11[g_current_map_index][vars->request_list][i] != -1; i++) {
+                int entry = g_item_trigger_entry_lists_l11[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
@@ -79,7 +79,7 @@ void item_trigger_update_l11_us2(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l11, entry) == 0 && i == 0) {
-                    STUB_printf(g_str_debug_trigger, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
+                    STUB_printf(g_str_item_trigger_debug_2_l11, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;

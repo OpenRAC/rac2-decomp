@@ -1,0 +1,210 @@
+/* UpdateBouncingBlastProjectile_pal, the PAL copy of UpdateBouncingBlastProjectile: the same C, where rename StartAttachedEffect becomes StartAttachedEffect_pal; rename SpawnExplosion becomes SpawnExplosion_pal; wrap (g_sweep_bounce_factor - 1.0f) (({e}) * 1.2f). */
+#include "common.h"
+#include "structs/move_query.h"
+#include "structs/weapon_row.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "structs/moby_blocks.h"
+#include "pvars/bouncing_blast_projectile.h"
+#include "structs/effects/update_bouncing_blast_projectile.h"
+#include "pal_units.h"
+
+/* The private data of the object, as far as this file uses it. */
+
+extern CollisionShape g_sweep_collision_shape;
+extern float g_sweep_bounce_factor __attribute__((sda));
+extern float g_sweep_radius_a __attribute__((sda));
+extern float g_sweep_radius_b __attribute__((sda));
+extern float g_sweep_fade_a __attribute__((sda));
+extern float g_sweep_fade_b __attribute__((sda));
+extern int g_turret_target_moby_l00 __attribute__((sda));
+extern int g_spherical_world_l00, g_hollow_world_l00;
+extern Moby *g_nearby_mobys_l00[];
+
+extern int coll_process_hit(void *, float, int, void *, int);
+extern int StartAttachedEffect_pal(void *, int, void *);
+extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
+                         int, int, int, int, float, float);
+
+/* Resolve motion and contacts, select a nearby target, and apply the object's
+ * impact response. The query and impact layouts reflect their measured fields. */
+void UpdateBouncingBlastProjectile_pal(Moby *object)
+{
+    Vec4 direction, previous;
+    CollisionShape shape[1];
+    MoveQuery query;
+    CollisionWorkspace workspace;
+    BouncingBlastProjectileVars *state = object->pvars;
+    char *position = object->position;
+    int contacts, contact_kind, triggered;
+    float range, fade;
+
+    gravity_get_up_direction(position, &direction, 1);
+    vec_transform_or_copy(position, position);
+    if (object->state == 0) {
+        float sweep_radius, min_facing;
+
+        qcopy(&previous, position);
+        FastVecAdd(position, position, state);
+        part_steer_effect_direction(state->effect_slot, state, 0);
+        vec_add_object_direction_scaled(position, state, 0.00584f);
+        /* Set here rather than at its use: sched1 issues this constant right after the call, which
+           leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
+        min_facing = 1.5f;
+        shape[0] = g_sweep_collision_shape;
+        sweep_radius = g_sweep_radius_a;
+        if (state->range != 0)
+            sweep_radius = g_sweep_radius_b;
+        qcopy(&query.start, &previous);
+        qcopy(&query.end, position);
+        qcopy(&query.velocity, state);
+        query.radius = sweep_radius;
+        query.ignored = shape;
+        query.ignored_count = 3;
+        query.bounce = min_facing;
+        query.friction = (((g_sweep_bounce_factor - 1.0f)) * 1.2f) + 1.0f;
+        query.moby = object;
+        query.flags = 0;
+        query.mask = 0;
+        query.gravity = 0;
+        contacts = CollideSweptSphere(&query);
+        contact_kind = weapon_get_group(query.surface);
+        qcopy(position, &query.end);
+        qcopy(state, &query.velocity);
+        vec_rotate_by_quaternion(object->rot_rows, object->rot_rows, state->quaternion);
+        vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], state->quaternion);
+        vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], state->quaternion);
+        if (contacts > 0) {
+            int count, i, best;
+            count = coll_process_hit(position, 7.0f, 1, g_hero.moby, 0);
+            if (count != 0) {
+                float closest = 10000.0f;
+                best = -1;
+                for (i = 0; i < count; i++) {
+                    Moby *target = g_nearby_mobys_l00[i];
+                    TargetInfo *description;
+                    if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
+                        continue;
+                    description = moby_get_target_info(target);
+                    if (description != 0 && !(description->health <= 0.0f) && target != 0 &&
+                        target->pclass != 0 &&
+                        target->pclass->type == MOBY_TYPE_CREATURE) {
+                        float distance = fast_vec_dist(target->position, object->position);
+                        if (distance < closest) {
+                            closest = distance;
+                            best = i;
+                        }
+                    }
+                }
+                if (best >= 0) {
+                    Moby *target = g_nearby_mobys_l00[best];
+                    TargetInfo *description = moby_get_target_info(target);
+                    float length, projection;
+                    qcopy(&workspace.math.point, target->position);
+                    if (g_spherical_world_l00 != 0) {
+                        FastVecScale(&workspace.math.work, target->rot_rows[2],
+                                      description->aim_height);
+                        FastVecAdd(&workspace.math.point, &workspace.math.point, &workspace.math.work);
+                    } else
+                        workspace.math.point.f[2] += description->aim_height;
+                    projection = FastVecDot(&direction, state);
+                    FastVecScale(&workspace.math.work, &direction, projection);
+                    FastVecSub(&workspace.math.delta, state, &workspace.math.work);
+                    length = FastVecLength(&workspace.math.delta);
+                    if (length != 0.0f) {
+                        FastVecSub(&workspace.math.difference, &workspace.math.point, object->position);
+                        projection = FastVecDot(&workspace.math.difference, &direction);
+                        FastVecScale(&workspace.math.projection, &direction, projection);
+                        FastVecSub(&workspace.math.perpendicular, &workspace.math.difference, &workspace.math.projection);
+                        if (length < PAL_SPEED(PER_SEC(4)))
+                            length = PAL_SPEED(PER_SEC(4));
+                        vec_scale_to_length(&workspace.math.perpendicular, &workspace.math.perpendicular, length);
+                        FastVecAdd(state, &workspace.math.perpendicular, &workspace.math.work);
+                    }
+                }
+            }
+            qcopy(&workspace.math.point, state);
+            workspace.math.point.f[2] = 0.0f;
+            FastVecCross(&workspace.math.point, &workspace.math.point, &direction);
+            vec_scale_to_length(&workspace.math.point, &workspace.math.point, 1.0f);
+            range = math_random_signed_float_range(0.0f, DEG(30));
+            if (math_fabs(range) < 0.00001f) {
+                math_build_axis_angle_quat(&workspace.math.work, &direction, range);
+                vec_rotate_by_quaternion(&workspace.math.point, &workspace.math.point, &workspace.math.work);
+            }
+            range = math_random_float_range(0.062831864f, 0.12566373f);
+            math_build_axis_angle_quat(state->quaternion, &workspace.math.point, range);
+            PlayMobySound(0, 0, object);
+        }
+        workspace.impact.source = object;
+        workspace.impact.flags = 0x830000;
+        workspace.impact.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
+        workspace.impact.has_push = 1;
+        qcopy(&workspace.impact.push, state);
+        triggered = 0;
+        vec_scale_to_length(&workspace.impact.push, &workspace.impact.push, 1.0f);
+        workspace.impact.kind = 3;
+        workspace.impact.push.f[3] = HIT_PUSH_MARK;
+        workspace.impact.strength = 1;
+        workspace.impact.source_class = object->oclass;
+        range = state->range != 0 ? 8.0f : 2.0f;
+        if (FastDecTimer(&state->trail_delay) != 0 ||
+            (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {
+            triggered = 1;
+        } else {
+            if (state->life == 0) {
+                int count, i;
+                count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
+                for (i = 0; i < count; i++) {
+                    Moby *target = g_nearby_mobys_l00[i];
+                    TargetInfo *description = moby_get_target_info(target);
+                    int special = moby_is_in_special_class_range(target);
+                    if (special != 0 || (description != 0 && description->health > 0.0f &&
+                                         description->hit_timer == 0)) {
+                        QueueMobyImpact(target, &workspace.impact);
+                        triggered = 1;
+                        if (special == 0) {
+                            if (state->range != 0)
+                                StartAttachedEffect_pal(target, 0x4C, object->parent);
+                            else
+                                StartAttachedEffect_pal(target, 0x25, object->parent);
+                        }
+                        break;
+                    }
+                }
+            } else {
+                state->life--;
+                if (state->life < 0)
+                    state->life = 0;
+            }
+        }
+        if (triggered) {
+            float blast_range;
+            PlayMobySound(1, 0, object);
+            blast_range = 0.6f;
+            if (state->range != 0)
+                blast_range = 2.4f;
+            SpawnExplosion_pal(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_turret_target_moby_l00,
+                          blast_range, 20.0f);
+            effect_slot_free(state->effect_slot);
+            DeleteMoby(object);
+            return;
+        }
+    }
+    fade = g_sweep_fade_a;
+    if (state->range != 0)
+        fade = g_sweep_fade_b;
+    if (g_spherical_world_l00 == 0 && g_hollow_world_l00 == 0)
+        part_queue_ground_shadow(object, fade);
+}

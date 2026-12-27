@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -105,7 +106,7 @@ void museum_tweak_menu_draw_us2(Moby *moby) {
     int *vars = moby->pvars;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
-    text_draw_coloured(2, 8, g_museum_menu_title_color, GetLocalizedString(0x2BE5), -1);
+    text_draw_coloured(2, 8, g_museum_menu_title_color, GetLocalizedString(TEXT_EXIT), -1);
     for (; i < 32 - vars[2] && count < vars[1] && count < 16; i++) {
         if (!g_tweak_item_ptrs[i + vars[2]]) continue;
         count++;

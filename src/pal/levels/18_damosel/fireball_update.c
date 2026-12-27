@@ -11,19 +11,19 @@
 /* fireball_update_pal, the PAL copy of fireball_update: the same C at 50 Hz. The particle lifetime
    120 becomes 100, written in its arm; the tuning counts go through PAL_FRAMES(radius); the speed step
    g_fireball_speed_scale is scaled by 1.2f; 0.016666668f becomes 0.020000001f and the spin clamp follows.
-   SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal, part_spawn_ring_of_sparks_l18 becomes part_spawn_ring_of_sparks_l18_pal and
+   SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal, part_spawn_ring_of_sparks_l18 becomes part_spawn_ring_of_sparks_l18_pal and
    SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "pvars/fireball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/particle.h"
+#include "structs/levels/fireball_update.h"
 
 #define COLL (&D_L18_001BFC00)
-typedef struct { int pad0; int flags; u8 pad8[2]; u8 alpha; u8 lifetime; } ParticleRender;
 
 
-extern Particle *part_spawn_spinning_spark_pal(void *,float,float,float,float,int,void *,int,int);
+extern Particle *SpawnSpinningSparkParticle_pal(void *,float,float,float,float,int,void *,int,int);
 extern void part_spawn_ring_of_sparks_l18_pal(void *,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
@@ -88,7 +88,7 @@ void fireball_update_pal(Moby *obj) {
                 denominator=IntToFloat(PAL_FRAMES(g_fireball_lifetime_frames));
                 life_ratio=(float)st->life; life_ratio/=denominator;
                 random=math_random_float_range(0.9f,1.0f);
-                spark=part_spawn_spinning_spark_pal(pos,g_fireball_spark_size,1,1,random*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*life_ratio),amount,&g_zero_vector_alt,g_fireball_spark_lifetime,0);
+                spark=SpawnSpinningSparkParticle_pal(pos,g_fireball_spark_size,1,1,random*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*life_ratio),amount,&g_zero_vector_alt,g_fireball_spark_lifetime,0);
                 if(spark) { ParticleRender *particle; spark->timer=100; particle=(ParticleRender *)spark->data; particle->flags=2; particle->alpha=127; particle->lifetime=spark->timer; }
             }
         }

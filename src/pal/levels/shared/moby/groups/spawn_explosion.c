@@ -8,17 +8,10 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "structs/moby/spawn_explosion.h"
 
 extern void EmitExplosionParticles_pal(char *, void *, void *, float);
 extern CameraSystem g_camera;
-typedef struct {
-    short time, duration, visible, pad6;
-    float inner, outer, fade, size;
-    int orient, extra;
-    int values[5];
-    int mode, flags;
-    char *owner;
-} EffectState;
 
 /* Spawns an explosion object (CreateMoby) and starts its effect (EmitExplosionParticles). */
 char *SpawnExplosion_pal(Vec4A *position, int shake_camera, int puff_count, int puff_count_2,

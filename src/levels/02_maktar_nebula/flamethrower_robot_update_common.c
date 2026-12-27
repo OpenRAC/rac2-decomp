@@ -404,7 +404,7 @@ void beam_emitter_update(Moby *moby) {
         if (math_random_int_below(2))
             moby->flags |= MOBY_MIRRORED;
         else
-            moby->flags &= 0x7FFF;
+            moby->flags &= ~MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         vars->base_z = moby->position[2];
         vars->angle = math_random_angle();
@@ -649,7 +649,7 @@ typedef struct {
     u8 pad6C[0xD0 - 0x6C];
     float dir[4];
     u8 padE0[0x100 - 0xE0];
-} L02_Ent;
+} Ent;
 
 /* Controller of the level's moving entity (state byte at +0x20; the words at +0x4 and +0xC of
    its state name two entities of the table g_moby_pool_start_l02). State 0 shows it (byte +0x30 = 0xFF),
@@ -711,8 +711,8 @@ void stage_controller_update(Moby *moby) {
                 gfx_add_draw_callback_first(DrawRadialQuadEffect, &g_moby_pool_start_l02[vars->ent2]);
                 gfx_add_draw_callback_first(g_stage_draw_callback, &g_moby_pool_start_l02[vars->ent2]);
                 /* indexed, not `base + (n << 8)`: retail adds the shifted index first */
-                ((L02_Ent *)g_moby_pool_start_l02)[vars->ent2].vars->f6C = 100.0f;
-                ((L02_Ent *)g_moby_pool_start_l02)[vars->ent2].flags |= 2;
+                ((Ent *)g_moby_pool_start_l02)[vars->ent2].vars->f6C = 100.0f;
+                ((Ent *)g_moby_pool_start_l02)[vars->ent2].flags |= 2;
                 g_stage_controller_data[0x250 / 4] = color;
                 g_stage_controller_data[0x258 / 4] = color;
                 g_stage_controller_data[0x254 / 4] = color;

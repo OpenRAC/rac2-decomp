@@ -10,6 +10,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "pvars/rotating_bouncing_effect.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Part2Vars {
@@ -365,24 +366,15 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
 /* The moving part of a bouncing object: phase, flags and a pointer to its motion state. */
 
 /* Motion state of a BounceObject: velocity, spin, pivot and the bounce timer. */
-typedef struct BounceState {
-    float velocity[4];
-    float spin[4];
-    float pivot[3];
-    float radius;
-    int timer;
-    int flags;
-    float gravity;
-} BounceState;
 
 /* Per-frame update of a bouncing object: runs its timed phases, then moves and bounces it. */
-void UpdateRotatingBouncingEffect(Moby *object)
+void rotating_bouncing_effect_update(Moby *object)
 {
     float point[4];
     float rotation[12];
     float after[4], delta[4], probe[4];
     float matrix[16], normalStep[4], axis[4];
-    BounceState *state = object->pvars;
+    RotatingBouncingEffectVars *state = object->pvars;
     float radius, length, projection;
     switch (object->state) {
     case 0:

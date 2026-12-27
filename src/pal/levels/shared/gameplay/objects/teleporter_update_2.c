@@ -14,7 +14,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
 typedef void (*DrawCallback)(void *);
 extern void hud_show_message_for_state_pal(u8 *);
 extern void DrawAnimatedEffectQuads_pal(u8 *);
@@ -141,9 +140,9 @@ void teleporter_update_l02_pal(Moby *object)
             ApproachValue(&state->beam_height,1.95f,PAL_SPEED(PER_SEC(4)));
         } else {
             if(state->open_amount>0.0f) {
-                math_step_value_toward_target(&state->open_amount,&state->rate_a,0.0f,g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
+                math_step_value_toward_target(&state->open_amount,&state->rate_a,PAL_SPEED(0.0f),g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
             } else if(state->distance>0.0f) {
-                math_step_value_toward_target(&state->distance,&state->rate_b,0.0f,g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
+                math_step_value_toward_target(&state->distance,&state->rate_b,PAL_SPEED(0.0f),g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
             } else object->state=TELEPORTER_WAITS;
         }
         teleporter_update_orbiting_children(object);
@@ -184,10 +183,10 @@ void teleporter_update_l02_pal(Moby *object)
     int count=2;
     do {
         if(*child) {
-            int flags=*(u16 *)(*child+0x34);
-            int inherited=object->flags&0x80;
+            int flags=((Moby *)(*child))->flags;
+            int inherited=object->flags&MOBY_HIDDEN_BY_SCENE;
             flags &= 0xFF7F;
-            *(u16 *)(*child+0x34)=flags+inherited;
+            ((Moby *)(*child))->flags=flags+inherited;
         }
         child++;
     } while(--count>=0);

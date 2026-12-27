@@ -73,7 +73,7 @@ void *CreateAttachedType57Effect(Moby *parent, void *owner, int joint_index, flo
     int random_value;
     int group_bits;
 
-    obj = part_alloc(0x57);
+    obj = part_alloc(PARTICLE_MOBY_FOLLOWING_EMITTER);
     if (obj != 0) {
         tail_part = obj->data;
         tail_part->f20 = parent;

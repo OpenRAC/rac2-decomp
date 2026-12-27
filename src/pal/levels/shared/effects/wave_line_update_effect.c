@@ -1,4 +1,4 @@
-/* wave_line_update_effect_pal, the PAL copy of UpdateWaveLineEffect: the same C. */
+/* UpdateWaveLineEffect_pal, the PAL copy of UpdateWaveLineEffect: the same C. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,17 +8,19 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "pal_units.h"
 
-/* wave_line_update_effect_pal and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
+typedef union {
+    Vec4 vector;
+    HitInfo packet;
+} BoltHit;
+
+/* UpdateWaveLineEffect_pal and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
 /* A textured quad as draw_world_quad draws it. */
 
 /* What QueueMobyImpact takes: a direction with a range in its last word, then the hit itself. */
-typedef union {
-    Vec4 vector;
-    HitInfo packet;
-} BoltHit;
 
 typedef struct {
     Vec4 *line;
@@ -56,7 +58,7 @@ extern char *part_spawn_ground_effect(void *position, int size, int color, int m
  * wave from their phases, registers the draw callback, and bursts into particles at the end.
  * third and frame stay locals of the burst loop, and size starts at zero there, for the sake of
  * loop.c: frame leaves the loop after third and the colour stays inside it. */
-void wave_line_update_effect_pal(Moby *object)
+void UpdateWaveLineEffect_pal(Moby *object)
 {
     BoltHit scratch;
     BoltState *state = object->pvars;
@@ -81,7 +83,7 @@ void wave_line_update_effect_pal(Moby *object)
         }
     }
 
-    step = 0.017453294f;
+    step = DEG(1);
     point10 = IntToFloat(state->timer);
     point10 = point10 / IntToFloat(5);
     ratio = distance + (0.01f - distance) * point10;
@@ -125,7 +127,7 @@ void wave_line_update_effect_pal(Moby *object)
     if (state->timer <= 0) {
         for (i = 0; i < 5; i++) {
             float third = 0.0f;
-            float frame = 0.020000001f;
+            float frame = PAL_SPEED(PER_SEC(1));
             float size = 0.0f;
             speed = math_random_float_range(1, 6) * frame;
             azimuth = math_random_angle();

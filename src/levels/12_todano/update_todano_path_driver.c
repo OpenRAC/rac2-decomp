@@ -13,16 +13,8 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/collision.h"
+#include "pvars/todano_path_driver.h"
 
-typedef struct {
-    u8 pad[0x50];
-    s32 path0, path1, path2, trigger, child;
-    u8 pad64[12];
-    f32 position[4], rotation[4];
-    f32 length, phase0, phase1, phase2;
-    f32 progress, velocity;
-    s32 timer, sound, soundTimer;
-} DriverState;
 /* Partial sound anchor: indices advance by 0x70, independently of this view. */
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
@@ -46,7 +38,7 @@ extern int path_is_at_last_point(void *);
 #define SOUND_LIVE(index) (VOICE_ROW(index)->voice.moby == self && VOICE_ROW(index)->voice.state)
 /* Stops the driver's sound if its voice slot is still active and still belongs to this moby,
    then forgets the slot (-1). */
-static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
+static __inline__ void driver_clear_sound(Moby *self, TodanoPathDriverVars *state)
 {
     int voice = state->sound;
     if (voice != -1) {
@@ -64,7 +56,7 @@ static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
    than a Protopet or a class 3998 moby. */
 void UpdateTodanoPathDriver(Moby *self)
 {
-    DriverState *state = self->pvars;
+    TodanoPathDriverVars *state = self->pvars;
     LevelPath *path;
     float launch_start[4] __attribute__((aligned(16)));
     float launch_end[4] __attribute__((aligned(16)));
@@ -130,7 +122,7 @@ void UpdateTodanoPathDriver(Moby *self)
                 if (self->next_seq != 0) anim_start_blended(self,0,0,30);
                 CLEAR_SOUND();
                 state->sound = PlayMobySound(2,0,self);
-                state->soundTimer = 15;
+                state->sound_timer = 15;
                 state->progress = 0;
                 state->velocity = 0;
             } else state->timer = 45;
@@ -148,7 +140,7 @@ void UpdateTodanoPathDriver(Moby *self)
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts(self);
         state->rotation[1] *= -0.333f;
-        if (!fast_dec_word_timer(&state->soundTimer)) {
+        if (!fast_dec_word_timer(&state->sound_timer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,0,self);
         }
@@ -162,7 +154,7 @@ void UpdateTodanoPathDriver(Moby *self)
         if (self->next_seq == 0 &&
             path_is_at_last_point(&g_moby_list_start_gp[state->child])) {
             if (self->next_seq != 1) anim_start_blended(self,1,0,30);
-            state->soundTimer = 15;
+            state->sound_timer = 15;
             CLEAR_SOUND();
             state->sound = PlayMobySound(1,0,self);
         } else if (space_tourist_all_idle(state->trigger)) {
@@ -171,7 +163,7 @@ void UpdateTodanoPathDriver(Moby *self)
             CLEAR_SOUND();
             if (!SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,4,self);
-        } else if (self->seq == 1 && !fast_dec_word_timer(&state->soundTimer)) {
+        } else if (self->seq == 1 && !fast_dec_word_timer(&state->sound_timer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
                 VOICE_ROW(state->sound)->voice.sound != 1)
                 state->sound = PlayMobySound(1,0,self);

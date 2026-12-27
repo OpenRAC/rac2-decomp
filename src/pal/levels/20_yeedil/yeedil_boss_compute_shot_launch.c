@@ -8,17 +8,17 @@
 typedef union {
     VecQuad v;
     struct { f32 x, y, z, w; } f;
-} L20_V4;
+} YeedilBossComputeShotVec;
 
 /* Works out where the enemy fires from and how fast and in which direction the shot flies, with a bit of randomness. (PAL) */
 void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *out_velocity, float *aim_angle) {
     YeedilBossVars *state = moby->pvars;
-    L20_V4 muzzle;
-    L20_V4 throw_base;
-    L20_V4 scratch;
+    YeedilBossComputeShotVec muzzle;
+    YeedilBossComputeShotVec throw_base;
+    YeedilBossComputeShotVec scratch;
     struct {
         VecQuad angles;
-        L20_V4 adjustment;
+        YeedilBossComputeShotVec adjustment;
         VecQuad basis[3];
     } transform;
     f32 random_value;

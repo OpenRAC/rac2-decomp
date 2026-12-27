@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
 #include "globals/hero_moby_default.h"
+#include "structs/system/load_disc_table_entry_for_draw.h"
 /* Carried from rac3-decomp (src/boot_elf/text/398A48.c, func_00398F98): the same
    instructions with rac2's offsets. Selects entry N of the table in g_disc_table: records N
    at +0x18 of g_hero_moby_default, calls VU1_syncChain(1), hands the entry's offset (plus the base
@@ -11,12 +12,6 @@
    64-bit words of g_tex_draw_packets (the GS values at +0x38 of g_hero_moby_default, then two constants)
    and passes them on with moby_class_relocate. */
 
-typedef struct {
-    u8 p0[0x18];
-    s32 f18;
-    u8 p1c[0x1C];
-    unsigned long f38;
-} SelectState;
 
 extern HeroMobyDefault g_hero_moby_default;
 extern DiscTable g_disc_table;

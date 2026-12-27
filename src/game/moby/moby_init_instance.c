@@ -8,15 +8,8 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "structs/moby/moby_init_instance.h"
 
-typedef struct {
-    u8 prefix00[0x10];
-    u8 frameCount;
-    s8 flags;
-    u8 triggerCount, unknown13;
-    int unknown14, unknown18;
-    void *frames[1];
-} InitialSequence;
 
 
 typedef void (*MobyUpdate)(char *);

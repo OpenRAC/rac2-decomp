@@ -34,15 +34,15 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     qcopy(((Moby *)actor)->position, g_brawler_target_position);
     *(char **)(PRIVATE + 0x260) = CreateMoby(MOBY_CLASS_ROTATING_BOUNCING_EFFECT);
     if (ATTACHMENT != 0) {
-        *(unsigned char *)(ATTACHMENT + 0x30) = ((Moby *)actor)->update_dist;
-        *(unsigned short *)(ATTACHMENT + 0x32) = (unsigned short)((Moby *)actor)->draw_dist;
-        *(unsigned char *)(ATTACHMENT + 0x31) = 1;
-        *(long long *)(ATTACHMENT + 0x38) = (long long)((Moby *)actor)->light;
+        ((Moby *)ATTACHMENT)->update_dist = ((Moby *)actor)->update_dist;
+        ((Moby *)ATTACHMENT)->draw_dist = (unsigned short)((Moby *)actor)->draw_dist;
+        ((Moby *)ATTACHMENT)->in_view = 1;
+        ((Moby *)ATTACHMENT)->light = (long long)((Moby *)actor)->light;
         refresh_moby_spatial_bounds(ATTACHMENT);
-        *(int *)(ATTACHMENT + 0x98) = 0;
+        ((Moby *)ATTACHMENT)->collision = 0;
         ((Moby *)ATTACHMENT)->flags |= MOBY_NO_UPDATE;
         ((Moby *)ATTACHMENT)->flags &= ~MOBY_HIDDEN;
-        *(unsigned char *)(ATTACHMENT + 0x31) = 1;
+        ((Moby *)ATTACHMENT)->in_view = 1;
     }
     moby_transform_joint_point(actor, 0, joint_matrix);
     qcopy(CHILD + 0x10, &joint_matrix[3]);
@@ -52,8 +52,8 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     refresh_moby_spatial_bounds(CHILD);
     refresh_moby_spatial_bounds_from_basis(CHILD);
     ((Moby *)CHILD)->flags &= ~MOBY_HIDDEN;
-    *(unsigned char *)(CHILD + 0x31) = 1;
-    *(int *)(CHILD + 0x98) = ((Moby *)CHILD)->pclass->collision;
+    ((Moby *)CHILD)->in_view = 1;
+    ((Moby *)CHILD)->collision = ((Moby *)CHILD)->pclass->collision;
     if (state->part_170.attached == 0) {
         FastMemSet(&state->part_170, 0, 0x40);
         AttachManipulator(CHILD, 2, &state->part_170);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "enums/hero_state.h"
 #include "structs/collision.h"
@@ -23,7 +24,7 @@ extern void *moby_spawn_scaled_effect(void *data, float scale);
 
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 
@@ -264,7 +265,7 @@ void bomb_glove_shot_update_l07(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left <= 0x121) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l00.normal);
@@ -331,7 +332,7 @@ void bomb_glove_shot_update_plain_l07(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     obj->command = 1;
                     {
                         void *source = &g_collision_hit_l00.point;

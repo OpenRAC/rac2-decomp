@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 
 extern void gfx_update_color_fade_pal(char *, char *);
-extern char *part_spawn_spinning_spark_pal(char *, float, float, float, int, char *, float, unsigned int, int);
+extern char *SpawnSpinningSparkParticle_pal(char *, float, float, float, int, char *, float, unsigned int, int);
 
 /* Counts down the actor's timers and puffs out a few dust particles each frame (PAL: 50 Hz timings). */
 void actor_tick_timers_spawn_dust_pal(Moby *moby)
@@ -37,7 +37,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
     if (math_random_int_below(2)) count = -count;
     qcopy(position, moby->position);
     position[2] -= 0.2f;
-    first = part_spawn_spinning_spark_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
+    first = SpawnSpinningSparkParticle_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
     if (first) {
         unsigned char *state;
         first->timer = 7;
@@ -48,7 +48,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
         state[0xB] = ((u8 *)first)[0xA];
     }
     {
-        unsigned char *second = part_spawn_spinning_spark_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
+        unsigned char *second = SpawnSpinningSparkParticle_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
         if (second) {
             unsigned char *state = second + 0x20;
             /* Retail reuses the first particle header here. */
@@ -59,7 +59,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
             state[0xB] = ((u8 *)first)[0xA];
         }
     }
-    particle = part_spawn_spinning_spark_pal((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
+    particle = SpawnSpinningSparkParticle_pal((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
     if (particle) {
         unsigned char *state;
         state = particle->data;

@@ -23,6 +23,14 @@ extern Vec4 g_sound_slot_target_positions[16];
 extern Vec4 g_beam_strip_buffers[][6];
 extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x2];
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ s32 unk_18;
+} UpdateBeamLinkStripsPayload;
+
 /* Updates one beam link slot: moves its two end points, draws its glow effect and fades it in and out. */
 void UpdateBeamLinkStrips_pal(void *object, int slot)
 {
@@ -30,7 +38,7 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
     float length, step;
     int i, alpha, first, second;
     Particle *effect;
-    char *payload;
+    UpdateBeamLinkStripsPayload *payload;
     if (!game_is_playing()) return;
     alpha = g_sound_slot_ptrs[slot][0][0x23];
     FastVecSub(delta.f, g_sound_slot_positions[slot].f, g_sound_slot_origins[slot][0].f);
@@ -91,9 +99,9 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
             payload = effect->data;
             effect->size = 120000;
             effect->timer = 3;
-            *(float *)(payload + 0x10) = 1.0f / IntToFloat(3);
-            *(int *)(payload + 0x18) = 0x7F7F7F;
-            if (g_beam_slot_flag[slot] == 1) *(short *)(payload + 0x16) = 1;
+            payload->unk_10 = 1.0f / IntToFloat(3);
+            payload->unk_18 = 0x7F7F7F;
+            if (g_beam_slot_flag[slot] == 1) payload->unk_16 = 1;
         }
     }
     g_beam_slot_light_handle[slot] = -1;

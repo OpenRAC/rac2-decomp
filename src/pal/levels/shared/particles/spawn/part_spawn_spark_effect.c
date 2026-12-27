@@ -4,21 +4,29 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern char *g_spark_effect_byte;
+typedef struct {
+    f32 unk_00;
+    f32 alpha; /* 0 to 1 */
+    f32 turn; /* 1 is a whole turn */
+    f32 alpha_direction; /* its sign changes when it is bright enough */
+    f32 velocity[4];
+} GlowPulse;
+
+extern u8 *g_spark_effect_byte; /* the picture */
 
 /* Spawns a spark particle at position with a random colour and velocity (PAL). */
-void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
+void part_spawn_spark_effect_pal(void *position, void *matrix, float speed)
 {
     float local[4], offset[4], velocity[4], rotation[16];
+    Particle *particle = part_alloc(PARTICLE_GLOW_PULSE);
+    int red, green, blue;
+    GlowPulse *glow;
 
-    Particle *particle=part_alloc(PARTICLE_GLOW_PULSE);
-    int red,green,blue;
-    char *glow;
     if (particle) {
-        glow=particle->data;
-        offset[0]=math_random_float_range(-0.03f,0.03f);
-        offset[1]=math_random_float_range(-0.03f,0.03f);
-        offset[2]=0;
+        glow = (GlowPulse *)particle->data;
+        offset[0] = math_random_float_range(-0.03f, 0.03f);
+        offset[1] = math_random_float_range(-0.03f, 0.03f);
+        offset[2] = 0;
         if (matrix) {
             copy_matrix_rotation(rotation,matrix);
             transform_vector(local,offset,rotation);
@@ -37,12 +45,13 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
         *(float *)((char *)glow + 8)=0.0f; particle->timer=210; *(float *)((char *)glow + 12)=1.0f;
         qzero_nc(velocity);
         if (matrix) {
-            velocity[0]=speed; velocity[2]=-0.0025f;
-            matrix_mul_vec3(glow+16,velocity,matrix);
+            velocity[0] = speed;
+            velocity[2] = -0.0025f;
+            matrix_mul_vec3(glow->velocity, velocity, matrix);
         } else {
-            *(float *)((char *)glow + 16)=math_random_float_range(-speed,speed);
-            *(float *)((char *)glow + 20)=math_random_float_range(-speed,speed);
-            *(float *)((char *)glow + 24)=-0.0025f;
+            glow->velocity[0] = math_random_float_range(-speed, speed);
+            glow->velocity[1] = math_random_float_range(-speed, speed);
+            glow->velocity[2] = -0.0025f;
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/map_overlay.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
@@ -25,7 +26,7 @@ void planet_screen_draw_counters_us2(UiPlanetScreen *object)
     MapOverlay *base = &g_map_overlay_state;
 
     if ((unsigned int)(base->level - 1) < 20) {
-        sprintf(object->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
+        sprintf(object->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
         label_set_alignment(object->counters, 0);
         label_draw_us2(object->counters);
         sprintf(object->counter_texts, g_str_status_format, save_count_entries_above_threshold_us2(base->level),

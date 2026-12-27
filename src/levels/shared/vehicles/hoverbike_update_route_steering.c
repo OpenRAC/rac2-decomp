@@ -7,16 +7,16 @@
 #include "game/animation.h"
 typedef struct {
  int count; char pad4[12]; float points[0][4];
-} Route1006;
+} RouteData;
 typedef struct {
  char pad0[0x310]; float progress;
  int pathIndex, pointIndex;
  char pad31c[0x654-0x31c]; int routeIndex;
  float lateral; int lateralTimer;
  char pad660[0x6a0-0x660]; float routePos[4];
- char pad6b0[0x6d0-0x6b0]; Route1006 *route;
+ char pad6b0[0x6d0-0x6b0]; RouteData *route;
  int fraction; float distance;
-} RouteState1006;
+} RouteState;
 
 extern int g_race_bike_mode __attribute__((sda));
 extern int g_current_lap;
@@ -24,7 +24,7 @@ extern int g_current_lap;
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 
 /* Advance the sampled route and update its bounded lateral offset. */
-void hoverbike_update_route_steering(Moby *bike,RouteState1006 *state) {
+void hoverbike_update_route_steering(Moby *bike,RouteState *state) {
  int old_route_index,i; float gap,angle; float v[4] __attribute__((aligned(16))); float out[4] __attribute__((aligned(16)));
  UpdateLinkedRouteSelection(bike);
  state->progress=UpdateNearestRoutePoint(bike,state,&state->pathIndex,&state->pointIndex,g_current_lap,g_race_bike_mode);

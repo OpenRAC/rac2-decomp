@@ -5,6 +5,7 @@
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/levels/gfx_draw_laser_beam.h"
 
 extern float g_laser_beam_width_a __attribute__((sda));
 extern float g_laser_beam_width_b __attribute__((sda));
@@ -45,16 +46,9 @@ extern float g_laser_base_length_c[];
 extern void effect_init_transform_record(void *);
 
 
-typedef struct {
-    float direction[4];
-    float pad10[3];
-    float angle;
-    float pad20[2];
-    float scroll;
-} BeamState;
 
 /* Draws a glowing laser beam from flat strips with a scrolling texture and a spinning glow at its end. */
-void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
+void gfx_draw_laser_beam_l12_pal(int unused0, int unused1, int unused2, int unused3,
                       int unused4, Moby *moby)
 {
     WorldQuad quad;

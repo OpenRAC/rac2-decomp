@@ -1,5 +1,5 @@
 #include "names.h"
-/* update_lock_on_weapon_l03_pal, the PAL copy of UpdateLockOnWeapon: the same C, where rename-macro hero_set_move_state_l03 becomes hero_set_move_state_l03_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename weapon_spawn_muzzle_burst becomes weapon_spawn_muzzle_burst_pal; rename SpawnAimedProjectile becomes aimed_projectile_spawn_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l03_pal. */
+/* update_lock_on_weapon_l03_pal, the PAL copy of UpdateLockOnWeapon: the same C, where rename-macro hero_set_move_state_l03 becomes hero_set_move_state_l03_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename weapon_spawn_muzzle_burst becomes weapon_spawn_muzzle_burst_pal; rename SpawnAimedProjectile becomes SpawnAimedProjectile_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l03_pal. */
 /* update_lock_on_weapon_l03_pal (UpdateLockOnWeapon): gathers the mobys in a cone ahead of the weapon, marks
  * each one, fires a shot at the target with a cooldown from the weapon table and sets a muzzle
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
@@ -29,17 +29,8 @@
 #include "structs/moby_blocks.h"
 #include "game/system.h"
 #include "globals/charge_aim_config.h"
+#include "pvars/lock_on_weapon.h"
 
-typedef struct {
-    float cooldown;
-    u8 pad04[0xC];
-    Moby *target;
-    u8 pad14[8];
-    s16 light;
-    s16 timer;
-    int unknown20;
-    int sound;
-} LockOnWeaponVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -59,7 +50,7 @@ extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float,
 extern void start_equipped_item_animation_pal(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void weapon_spawn_muzzle_burst_pal(void *);
-extern Moby *aimed_projectile_spawn_pal(void *, void *, void *, void *, float, float, float, float);
+extern Moby *SpawnAimedProjectile_pal(void *, void *, void *, void *, float, float, float, float);
 extern void cancel_hero_item_animation_pal(void);
 
 static __inline__ void MarkTarget(void *moby, float alpha, unsigned int color, void *position, int kind, float a, int b, float c, int d)
@@ -81,10 +72,10 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     Moby **mobys;
 
     if (moby->state == 0) {
-        vars->timer = 0;
-        vars->light = -1;
+        vars->flash_timer = 0;
+        vars->light_slot = -1;
         vars->target = 0;
-        vars->unknown20 = 0;
+        vars->unk_20 = 0;
         moby->state = 1;
         vars->sound = -1;
     }
@@ -100,7 +91,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     }
     if ((s32)g_hero.lock_target != 0)
         g_hero.aim_target = g_hero.lock_target;
-    vars->unknown20 = 0;
+    vars->unk_20 = 0;
     if (g_hero.item_near_wall != 0) {
         FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
     } else {
@@ -162,7 +153,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
                     TargetInfo *hp = moby_get_target_info(hit);
 
                     if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != MOBY_FREE && hit->state != MOBY_DELETED &&
-                        hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
+                        hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS && hp != 0 &&
                         (hp->health > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
                         target = g_collision_hit_l00.moby;
                         vars->target = target;
@@ -172,7 +163,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             }
             strength = 0.0f;
             PlayMobySound(1, 0, moby);
-            vars->timer = 0xc;
+            vars->flash_timer = 0xc;
             weapon_spawn_muzzle_burst_pal(moby);
             anim_start_blended_with_flags(moby, 2, 0, 1, 0);
             moby->anim_speed = 0.9f;
@@ -198,9 +189,9 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
                 strength = info->aim_height;
         fire:
             if (g_hero.aim_target != 0)
-                shot = aimed_projectile_spawn_pal(moby, muzzle, g_hero.aim_target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
+                shot = SpawnAimedProjectile_pal(moby, muzzle, g_hero.aim_target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
             else
-                shot = aimed_projectile_spawn_pal(moby, muzzle, target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
+                shot = SpawnAimedProjectile_pal(moby, muzzle, target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
             if (shot != 0)
                 shot->parent = moby;
             weapon_spend_ammo(-1, 1);
@@ -229,24 +220,24 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         if (moby->seq == animation)
             goto done;
     }
-    if (vars->timer > 0) {
+    if (vars->flash_timer > 0) {
         float red, green, blue, fade;
         Vec spot, flash, offset;
 
-        if (vars->timer >= 0xb) {
+        if (vars->flash_timer >= 0xb) {
             float scale = 1.0f / IntToFloat(2);
 
-            red = IntToFloat(0xc - vars->timer) * scale;
-            green = IntToFloat(0xc - vars->timer) * (scale * 0.8f);
-            fade = IntToFloat(0xc - vars->timer);
+            red = IntToFloat(0xc - vars->flash_timer) * scale;
+            green = IntToFloat(0xc - vars->flash_timer) * (scale * 0.8f);
+            fade = IntToFloat(0xc - vars->flash_timer);
             scale *= 0.5f;
             blue = fade * scale;
         } else {
             float scale = 1.0f / IntToFloat(0xa);
 
-            red = IntToFloat(vars->timer) * scale;
-            green = IntToFloat(vars->timer) * (scale * 0.8f);
-            fade = IntToFloat(vars->timer);
+            red = IntToFloat(vars->flash_timer) * scale;
+            green = IntToFloat(vars->flash_timer) * (scale * 0.8f);
+            fade = IntToFloat(vars->flash_timer);
             scale *= 0.5f;
             blue = fade * scale;
         }
@@ -272,10 +263,10 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         FastVecAdd(spot, spot, flash);
         FastVecScale(offset, &g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(spot, spot, offset);
-        if (vars->light == -1) {
-            vars->light = part_alloc_effect_slot_2_l00(spot, 8.0f, 0.0f, red, green, blue);
+        if (vars->light_slot == -1) {
+            vars->light_slot = part_alloc_effect_slot_2_l00(spot, 8.0f, 0.0f, red, green, blue);
         } else {
-            PointLight *light = &g_point_lights_l00[vars->light];
+            PointLight *light = &g_point_lights_l00[vars->light_slot];
 
             qcopy(&light->position, spot);
             light->radius = 8.0f;
@@ -283,13 +274,13 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             light->green = green;
             light->blue = blue;
         }
-        FastDecTimer(&vars->timer);
+        FastDecTimer(&vars->flash_timer);
         return;
     }
 done:
-    if (vars->light != -1) {
-        gfx_free_point_light(vars->light);
-        vars->light = -1;
-        vars->timer = 0;
+    if (vars->light_slot != -1) {
+        gfx_free_point_light(vars->light_slot);
+        vars->light_slot = -1;
+        vars->flash_timer = 0;
     }
 }

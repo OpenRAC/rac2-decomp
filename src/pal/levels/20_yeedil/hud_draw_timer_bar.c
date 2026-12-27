@@ -18,7 +18,7 @@ extern float g_tethered_body_param_b __attribute__((sda));
 extern float g_tethered_body_param_c __attribute__((sda));
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 
-/* hud_draw_timer_bar_l20_pal, the PAL copy of hud_draw_timer_bar: the same C as hud_draw_timer_bar_l18_pal, with
+/* hud_draw_timer_bar_l20_pal, the PAL copy of hud_draw_timer_bar: the same C as hud_draw_timer_bar_pal, with
    the bar maximum scaled to 50 Hz, the blink cut-off 250 and the seconds divided by 50. */
 
 /* -G8 for the HUD layout words. Incomplete sda arrays keep the resource pointer and the screen

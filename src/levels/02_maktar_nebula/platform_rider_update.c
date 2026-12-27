@@ -7,25 +7,13 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "pvars/platform_rider.h"
 
 /* platform_rider_update is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-typedef struct {
-    char pad0[0x20];
-    char x20[0x3C];
-    int flags;
-    int index;
-    float t;
-    float angle;
-    char pad6c[8];
-    float lx;
-    float ly;
-    float lz;
-    int slot;
-} PlatformRiderState;
 
 
 extern void elevator_update_l02();
@@ -40,7 +28,7 @@ extern float g_platform_rider_angle_speed __attribute__((sda));
 /* Attaches the actor to a moving surface, then makes it bob up and down on it
    and passes its movement on. */
 void platform_rider_update(Moby *actor) {
-    PlatformRiderState *state = actor->pvars;
+    PlatformRiderVars *state = actor->pvars;
     float prevPos[4];
     float prevVel[4];
     float offset[4];
@@ -86,5 +74,5 @@ void platform_rider_update(Moby *actor) {
         break;
     }
     FastVecSub(offset, actor->position, prevPos);
-    moby_ride_from_poses(state->x20, offset, prevVel, actor->rot);
+    moby_ride_from_poses(state->unk_20, offset, prevVel, actor->rot);
 }

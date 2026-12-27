@@ -62,8 +62,8 @@ void path_wandering_enemy_update(Moby *self)
         if (self==g_hero.lock_moby) {
             moby_set_state(self,FLYING_HOOK_CARRIES_HERO,FLYING_HOOK_HOLDS_HERO); qcopy(st->home,self->position);
         } else {
-            if (vec_distance_xy(self->position,g_hero.motion.pos)<st->target_distance) self->flags|=0x1000;
-            else self->flags&=0xefff;
+            if (vec_distance_xy(self->position,g_hero.motion.pos)<st->target_distance) self->flags|=MOBY_IS_TARGET;
+            else self->flags&=~MOBY_IS_TARGET;
         }
     }
     switch(self->state) {
@@ -74,7 +74,7 @@ void path_wandering_enemy_update(Moby *self)
         st->move.max_slope=DEG(90); st->move.walk_angle=DEG(30);
         st->move.flags|=1; st->move.body_turns[1]=&st->joint_turn;
         st->number=0; qcopy(self->position,path->points);
-        self->state=FLYING_HOOK_HOVERS; self->update_dist=128; self->flags|=0x1000;
+        self->state=FLYING_HOOK_HOVERS; self->update_dist=128; self->flags|=MOBY_IS_TARGET;
         break;
     case FLYING_HOOK_HOVERS:
         if (moby_enters_state(self)) {
@@ -186,7 +186,7 @@ void path_wandering_enemy_update(Moby *self)
                 FastVecScale(st->bounce_velocity,st->bounce_velocity,0.5f);
             }
             if(*(f32 *)((u8 *)g_coll_hit_point_l12 + 0x18)>=0.95f) {
-                self->flags|=0x1000; moby_set_state(self,FLYING_HOOK_HOVERS,FLYING_HOOK_IS_FREE);
+                self->flags|=MOBY_IS_TARGET; moby_set_state(self,FLYING_HOOK_HOVERS,FLYING_HOOK_IS_FREE);
                 qcopy(st->home,self->position); vec_clear_128(st->push_velocity);
             choose_path:
                 st->number=path_find_visible_point(self);

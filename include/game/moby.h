@@ -20,7 +20,7 @@ struct LinkWatcherVars;
 struct MoveController;
 struct BlastRecord;
 
-extern int ApplyObjectReaction(struct Moby *object, struct HitReaction *state, void *vector, int reaction);
+extern int func_002B1350(struct Moby *object, struct HitReaction *state, void *vector, int reaction);
 extern void AttachManipulator(struct Moby *moby, u32 joint_id, struct Manipulator *part);
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern struct Moby *CreateMoby(int class_id);
@@ -366,7 +366,7 @@ extern int moby_get_vars_counter(struct Moby *moby);
 extern void moby_ground_snapped_update(struct Moby *object);
 extern int moby_has_any_child_slot_used(struct Moby *moby);
 extern void moby_hide_all(int firstArg, int secondArg);
-extern void moby_hit_inside_rectangle(struct Moby *object, struct LinkWatcherVars *params);
+extern void func_L06_003E11A0(struct Moby *object, struct LinkWatcherVars *params);
 extern void moby_init_random_colors(struct Moby *moby);
 extern void moby_init_reach_and_position(struct Moby *moby);
 extern void moby_init_state_byte(struct Moby *moby);

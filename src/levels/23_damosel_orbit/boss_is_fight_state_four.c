@@ -216,28 +216,37 @@ void boss_start_fight_once(void) {
 /* the three words at 0x1B17B0 are copied to the stack; the entries picked by the timing tests are chosen by a helper */
 typedef struct {
     s32 v[3];
-} L23Table3;
+} Table3;
 
-extern L23Table3 g_boss_attack_table;
+extern Table3 g_boss_attack_table;
 
 extern HudCounters g_hud_counters;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2F4];
+    /* 0x2F4 */ s16 unk_2F4;
+    /* 0x2F6 */ u8 pad_2F6[0x4];
+    /* 0x2FA */ s16 unk_2FA;
+    /* 0x2FC */ u8 pad_2FC[0x2];
+    /* 0x2FE */ s16 unk_2FE;
+} BossPickRandomReadyAttackVars;
 
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* Picks a random attack that is ready to be used. Returns -1 when none is ready. */
 s32 boss_pick_random_ready_attack(void) {
-    u8 *obj = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
-    L23Table3 table = g_boss_attack_table;
+    BossPickRandomReadyAttackVars *obj = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
+    Table3 table = g_boss_attack_table;
     s32 count = 0;
 
-    if (g_hero.vehicle_hud_time < *(s16 *)(obj + 0x2F4) - 5) {
+    if (g_hero.vehicle_hud_time < obj->unk_2F4 - 5) {
         table.v[0] = 0;
         count = 1;
     }
-    if (count == 0 || !(g_hero.vehicle_hud_time < *(s16 *)(obj + 0x2F4) / 2)) {
-        if (g_hud_counters.counter < *(s16 *)(obj + 0x2FA)) {
+    if (count == 0 || !(g_hero.vehicle_hud_time < obj->unk_2F4 / 2)) {
+        if (g_hud_counters.counter < obj->unk_2FA) {
             table.v[count++] = 1;
         }
-        if (g_hud_counters.icons < *(s16 *)(obj + 0x2FE)) {
+        if (g_hud_counters.icons < obj->unk_2FE) {
             table.v[count++] = 2;
         }
     }
@@ -265,7 +274,7 @@ extern long long g_charged_shot_command_words[2] __attribute__((sda));
 extern long long g_charged_shot_zero_words[2] __attribute__((sda));
 
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
-extern s32 g_hero_special_mode;
+extern s32 g_spherical_world_l23;
 extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
@@ -299,7 +308,7 @@ u8 *charged_shot_create(Moby *owner, VecQuad *position) {
         payload->charge = 0;
         payload->light = gfx_add_point_light(position, 0.0f, 0.0f, 0);
     }
-    if (g_hero_special_mode != 0) {
+    if (g_spherical_world_l23 != 0) {
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         vec_copy(obj->rot_rows, owner->rot_rows[0]);
         vec_copy(obj->rot_rows[1], owner->rot_rows[1]);
@@ -308,6 +317,16 @@ u8 *charged_shot_create(Moby *owner, VecQuad *position) {
     return obj;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2E];
+    /* 0x2E */ s16 unk_2E;
+    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x40 */ s16 is_hero;
+    /* 0x42 */ u8 pad_42[0x2];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+} ChargedShotSpawnOrMoveVars;
+
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 /* Makes sure a charged shot exists for one side, then moves it to the given spot. */
 void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
@@ -315,7 +334,7 @@ void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
     VecQuad local;
     VecQuad *pos = &local;
     Moby *obj;
-    u8 *payload;
+    ChargedShotSpawnOrMoveVars *payload;
     u8 *found;
 
     if (isHero != 0) {
@@ -338,14 +357,14 @@ void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
         if (obj->oclass != MOBY_CLASS_CHARGED_PROJECTILE) {
             return;
         }
-        *(s16 *)(payload + 0x40) = isHero;
-        *(s32 *)(payload + 0x48) = 0;
-        *(s32 *)(payload + 0x44) = 0;
+        payload->is_hero = isHero;
+        payload->unk_48 = 0;
+        payload->unk_44 = 0;
     }
     obj = (u8 *)*word;
     *(VecQuad *)obj->position = *pos;
     payload = obj->pvars;
-    *(s16 *)(payload + 0x2E) = 1;
+    payload->unk_2E = 1;
 }
 
 extern void boss_part_handle_hit(u8 *);

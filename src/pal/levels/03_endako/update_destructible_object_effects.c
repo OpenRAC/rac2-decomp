@@ -7,18 +7,18 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/destructible_object_effects.h"
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *,void *,int,float,int,int,float,int,int,int);
 extern void part_explode_object_into_pieces_pal(void *,float *,float *,float *,int,int,int,int,int,u8,void *);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void part_spawn_particle_burst_l03_pal(void *,void *,void *,void *,void *,int,int);
-typedef struct { int enabled; void *handle; int timer; } DestructionState;
+extern void SpawnParticleBurst_pal(void *,void *,void *,void *,void *,int,int);
 
 /* Destructible object: follows effect, explodes into pieces, then fades out debris sparks (PAL). */
 void UpdateDestructibleObjectEffects_pal(Moby *moby) {
-    DestructionState *vars=moby->pvars;
+    DestructibleObjectEffectsVars *vars=moby->pvars;
     Vec4 effect_offset, offset_min_start,offset_max_start,offset_min_end,offset_max_end,velocity_min_start,velocity_max_start,velocity_min_end,velocity_max_end,offset_min,offset_max,velocity_min,velocity_max;
     effect_offset.q=0; effect_offset.f[2]=-8.0f;
     switch(moby->state) {
@@ -56,12 +56,12 @@ void UpdateDestructibleObjectEffects_pal(Moby *moby) {
         velocity_max_start.f[0]=5; velocity_max_start.f[1]=5; velocity_max_start.f[2]=-7;
         velocity_min_end.f[0]=-15; velocity_min_end.f[1]=-5; velocity_min_end.f[2]=-10;
         velocity_max_end.f[0]=-7; velocity_max_end.f[1]=5;
-        if(moby_enters_state(moby)) part_spawn_particle_burst_l03_pal(moby,&offset_min_start,&offset_max_start,&velocity_min_start,&velocity_max_start,40,1);
+        if(moby_enters_state(moby)) SpawnParticleBurst_pal(moby,&offset_min_start,&offset_max_start,&velocity_min_start,&velocity_max_start,40,1);
         lerp_vector(&velocity_min,&velocity_min_start,&velocity_min_end,1.0f-(float)vars->timer*0.04f);
         lerp_vector(&velocity_max,&velocity_max_start,&velocity_max_end,1.0f-(float)vars->timer*0.04f);
         lerp_vector(&offset_min,&offset_min_start,&offset_min_end,1.0f-(float)vars->timer*0.04f);
         lerp_vector(&offset_max,&offset_max_start,&offset_max_end,1.0f-(float)vars->timer*0.04f);
-        part_spawn_particle_burst_l03_pal(moby,&offset_min,&offset_max,&velocity_min,&velocity_max,3,1);
+        SpawnParticleBurst_pal(moby,&offset_min,&offset_max,&velocity_min,&velocity_max,3,1);
         if(fast_dec_word_timer(&vars->timer)) DeleteMoby(moby);
         break;
     }

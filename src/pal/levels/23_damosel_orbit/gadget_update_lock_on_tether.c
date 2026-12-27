@@ -21,7 +21,7 @@
 
 
 extern WeaponRow g_weapon_table_l23[];
-extern int g_hero_special_mode;
+extern int g_spherical_world_l23;
 extern float g_zero_vec_l23[] MACRO_ADDR;
 extern int g_tether_lock_timer_l23;
 extern short g_tether_timers_l23[] MACRO_ADDR;
@@ -144,7 +144,7 @@ void gadget_update_lock_on_tether_l23_pal(Moby *self)
                         if (candidate->state != MOBY_DELETED) {
                             if (moby_get_target_info(candidate) != 0) {
                                 FastVecSub(v0, candidate->position, rope);
-                                if (g_hero_special_mode != 0) {
+                                if (g_spherical_world_l23 != 0) {
                                     proj = FastVecDot(v0, g_hero.moby->rot_rows[2]);
                                     FastVecScale(va, g_hero.moby->rot_rows[2], proj);
                                     FastVecSub(vb, v0, va);
@@ -158,7 +158,7 @@ void gadget_update_lock_on_tether_l23_pal(Moby *self)
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `sm` test below ($f21, c.eq.s). */
                                         aim_diff = 0.0f;
-                                        if (g_hero_special_mode != 0) {
+                                        if (g_spherical_world_l23 != 0) {
                                             FastVecSub(va, candidate->position, g_hero.motion.pos);
                                             proj2 = FastVecDot(va, g_hero.moby->rot_rows[2]);
                                             FastVecScale(vb, g_hero.moby->rot_rows[2], proj2);
@@ -359,7 +359,7 @@ void gadget_update_lock_on_tether_l23_pal(Moby *self)
         }
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
             FastVecSub(vb, &g_tether_rope_points_l23[0][i], g_camera_eye_l23);
-            if (g_hero_special_mode != 0) {
+            if (g_spherical_world_l23 != 0) {
                 float cpj = FastVecDot(vb, g_hero.moby->rot_rows[2]);
                 {
                     char *ax = g_hero.moby->rot_rows[2];
@@ -415,7 +415,7 @@ void gadget_update_lock_on_tether_l23_pal(Moby *self)
     if (rope->first_target != 0 && (rope->u.q & 0x0000FFFF0000FFFFUL) == 0) {
         tv = hb.q;
         FastVecSub(s2B0, rope->first_target->position, g_camera_eye_l23);
-        if (g_hero_special_mode != 0) {
+        if (g_spherical_world_l23 != 0) {
             apj = FastVecDot(s2B0, g_hero.moby->rot_rows[2]);
             FastVecScale(tv, g_hero.moby->rot_rows[2], apj);
             FastVecSub(s2B0, s2B0, tv);
@@ -442,7 +442,7 @@ void gadget_update_lock_on_tether_l23_pal(Moby *self)
     }
     if (rope->second_target != 0 && (rope->u.q & 0xFFFF0000FFFF0000UL) == 0) {
         FastVecSub(s2B0, rope->second_target->position, g_camera_eye_l23);
-        if (g_hero_special_mode != 0) {
+        if (g_spherical_world_l23 != 0) {
             bpj = FastVecDot(s2B0, g_hero.moby->rot_rows[2]);
             FastVecScale(hb.q, g_hero.moby->rot_rows[2], bpj);
             FastVecSub(s2B0, s2B0, hb.q);

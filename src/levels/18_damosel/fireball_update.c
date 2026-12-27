@@ -12,7 +12,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
-typedef struct { int pad0; int flags; u8 pad8[2]; u8 alpha; u8 lifetime; } ParticleRender;
+#include "structs/levels/fireball_update.h"
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern void part_spawn_ring_of_sparks_l18(void *,int);
 extern int coll_process_hit(void *, float, int, void *, int);

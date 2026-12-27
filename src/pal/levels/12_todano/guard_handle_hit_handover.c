@@ -13,10 +13,12 @@
 
 #include "pvars/trooper.h"
 #include "structs/moby.h"
+
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
+
 extern Impact g_impact_queue_l12[];
 extern CameraSystem g_camera_l12;
-extern void guard_init_state_with_partner_pal(u8 *);
+extern void InitStateDataWithPartner_pal(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest_pal(u8 *);
 extern void guard_update_aim_point(u8 *);
@@ -31,7 +33,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 void guard_handle_hit_handover_pal(Moby *moby) {
     TrooperVars *vars = moby->pvars;
     int old_state, hit_result;
-    if (!moby->behavior) guard_init_state_with_partner_pal(moby);
+    if (!moby->behavior) InitStateDataWithPartner_pal(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
         Moby *partner=vars->torso;
         if (partner && partner->oclass==MOBY_CLASS_TROOPER_TORSO && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
@@ -109,12 +111,12 @@ void guard_handle_hit_handover_pal(Moby *moby) {
     if(moby->in_view && fast_vec_dist(moby->position,g_camera_l12.pos)<24.0f) {
         moby_update_ground_check(moby); moby->shadow_range=22;
     }
-    weapon_select_aim_target(moby,vars->area,0,0,0,0);
+    weapon_select_aim_target(moby, vars->area, 0, 0, 0, 0);
     guard_update_aim_point(moby);
 }
 
 extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
-extern void guard_spray_flame_sprites_pal(u8 *);
+extern void guard_spray_flame_sprites_l12_pal(u8 *);
 
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them randomly when the guard is stunned (PAL). */
 void guard_aim_partner_hands_pal(Moby *moby) {
@@ -125,7 +127,7 @@ void guard_aim_partner_hands_pal(Moby *moby) {
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,vars->move.turn_accel,vars->move.turn_braking,vars->move.max_turn_speed);
         vars->torso->anim_speed=moby->anim_speed;
-        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites_pal(moby);
+        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites_l12_pal(moby);
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,vec);
             FastVecSub(vec,vars->aim.position,vec);

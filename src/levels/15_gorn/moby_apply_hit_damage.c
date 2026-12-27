@@ -65,9 +65,9 @@ int moby_apply_hit_damage_l15(Moby *obj, int flag)
             *health_ptr = 0.0f;
             part_spawn_shockwave_burst(obj->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
             if (g_feltzin_challenge_data_l15 == 0) {
-                space_drop_random_bonus(obj, 1, 0xF);
+                space_drop_random_bonus_l05(obj, 1, 0xF);
             } else {
-                space_drop_random_bonus(obj, 0, 0xF);
+                space_drop_random_bonus_l05(obj, 0, 0xF);
             }
             if (moby_is_in_use(obj)) {
                 moby_release_from_group(obj);

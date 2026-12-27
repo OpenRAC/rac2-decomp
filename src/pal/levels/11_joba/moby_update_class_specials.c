@@ -6,7 +6,7 @@
 extern s8 *g_joba_moby_list_head;
 extern s8 g_impact_effect_data[];
 extern void moby_release_slots_retire(void *);
-extern void moby_call_helper_10000_pal(void *);
+extern void fade_reduce_by_10000_pal(void *);
 extern void moby_raise_state_to_8_l00(void *);
 extern void moby_raise_state_to_eight_copy(void *);
 extern void moby_disable_to_idle(void *);
@@ -50,7 +50,7 @@ void moby_update_class_specials_pal(s32 param) {
                 break;
             case MOBY_CLASS_SHIELD_CHARGER:
             case MOBY_CLASS_TESLA_BARRIER:
-                moby_call_helper_10000_pal(moby);
+                fade_reduce_by_10000_pal(moby);
                 break;
             case 0xE20:
                 moby_disable_to_idle(moby);

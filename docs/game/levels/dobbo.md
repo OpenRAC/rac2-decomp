@@ -30,7 +30,7 @@ The code is in [`src/levels/09_dobbo/`](../../../src/levels/09_dobbo) (50 files)
 |---|---|---|---|
 | 658 | [`pulsing_light_update_l09`](../../../src/levels/09_dobbo/pulsing_light_update.c) | Runs a pulsing point light: steps through color and radius keyframes, blending from one to the next, and places the light at its saved spot or attached moby plus an optional offset. | 1 |
 | 2381 | [`target_mover_update`](../../../src/levels/09_dobbo/target_mover_update.c) | A moby that glides to a target point once another moby arms it, and stays there afterwards. | 1 |
-| 2580 | [`turn_record_update`](../../../src/levels/09_dobbo/mob_list_update_flags.c) | Two-state gate on the record's byte 0x20. | 1 |
+| 2580 | [`turn_record_update_l09`](../../../src/levels/09_dobbo/mob_list_update_flags.c) | Two-state gate on the record's byte 0x20. | 1 |
 | 3060 | [`random_offset_anim_start_l09`](../../../src/levels/09_dobbo/mob_list_update_flags.c) | Two-state step of a scripted record: while the state byte is clear a random duration in 150..200 is drawn and the record is marked active; in the active state the stored duration becomes a signed angle (0.000290888245f is 2*pi/21600) which the resident step body folds into the record's angle. | 27 |
 | 3063 | [`random_offset_anim_start_2_l09`](../../../src/levels/09_dobbo/mob_list_update_flags.c) | Same measured body as random_offset_anim_start_l09, at its own place in the level. | 6 |
 | 3105 | [`random_turn_update`](../../../src/levels/09_dobbo/mob_list_update_flags.c) | The record's state byte is a small switch, not an if/else chain: the retail compares it against 0 and 1 in turn and falls straight out for anything else. | 30 |
@@ -71,7 +71,7 @@ The code is in [`src/levels/09_dobbo/`](../../../src/levels/09_dobbo) (50 files)
 | 2440 | [`glider_pad_update`](../../../src/levels/shared/gameplay/movement/update_nearest_target.c) | **Glider Pad** \*. Updates a Glider Pad (moby class 2440): draws its glow effect once it has its data. | 1 |
 | 2480 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | State machine of the controller object that owns a group id list. | 9 |
 | 2596 | [`table_positioned_update`](../../../src/levels/shared/gameplay/objects/table_positioned_update.c) | when the object is idle, retargets it at its state's table entry: takes the slot's limit and the entry's position, restarts the timer and switches to state 1 | 11 |
-| 2616 | [`tracked_state_update`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 1 |
+| 2616 | [`turn_record_update_l00`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 1 |
 | 2645 | [`table_positioned_b_update`](../../../src/levels/shared/gameplay/objects/table_positioned_b_update.c) | when the object is idle, retargets it at its state's table entry: takes the entry's position, restarts the timer and switches to state 1 | 4 |
 | 2800 | [`camera_trigger_update`](../../../src/levels/shared/gameplay/level/camera_trigger_update.c) | Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. | 2 |
 | 2812 | [`moby_update_empty_4_l00`](../../../src/levels/shared/weapons/thief_weapon_update.c) | Does nothing (an empty handler). | 6 |
@@ -115,11 +115,11 @@ The code is in [`src/levels/09_dobbo/`](../../../src/levels/09_dobbo) (50 files)
 | [`gfx_draw_state_nine_pulsing_quad.c`](../../../src/levels/09_dobbo/gfx_draw_state_nine_pulsing_quad.c) | Draws the pulsing quad that marks the object while the level is src state 9: its corners are rotated about Z, moved to the object and queued with a sine-modulated alpha |
 | [`glow_place_state_nine_corners.c`](../../../src/levels/09_dobbo/glow_place_state_nine_corners.c) | While the level is in state 9, places four glow corners around the object, spun about Z and nudged by the camera |
 | [`hero_decide_state_transition.c`](../../../src/levels/09_dobbo/hero_decide_state_transition.c) | Decides which state the hero should switch to next, by checking the controls and the world around him |
-| [`hero_find_nearest_aim_target.c`](../../../src/levels/09_dobbo/hero_find_nearest_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
+| [`sheepinator_find_aim_target.c`](../../../src/levels/09_dobbo/sheepinator_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_read_button_command.c`](../../../src/levels/09_dobbo/hero_read_button_command.c) | Reads the latest button command and starts the matching player action (attack, jump or glide) |
 | [`hero_set_move_state.c`](../../../src/levels/09_dobbo/hero_set_move_state.c) | Switches the player into a new action, such as jumping or gliding, and starts the matching animation |
 | [`hero_update_blend_channels.c`](../../../src/levels/09_dobbo/hero_update_blend_channels.c) | Slowly moves the player's three blend values toward targets that depend on the current action |
-| [`hero_update_lock_on_tether.c`](../../../src/levels/09_dobbo/hero_update_lock_on_tether.c) | Updates the rope-like tether that hangs from the player and reaches out to the locked-on targets |
+| [`lock_on_tether_update.c`](../../../src/levels/09_dobbo/lock_on_tether_update.c) | Updates the rope-like tether that hangs from the player and reaches out to the locked-on targets |
 | [`hero_update_state_machine.c`](../../../src/levels/09_dobbo/hero_update_state_machine.c) | Runs every frame for the player and handles whatever the current action is (walking, jumping, swinging, gliding and so on) |
 | [`light_ring_draw.c`](../../../src/levels/09_dobbo/light_ring_draw.c) | Draws the object's ring of lights facing the camera, once on each side |
 | [`moby_rebuild_frame_if_visible.c`](../../../src/levels/09_dobbo/moby_rebuild_frame_if_visible.c) | If the object is on screen, rebuilds its camera-facing frame and asks for it to be drawn |

@@ -14,14 +14,9 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/weapons.h"
+#include "structs/weapons/ammo_pickup_update.h"
 
 extern int g_item_ammo_counts[];
-typedef struct {
-    char pad_00[0x38]; s16 multiple_sound; s16 single_sound;
-    char pad_3C[2]; s16 moby_class;
-    char pad_40[0x4E]; u16 capacity;
-    char pad_90[0x50];
-} PickupResource;
 
 extern int g_spherical_world[] __attribute__((sda));
 extern int g_level_frame_count[] __attribute__((sda));

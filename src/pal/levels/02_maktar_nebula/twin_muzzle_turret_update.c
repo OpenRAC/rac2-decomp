@@ -6,10 +6,7 @@
 #include "game/moby.h"
 
 #include "structs/vector.h"
-typedef union {
-    struct { float origin[4]; float difference[4]; } aim;
-    struct { float angles[4]; float original[4]; } rotation;
-} JointScratch;
+#include "structs/levels/twin_muzzle_turret_update.h"
 typedef struct {
     char pad0[0x10];
     float position[4];

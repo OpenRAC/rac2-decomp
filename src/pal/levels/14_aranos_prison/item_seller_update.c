@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "game/gameplay.h"
@@ -99,7 +100,7 @@ void item_seller_update_pal(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             hud_show_bolts_for_l00(150);
-            text_print_localized_formatted(0x1327, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_QWARK_FIGURE, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -114,7 +115,7 @@ void item_seller_update_pal(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             hud_show_bolts_for_l00(150);
-            text_print_localized_formatted(0x1328, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            text_print_localized_formatted(TEXT_BUY_QWARK_FIGURE_FOR_BOLTS, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 {

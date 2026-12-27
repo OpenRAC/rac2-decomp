@@ -15,6 +15,8 @@
 #include "globals/is_pal_video.h"
 #include "globals/lock_update_pause_menu_state.h"
 #include "structs/disc_table.h"
+#include "structs/text_window.h"
+#include "structs/ui/menu_picture_draw.h"
 
 /* menu_picture_draw_pal, the PAL copy of menu_picture_draw: the same C. */
 
@@ -60,37 +62,8 @@ extern DisplayBuffers g_screen_adjust_offsets;
    counter: with the 0x40000 flag set it is the counter itself, scaled and clamped, and
    without it the colour is plain 0x80808080. Returns 0 when the object draws nothing. */
 /* Re-initialises a state block: clears field 68, builds two sub-records from the flag word at field 52 masked with 0x200, substitutes a default record for any that came back zero, then clears field 92, sets fields 84 and 80 to -1 and returns 0. */
-/* A menu panel: drawn as a texture rectangle (at its own position with flag 8 of the first
-   flags word, else at the screen size in g_screen_adjust_offsets), or for modes 0 and 1 as a message. */
-typedef struct {
-    char pad0[0x10];
-    unsigned int placement;
-    char pad14[4];
-    int x, y;
-    int width, height;
-    char pad28[0xC];
-    unsigned int flags;
-    int u_width, v_height;
-    char pad40[4];
-    int mode;
-    int texture[2];
-    int choice[2];
-    int active;
-} MenuPanel;
 
-/* RAC1's font window (pause.c struct TextRegion). */
-typedef struct {
-    short top, bottom, left, right;
-    short anchor_x, anchor_y;
-    short measured_width, rendered_height;
-    short line_advance;
-    unsigned short flags;
-    short subpixel_x, subpixel_y;
-} TextWindow;
 
-typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
-typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
-typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];

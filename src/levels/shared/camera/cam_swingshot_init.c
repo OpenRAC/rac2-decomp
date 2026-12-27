@@ -3,13 +3,21 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "vector_math.h"
+#include "structs/camera/cam_swingshot_init.h"
 extern CameraSystem g_camera_l00;
-typedef struct SetupBlendView {
-    unsigned int word0;
-    float value4;
-    float value8;
-    unsigned int wordC;
-} SetupBlendView;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ u32 unk_30;
+} CamSwingshotInitSettings;
 
 /* Sets up the swingshot camera when it starts. It copies the starting view, sets the follow and turn settings, and picks what to track based on what the hero is doing. */
 void cam_swingshot_init(Camera *object)
@@ -29,17 +37,17 @@ void cam_swingshot_init(Camera *object)
     {
         unsigned char *settings=object->state_buf+0xA0;
         *(float *)settings=4.64f;
-        *(float *)(settings+4)=0.5f;
-        *(float *)(settings+0x10)=2.0f;
-        *(float *)(settings+0x14)=0.05f;
+        ((CamSwingshotInitSettings *)settings)->unk_04=0.5f;
+        ((CamSwingshotInitSettings *)settings)->unk_10=2.0f;
+        ((CamSwingshotInitSettings *)settings)->unk_14=0.05f;
     }
     {
         unsigned char *settings=object->state_buf;
-        *(float *)(settings+0x10)=0.01f;
-        *(float *)(settings+0x14)=0.3f;
-        *(short *)(settings+0x1E)=120;
-        *(int *)(settings+0x18)=0;
-        *(short *)(settings+0x1C)=0;
+        ((CamSwingshotInitSettings *)settings)->unk_10=0.01f;
+        ((CamSwingshotInitSettings *)settings)->unk_14=0.3f;
+        ((CamSwingshotInitSettings *)settings)->unk_1E=120;
+        ((CamSwingshotInitSettings *)settings)->unk_18=0;
+        ((CamSwingshotInitSettings *)settings)->unk_1C=0;
         vec_clear_128(settings);
     }
     {
@@ -48,7 +56,7 @@ void cam_swingshot_init(Camera *object)
         blend->value4=0.02f;
         blend->value8=0.2f;
         blend->wordC=0;
-        *(unsigned int *)(settings+0x30)=0;
+        ((CamSwingshotInitSettings *)settings)->unk_30=0;
     }
     updated=object->state_buf;
     tracking=&updated->yaw;

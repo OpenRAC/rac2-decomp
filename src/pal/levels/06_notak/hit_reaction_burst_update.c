@@ -18,6 +18,7 @@
  */
 #include "structs/vector.h"
 #include "structs/impact.h"
+#include "structs/levels/hit_reaction_burst_update.h"
 extern int fast_dec_word_timer(void *);
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
 extern int coll_sweep_from_object(char *, float, void *, int, float, float, int, int, int);
@@ -27,7 +28,6 @@ extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, flo
 extern CameraSystem g_camera_l06;
 
 extern unsigned char *g_part_tex_trail_l06;
-typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
 void hit_reaction_burst_update_pal(char *moby) {
     struct { Vec4 pos, direction, random; } frame;
     UpdateState *vars = ((Moby *)moby)->pvars;
@@ -51,7 +51,7 @@ void hit_reaction_burst_update_pal(char *moby) {
           if (hit->source->oclass!=MOBY_CLASS_HIT_REACTION_BURST) {
             if (math_random_int_below(3)==1) {
                 vars->timer=PAL_FRAMES(math_random_int_range(20,10));
-                vars->height=*(float *)(moby+0x18)+20.0f;
+                vars->height=((Moby *)moby)->position[2]+20.0f;
                 moby[0x20]=3;
             } else {
                 vars->timer=PAL_FRAMES(math_random_int_range(0,10));
@@ -84,9 +84,9 @@ void hit_reaction_burst_update_pal(char *moby) {
     case 3:
         if (fast_dec_word_timer(vars)) {moby[0x20]=2; return;}
         math_step_value_toward_target(moby+0x18,vars->height,&vars->speed,PAL_ACCEL(PER_SEC_SQ(100)),PAL_ACCEL(PER_SEC_SQ(100)),PAL_SPEED(PER_SEC(20)));
-        *(float *)(moby+0xF0)=FastAddRotations(*(float *)(moby+0xF0),math_random_int_range(-10,10)*0.017453294f);
-        *(float *)(moby+0xF4)=FastAddRotations(*(float *)(moby+0xF4),math_random_int_range(-10,10)*0.017453294f);
-        *(float *)(moby+0xF8)=FastAddRotations(*(float *)(moby+0xF8),math_random_int_range(-5,25)*0.017453294f);
+        ((Moby *)moby)->rot[0]=FastAddRotations(((Moby *)moby)->rot[0],math_random_int_range(-10,10)*0.017453294f);
+        ((Moby *)moby)->rot[1]=FastAddRotations(((Moby *)moby)->rot[1],math_random_int_range(-10,10)*0.017453294f);
+        ((Moby *)moby)->rot[2]=FastAddRotations(((Moby *)moby)->rot[2],math_random_int_range(-5,25)*0.017453294f);
         velocity=&vars->velocity;
         vec_scale_to_length(velocity,velocity,vars->speed);
         break;

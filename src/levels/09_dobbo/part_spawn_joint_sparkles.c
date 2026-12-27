@@ -104,7 +104,7 @@ void dobbo_alert_path_enemies(Moby *obj) {
         member = (char *)&moby_table->bsphere[((*(u16 *)list & 0x7FFF)) * 64];
         if ((s8)member->state >= 0) {
             if (member->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY) {
-                *(u16 *)(member->pvars + 0x270) = 1;
+                ((DobboPathEnemyVars *)member->pvars)->was_hit = 1;
             }
         }
     } while (*(s16 *)list++ >= 0);
@@ -206,7 +206,7 @@ void dobbo_alert_wandering_group(Moby *obj) {
         member = (char *)&moby_table->bsphere[((*(u16 *)list & 0x7FFF)) * 64];
         if ((s8)member->state >= 0) {
             if (member->oclass == MOBY_CLASS_DOBBO_WANDERING) {
-                *(u16 *)(member->pvars + 0x336) = 1;
+                ((WanderingVars *)member->pvars)->was_hit = 1;
             }
         }
     } while (*(s16 *)list++ >= 0);

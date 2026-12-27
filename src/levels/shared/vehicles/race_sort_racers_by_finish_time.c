@@ -159,7 +159,7 @@ void racer_update_trails(void)
         if (count < 8 &&
             ((((Moby *)trail->owner)->oclass == MOBY_CLASS_HOVERBIKE_RACE && g_race_bike_mode) ||
              (((Moby *)trail->owner)->oclass == MOBY_CLASS_ENEMY_HOVERBIKE &&
-              *(int *)(((Moby *)trail->owner)->pvars + 0x244)))) {
+              ((HoverbikeRacerVars *)((Moby *)trail->owner)->pvars)->course_mobys[2]))) {
             if (trail->ages[count - 1] < 3)
                 continue;
             point = trail->points[count];

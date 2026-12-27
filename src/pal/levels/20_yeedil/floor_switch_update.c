@@ -5,23 +5,16 @@
 #include "structs/hero.h"
 
 #include "structs/moby.h"
+#include "pvars/floor_switch.h"
 extern void hero_exit_vehicle_mode_pal(int);
 extern Moby *g_moby_pool_start_l20;
 extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
-typedef struct {
-    int objects[4];
-    int modes[4];
-    float angle;
-    int activated;
-    unsigned int event;
-    int callback;
-} YeedilActivation;
 
 /* Runs the glowing floor switch (moby class 4617). When the hero stands on it, it switches on its linked objects and sets off its event. (PAL) */
 void floor_switch_update_l20_pal(Moby *object)
 {
     float point[4] __attribute__((aligned(16)));
-    YeedilActivation *state = object->pvars;
+    FloorSwitchVars *state = object->pvars;
     int color;
     if (!state) return;
     state->angle = FastAddRotations(state->angle, PAL_SPEED(PER_SEC(DEG(360))));

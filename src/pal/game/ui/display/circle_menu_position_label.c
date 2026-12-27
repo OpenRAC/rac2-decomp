@@ -3,6 +3,8 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/text.h"
+#include "structs/menu_vtable.h"
+#include "structs/circle_menu.h"
 
 
 extern float g_circle_menu_label_offset_x __attribute__((sda));
@@ -35,8 +37,6 @@ extern int g_circle_menu_icon_offset_y;
 extern float g_circle_menu_sin_scale __attribute__((sda));
 extern float g_circle_menu_self_offset_x __attribute__((sda));
 extern float g_circle_menu_self_offset_y;
-typedef struct { int first, second, color; float angle; short id; short pad; int text; } CircleMenuEntry;
-typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
 extern int *widget_get_colors(void *);
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
@@ -59,11 +59,11 @@ void circle_menu_draw_pal(UiCircleMenu *self)
 
         widget_set_position(rec0, position[0], position[1], 0.0f, 0.0f);
         widget_set_scale(rec0, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        ((Vtable *)self->sprites[1].base.vtable)->fn((char *)rec0 + ((Vtable *)self->sprites[1].base.vtable)->n);
+        ((MenuVtable *)self->sprites[1].base.vtable)->fn((char *)rec0 + ((MenuVtable *)self->sprites[1].base.vtable)->n);
         position = self->position;
         widget_set_position(rec1, position[0], position[1], 0.0f, 0.0f);
         widget_set_scale(rec1, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        ((Vtable *)self->sprites[2].base.vtable)->fn((char *)rec1 + ((Vtable *)self->sprites[2].base.vtable)->n);
+        ((MenuVtable *)self->sprites[2].base.vtable)->fn((char *)rec1 + ((MenuVtable *)self->sprites[2].base.vtable)->n);
         for (i = 0; i < self->count; i++) {
             UiIcon *rec = &self->icon;
             int *mode;
@@ -101,7 +101,7 @@ void circle_menu_draw_pal(UiCircleMenu *self)
                     }
                 }
                 cursor = self->sprites;
-                ((Vtable *)self->sprites[0].base.vtable)->fn((char *)cursor + ((Vtable *)self->sprites[0].base.vtable)->n);
+                ((MenuVtable *)self->sprites[0].base.vtable)->fn((char *)cursor + ((MenuVtable *)self->sprites[0].base.vtable)->n);
             }
         }
     }

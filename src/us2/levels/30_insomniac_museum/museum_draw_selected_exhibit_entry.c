@@ -4,15 +4,8 @@
 #include "pvars/museum.h"
 #include "game/text.h"
 #include "pvars/museum_exhibit_selector.h"
+#include "structs/levels/museum_draw_selected_exhibit_entry.h"
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float u;
-    float v;
-    float w;
-} Vec6;
 
 extern char g_museum_entry_vec[];
 extern char g_museum_exhibit_models[];

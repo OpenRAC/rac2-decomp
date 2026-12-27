@@ -25,7 +25,7 @@ void level_forward_draw_args_pal(int box, int style, int text, int mode, int cen
 extern void hud_draw_help_box_pal(int);
 
 /* Draws the first on-screen menu panel, if the menu system exists. */
-void menu_draw_top_panel_pal(void)
+void ui_draw_help_box_pal(void)
 {
     UiState *value = g_ui[0];
 

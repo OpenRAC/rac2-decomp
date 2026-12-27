@@ -8,8 +8,8 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "structs/levels/update_spline_path_camera.h"
 typedef float RouteVector[4] __attribute__((aligned(16)));
-typedef struct { int segment; float distance; float length; float scale; float travelled; short started; short stop; } PathMotion;
 extern CameraDef *g_camera_defs_l01;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01;

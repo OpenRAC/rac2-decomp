@@ -37,7 +37,7 @@ void surface_grid_update_us2(Moby *moby)
             g_camera.water_offset=ceiling-g_camera.pos[2];
         { 
         if (g_hero.state.current!=HERO_STATE_BURN_JUMP && g_hero.state.current!=HERO_STATE_BURN_DEATH &&
-            (g_hero.state.current!=HERO_STATE_DYING || *(int *)(((char *)g_hero.moby->pclass)+0x1f0)) &&
+            (g_hero.state.current!=HERO_STATE_DYING || (int)g_hero.moby->pclass->seqs[106]) &&
             g_hero.state.current!=HERO_STATE_CLANK_BURN_DEATH) {
             if (g_hero.state.current==HERO_STATE_RIDE) {
                 SpawnExplosionEffects(g_hero.ship_moby, &g_zero_vector, 0, 0.0f, 0.0f, 10, 3, 16,
@@ -50,7 +50,7 @@ void surface_grid_update_us2(Moby *moby)
             }
             if (g_hero.vehicle_mode)
                 stub_empty_8(0x7a,1);
-            else if (*(int *)(((char *)g_hero.moby->pclass)+0x1f0))
+            else if ((int)g_hero.moby->pclass->seqs[106])
                 stub_empty_8(0x79,1);
             else stub_empty_8(0x39,1);
         }

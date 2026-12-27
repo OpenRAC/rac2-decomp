@@ -33,6 +33,12 @@ typedef struct CarrierVars {
     /* 0x58 */ s32 source;
     /* 0x5C */ s32 stopped;
     /* 0x60 */ s32 idle_sound;
+    /* 0x64 */ u8 pad_64[0x3C];
+    /* 0xA0 */ s32 unk_A0;
+    /* 0xA4 */ u8 pad_A4[0x8];
+    /* 0xAC */ s32 unk_AC;
+    /* 0xB0 */ u8 pad_B0[0xC];
+    /* 0xBC */ s32 unk_BC;
 } CarrierVars;
 
 #endif /* PVARS_CARRIER_PLATFORM_H */

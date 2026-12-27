@@ -4,7 +4,7 @@
 
 #define ALPHA 0x7F000000
 
-extern char *part_spawn_spinning_spark_pal(float,float,float,float,char *,int,char *,unsigned int,int);
+extern char *SpawnSpinningSparkParticle_pal(float,float,float,float,char *,int,char *,unsigned int,int);
 
 /* Spawn six sparks along a segment centred on pos and running along direction. */
 void part_spawn_sparks_along_segment_pal(void *unused, void *position, void *direction)
@@ -39,7 +39,7 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *position, void *dir
         color = (gray << 16) | green;
         gray = color | gray;
         vec_random_direction(local, 2.0000003e-05f, 0.008f);
-        particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, size, (char *)place, 0, (char *)local, gray, 1);
+        particle = SpawnSpinningSparkParticle_pal(0.3f, 1.0f, 1.01f, size, (char *)place, 0, (char *)local, gray, 1);
         if (particle != 0) {
             char *ext = particle->data;
 

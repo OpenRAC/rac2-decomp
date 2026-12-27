@@ -23,6 +23,7 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 #include "game/moby.h"
+#include "pvars/yeti.h"
 
 extern CheckpointState g_level_checkpoint_l19;
 
@@ -53,7 +54,7 @@ void DrawGrelbinBeamEffect(Moby *moby)
     /* The named constants below are real arguments (each is what retail passes), but they also steer:
      * declared before d, they bring d to a later pseudo, so the gcse bucket of d + 0x2c0 follows &origin's
      * and settles a 173/173 global-alloc tie between $s6 and $s7. Written as literals, the function is one
-     * register swap short (the same lever as lock_on_update_tether_chain.c and sweep_moby_arc_probe.c). */
+     * register swap short (the same lever as lock_on_tether_update.c and sweep_moby_arc_probe.c). */
     int i, hit, texture, tag, mode;
     int joint_index = 0, sprite = 0x31, layer = 1, mask = 2, flags = 0;
     float inner, outer;
@@ -151,7 +152,7 @@ void group_mark_entities(Moby *object)
         entity = &g_moby_pool_start_l19[0][*group_ptr & 0x7FFF];
         if (entity == 0)
             break;
-        *(s32 *)(entity->pvars + 0x240) = 1;
+        ((YetiVars *)entity->pvars)->unk_240 = 1;
         group_ptr++;
     }
 }

@@ -6,25 +6,17 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "pvars/aranos_prison_guard.h"
+#include "structs/pulse_marker.h"
 
 extern unsigned short *g_moby_group_lists_l14[];
 extern int g_moby_group_count_l14;
 extern Moby *g_moby_pool_start_l14[3] __attribute__((sda));
 typedef struct {
-    char pad0[0x220];
-    float vec[4];
-    char pad1[0x324 - 0x230];
-    float scale;
-    float angle;
-    float blend;
-    int stamp;
-} L14Cfg;
-typedef struct {
     int a;
     int b;
-} L14ColorPair;
+} ColorPair;
 extern void group_marker_draw(Moby *);
-extern L14ColorPair g_group_marker_colors[];
+extern ColorPair g_group_marker_colors[];
 extern int g_level_frame_count_l14;
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
@@ -34,10 +26,10 @@ extern int g_level_frame_count_l14;
 void group_marker_update_pulse_pal(Moby *self)
 {
     AranosPrisonGuardVars *vars = self->pvars;
-    L14ColorPair colors = g_group_marker_colors[0];
+    ColorPair colors = g_group_marker_colors[0];
     unsigned short *id_entry;
     Moby *member;
-    L14Cfg *member_vars;
+    PulseMarkerConfig *member_vars;
     float angle;
     float blend;
 

@@ -11,8 +11,8 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "globals/charged_shot_screen_effect.h"
+#include "structs/levels/update_charged_projectile.h"
 
-typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
     int charge_frames, age;
@@ -24,7 +24,6 @@ typedef struct {
     char pad48[8];
     V413 direction;
 } ChargedProjectileState;
-typedef struct { float inner, outer; char pad[8]; V413 position; } Light413;
 extern int g_homing_handle_hero __attribute__((sda)), g_homing_handle_other __attribute__((sda));
 extern int g_homing_voice_player __attribute__((sda)), g_homing_voice_other __attribute__((sda));
 extern float g_homing_factor_normal __attribute__((sda)), g_homing_factor_charged __attribute__((sda));
@@ -47,6 +46,14 @@ extern char *SpawnExplosion(void*, float, int, int, int, int, int, int, int, int
 extern void *SpawnJointFollowParticle(void*,int,int,int,float);
 extern void *part_spawn_spark(void*, void*, int, int, float, int, int, int, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x2];
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ s32 unk_18;
+} UpdateChargedProjectileParticleTail;
+
 /* Updates the charge-up shot: while charged it gathers sparks and a glow, then fires and flies forward, hitting things and spawning light and sparkles until it expires. */
 void UpdateChargedProjectile(Moby *moby)
 {
@@ -55,7 +62,7 @@ void UpdateChargedProjectile(Moby *moby)
     int *shot_slot = &g_homing_handle_other;
     int i, j, hit, color;
     float hit_radius, effect_scale, fade, turn_rate;
-    char *particle_tail;
+    UpdateChargedProjectileParticleTail *particle_tail;
     Particle *particle;
     if ((int)moby->parent == (int)g_hero.moby) shot_slot=&g_homing_handle_hero;
     pvars = moby->pvars;
@@ -245,9 +252,9 @@ void UpdateChargedProjectile(Moby *moby)
                         particle->size*=effect_scale;
                         fade=IntToFloat(2);
                         color=0x7F7F7F;
-                        *(short *)(particle_tail+0x16)=3;
-                        *(int *)(particle_tail+0x18)=color;
-                        *(float *)(particle_tail+0x10)=1.0f/fade;
+                        particle_tail->unk_16=3;
+                        particle_tail->unk_18=color;
+                        particle_tail->unk_10=1.0f/fade;
                     }
                 }
             } else {

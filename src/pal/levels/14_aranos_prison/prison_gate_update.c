@@ -6,6 +6,7 @@
 #include "game/moby.h"
 
 #include "structs/hero.h"
+#include "structs/prison_gate_state.h"
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 extern Moby *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
 extern char *g_moby_pool_start_l14 __attribute__((sda));
@@ -16,13 +17,6 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern u8 g_saved_mission_flags[];
 extern u8 g_saved_mission_flags[];
 extern unsigned char *g_moby_group_lists_l14[];
-typedef struct {
-    int linked[4];
-    int f10;
-    int f14;
-    int f18;
-    int group;
-} PrisonGateState;
 typedef struct {
     char pad00[0x10];
     float pos[4];

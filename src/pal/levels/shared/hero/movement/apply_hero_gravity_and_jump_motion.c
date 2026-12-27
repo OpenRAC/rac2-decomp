@@ -15,18 +15,9 @@ extern int hero_slot_item_id(int index);
 #include "structs/pad.h"
 #include "structs/voice.h"
 #include "enums/item_id.h"
+#include "structs/hero/apply_hero_gravity_and_jump_motion.h"
 
-typedef struct {
-    float initial, acceleration;
-    int duration;
-} HeroMotionEntry;
 
-typedef struct {
-    char pad[20];
-    HeroMotionEntry *entries;
-    int index, ticks;
-    float value;
-} HeroMotionSequence;
 
 /* The EE passes the three floats independently of the two integer arguments. */
 extern void hero_build_relative_point(void *, float, float, float, int);

@@ -10,7 +10,9 @@ struct Moby;
  * Its update: UpdateTimedChildEffects.
  */
 typedef struct TimedChildEffectsVars {
-    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
     /* 0x0C */ f32 blend;
     /* 0x10 */ struct Moby *child_moby;
     /* 0x14 */ u8 pad_14[0xC];

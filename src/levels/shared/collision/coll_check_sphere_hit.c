@@ -9,7 +9,7 @@
 extern CollisionHit g_collision_hit_l02;
 
 /* Tests a sphere around an object against the level. On a hit it records what was hit, the hit point and pushes the object out. Returns 1 for a hit, 0 for none. */
-int coll_check_sphere_hit(Moby *object, MoveController *record) {
+int coll_check_sphere_hit_l02(Moby *object, MoveController *record) {
     int result;
     Vec4 position;
     Vec4 offset;

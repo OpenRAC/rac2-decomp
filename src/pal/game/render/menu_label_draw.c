@@ -24,8 +24,8 @@
  * The lists name insn UIDs, so they hold for this source and these flags only: any change to the
  * function needs new lists. */
 #include "structs/weapon_row.h"
-typedef struct { short s[12]; } Win;
-typedef struct { char pad[0x3C]; int so; } LabelSO;
+#include "structs/font_window.h"
+#include "structs/menu_item.h"
 typedef struct { char pad[0x14]; char *screen; } Screen;
 extern char g_str_label_text_a[], g_str_label_text_b[], g_str_two_string_fmt[], g_str_label_text_c[];
 extern unsigned char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[], g_item_slot_to_record[];
@@ -54,22 +54,22 @@ extern char g_hud_screen_default[];
 /* 60 Hz frame count to 50 Hz, rounded. */
 static inline int pal_frames(int n, int d) { return (n * 5 + 2) / d; }
 static inline int translated_edge(int extent, int origin) { return extent + origin; }
-static inline void set_anchor(Win *p, unsigned short anchor) { p->s[5] = anchor; }
-static inline void set_top(Win *p, unsigned short top) { p->s[0] = top; }
-static inline void set_window_vertical(Win *p, unsigned short top, unsigned short anchor) { p->s[5] = anchor; p->s[0] = top; }
+static inline void set_anchor(FontWindow *window, unsigned short anchor) { window->y = anchor; }
+static inline void set_top(FontWindow *window, unsigned short top) { window->top = top; }
+static inline void set_window_vertical(FontWindow *window, unsigned short top, unsigned short anchor) { window->y = anchor; window->top = top; }
 /* FAKEMATCH: the #pragma rac2_sched1_order list fixes the pre-reload order of the clip and scroll
    blocks, which decides local-alloc's and global-alloc's registers there (mask t0, address t2) */
 #pragma rac2_sched1_order 1451 1628 1697 1630 1633 1580 1632 1636 1566 1569 1643 1560 1591 1671 1562 1701
 #pragma rac2_sched1_order 1589 1699 1614
 /* FAKEMATCH: the #pragma rac2_sched2_order list fixes the post-reload order of the same blocks */
 #pragma rac2_sched2_order 1398 1401 1404 1697 1571 1693 1665
-int menu_label_draw_pal(LabelSO *text_label) {
+int menu_label_draw_pal(MenuLabel *text_label) {
     char buf[0x40];
     int id;
     int helpResult;
     int originY, originX;
-    Win win;
-    Win tmp;
+    FontWindow win;
+    FontWindow tmp;
     char *text = g_str_label_text_a;
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
@@ -109,38 +109,38 @@ int menu_label_draw_pal(LabelSO *text_label) {
         *(int *)((u8 *)text_label + 0x48) = 0;
         *(int *)((u8 *)text_label + 0x4C) = 0;
     } else if (content_flags & 0x80) {
-        content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x40);
+        content = ((MenuList *)g_menu_system.current->focus)->selected;
         if (content_flags & 0x8000) {
             variant = g_is_pal_video[0] != 0;
         }
     } else if (content_flags & 0x100) {
-        char *cell;
-        content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C);
-        cell = *(char **)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48) + content * 10;
-        if (*(short *)(cell + 4) == 0) {
-            id = g_item_owned_flags[*(short *)(cell + 6)];
+        MenuGridCell *cell;
+        content = ((MenuGrid *)g_menu_system.current->focus)->selected_cell;
+        cell = ((MenuGrid *)g_menu_system.current->focus)->cells + content;
+        if (cell->kind == 0) {
+            id = g_item_owned_flags[cell->item];
         } else {
-            id = g_game_flag_table[*(short *)(cell + 6)];
+            id = g_game_flag_table[cell->item];
         }
         if (id == 0) {
             content = -1;
             limit = 0;
         }
     } else if (content_flags & 0x1000) {
-        char *st = (g_menu_system.current->focus);
-        content = *(int *)(st + 0x40);
-        id = *(short *)(*(char **)(st + 0x34) + content * 12);
+        MenuList *list = (MenuList *)g_menu_system.current->focus;
+        content = list->selected;
+        id = list->items[content].text;
         *(int *)((u8 *)text_label + 0x34) = 0xFFFF;
         text_find_pair_in_table(id, 0, (unsigned short *)((u8 *)text_label + 0x34));
     } else {
-        char *cell;
-        int k;
-        cell = (char *)(*(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C) * 10 + *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48));
-        k = *(short *)(cell + 6);
+        MenuGridCell *cell;
+        int item;
+        cell = (MenuGridCell *)(((MenuGrid *)g_menu_system.current->focus)->selected_cell * sizeof(MenuGridCell) + (int)((MenuGrid *)g_menu_system.current->focus)->cells);
+        item = cell->item;
         variant = 0;
-        if (*(short *)(cell + 4) == 0)
-            variant = g_weapon_table[g_item_slot_to_record[k]].level != 0;
-        content = k;
+        if (cell->kind == 0)
+            variant = g_weapon_table[g_item_slot_to_record[item]].level != 0;
+        content = item;
     }
 
     if (*(int *)((u8 *)text_label + 0x44) == -1) {
@@ -238,25 +238,25 @@ int menu_label_draw_pal(LabelSO *text_label) {
     tex = GetEffectTextureDescriptor(font);
     if (SCREEN == g_page_map_missions || g_label_centered_flag != 0) { do { originY = center_y; do originX = center_x + 1; while (0); } while (0); /* FAKEMATCH: loop groups weight center_y/center_x */ } else { originX = 1; originY = g_label_origin_y; }
     memset(&tmp, 0, 0x18);
-    tmp.s[0] = originY;
-    tmp.s[1] = *(unsigned short *)((u8 *)text_label + 0x24) + originY;
-    tmp.s[2] = originX;
-    tmp.s[3] = translated_edge(*(unsigned short *)((u8 *)text_label + 0x20), originX - 4);
-    tmp.s[4] = center_x;
-    tmp.s[5] = center_y - (*(int *)((u8 *)text_label + 0x3C) >> 4);
-    tmp.s[8] = g_label_line_height;
-    tmp.s[9] = wflags;
-    tmp.s[11] = -(*(unsigned short *)((u8 *)text_label + 0x3C) & 0xF);
+    tmp.top = originY;
+    tmp.bottom = (u16)text_label->screen.height + originY;
+    tmp.left = originX;
+    tmp.right = translated_edge((u16)text_label->screen.width, originX - 4);
+    tmp.x = center_x;
+    tmp.y = center_y - (*(int *)((u8 *)text_label + 0x3C) >> 4);
+    tmp.line_height = g_label_line_height;
+    tmp.flags = wflags;
+    tmp.y_part = -(*(unsigned short *)((u8 *)text_label + 0x3C) & 0xF);
     win = tmp;
-    if (g_label_outline_flag) gfx_draw_box_outline(win.s[0], win.s[1], win.s[2], win.s[3], 0x40303030);
+    if (g_label_outline_flag) gfx_draw_box_outline(win.top, win.bottom, win.left, win.right, 0x40303030);
     if (*(int *)((u8 *)text_label + 0x30) & 0x10000) {
-        win.s[1] = *(unsigned short *)((u8 *)text_label + 0x24) - 1;
+        win.bottom = (u16)text_label->screen.height - 1;
     }
     colour = 0x80F0F0F0;
-    win.s[9] |= 4;
+    win.flags |= 4;
     DRAW_SCALED(colour, text);
-    win.s[9] ^= 4;
-    if (!(*(int *)((u8 *)text_label + 0x30) & 0x2000) && !(win.s[7] + 4 < win.s[1] - win.s[0])) {
+    win.flags ^= 4;
+    if (!(*(int *)((u8 *)text_label + 0x30) & 0x2000) && !(win.text_height + 4 < win.bottom - win.top)) {
         if (!(*(int *)((u8 *)text_label + 0x30) & 0x400)) {
             *(int *)((u8 *)text_label + 0x30) |= 0x400;
 
@@ -273,10 +273,10 @@ int menu_label_draw_pal(LabelSO *text_label) {
     set_anchor(&win, id);
     /* FAKEMATCH: dead shift/unshift on stand-in globals (v1.01 menu_label_draw's win_shift/win_unshift) */
     m = g_label_origin_y; k = g_label_centered_flag;
-    win.s[5] += m; win.s[5] += k; win.s[5] -= m;
+    win.y += m; win.y += k; win.y -= m;
     m = *(int *)((u8 *)text_label + 0x30);
-    set_top(&win, win.s[0]);
-    win.s[5] -= k; /* FAKEMATCH: unshift after the s[0] copy */
+    set_top(&win, win.top);
+    win.y -= k; /* FAKEMATCH: unshift after the s[0] copy */
     k = 0x20000; /* FAKEMATCH: mask kept in the reused stand-in */
     m &= k;
     if (m) {
@@ -289,21 +289,21 @@ int menu_label_draw_pal(LabelSO *text_label) {
     if (*(int *)((u8 *)text_label + 0x30) & 0x400) {
         /* FAKEMATCH: y holds gap*3 and then the s[0] copy */
         y = g_label_line_height << 1; y += g_label_line_height;
-        x = (unsigned short)win.s[7] + y;
-        y = (unsigned short)win.s[0];
-        win.s[0] = y;
-        win.s[5] = win.s[5] + x;
+        x = (unsigned short)win.text_height + y;
+        y = (unsigned short)win.top;
+        win.top = y;
+        win.y = win.y + x;
         /* FAKEMATCH: second dead shift/unshift pair */
         m = g_label_centered_flag; k = g_label_origin_y;
-        win.s[5] += m; win.s[0] += k; win.s[0] -= k; win.s[5] -= m;
+        win.y += m; win.top += k; win.top -= k; win.y -= m;
         /* FAKEMATCH: dead stand-in values: combine cancels the pairs, the four loads stay until
            reload and hold a2..t1 while the scroll address is live, then flow2 deletes them */
         { int sa = g_label_outline_flag, sb = g_label_default_color, sc = g_current_map_index, sd = g_selected_map_index;
-        win.s[5] += sa + sb; win.s[5] -= sa + sb; win.s[0] += sc + sd; win.s[0] -= sc + sd; }
+        win.y += sa + sb; win.y -= sa + sb; win.top += sc + sd; win.top -= sc + sd; }
         DRAW_SCALED(colour, text);
         if (*(int *)((u8 *)text_label + 0x30) & 0x400) {
-            text_label->so += (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) == 0xF ? 10 : 3;
-            text_label->so %= (win.s[7] + g_label_line_height * 3) << 4;
+            text_label->scroll_offset += (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) == 0xF ? 10 : 3;
+            text_label->scroll_offset %= (win.text_height + g_label_line_height * 3) << 4;
         }
     }
     DoGifPaging();

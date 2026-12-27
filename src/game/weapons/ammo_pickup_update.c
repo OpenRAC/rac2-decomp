@@ -12,16 +12,13 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/ammo_def.h"
 /* Ammo pickup physics and collection. The corresponding RAC1 body is
  * devestator_ammo_update in trespasser_and_throwing_gloves.c.
  * -G8 supplies the timestamp store; -g retains the division's label padding.
  */
 typedef float VecE[4] __attribute__((aligned(16)));
 extern CollisionHit g_collision_hit;
-typedef struct {
-    u8 pad00[0x38]; s16 sound_multiple, sound_single;
-    u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
-} AmmoDef;
 extern s32 g_item_ammo_counts[];
 extern s32 g_level_frame_count[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));

@@ -9,6 +9,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/smoke_emitter.h"
 
 /* The particle spawner (src/levels/shared/particles/spawn/part_spawn_spinning_particle.c), declared with the life and
    rotation floats among the integer arguments: the EE ABI keeps each register bank's order. */
@@ -17,22 +18,6 @@ extern void *part_spawn_spinning_particle(void *position, void *velocity, int co
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* The state block of a particle emitter. */
-typedef struct {
-    float rate_start;   /* 0x00 */
-    float rate_end;     /* 0x04 */
-    float accum;        /* 0x08 */
-    float trigger;      /* 0x0C */
-    int size;           /* 0x10 */
-    int total;          /* 0x14 */
-    int reset;          /* 0x18 */
-    int remaining;      /* 0x1C */
-    float spread[3];    /* 0x20 */
-    float rotation;     /* 0x2C */
-    int color[4];       /* 0x30 */
-    float life_min[2];  /* 0x40 */
-    float life_max[2];  /* 0x48 */
-    int entry;          /* 0x50 */
-} Emitter;
 
 /* Particle emitter state machine. State 0 fills in the emitter block at self+0x68. State 2 stops
    the sound slot self still owns, then, while fast_dec_word_timer has not finished the remaining count,
@@ -41,7 +26,7 @@ typedef struct {
    sound slot if self does not own one and keeps spawning at the end rate until triggered. */
 void smoke_emitter_update_pal(Moby *self)
 {
-    Emitter *st = self->pvars;
+    SmokeEmitterVars *st = self->pvars;
     Vec4 pos;
     Vec4 vel;
     Vec4 tmp;

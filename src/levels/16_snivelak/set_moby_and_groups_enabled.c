@@ -7,6 +7,7 @@
  * of the later walks. The $gp form in retail is only the assembler's delay-slot macro load.
  */
 #include "structs/moby.h"
+#include "pvars/snivelak.h"
 
 typedef struct GroupPartModel {
     u8 pad00[0x10];
@@ -46,7 +47,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
 
     if (enable) {
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x184)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_184];
 
             while (GROUP_HAS_ENTRY(entry, 0x184)) {
                 part = GROUP_MOBY(*entry++);
@@ -61,7 +62,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x17c)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_17C];
 
             while (GROUP_HAS_ENTRY(entry, 0x17c)) {
                 part = GROUP_MOBY(*entry);
@@ -72,7 +73,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x180)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_180];
 
             while (GROUP_HAS_ENTRY(entry, 0x180)) {
                 part = GROUP_MOBY(*entry);
@@ -101,7 +102,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
         }
     } else {
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x184)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_184];
 
             while (GROUP_HAS_ENTRY(entry, 0x184)) {
                 part = GROUP_MOBY(*entry++);
@@ -111,7 +112,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x17c)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_17C];
 
             while (GROUP_HAS_ENTRY(entry, 0x17c)) {
                 part = GROUP_MOBY(*entry);
@@ -122,7 +123,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x180)];
+            u16 *entry = g_moby_group_lists_l16[((SnivelakVars *)state)->unk_180];
 
             while (GROUP_HAS_ENTRY(entry, 0x180)) {
                 part = GROUP_MOBY(*entry);

@@ -23,7 +23,7 @@
 /* the last ray hit: the object struck at +0x18 and the point at +0x20 */
 
 
-extern CollisionHit g_last_ray_hit;
+extern CollisionHit g_collision_hit_l23;
 
 /* sda on this 16-byte array keeps its address one unsplit `la` (the assembler's lui/addiu
    pair), which no delay slot takes: retail's `beql` after CollLine then fills from the
@@ -89,9 +89,9 @@ void flying_shot_update_l23_pal(Moby *moby) {
             make_hit_descriptor(&rayProbe, moby, 0x90003, vars, vars->spin_speed[1]);
             rayProbe.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
-                float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point.f);
+                float dist = fast_vec_dist(g_player_target_point, g_collision_hit_l23.point.f);
                 Moby *player = g_hero.moby;
-                s32 isPlayer = (u8 *)g_last_ray_hit.moby == (unsigned char *)player;
+                s32 isPlayer = (u8 *)g_collision_hit_l23.moby == (unsigned char *)player;
 
                 if (isPlayer || dist < g_flying_shot_hit_distance) {
                     VecQuad posCopy;

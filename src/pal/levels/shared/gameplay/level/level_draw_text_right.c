@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 
@@ -18,7 +19,7 @@ int level_draw_text_right_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_tab_screen_l00_pal();
-    text_draw_right_aligned_small(g_text_right_x_e, g_text_right_y_e[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(0xB60), -1);
+    text_draw_right_aligned_small(g_text_right_x_e, g_text_right_y_e[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

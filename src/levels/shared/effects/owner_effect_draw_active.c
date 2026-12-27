@@ -15,16 +15,8 @@
 #include "structs/camera.h"
 #include "structs/throw_target.h"
 #include "game/weapons.h"
+#include "structs/pickup_state.h"
 
-typedef struct {
-    char pad_00[0x60];
-    int limit;
-    char pad_64[4];
-    int item;
-    char pad_6C[8];
-    float fade_rate;
-    char pad_78[0x14];
-} L00PickupState;
 
 extern int g_item_ammo_counts[];
 extern void part_reset_effects(int, int, int);
@@ -201,7 +193,7 @@ void proximity_trigger_update(char *object)
    used up. Returns 1 if the counter grew. */
 int pickup_check_stock_increase(Moby *object)
 {
-    L00PickupState *state = object->pvars;
+    PickupState *state = object->pvars;
     int old_count;
     int delta;
     int sound;

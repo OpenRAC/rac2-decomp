@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/vector.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
@@ -38,9 +39,9 @@ void sound_screen_init_pal(UiSoundScreen *object, UiPool *argument)
     widget = &object->first_bar;
     secondWidget = &object->second_bar;
     prompt_bar_init_pal(child, argument, g_sound_screen_prompt_ids);
-    text = GetLocalizedString(0xBA8);
-    second = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_SOUND);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.67f);
     table = g_circle_menu_icon_data;
@@ -91,9 +92,9 @@ void list_page_init_pal(UiListPage *object, UiPool *argument)
     child = &object->prompts;
     widget = &object->list;
     prompt_bar_init_pal(child, argument, g_list_page_prompt_ids);
-    text = GetLocalizedString(0xBB1);
-    second = GetLocalizedString(0xB86);
-    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_LANGUAGE);
+    second = GetLocalizedString(TEXT_SELECT);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;
@@ -141,8 +142,8 @@ void help_log_screen_init_pal(UiHelpLogScreen *object, UiPool *argument)
     object->position[1] = 208.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_simple_page_prompt_ids);
-    text = GetLocalizedString(0xC31);
-    prompt_bar_set_texts_pal(child, text, 0, GetLocalizedString(0xB60));
+    text = GetLocalizedString(TEXT_HELP_LOG);
+    prompt_bar_set_texts_pal(child, text, 0, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_pal(child, -128.0f, -183.0f, 112.0f, 110.0f, 102.0f, 110.0f);
     help_log_screen_update_pal(object, 0);
 }

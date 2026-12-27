@@ -7,19 +7,9 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "pvars/crate_drop_loot.h"
 
 /* A crate's instance data. */
-typedef struct {
-    char pad00[0xA0];
-    Moby *above;           /* 0xA0: the crate stacked on this one */
-    Moby *below;           /* 0xA4: the crate this one stands on */
-    char padA8[4];
-    int flags;                  /* 0xAC */
-    char padB0[0xCA - 0xB0];
-    unsigned char burstFrame;   /* 0xCA */
-    char padCB[0xF0 - 0xCB];
-    void *attachment;           /* 0xF0: what the crate rides on, 0 for none */
-} CrateVars;
 
 /* The hit message that destroyed the crate. */
 typedef struct {
@@ -44,7 +34,7 @@ extern char *part_spawn_explosion_pal(void *position, int flash, int n0, int n1,
 void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
 {
     float position[4], direction[4], velocity[4];
-    CrateVars *vars = self->pvars;
+    CrateDropLootVars *vars = self->pvars;
     Moby *p;
     int i, amount, kind;
 
@@ -59,18 +49,18 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
     if (subtract_integer_with_clamp(g_level_frame_count - g_death_time_b) >= 2)
         g_death_time_b = g_level_frame_count;
     if (vars->above) {
-        ((CrateVars *)vars->above->pvars)->below = vars->below;
-        ((CrateVars *)vars->above->pvars)->flags |= 0x24;
+        ((CrateDropLootVars *)vars->above->pvars)->below = vars->below;
+        ((CrateDropLootVars *)vars->above->pvars)->flags |= 0x24;
     }
     if (vars->below) {
-        if (!moby_is_in_special_class_range(((CrateVars *)vars->below->pvars)->above))
+        if (!moby_is_in_special_class_range(((CrateDropLootVars *)vars->below->pvars)->above))
             raise_kernel_trap();
-        ((CrateVars *)vars->below->pvars)->above = vars->above;
-        ((CrateVars *)vars->below->pvars)->flags |= 0x24;
+        ((CrateDropLootVars *)vars->below->pvars)->above = vars->above;
+        ((CrateDropLootVars *)vars->below->pvars)->flags |= 0x24;
     }
     p = self;
     do {
-        CrateVars *v = p->pvars;
+        CrateDropLootVars *v = p->pvars;
         v->flags |= 0x20;
         p = v->above;
     } while (p);
@@ -132,7 +122,7 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
     self->command = 12;
     self->collision = 0;
     if (explode) {
-        vars->burstFrame = 1;
+        vars->burst_frame = 1;
         vec_scale_to_length(velocity, self->rot_rows[2], 0.5f);
         FastVecAdd(velocity, velocity, self->position);
         part_spawn_explosion_pal(velocity, 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0, 0, 0, 0);

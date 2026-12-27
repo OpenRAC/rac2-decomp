@@ -35,7 +35,7 @@ void falling_chunk_update_pal(Moby *moby)
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         moby->state=1;
-        moby->flags|=8;
+        moby->flags|=MOBY_SEE_THROUGH;
         state->age=0;
         state->lock_mode=0;
         state->player=0;

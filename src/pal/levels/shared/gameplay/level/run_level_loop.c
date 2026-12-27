@@ -83,7 +83,7 @@ extern void update_weapon_upgrade_frame_pal(void), draw_weapon_upgrade_frame_pal
 extern void update_puzzle_frame_pal(void), draw_puzzle_frame_pal(void);
 extern void mpeg_play_movie_pal(void), cutscene_update_frame_pal(void), gfx_render_frame_all_layers_pal(void), DrawLetterboxBars(void);
 extern void menu_update_pause_pal(void), level_draw_pause_pal(void), UpdateModalState_pal(void), gfx_render_frame_extra_layers_pal(void);
-extern void update_purchase_menu_and_preview_pal(void), shop_draw_purchase_menu_scene_pal(void), transition_draw_background_pal(void);
+extern void UpdatePurchaseMenuAndPreview_pal(void), shop_draw_purchase_menu_scene_pal(void), transition_draw_background_pal(void);
 extern int update_playback_scene_pal(void);
 extern void level_call_seq_update_disc_player_pal(void), level_call_text_draw_screen_wipe_pal(void);
 extern void level_decrement_counter_clamped(void), actuator_update(void);
@@ -126,7 +126,7 @@ void RunLevelLoop_pal(void)
         if (g_hero_moby_default.audio != output) LoadDiscTableTexture_pal(output);
     }
     if (g_hero_moby_default.format != (g_ship_parts_shown & 3)) load_disc_table_entry_for_draw_pal(g_ship_parts_shown & 3);
-    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) hero_equip_item(10);
+    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) hero_equip_item(ITEM_WRENCH);
     LoadLevelArchiveResources_pal(1, 0);
     map_setup_screen_pal();
     InitializeHudSlotsAndBuffers();
@@ -219,7 +219,7 @@ void RunLevelLoop_pal(void)
             break;
         case GAME_MODE_VENDOR:
             pad_poll_ports_pal();
-            update_purchase_menu_and_preview_pal();
+            UpdatePurchaseMenuAndPreview_pal();
             shop_draw_purchase_menu_scene_pal();
             break;
         case GAME_MODE_SPACE:

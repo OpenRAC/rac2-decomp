@@ -7,23 +7,11 @@
 
 #include "common.h"
 #include "structs/vector.h"
+#include "structs/beam_vars.h"
 
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
 
-/* the beam's own variables (the object's +0x68 block) */
-typedef struct {
-    float dir[4] __attribute__((aligned(16)));
-    float pad10[3];
-    float spin;
-    float pad20[2];
-    float scroll;
-    s32 fade;
-    float glow;
-    float len;
-    float back;
-    float width;
-} L23BeamVars;
 
 extern float g_beam_length_l16 __attribute__((sda));
 extern float g_beam_width_l16 __attribute__((sda));
@@ -77,7 +65,7 @@ void gfx_draw_beam_quads_glows(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2
     float *tip;
     float *side;
     float *base;
-    L23BeamVars *vars;
+    BeamVars *vars;
     float angle;
     float sin_angle;
     float cos_angle;

@@ -1,5 +1,5 @@
 /* 3 November 2026: entry defect resolved in FUNCTION_ENTRY_OFFSETS.
- * Matching C now lives in src/levels/shared/ui/menus/menu_fill_choice_table.c.
+ * Matching C now lives in src/levels/shared/ui/menus/menu_build_level_rows_l03.c.
  * The earlier diagnosis below is retained as history. */
 /* No attempt: the catalogue row does not start at the function. The row
    func_L03_003564C0 covers 288 bytes at 03:003564C0 and 19:00352E18, but its

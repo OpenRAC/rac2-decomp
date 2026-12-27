@@ -25,7 +25,7 @@ extern char g_shot_history_points[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern void *g_turret_target_moby_l00 MACRO_ADDR;
-extern void line_particles_spawn_pal(void *, void *);
+extern void SpawnLineParticles_pal(void *, void *);
 extern void *parented_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
 
 /* Per-frame update for a homing shot (moby class 3799). It steers toward its target, leaves a trail, and blows up when it hits something, leaves the map or runs out of time. (PAL: 50 Hz timings) */
@@ -149,7 +149,7 @@ void homing_shot_update_3_l00_pal(Moby *object)
             qcopy(history, delta);
             if (++state->age >= 4)
                 gfx_register_overlay_draw_callback(moby_draw_glow_beam, object);
-            line_particles_spawn_pal(object, old);
+            SpawnLineParticles_pal(object, old);
             qcopy(desired, object->position);
             FastVecScale(direction, up, -0.3f);
             FastVecAdd(direction, object->position, direction);

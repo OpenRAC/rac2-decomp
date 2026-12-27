@@ -1,6 +1,6 @@
-/* hud_draw_health_gauge_us2, the USA v2.00 copy of hud_draw_health_gauge: the same C, where rename GetEffectTextureDescriptor becomes tex_get_effect_descriptor_us2. */
+/* hud_draw_health_gauge_us2, the USA v2.00 copy of hud_draw_health_gauge: the same C, where rename GetEffectTextureDescriptor becomes GetEffectTextureDescriptor_us2. */
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -54,7 +54,7 @@ extern unsigned g_hud_gauge_values[];
 extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
-extern unsigned long tex_get_effect_descriptor_us2(int);
+extern unsigned long GetEffectTextureDescriptor_us2(int);
 
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
 {
@@ -94,7 +94,7 @@ void hud_draw_health_gauge_us2(Moby *moby)
             scale = math_ease_out_quad(progress) * 2.0f + 0.5f;
             alpha = IntegerPower(3, 1.0f - progress) * 127.0f;
             fade = FloatToInt(alpha * 0.5f) << 24;
-            msg = GetLocalizedString(TEXT_NO_CARD_PAL);
+            msg = GetLocalizedString(TEXT_GOT_RARITANIUM_2F59);
             DrawCenteredScaledText(0x100, 0x20, fade | 0x80, msg, 0x11, scale * 0.96f);
             fade = FloatToInt(alpha * 0.75f) << 24;
             DrawCenteredScaledText(0x100, 0x20, fade | 0x60, msg, 0x11, scale * 0.98f);
@@ -102,15 +102,15 @@ void hud_draw_health_gauge_us2(Moby *moby)
             DrawCenteredScaledText(0x100, 0x20, fade | 0x40, msg, 0x11, scale);
         } else if (state->active != 0) {
             if (state->limit > g_hud_bar_threshold_l08) {
-                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(TEXT_CONTINUE_ANYWAY), 10);
+                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(TEXT_RARITANIUM_AT), 10);
                 sprintf(text, g_str_gauge_limit_format, __extendsfdf2(state->limit));
                 text_draw_centered_large(0x100, 0x28, 0x80008000, text, 3);
-                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(TEXT_NO_CARD_CONTINUE_QUESTION), 6);
+                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(TEXT_METERS), 6);
             } else if (g_pad_state.held & PAD_L1) {
-                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(TEXT_NO_CARD_CONTINUE_QUESTION_PAL), 13, 1.4f);
+                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(TEXT_RETRIEVING), 13, 1.4f);
             } else {
                 float pulse = FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.1f)) * 0.1f + 1.2f;
-                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(TEXT_NO_CARD), 0x11, pulse);
+                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(TEXT_TO_DRILL), 0x11, pulse);
             }
         }
         if (state->hit_count != 0) {
@@ -131,12 +131,12 @@ void hud_draw_health_gauge_us2(Moby *moby)
             angle_y = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * PER_SEC(2));
             jitter_x = FastSin(angle_x) * 2.0f * state->shake;
             jitter_y = FastCos(angle_y) * 2.0f * state->shake;
-            tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_d + state->texture);
+            tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_d + state->texture);
             color = fade | 0x808080;
             AppendSubpixelTexturedScreenQuad(x + jitter_x, g_gauge_screen_y + jitter_y + (1.0f - state->shake) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);
-            tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_f + state->texture);
+            tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_f + state->texture);
             AppendSubpixelTexturedScreenQuad(x, g_gauge_screen_y + 32.0f, size, 32.0f, 0, 0, 0x20, 0x20, color, tex);
-            tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_g + state->texture);
+            tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_g + state->texture);
             do {
                 float z = IntToFloat(offset);
                 i--;
@@ -145,16 +145,16 @@ void hud_draw_health_gauge_us2(Moby *moby)
                 colors++;
             } while (i >= 0);
             if (state->hit_count < 3) {
-                tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_e + state->texture);
+                tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_e + state->texture);
                 AppendSubpixelTexturedScreenQuad(x, g_gauge_screen_y + (float)state->extra + 32.0f + y, size, size, 0, 0, 0x20, 0x20, fade | 0x808080, tex);
             }
         }
     }
-    tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_a + state->texture);
+    tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_a + state->texture);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08), g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
-    tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_b + state->texture);
+    tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_b + state->texture);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08) + 0x40, g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
-    tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_c + state->texture);
+    tex = GetEffectTextureDescriptor_us2(g_gauge_tex_base_c + state->texture);
     {
         float distance = g_gauge_distance_scale * (FastVecLength(state) * DEG(1));
         float frame = g_hover_cruise_speed * PER_SEC(1);
@@ -190,14 +190,14 @@ void hud_draw_health_gauge_us2(Moby *moby)
             (*(unsigned **)&g_color_row_ptr)[index] = 0x80000000;
         }
     }
-    tex = tex_get_effect_descriptor_us2(state->texture + g_gauge_tex_base_h);
+    tex = GetEffectTextureDescriptor_us2(state->texture + g_gauge_tex_base_h);
     DrawTexturedQuad(0x170, g_screen_height - 0x90, 0x80, 0x80, 0, 0, 0x80, 0x80, 0x70808080, tex);
-    tex = tex_get_effect_descriptor_us2(state->texture + g_gauge_tex_base_i);
+    tex = GetEffectTextureDescriptor_us2(state->texture + g_gauge_tex_base_i);
     DrawTexturedQuad(0x170, g_screen_height - 0x90, 0x80, 0x80, 0, 0, 0x80, 0x80, 0x70808080, tex);
     state->segments = level;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f) {
         if ((g_level_frame_count_l08 / 90) & 1)
-            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(TEXT_HIVES), 100);
+            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(TEXT_WARNING_SHIP_NEEDS_REPAIR), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044ULL);
 }

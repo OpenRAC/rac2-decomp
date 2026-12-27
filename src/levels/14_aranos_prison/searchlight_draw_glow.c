@@ -18,6 +18,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/prison_light.h"
 
 extern int moby_is_switched_on(struct Moby *moby);
 extern int moby_enters_state(struct Moby *moby);
@@ -79,28 +80,7 @@ void part_update_slot_triggered_record(Moby *self)
     }
 }
 
-/* The light object: state byte, an update flag, the visibility flags, its state block,
-   a frame counter and a word cleared when it shuts down. */
-typedef struct PrisonLight {
-    u8 pad00[0x20];
-    u8 state;            /* 0x20 */
-    u8 pad21[0x10];
-    u8 update;           /* 0x31 */
-    u8 pad32[2];
-    u16 flags;           /* 0x34 */
-    u8 pad36[0x32];
-    struct PrisonLightState *vars; /* 0x68 */
-    u8 pad6C[0x2A];
-    u16 frames;          /* 0x96 */
-    u32 pending;         /* 0x98 */
-} PrisonLight;
 
-/* Its state block: the beam level, the done flag and the sound slot. */
-typedef struct PrisonLightState {
-    float level;         /* 0x0 */
-    int done;            /* 0x4 */
-    int sound;           /* 0x8 */
-} PrisonLightState;
 
 extern char g_searchlight_handler_data_a[], g_searchlight_handler_data_b[];
 extern int g_level_frame_count_l14;
@@ -306,7 +286,7 @@ void moby_activate_group_entities(Moby *self)
     }
 }
 
-/* Overlays for an owner (L14Obj) and the state block it points to (L14Cfg); only the fields the
+/* Overlays for an owner (L14Obj) and the state block it points to (Cfg); only the fields the
    next two functions touch are named. Typed member accesses are what give retail's order of the
    compare's two loads (the scalar global first): with `*(int *)(p + off)` casts the field load
    is scheduled ahead of it. */
@@ -318,15 +298,15 @@ typedef struct {
     float angle;
     float blend;
     int joint_frame;
-} L14Cfg;
+} Cfg;
 
 typedef struct {
     int a;
     int b;
-} L14ColorPair;
+} ColorPair;
 
 extern void group_marker_draw(Moby *);
-extern L14ColorPair g_group_marker_colors[];
+extern ColorPair g_group_marker_colors[];
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
@@ -335,10 +315,10 @@ extern L14ColorPair g_group_marker_colors[];
 void group_marker_update_pulse(Moby *self)
 {
     AranosPrisonGuardVars *vars = self->pvars;
-    L14ColorPair colors = g_group_marker_colors[0];
+    ColorPair colors = g_group_marker_colors[0];
     unsigned short *id_entry;
     Moby *member;
-    L14Cfg *member_vars;
+    Cfg *member_vars;
     float angle;
     float blend;
 
@@ -386,7 +366,7 @@ void group_marker_draw(Moby *self)
     unsigned short *id_entry;
     unsigned short *list;
     Moby *member;
-    L14Cfg *member_vars;
+    Cfg *member_vars;
     float position[4];
 
     if (self->group == 0xFF)

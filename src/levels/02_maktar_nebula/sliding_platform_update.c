@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,7 +35,7 @@ void sliding_platform_update_l02(Moby *moby) {
         vec_scale_to_length(move_delta, moby->rot_rows[1], 2.0f);
         FastVecAdd(moby->position, moby->position, move_delta);
         qcopy(vars, moby->position);
-        vars->child = CreateMoby(0x1172 /* moby class 4466 */);
+        vars->child = CreateMoby(MOBY_CLASS_HIDDEN_GATE);
         if ((void *)vars->child == 0) return;
         vars->child->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         vars->child->update_dist = moby->update_dist;

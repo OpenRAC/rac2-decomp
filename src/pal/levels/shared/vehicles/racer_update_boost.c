@@ -30,9 +30,7 @@ extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
 /* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
-typedef unsigned char BatchA_A04_u8;
 
-typedef unsigned int BatchA_A04_u32;
 
 /* Steps the record's phase at +0x1FC down by 0.1 (wrapping up by 8 once it reaches -8) and
    draws the effect with it. */
@@ -40,7 +38,7 @@ void bike_animate_boost_flame_streak(void *arg0);
 
 extern void bike_animate_boost_flame_streak(void *);
 /* A04-table-select-76 freshly exact-verified under family reservation */
-BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *a0);
+u32 race_get_course_win_count(u8 *a0);
 
 /* A04-table-select family, incrementing form: bumps the state-selected byte */
 /* shared native body of family A04-table-select: reads the state-selected byte */
@@ -80,7 +78,7 @@ void racer_emit_exhaust_particles(char *a0);
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
    handed to the release helper. Each slot is cleared afterwards. */
-void racer_release_sound_handles(int a0, BatchA_A04_u8 *a1);
+void racer_release_sound_handles(int a0, u8 *a1);
 
 /* Inlining puts the literal rate straight into $f12, so each call loads it again. */
 static inline void CallL00_00322AC0(void *state, float rate, int level, int slot)

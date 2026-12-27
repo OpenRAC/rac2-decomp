@@ -19,12 +19,8 @@
 
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "structs/effects/update_bouncing_blast_projectile.h"
 
-typedef struct { int ignored[3]; } CollisionShape;
-typedef union {
-    struct { Vec4 point, work, delta, difference, projection, perpendicular; } math;
-    HitInfo impact;
-} CollisionWorkspace;
 
 extern CollisionShape g_sweep_collision_shape;
 extern float g_sweep_bounce_factor __attribute__((sda));

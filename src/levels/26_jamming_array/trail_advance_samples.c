@@ -40,7 +40,7 @@ void trail_advance_samples(Moby *moby) {
             member = &g_entity_base[0][*member_id & 0x7FFF];
             if (member == 0)
                 break;
-            *(int *)(member->pvars + 0x19C) = g_level_frame_count_l26;
+            ((OrbitingMobyVars *)member->pvars)->last_frame = g_level_frame_count_l26;
         }
         gfx_add_draw_callback_first(part_submit_group_trail_effects, moby);
     }

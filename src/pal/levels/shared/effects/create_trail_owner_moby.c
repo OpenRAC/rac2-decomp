@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -9,16 +10,8 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/effects/create_trail_owner_moby.h"
 
-typedef struct {
-    float f00;
-    char pad04[0xC - 0x4];
-    int f0C;
-    int f10;
-    int countdown;
-    short entries[4];
-    int words[4];
-} OwnerState;
 
 extern char *g_trail_owner __attribute__((sda));
 extern unsigned char g_voice_bank_index[];
@@ -51,7 +44,7 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }
-    if (weapon_spend_ammo(45, 1) == 0) {
+    if (weapon_spend_ammo(ITEM_SHIELD_CHARGER, 1) == 0) {
         AllocateSoundVoice(*(char **)(g_moby_classes_l00[g_voice_bank_index[0]] + 0x28),
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;

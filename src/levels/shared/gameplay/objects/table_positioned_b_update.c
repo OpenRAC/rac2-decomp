@@ -2,22 +2,16 @@
 #include "structs/path.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "pvars/table_positioned_b.h"
 
 extern LevelPath *g_paths_l02[];
 
-typedef struct TableState {
-    s32 index;
-    u8 unknown04[4];
-    s32 elapsed;
-    f32 phase;
-    char *target;
-} TableState;
 
 /* when the object is idle, retargets it at its state's table entry: takes the entry's
    position, restarts the timer and switches to state 1 */
 void table_positioned_b_update(Moby *object)
 {
-    TableState *q = object->pvars;
+    TablePositionedBVars *q = object->pvars;
     LevelPath *entry;
 
     if (object->state != 0)

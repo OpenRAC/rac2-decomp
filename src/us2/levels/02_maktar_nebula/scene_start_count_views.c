@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -28,8 +29,8 @@ void scene_start_count_views_us2(Moby *moby, int sceneKind) {
     if (sceneKind == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
-        give_item(0x26);
-        hero_equip_item(0x26);
+        give_item(ITEM_ELECTROLYZER);
+        hero_equip_item(ITEM_ELECTROLYZER);
         g_hero.pending_item[0] = savedWord;
     } else {
         switch (sceneKind) {

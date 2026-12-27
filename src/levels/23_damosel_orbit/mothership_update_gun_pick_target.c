@@ -136,7 +136,7 @@ void mothership_update_gun_pick_target(Moby *moby) {
     i = 24;
     do {
         i--;
-        if (!(*(unsigned short *)(*objPtr + 0x34) & 1))
+        if (!(((Moby *)(*objPtr))->flags & 1))
             g_enemy_relocate_count = g_enemy_relocate_count + 1;
         objPtr++;
     } while (i >= 0);

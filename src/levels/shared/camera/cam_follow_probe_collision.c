@@ -16,6 +16,13 @@ extern const float g_cam_collision_base_radius __attribute__((sda));
 extern int coll_find_nearby_shape_points(void *, float);
 extern int coll_test_point(void *, float, void *, void *);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x22C];
+    /* 0x22C */ f32 unk_22C;
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ f32 unk_234;
+} CamFollowProbeCollisionHeroState;
+
 /* Probes up to three positions from the owner block's blend point, records which probe
    succeeded, classifies the view direction into the +0x38 flag and hands the result on. */
 void *cam_follow_probe_collision(char *object)
@@ -25,7 +32,7 @@ void *cam_follow_probe_collision(char *object)
     void *transform = camera_state + 0x60;
     char *movement = camera_state + 0x160;
     VecQuad probe_point, direction;
-    void *hero_state;
+    CamFollowProbeCollisionHeroState *hero_state;
     void *target;
     void *result;
     float threshold;
@@ -39,8 +46,8 @@ void *cam_follow_probe_collision(char *object)
     *(short *)(controller + 0x38) = 2;
     hero_state = g_camera_l00.current->state_buf;
     target = *(void **)(controller + 0x48);
-    threshold = g_cam_collision_base_radius + *(float *)((char *)hero_state + 0x234) * *(float *)((char *)hero_state + 0x22C) *
-              (*(float *)((char *)hero_state + 0x230) - 1.0f);
+    threshold = g_cam_collision_base_radius + hero_state->unk_234 * hero_state->unk_22C *
+              (hero_state->unk_230 - 1.0f);
     while (i < 3) {
         if (coll_find_nearby_shape_points(&probe_point, threshold))
             found_first = 1;

@@ -76,7 +76,7 @@ void part_spawn_spark_spray_2_l00(float *pos)
 }
 
 extern void func_2E6EF8(void *, void *);
-extern void spark_trail_draw_ribbon_wide(void);
+extern void gfx_draw_ribbon_effect_l00(void);
 
 /* Update step: when the timer runs out the object finishes, otherwise it registers its draw routine. */
 void timed_draw_object_update(Moby *self)
@@ -84,7 +84,7 @@ void timed_draw_object_update(Moby *self)
     if (fast_dec_word_timer(self->pvars) != 0) {
         DeleteMoby(self);
     } else {
-        func_2E6EF8(spark_trail_draw_ribbon_wide, self);
+        func_2E6EF8(gfx_draw_ribbon_effect_l00, self);
     }
 }
 
@@ -176,6 +176,14 @@ extern Particle *SpawnSpinningSparkParticle(char *, float, float, float, int, ch
 extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} PartSpawnMuzzleSparkBurstExtra;
+
 /* Twenty rounds that spawn a particle at the second argument: each round draws a radius
    (70000..150000) and a byte (10..127), builds a three-float direction on the stack and
    fills the new record's short and byte fields; the level's own data address is then
@@ -204,12 +212,12 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
                 0.0066666673f);
         particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, radius, shade, 1);
         if (particle != 0) {
-            char *extra = particle->data;
+            PartSpawnMuzzleSparkBurstExtra *extra = particle->data;
 
             particle->timer = 120;
-            *(int *)(extra + 4) = 2;
-            *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
+            extra->unk_04 = 2;
+            extra->unk_0A = 127;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);

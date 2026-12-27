@@ -77,7 +77,7 @@ extern void arena_update_challenge_menu(char *);
 extern void DrawMaktarChallengeHud(char *);
 extern void menu_select_next_usable(char *);
 extern void DrawRadialQuadEffect(char *);
-extern void gfx_draw_screen_wipe(char *);
+extern void gfx_draw_screen_wipe_l02(char *);
 extern int arena_start_announcer_message(char *, int);
 extern void actor_pick_watched_message(char *);
 extern void arena_notify_mobys_challenge_start(void);
@@ -154,6 +154,17 @@ extern WeaponRow g_weapon_table_l02[] __attribute__((section(".data")));
 /* The hero block at g_hero; 0x80 is the position read as g_hero.motion.pos elsewhere. */
 
 #define OBJ ((Moby *)actor)
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ u16 unk_10;
+} UpdateArenaControllerWaveRow;
+
 /* Per-frame update of the Maktar arena controller (moby class 2905). It runs the challenge menu, starts each wave of enemies, and ends the challenge. */
 void UpdateArenaController(char *actor) {
     MaktarState *arena = OBJ->pvars;
@@ -172,7 +183,7 @@ void UpdateArenaController(char *actor) {
             moby_set_state(actor,2,-1);
             state_set_flag_one();
             arena->fade = g_arena_fade_value;
-            gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l02,actor);
             OBJ->state_time = 31;
         }
         break;
@@ -190,7 +201,7 @@ void UpdateArenaController(char *actor) {
             moby_set_state(actor,2,-1);
             state_set_flag_one();
             arena->fade = g_arena_fade_value;
-            gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l02,actor);
             OBJ->state_time = 31;
         }
         g_arena_active_l02 = 0;
@@ -210,7 +221,7 @@ void UpdateArenaController(char *actor) {
                 break;
             }
             arena->fade=g_arena_fade_value;
-            gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l02,actor);
             if (g_level_chunks_l02.current!=1) level_load_chunk(1,arena->music);
             a=&g_cuboids_l02[0][arena->camera];
             hero_reset_position_and_direction(a->position,a->rotation,0x6f,1);
@@ -221,7 +232,7 @@ void UpdateArenaController(char *actor) {
             SetCamera5Pose(camera_pos,g_cuboids_l02[0][arena->camera].rotation,1,0,0);
             OBJ->command=2;
         } else if (OBJ->command==2) {
-            gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
+            gfx_add_draw_callback_first(gfx_draw_screen_wipe_l02,actor);
             g_black_fade_l02=0;
             if (arena->fade>0) break;
             if (!g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]) {
@@ -327,7 +338,7 @@ void UpdateArenaController(char *actor) {
                counts at +8 and +10, and the two boss flags at +16 and +17. */
             wave_row=*(char **)((g_arena_challenge_table_2[arena->challenge]) + 4);
             wave_row+=arena->wave*20;
-            arena_match_active_count_a(actor,*(short *)(wave_row + 0xA)); arena_match_active_count_b(actor,*(short *)(wave_row + 8));
+            arena_match_active_count_a(actor,((UpdateArenaControllerWaveRow *)wave_row)->unk_0A); arena_match_active_count_b(actor,((UpdateArenaControllerWaveRow *)wave_row)->unk_08);
             for(i=39;i>=0;i--) arena->message_played[i]=0;
             for(i=0;i<4;i++) arena->quota[i]=g_arena_default_loadout[i];
             if (arena->challenge==7) { Hero *g=&g_hero; g_arena_timer_a=300; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
@@ -360,7 +371,7 @@ void UpdateArenaController(char *actor) {
             arena_command_group_attacks(actor);
             wave_row=*(char **)((g_arena_challenge_table_2[arena->challenge]) + 4);
             wave_row+=arena->wave*20;
-            arena_match_active_count_a(actor,*(short *)(wave_row + 0xA)); arena_match_active_count_b(actor,*(short *)(wave_row + 8));
+            arena_match_active_count_a(actor,((UpdateArenaControllerWaveRow *)wave_row)->unk_0A); arena_match_active_count_b(actor,((UpdateArenaControllerWaveRow *)wave_row)->unk_08);
         }
         elapsed_frames=++arena->frames;
         /* Challenges 3 and 5 end on a timer (30 and 60 seconds at 60 frames a second) and report
@@ -425,13 +436,13 @@ void UpdateArenaController(char *actor) {
         }
         gfx_add_draw_callback_first(DrawMaktarChallengeHud,actor);
         wave_row=*(char **)((g_arena_challenge_table_2[arena->challenge]) + 4)+arena->wave*20;
-        if (OBJ->state_time >= 61 || *(unsigned short *)(wave_row + 0x10)) {
+        if (OBJ->state_time >= 61 || ((UpdateArenaControllerWaveRow *)wave_row)->unk_10) {
             arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
             if(arena->slots[arena->spawn_slot] && moby_has_free_child_slot_state2(arena->slots[arena->spawn_slot])) {
                 int i;
-                for(i=arena->spawned_counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
-                for(i=arena->spawned_counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MSR_CHAINSAW_MODEL);
-                for(i=arena->spawned_counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
+                for(i=arena->spawned_counts[3];i<((UpdateArenaControllerWaveRow *)wave_row)->unk_06;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
+                for(i=arena->spawned_counts[1];i<((UpdateArenaControllerWaveRow *)wave_row)->unk_02;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MSR_CHAINSAW_MODEL);
+                for(i=arena->spawned_counts[2];i<((UpdateArenaControllerWaveRow *)wave_row)->unk_04;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
                 for(i=arena->spawned_counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_GLADIATOR);
             }
             if(!arena->spawned_counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->spawned_counts[5] && *(unsigned char *)(wave_row + 0x11)) {
@@ -455,12 +466,12 @@ void UpdateArenaController(char *actor) {
                 { char *snd=arena->boss; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
                 arena_start_announcer_message(actor,20); script_queue_keyed_request(arena->track,arena->trackVolume);
             }
-            if(!*(unsigned short *)(wave_row + 0x10)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=arena->music && *(unsigned char *)&g->requested_track!=arena->music) script_queue_keyed_request(arena->music,arena->volume); }
+            if(!((UpdateArenaControllerWaveRow *)wave_row)->unk_10) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=arena->music && *(unsigned char *)&g->requested_track!=arena->music) script_queue_keyed_request(arena->music,arena->volume); }
             if(spawned) arena_activate_spawn_slots(actor);
         }
-        if(arena->challenge==7) hero_equip_item(30);
-        else if(arena->challenge==8) hero_equip_item(42);
-        else if(arena->challenge==13) { hero_equip_item(10); g_hero.item_select_blocked=1; }
+        if(arena->challenge==7) hero_equip_item(ITEM_LANCER);
+        else if(arena->challenge==8) hero_equip_item(ITEM_GRAVITY_BOMB);
+        else if(arena->challenge==13) { hero_equip_item(ITEM_WRENCH); g_hero.item_select_blocked=1; }
         actor_update_camera_override(actor); actor_pick_watched_message(actor);
         if(!(g_frame_counter_2[0]&3)) arena_pick_nearest_attackers(actor);
         arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);

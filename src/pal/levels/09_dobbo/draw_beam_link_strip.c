@@ -12,7 +12,7 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
+#include "structs/levels/draw_beam_link_strip.h"
 extern CameraSystem g_camera_l09;
 extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;

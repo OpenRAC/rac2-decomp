@@ -76,7 +76,7 @@ int leviathan_update_helper(Moby *moby)
         replace:
         {
             Moby *replacement;
-            replacement=CreateMoby(0x1208 /* moby class 4616 */);
+            replacement=CreateMoby(MOBY_CLASS_LEVIATHAN_REMAINS);
             if (!replacement) goto success;
             moby_init_child_from_parent(replacement,vars->child);
             replacement->draw_dist=moby->draw_dist;replacement->update_dist=moby->update_dist;
@@ -152,7 +152,7 @@ int leviathan_update_helper(Moby *moby)
     while(other_moby) {
         if(other_moby->oclass==MOBY_CLASS_YETI && moby->state!=LEVIATHAN_SPITS && moby->state!=LEVIATHAN_COMES_OUT && moby->state!=LEVIATHAN_IS_UNDER_GROUND && vars->info.health>0.f) {
             if(moby->state==LEVIATHAN_DIVES && moby->state_time>=16) break;
-            if(vec_distance_xy(moby->position,other_moby->position)<16.f && vec_distance_xy(moby->position,other_moby->position)>15.f && other_moby->behavior && *(int *)(other_moby->pvars + 0x254)) {
+            if(vec_distance_xy(moby->position,other_moby->position)<16.f && vec_distance_xy(moby->position,other_moby->position)>15.f && other_moby->behavior && ((LeviathanVars *)other_moby->pvars)->unk_254) {
                 vars->aim.moby=other_moby;vars->aim.found=1;qcopy(vars->aim.position,other_moby->position);break;
             }
         }

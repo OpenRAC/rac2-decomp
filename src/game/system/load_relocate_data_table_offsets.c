@@ -8,19 +8,26 @@
 extern u8 g_language;
 extern char g_fading_text_style[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 *table;
+    /* 0x0C */ u8 *entries;
+    /* 0x10 */ s32 count;
+} LoadRelocateDataTableOffsetsData;
+
 /* Turns the offsets in a loaded data table into real addresses so the entries can be used directly. */
 void load_relocate_data_table_offsets(void)
 {
-    char *data = g_fading_text_style;
+    LoadRelocateDataTableOffsetsData *data = g_fading_text_style;
     int i = 0;
-    int *table = *(int **)(data + 8);
+    int *table = data->table;
     char *language_table = (char *)table + table[g_language];
     int count = *(int *)language_table;
 
-    *(char **)(data + 0xC) = language_table + 8;
-    *(int *)(data + 0x10) = count;
-    for (i = 0; i < *(int *)(data + 0x10); i++) {
-        char *entries = *(char **)(data + 0xC);
+    data->entries = language_table + 8;
+    data->count = count;
+    for (i = 0; i < data->count; i++) {
+        char *entries = data->entries;
         char *base = entries - 8;
 
         *(int *)(entries + i * 16) = *(int *)(entries + i * 16) + (int)base;

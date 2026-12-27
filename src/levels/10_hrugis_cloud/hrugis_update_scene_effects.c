@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
@@ -15,19 +16,30 @@ extern s32 g_current_map_index MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state_l10;
 extern u8 g_scene_spark_table[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+} HrugisUpdateSceneEffectsSpark;
+
 /* Per-frame effects for the level 10 story scene: marks some objects as always drawn,
    and in the boss scene sets off explosions and random sparks on the boss. */
 void hrugis_update_scene_effects(void) {
     f32 pos[4] __attribute__((aligned(16)));
     union { f32 matrix[12]; struct { f32 v[4]; f32 d[4]; } vectors; } scratch __attribute__((aligned(16)));
-    u8 *state, *spark;
+    HrugisUpdateSceneEffectsSpark *spark;
+    u8 *state;
     Moby *boss;
     s32 i;
     f32 side;
     anim_start_startup_animations();
     for(i=0;i<g_scene_playback_state_l10.count;i++) {
         Moby *object=g_scene_playback_state_l10.objects[i];
-        if(object && object->oclass==0xE29 /* moby class 3625 */) object->flags|=0x800;
+        if(object && object->oclass==MOBY_CLASS_SCENE_ACTOR) object->flags|=0x800;
         if(object->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(object);
         if(object && object->oclass==MOBY_CLASS_TV_SCREENS) {
             state=object->pvars;
@@ -49,8 +61,8 @@ void hrugis_update_scene_effects(void) {
     side=1.0f;
     if(math_random_int_below(2)) side=-1.0f;
     spark=g_scene_spark_table+math_random_int_below(3)*32;
-    moby_compute_local_point(boss,pos,*(f32 *)spark,*(f32 *)(spark+4),*(f32 *)(spark+8));
-    moby_compute_local_point(boss,scratch.vectors.v,*(f32 *)(spark+0x10),*(f32 *)(spark+0x14),*(f32 *)(spark+0x18));
+    moby_compute_local_point(boss,pos,*(f32 *)spark,spark->unk_04,spark->unk_08);
+    moby_compute_local_point(boss,scratch.vectors.v,spark->unk_10,spark->unk_14,spark->unk_18);
     scratch.vectors.v[0]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[1]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[2]+=math_random_signed_float_range(0.5f,1.5f);

@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* feltzin_route_follower_update_pal, the PAL copy of moby_follow_point_route: the same C, where the move time
+/* feltzin_route_follower_update_l05_pal, the PAL copy of moby_follow_point_route: the same C, where the move time
    2000000 becomes 1666667 and both random 180..240 delays are scaled by 5/6 for 50 Hz. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -25,7 +25,7 @@ extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 
 /* Per-frame update for a feltzin enemy that follows a route of points and plays warning sounds when it faces a nearby target (PAL: 50 Hz timings). */
-void feltzin_route_follower_update_pal(Moby *actor)
+void feltzin_route_follower_update_l05_pal(Moby *actor)
 {
     Vec4 direction, facing;
     PointRouteVars *vars = actor->pvars;

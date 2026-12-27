@@ -17,6 +17,8 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "pvars/launch_spawner_moby.h"
+#include "structs/hoverbike_item_box.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -55,14 +57,6 @@ void hoverbike_race_item_box_update(Moby *moby) {
     }
 }
 
-/* The spawned object's state: a jitter table, a scale and a link back to the entity. */
-typedef struct {
-    float jitter[28];
-    float scale;
-    unsigned char *owner;
-    int timer;
-    float age;
-} L04_FBD80Vars;
 
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
@@ -77,7 +71,7 @@ unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
     float spawn_pos[4] __attribute__((aligned(16)));
     Moby *dome;
     ShieldDomeVars *owner_vars;
-    L04_FBD80Vars *dome_vars;
+    HoverbikeItemBoxVars *dome_vars;
     int handle;
     long owner_word;
     int i;
@@ -85,7 +79,7 @@ unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
     *(VecQuad *)spawn_pos = *pos_in;
     if (owner == 0 || owner->oclass != MOBY_CLASS_HOVERBIKE_RACE)
         return 0;
-    dome = CreateMoby(0xABE /* moby class 2750 */);
+    dome = CreateMoby(MOBY_CLASS_BLAST_EFFECT);
     if (dome != 0) {
         owner_vars = owner->pvars;
         dome->update_dist = 0x7F;
@@ -127,32 +121,6 @@ extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
 extern unsigned char *SpawnChildMoby(void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-typedef struct {
-    char pad0[0x20];
-    float speed;
-    char pad24[5];
-    unsigned char active;
-    char pad2a[0x46];
-    float range;
-    int idList;
-    int pathIndex;
-    short delay;
-    short timer;
-    unsigned char limit;
-    unsigned char fired;
-    unsigned char nearest;
-    char pad83;
-    int group;
-    char pad88[8];
-    int targets[4]; /* indices into g_cuboids_l04, -1 for an empty slot */
-    char padA0[0x50];
-    VecQuad goal;
-    char pad100[0x30];
-    unsigned char *link;
-    int linkState;
-    char pad138[8];
-    int shots;
-} L04_EE090Vars;
 
 /* Launcher: pick a target point near a record (nearest to the player, or a
  * random one), fire a child towards it, and retire after enough shots. */
@@ -160,7 +128,7 @@ typedef struct {
 void LaunchSpawnerMobyUpdate(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
-    L04_EE090Vars *vars = moby->pvars;
+    LaunchSpawnerMobyVars *vars = moby->pvars;
     unsigned char *cursor_moby;
     Cuboid *chosen_target;
     Moby *shot;
@@ -204,12 +172,12 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
             n = 0;
             path = 0;
             pathCount = 0;
-            if (vars->idList != -1) {
-                ids = &vars->idList;
+            if (vars->id_list != -1) {
+                ids = &vars->id_list;
                 n = 1;
             }
-            if (vars->pathIndex != -1) {
-                LevelPath *d = g_paths_l04[vars->pathIndex];
+            if (vars->path_index != -1) {
+                LevelPath *d = g_paths_l04[vars->path_index];
                 path = d->points;
                 pathCount = d->count;
             }
@@ -220,10 +188,10 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
                 qcopy_nc(&vars->goal, (u8 *)q + 0x10);
             } else {
                 vars->link = 0;
-                vars->linkState = 2;
+                vars->link_state = 2;
             }
         }
-        if (vars->linkState == 2)
+        if (vars->link_state == 2)
             break;
         slot = moby_count_slot_objects_find_free(moby, (unsigned char *)vars);
         if (vars->fired >= vars->limit || slot == -1)

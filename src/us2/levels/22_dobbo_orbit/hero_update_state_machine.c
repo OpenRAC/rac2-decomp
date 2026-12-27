@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "units.h"
@@ -1443,7 +1444,7 @@ case HERO_STATE_CHARGE_BOOTS:
 
     case HERO_STATE_SLIDE: {
         f32 prev, d, t;
-        if (g_current_map_index == 0 || (g_current_map_index == 1 && PH_D1 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || (g_current_map_index == LEVEL_OOZLA && PH_D1 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
         if ((u32)g_current_map_index < 2) {
             EmitHeroRandomizedMotionEffects(4, 2, 1);
         } else {

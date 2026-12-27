@@ -5,7 +5,7 @@
 
 /*
  * Class 2580.
- * Its update: turn_record_update.
+ * Its update: turn_record_update_l09.
  */
 typedef struct RecordVars {
     /* 0x000 */ s64 tie_group;

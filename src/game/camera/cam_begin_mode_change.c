@@ -7,6 +7,22 @@
 #include "structs/camera.h"
 #include "game/moby.h"
 extern CameraSystem g_camera;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} CamBeginModeChangeFade;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 count;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+} CamBeginModeChangeBlend;
+
 /* Starts a camera mode change: stores the new camera data, picks the transition setup and resets its timers. */
 void cam_begin_mode_change(char *from)
 {
@@ -50,19 +66,19 @@ void cam_begin_mode_change(char *from)
     g_camera.blend.phase = 3;
     cam[2] = cam[3];
     if (cam[2] == 0) {
-        unsigned char *fade = cam + 0x10;
+        CamBeginModeChangeFade *fade = cam + 0x10;
 
-        *(float *)(fade + 0x10) = *(float *)(fade + 0x14);
-        *(int *)(fade + 0xC) = 0;
+        fade->unk_10 = fade->unk_14;
+        fade->unk_0C = 0;
         qcopy(cam + 0x40, cam + 0x50);
         *(int *)(cam + 0x10) = 0;
-        *(float *)(fade + 0x4) = *(float *)(fade + 0x8);
+        fade->unk_04 = fade->unk_08;
         qcopy(cam + 0x30, cam + 0x60);
     } else {
-        unsigned char *blend = cam + 0x70;
-        int count = ++*(int *)(blend + 0x14);
+        CamBeginModeChangeBlend *blend = cam + 0x70;
+        int count = ++blend->unk_14;
 
-        *(int *)(blend + 0xC) = count;
-        *(float *)(blend + 0x10) = 1.0f / IntToFloat(count);
+        blend->count = count;
+        blend->unk_10 = 1.0f / IntToFloat(count);
     }
 }

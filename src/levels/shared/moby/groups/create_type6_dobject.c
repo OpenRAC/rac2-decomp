@@ -9,7 +9,7 @@ extern char *g_object_particle_byte;
 /* Spawns a short-lived particle with a random lifetime and a fading tint. */
 char *CreateType6DObject(char *position, char *velocity, int flags, float scale)
 {
-    Particle *particle = part_alloc(0x6D);
+    Particle *particle = part_alloc(PARTICLE_SWIRLING);
     char *motion;
     float tint;
 

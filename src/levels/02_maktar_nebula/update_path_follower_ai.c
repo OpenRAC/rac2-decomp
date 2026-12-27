@@ -12,6 +12,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "structs/levels/update_path_follower_ai.h"
 
 
 extern CameraSystem g_camera_l02;
@@ -23,15 +24,6 @@ extern int g_pulse_color_pair[2];
 extern int g_level_frame_count_l02[] MACRO_ADDR;
 extern int enemy_follow_path_toward_point(char *, f32 *), coll_test_point(void *, int, float, void *);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer(char *);
-/* Updates a path-following enemy through idle, patrol, pursuit and falling states. */
-/* Measured field-at-use prefix; no whole resident allocation size is inferred. */
-typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;
-typedef struct {
-    u8 pad0[0x20]; float f20; u16 f24; u8 pad26[0xA]; float f30;
-    u8 pad34[0x1C]; float f50, f54, f58, f5c, f60;
-    u8 pad64[0x1C]; float f80, f84; int f88, f8c; u8 pad90[0xC]; char *f9c;
-    u8 padA0[0xD4]; float f174, f178; u8 pad17C[0x114]; L02_PathRef refs[8]; int f390, f394; u8 pad398[0x1E]; short f3b6;
-} L02_PathState;
 /* Per-frame update of the path-following enemy (moby class 2492). */
 void UpdatePathFollowerAI(Moby *self) {
     PathFollowerAiVars *state = self->pvars;
@@ -146,7 +138,7 @@ void UpdatePathFollowerAI(Moby *self) {
         pathCount = state->route_length;
         path_find_route_node_containing_point(g_hero.motion.pos, state->route_nodes, pathCount, &step);
         if (state->route_step < step) {
-            path = (char *)g_paths_l02[((L02_PathState *)state)->refs[step].id];
+            path = (char *)g_paths_l02[((PathState *)state)->refs[step].id];
             if (fast_vec_dist((char *)path->points, (char *)&path->points[(path->count >> 1)]) > 8) state->route_step = step;
         }
     }

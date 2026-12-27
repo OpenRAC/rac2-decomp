@@ -9,30 +9,33 @@
 #include "game/ui.h"
 #include "structs/disc_table.h"
 #include "globals/subtitle_state.h"
-
-typedef struct {
-    MenuScreen screen;
-    u8 pad_30[8];
-    s32 saved_count; /* 0x38 */
-    u8 pad_3C[0x14];
-    s32 state; /* 0x50: 0 = wait for the disc, 1 = reading, 3 = no read */
-    s32 saved_base; /* 0x54: 0 = nothing was replaced */
-} HelpLogText;
+#include "structs/ui/help_log_text_enter.h"
 
 extern MenuSystem g_menu_system;
 extern DiscTable g_disc_table;
 extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x24];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x14];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+} HelpLogTextEnterObject;
+
 /* help_log_text_enter_pal, the PAL copy of help_log_text_enter: the same C without the stream halving and the read. */
-int help_log_text_enter_pal(char *object)
+int help_log_text_enter_pal(HelpLogTextEnterObject *object)
 {
+    int length;
     int i;
     unsigned int *key;
     unsigned int *flags;
 
     menu_stream_chunk_table_init(1);
-    *(int *)(object + 0x54) = 0;
-    *(int *)(object + 0x38) = 0;
+    object->unk_54 = 0;
+    object->unk_38 = 0;
     flags = &g_menu_chunk_table[0].model.sector;
     key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
@@ -41,8 +44,8 @@ int help_log_text_enter_pal(char *object)
         flags += 2;
         key += 2;
     }
-    *(int *)(object + 0x50) = 0;
-    *(int *)(object + 0x10) |= 4;
+    object->unk_50 = 0;
+    object->unk_10 |= 4;
     return 0;
 }
 extern int g_subtitle_entries __attribute__((sda));
@@ -67,17 +70,6 @@ int help_log_text_leave_pal(HelpLogText *object)
 extern unsigned char g_language __attribute__((sda));
 extern SubtitleState g_subtitle_state;
 extern int g_stream_data_offset SDATA(D_PAL_001ABBA0);
-
-/* The loader object of help_log_text_enter_pal: its flags, the entry table it replaced and its state. */
-typedef struct {
-    char pad00[0x10];
-    int flags;
-    char pad14[0x38 - 0x14];
-    int saved_count;
-    char pad3C[0x50 - 0x3C];
-    int state;
-    int saved_base;
-} Loader;
 
 /* help_log_text_update_pal, the PAL copy of help_log_text_update: the read is split in two. State 0 reads a
    length of 1 and state 2 a length of 100, at the 2048-byte block that the D_001A7BB4th word of
@@ -142,9 +134,6 @@ int help_log_text_update_pal(HelpLogText *loader)
     return 0;
 }
 
-/* Menu list draw: one text row per entry with selection colours, check boxes and an
-   optional second line. */
-typedef struct { short fields[12]; } MenuTextRectangle;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_skill_points[] MACRO_ADDR;
 extern void SetupGifPaging(int);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -76,8 +78,8 @@ void glider_update_us2(Moby *self) {
         self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
-        give_item(0x15);
-        value_set_entry_by_index_us2(0x122B, -1);
+        give_item(ITEM_GLIDER);
+        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_GLIDER, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);
         break;

@@ -1,4 +1,4 @@
-/* tesla_claw_update_pal, the PAL copy of weapon_update_dual_beam_targets: the same C, with its timers at 50 Hz, the
+/* tesla_claw_update_pal, the PAL copy of tesla_claw_update: the same C, with its timers at 50 Hz, the
    acquisition limits and the g_frame_counter records scaled by PAL_FRAMES(x), and the length
    blend and light fade rescaled by 6/5 and 5/4. */
 #include "common.h"
@@ -39,7 +39,7 @@ extern int stub_empty_6(int);
 extern int stub_empty_5(int, int);
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
-extern void initialize_electric_water_bolt_effect_pal(char *), lock_on_update_tether_chain_pal(char *), beam_draw_ribbons_pal(void *);
+extern void initialize_electric_water_bolt_effect_pal(char *), lock_on_tether_update_pal(char *), beam_draw_ribbons_pal(void *);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 void tesla_claw_update_pal(Moby *actor) {
@@ -132,7 +132,7 @@ void tesla_claw_update_pal(Moby *actor) {
                 FastVecAdd(&beam->end, &beam->start, &beam->end);
             }
             initialize_electric_water_bolt_effect_pal(actor);
-            lock_on_update_tether_chain_pal(actor);
+            lock_on_tether_update_pal(actor);
             gfx_register_overlay_draw_callback(beam_draw_ribbons_pal, actor);
             } else {
                 beam->target = 0;

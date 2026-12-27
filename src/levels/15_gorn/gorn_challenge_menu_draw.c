@@ -101,7 +101,7 @@ s32 gorn_challenge_menu_draw(void) {
             s32 row = MenuY(101.0f, -2.0f);
             text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
         }
-        text = GetLocalizedString(0x2FEF);
+        text = GetLocalizedString(TEXT_ANGELA_WAS_CAPTURED);
         {
             s32 len;
             s32 row;
@@ -180,7 +180,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 len;
                 s32 row;
                 s32 len1, row1;
-                text = GetLocalizedString(0x2FF1);
+                text = GetLocalizedString(TEXT_GHOST_SHIPS);
                 row1 = hud_label_y(text, 131.0f);
                 do {
                     len1 = strlen(text);
@@ -216,7 +216,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 row = MenuY(101.0f, -2.0f);
                 text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
             }
-            text = GetLocalizedString(0x2FF2);
+            text = GetLocalizedString(TEXT_ACE_BUNYON_DOCKING_BAYS_RACE);
             {
                 s32 len;
                 s32 row;

@@ -25,15 +25,15 @@
 #include "structs/vector.h"
 #include "pal_frames.h"
 
-#define COLLISION_QUERY ((CollisionQueryPrefix *)&D_L01_001BF900)
 typedef struct {
     VecQuad previous_position, delta, target;
     VecQuad rotation[4], inverse[4], object_inverse[4];
 } MotionWorkspace;
 
+#define COLLISION_QUERY ((CollisionQueryPrefix *)&D_L01_001BF900)
+
 /* The dispatcher context is opaque here; its payload extent is not established. */
 typedef struct DispatchContext DispatchContext;
-typedef unsigned long DispatchFlags;
 
 extern void swamp_beast_update_awareness_pal(u8 *);
 extern void swamp_beast_init_state_pal(u8 *);
@@ -77,7 +77,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
     int animation,first,i;
     unsigned int phase,action;
     /* Preserve the full dispatcher return while testing its two low status bits. */
-    DispatchFlags flags;
+    u64 flags;
 
     qcopy(&local.previous_position, object->position);
     state=object->pvars;
@@ -102,7 +102,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
                 break;
             case 1:
                 if (object->anim_flags&2) {
-                    STATE_INT(0x32C)=math_random_int_range(100,333);
+                    STATE_INT(0x32C)=math_random_int_range(PAL_FRAMES(120),PAL_FRAMES(400));
                     if (object->next_seq!=4) anim_start_blended_pal(object,4,0,math_random_int_range(20,30));
                     moby_set_state(object,0,-1);
                 }
@@ -191,7 +191,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
             case 1:
                 if (!math_random_int_below(7)) moby_step_at_own_position_pal(object);
                 if (fast_dec_word_timer((int *)&state->handle) && (object->anim_flags&2)) {
-                    STATE_INT(0x32C)=math_random_int_range(100,333);
+                    STATE_INT(0x32C)=math_random_int_range(PAL_FRAMES(120),PAL_FRAMES(400));
                     animation=19;
                     if ((u16)object->uid&1) animation=8;
                     anim_start_blended_pal(object,animation,0,math_random_int_range(25,35));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/checkpoint.h"
 #include "pvars/skill_point_zone.h"
 #include "structs/moby.h"
@@ -53,7 +54,7 @@ void skill_point_zone_update(Moby *obj)
             if (!g_level_checkpoint_l06.mobys.gone[(short)slot_index]) {
                 slot_bits=g_moby_kill_counts[g_current_map_index][(short)slot_index>>1];
                 if (!((slot_index&1) ? (slot_bits>>4)&7 : slot_bits&7)) {
-                    if(g_hero.item_anim_item_id==0x27) {
+                    if(g_hero.item_anim_item_id==ITEM_THERMANATOR) {
                         unsigned short slot;
                         vars->has_spoken=1;
                         slot=(unsigned short)obj->uid;

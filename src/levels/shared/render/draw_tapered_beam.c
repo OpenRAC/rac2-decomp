@@ -15,13 +15,8 @@ extern void gfx_init_quad_packet_state(void *q, int font_id, int entry_index, in
  *   points take them without an extra register copy.
  */
 #include "structs/vector.h"
+#include "structs/beam_packet.h"
 
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
 
 extern CameraSystem g_camera_l00;
 
@@ -34,7 +29,7 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
     int count = index;
     Vec4 origin;
     Vec4 *origin_ptr = &origin;
-    Beam inner_beam, outer_beam;
+    BeamPacket inner_beam, outer_beam;
     Vec4 basis[4], inner_edge, outer_edge;
     float width;
 
@@ -72,7 +67,7 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
     for (index = 0; index < count - 1; index++) {
         float u_start, u_end;
         Vec4 *to = &points[index + 1], *from = &points[index];
-        Beam *inner_quad = &inner_beam, *outer_quad = &outer_beam;
+        BeamPacket *inner_quad = &inner_beam, *outer_quad = &outer_beam;
         FastVecSub(basis, to, from); vec_scale_to_length(basis, basis, 1);
         FastVecSub(&basis[1], g_camera_l00.pos, from); FastVecCross(&basis[2], &basis[1], basis);
         vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);

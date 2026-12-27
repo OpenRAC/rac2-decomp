@@ -31,7 +31,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
 
                 /* The cleared local is consumed only by the following call. */
                 qzero_nc(&zero);
-                ApplyObjectReaction(moby, &vars->reaction, &zero, 4);
+                moby_start_hit_reaction(moby, &vars->reaction, &zero, 4);
                 vars->info.morph = 3;
                 moby->behavior = SWAMP_MONSTER_IS_HIT;
                 moby->command = 99;

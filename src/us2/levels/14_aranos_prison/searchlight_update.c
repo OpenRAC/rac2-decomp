@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -11,26 +11,9 @@
 #include "game/text.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/prison_light.h"
 
-typedef struct PrisonLight {
-    u8 pad00[0x20];
-    u8 state;            /* 0x20 */
-    u8 pad21[0x10];
-    u8 update;           /* 0x31 */
-    u8 pad32[2];
-    u16 flags;           /* 0x34 */
-    u8 pad36[0x32];
-    struct PrisonLightState *vars; /* 0x68 */
-    u8 pad6C[0x2A];
-    u16 frames;          /* 0x96 */
-    u32 pending;         /* 0x98 */
-} PrisonLight;
 
-typedef struct PrisonLightState {
-    float level;         /* 0x0 */
-    int done;            /* 0x4 */
-    int sound;           /* 0x8 */
-} PrisonLightState;
 
 /* searchlight_update_us2, the USA v2.00 copy of searchlight_update: the same C, where both messages
  * are looked up by id (GetLocalizedString) and ui_show_help_short_l00 becomes ui_show_help_short_l00_us2. */
@@ -69,7 +52,7 @@ void searchlight_update_us2(PrisonLight *object)
         if (object->update)
             part_spawn_spark_side(object);
         if (moby_get_hit(object, 0x10000, 0) || moby_is_switched_on(object)) {
-            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_MORE_TRASH_DETECTED), 240);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_POWER_FAILURE), 240);
             moby_set_state(object, 2, -1);
         }
         if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
@@ -94,7 +77,7 @@ void searchlight_update_us2(PrisonLight *object)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_CRANE_CAM), 240);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_EMERGENCY_GENERATORS_ONLINE), 240);
             flags = object->flags;
             object->pending = 0;
             flags |= 0x41;

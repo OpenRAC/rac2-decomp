@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/ui_pal.h"
@@ -39,6 +40,7 @@ extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, 
 #include "pvars/hoverbike_racer.h"
 
 typedef struct { s32 v[4]; } HudRaceRulerRecord;
+
 typedef struct { s32 id; float y; } HudRaceRulerSlot;
 
 extern HudRaceRulerRecord g_race_ruler_quad_a;
@@ -204,11 +206,14 @@ s32 hud_draw_race_ruler_pal(void)
     int one2;
     int none;
     int one3;
+    int one4;
     float half;
     float rh;
     float fz;
+    float k15;
     float tenth;
     int mcol;
+    Vec4 *mv;
     char *s;
 
     if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x400000001ULL) {
@@ -242,7 +247,7 @@ s32 hud_draw_race_ruler_pal(void)
         }
         {
             int x, y, len;
-            do { n20 = 1; s = GetLocalizedString(0xEBA); x = g_screen_width / 2; y = label_y5((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
+            do { n20 = 1; s = GetLocalizedString(TEXT_WRONG_WAY); x = g_screen_width / 2; y = label_y5((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (p->is_wrong_way == 0) {
@@ -459,23 +464,23 @@ s32 hud_draw_race_ruler_pal(void)
                         }
                         v = OM(racer_vars)->unk_1CC;
                         if (v == none) {
-                            OM(racer_vars)->unk_1CC = screen_x;
+                            racer_vars->marker_x = screen_x;
                         } else {
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_x_speed, (float)screen_x, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
                             OM(racer_vars)->unk_1CC = tmp;
                         }
-                        v = OM(racer_vars)->unk_1D0;
+                        v = racer_vars->marker_y;
                         if (v == none) {
-                            OM(racer_vars)->unk_1D0 = screen_y;
+                            racer_vars->marker_y = screen_y;
                         } else {
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_y_speed, (float)screen_y, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
                             OM(racer_vars)->unk_1D0 = tmp;
                         }
-                        vD0.f[1] = OM(racer_vars)->unk_1D4;
+                        vD0.f[1] = racer_vars->marker_angle;
                         vD0.f[0] = 0.0f;
                         vD0.f[2] = 0.0f;
                         euler_to_matrix(arrow_matrix, &vD0);

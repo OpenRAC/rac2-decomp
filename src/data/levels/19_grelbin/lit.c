@@ -103,7 +103,7 @@ f32 g_ball_decay_rate DATA_SECTION(D_L19_001B070C) = {
 #include "data_inc/D_L19_001B070C.inc"
 };
 
-s32 g_random_range_limit DATA_SECTION(D_L19_001B09C4) = {
+s32 D_L19_001B09C4 DATA_SECTION(D_L19_001B09C4) = {
 #include "data_inc/D_L19_001B09C4.inc"
 };
 

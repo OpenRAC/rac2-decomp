@@ -17,7 +17,7 @@ typedef struct {
 } ParticleSetup;
 
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
-extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
+extern u8 *SpawnSpinningSparkParticle_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
 extern float g_particle_fire_blend_scale __attribute__((sda));
@@ -63,7 +63,7 @@ void part_fire_blend_particles_pal(Moby *moby) {
         spin = -spin;
     moby_transform_joint_to_world(moby, 4, spawn_pos);
     spawn_pos[2] += 0.1f;
-    particle = part_spawn_spinning_spark_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
+    particle = SpawnSpinningSparkParticle_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                              105000.0f, 0xDF204080, 0);
     if (particle != 0) {
         particle_data = particle->data;
@@ -73,7 +73,7 @@ void part_fire_blend_particles_pal(Moby *moby) {
         particle_data[0xA] = 0xDF;
         particle_data[0xB] = particle->timer;
     }
-    particle2 = part_spawn_spinning_spark_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
+    particle2 = SpawnSpinningSparkParticle_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                               105000.0f, 0xDF204080, 0);
     particle2_data = (unsigned char *)particle2;
     if (particle2_data != 0) {
@@ -109,7 +109,7 @@ void rivet_bot_mark_stream_pal(Moby *moby) {
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
-                *(short *)(record->pvars + 0x336) = 1;
+                ((EndakoPathActorVars *)record->pvars)->was_hit = 1;
             }
         }
         if (*(short *)id_cursor < 0)

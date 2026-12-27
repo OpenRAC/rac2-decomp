@@ -64,8 +64,8 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
     case ENDAKO_BOT_IS_CALM:
         if(vars->cuboid_index!=-1) {
             hit=IsPointInCuboid(g_camera_l03.pos,vars->cuboid_index);
-            if(!hit) { moby->in_view=0; moby->flags|=1; return; }
-            moby->in_view=1; moby->flags&=0xfffe;
+            if(!hit) { moby->in_view=0; moby->flags|=MOBY_HIDDEN; return; }
+            moby->in_view=1; moby->flags&=~MOBY_HIDDEN;
         }
         if(vars->aim.found!=1) {
             if(vars->was_hit) {
@@ -206,7 +206,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
                 coll_test_point(&b,0,moby,vars->move.radius);
                 if(!(u8 *)g_collision_hit_l03.moby || g_collision_hit_l03.moby->oclass!=MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                     moby_switch(moby,0); vars->move.area_path=-1; sweeper_bot_reset_delays(moby);moby_set_state(moby,ENDAKO_BOT_LEAVES_START,-1);
-                    moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
+                    moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended(moby,0,0,0);
                     vars->reaction.flags=0;
                     coll_sweep_from_object(moby, &b, vars->move.radius, 0x10001, 2.0f, 1.0f, 0, 1, 0);
@@ -215,7 +215,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
             } else if(vec_distance_xy(g_hero.motion.pos,vars->home)>5.0f) {
                 moby_switch(moby,0);sweeper_bot_reset_delays(moby); vars->reaction.flags=0;vars->info.health=(float)vars->info.max_health;
                 moby_set_state(moby,ENDAKO_BOT_LEAVES_START,-1);
-                moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;
+                moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;moby->collision=moby->pclass->collision;
                 if(moby->next_seq)anim_start_blended(moby,0,0,0);
                 b.q=0;b.f[2]=math_random_angle();a.q=(VecQuad)b.q;
                 moby_fuse_linked_objects(moby,vars->home,&a,0,0);

@@ -84,7 +84,7 @@
 #define level_offer_entries_ptr           func_L25_003752D8
 #define level_offer_entries_float         func_L25_00376FE0
 #define level_offer_entries_float_alt     func_L25_00377608
-#define hero_update_lock_on_tether_l25    func_L25_003A2378
+#define lock_on_tether_update_l25         func_L25_003A2378
 #define mission_timer_update              func_L25_0040CDA0
 #define DrawWupashCombatHud               func_L25_0040D208
 #define moby_tick_death_timer             func_L25_0040DCD0

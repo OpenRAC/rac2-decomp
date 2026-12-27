@@ -1,24 +1,10 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "enums/item_id.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "structs/ui/special_page_enter.h"
 
-typedef struct {
-    int active;
-    char pad04[0x94];
-    int requirement[3];
-    char pad_a4[0x3C];
-} ClassRecord;
-typedef struct {
-    int text_id;
-    int unk04;
-    void *data;
-    int unk0C;
-    int unk10;
-} MenuEntry;
-typedef struct {
-    char header[0x40];
-    MenuEntry entries[3];
-} Menu;
 extern UiState *g_ui;
 extern int g_extras_unlock_flag_a __attribute__((sda));
 extern int g_extras_unlock_flag_b __attribute__((sda));
@@ -42,7 +28,7 @@ int special_page_enter_pal(void)
         g_extras_unlock_flag_b = 1;
         g_special_items_unlock_flag = 1;
         for (i = 0; i < 56; i++) {
-            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != 9 && i != 10) {
+            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != ITEM_CLANK_ZAPPER && i != ITEM_WRENCH) {
                 if (!g_item_owned_flags[i]) {
                     g_extras_unlock_flag_a = 0;
                     g_extras_unlock_flag_b = 0;
@@ -77,18 +63,18 @@ int special_page_enter_pal(void)
             }
         }
         if (!g_challenge_mode_count) {
-            g_special_rows.entries[0].text_id = 0xBD1;
+            g_special_rows.entries[0].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[0].data = 0;
-            g_special_rows.entries[1].text_id = 0xBD1;
+            g_special_rows.entries[1].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[1].data = 0;
-            g_special_rows.entries[2].text_id = 0xBD1;
+            g_special_rows.entries[2].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[2].data = 0;
         } else {
-            g_special_rows.entries[0].text_id = 0x1114;
+            g_special_rows.entries[0].text_id = TEXT_SHORT_CUTS;
             g_special_rows.entries[0].data = g_page_short_cuts;
-            g_special_rows.entries[1].text_id = 0x111E;
+            g_special_rows.entries[1].text_id = TEXT_RANDOM_STUFF;
             g_special_rows.entries[1].data = g_page_random_stuff;
-            g_special_rows.entries[2].text_id = 0x1408;
+            g_special_rows.entries[2].text_id = TEXT_FIRST_PERSON_MODE;
             g_special_rows.entries[2].data = g_page_first_person;
         }
         tab_screen_set_tables_pal(&g_ui->tab_screen, g_help_rows, g_options_rows, (char *)&g_special_rows);

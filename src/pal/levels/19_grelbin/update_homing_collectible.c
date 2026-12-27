@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "kill_counts.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -7,7 +8,7 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "globals/player_stats.h"
-/* UpdateHomingCollectible_pal, the PAL copy of UpdateHomingCollectible: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename EmitGrelbinGlowSprites becomes EmitGrelbinGlowSprites_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
+/* UpdateHomingCollectible_pal, the PAL copy of UpdateHomingCollectible: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename EmitGrelbinGlowSprites becomes EmitGrelbinGlowSprites_pal; rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,7 +25,7 @@ extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void EmitGrelbinGlowSprites_pal(void *);
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. (PAL version) */
 void UpdateHomingCollectible_pal(Moby *object)
@@ -94,7 +95,7 @@ void UpdateHomingCollectible_pal(Moby *object)
             if (!text_sum_subtitle_lengths() && !g_skill_points[SKILL_POINT_BE_A_MOON_CHILD]) {
                 g_skill_points[SKILL_POINT_BE_A_MOON_CHILD] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_pal(0x1233, -1);
+                msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l19[0] = 1;
             }
             DeleteMoby(object);

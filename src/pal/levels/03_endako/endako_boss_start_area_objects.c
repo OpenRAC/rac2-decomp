@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "game/moby.h"
@@ -25,8 +26,8 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_has_sheepinator[0x04] = 1;
     g_has_sheepinator[0x3C] = 1;
-    give_item(13);
-    hero_equip_item(13);
+    give_item(ITEM_SWINGSHOT);
+    hero_equip_item(ITEM_SWINGSHOT);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
          p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);
@@ -51,7 +52,7 @@ extern void gfx_draw_beam_quad_packets(u8 *entity);
 
 /* ticks the entity's sub-states, feeds the 0x95 counter to the engine and
  * re-arms its 200-second timer */
-void endako_boss_update_helpers_pal(Moby *entity) {
+void endako_boss_update_parts_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u32 timer;
 

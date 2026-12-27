@@ -4,12 +4,7 @@
 #include "pvars/looping_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct {
-    int a;
-    float b;
-    int c;
-    int d;
-} Quad;
+#include "structs/levels/looping_effect_update.h"
 
 
 void looping_effect_update(char *moby_arg) {

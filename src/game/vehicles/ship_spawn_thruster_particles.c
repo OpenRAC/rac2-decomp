@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/effect_record.h"
@@ -42,16 +43,16 @@ void ship_spawn_thruster_particles(void *object)
  FastVecAdd(other, other, o->position);
  part_update_effect_records(object);
  effect.max_alpha = math_random_int_range(95, 127);
- if (o->oclass == 0x128c /* moby class 4748 */)
+ if (o->oclass == MOBY_CLASS_TRANSITION_SHIP)
   effect.start_color = FastTweenColor(0xff0f0f, 0xff3f3f, math_random_float_range(0.0f, 1.0f));
- else if (o->oclass == 0x128d /* moby class 4749 */)
+ else if (o->oclass == MOBY_CLASS_TRANSITION_SHIP_2)
   effect.start_color = FastTweenColor(0xf6fcf, 0x3fcfef, math_random_float_range(0.0f, 1.0f));
  else
   effect.start_color = FastTweenColor(0xf4fdf, 0x1f8fff, math_random_float_range(0.0f, 1.0f));
  effect.size = math_random_float_range(1.0f, 2.0f);
- if (o->oclass == 0x128c /* moby class 4748 */) qcopy(effect.position, pos);
+ if (o->oclass == MOBY_CLASS_TRANSITION_SHIP) qcopy(effect.position, pos);
  else qcopy(effect.position, o->position);
- if (o->oclass != 0x128c /* moby class 4748 */) {
+ if (o->oclass != MOBY_CLASS_TRANSITION_SHIP) {
   effect.position[0] += math_random_float_range(-0.25f, 0.25f);
   effect.position[1] += math_random_float_range(-0.25f, 0.25f);
   effect.position[2] += math_random_float_range(-0.25f, 0.25f);
@@ -63,10 +64,10 @@ void ship_spawn_thruster_particles(void *object)
  effect.texture = 5;
  effect.flags = ((g_scene_playback_state.frame % 2 + 1) << 1) | 1;
  part_add_effect_record(object, &effect);
- if (o->oclass == 0x128c /* moby class 4748 */) {
+ if (o->oclass == MOBY_CLASS_TRANSITION_SHIP) {
   qcopy(effect.position, other);
   part_add_effect_record(object, &effect);
-  if (o->oclass == 0x128c /* moby class 4748 */) {
+  if (o->oclass == MOBY_CLASS_TRANSITION_SHIP) {
    if (!(g_scene_playback_state.frame & 1)) {
    spark.max_alpha = math_random_int_range(127, 255);
    spark.start_color = 0x3fff;

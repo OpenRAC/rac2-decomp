@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 
@@ -58,9 +59,9 @@ void camera_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
     ((f32 *)self->position)[0] = 255.0f;
     ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init_us2(prompt, arg, g_camera_screen_prompt_data);
-    textA = GetLocalizedString(11310);
-    textB = GetLocalizedString(11236);
-    textC = GetLocalizedString(11237);
+    textA = GetLocalizedString(TEXT_CAMERA);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    textC = GetLocalizedString(TEXT_EXIT);
     prompt_bar_set_texts_us2(prompt, textA, textB, textC);
     prompt_bar_set_text_offsets_us2(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_us2(prompt, 0.65f);
@@ -92,9 +93,9 @@ void helpdesk_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
     ((f32 *)self->position)[0] = 255.0f;
     ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init_us2(prompt, arg, g_prompt_menu_data);
-    textA = GetLocalizedString(11305);
-    textB = GetLocalizedString(11236);
-    textC = GetLocalizedString(11237);
+    textA = GetLocalizedString(TEXT_HELPDESK);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    textC = GetLocalizedString(TEXT_EXIT);
     prompt_bar_set_texts_us2(prompt, textA, textB, textC);
     prompt_bar_set_text_offsets_us2(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_us2(prompt, 0.2f);

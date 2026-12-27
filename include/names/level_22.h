@@ -363,7 +363,7 @@
 #define part_spawn_glow_record                       func_L22_00334F78
 #define part_update_fade_record                      func_L22_00335078
 #define part_spawn_homing_trail                      func_L22_003398B8
-#define menu_init_level_select_rows_l22              func_L22_00358778
+#define menu_build_level_rows_l22                    func_L22_00358778
 #define moby_wait_no_active_trigger_event            func_L22_00385F40
 #define bomb_glove_shot_update_l22                   func_L22_0038FBE0
 #define bomb_glove_shot_update_plain_l22             func_L22_0038FFF8
@@ -425,7 +425,7 @@
 #define spark_lane_update                            func_L22_003C9880
 #define spark_emit_random                            func_L22_003C9B60
 #define spark_lane_draw                              func_L22_003C9D48
-#define weapon_find_best_aim_target_l22              func_L22_003CCA50
+#define sheepinator_find_aim_target_l22              func_L22_003CCA50
 #define moby_hide_on_start                           func_L22_003D0840
 #define moby_explode                                 func_L22_003D4320
 #define moby_trigger_explosion                       func_L22_003D4428
@@ -471,7 +471,7 @@
 #define homing_shot_update_l22                       func_L22_004135F8
 #define UpdateChargedProjectile                      func_L22_00413B70
 #define timer_trigger_update                         func_L22_00415A48
-#define ride_update_camera_control                   func_L22_0042ACA0
+#define cam_update_zone_control_l22                  func_L22_0042ACA0
 #define keyed_object_place_any                       ref_L22_002AA678_00
 #define homing_projectile_spawn_any                  ref_L22_002AA678_01
 #define g_homing_fallback_target                     ref_L22_0039CDC0_12

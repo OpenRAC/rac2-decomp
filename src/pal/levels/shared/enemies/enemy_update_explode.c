@@ -25,12 +25,12 @@ typedef struct {
     unsigned char b6A;
     unsigned char pad6B[0xA8 - 0x6B];
     float fA8;
-} L13_CD48Vars;
+} EnemyUpdateExplodeVars;
 
 /* Updates an enemy that explodes as soon as its health has run out (PAL). */
 void enemy_update_explode_pal(Moby *moby)
 {
-    L13_CD48Vars *vars = moby->pvars;
+    EnemyUpdateExplodeVars *vars = moby->pvars;
     float explosion_pos[4] __attribute__((aligned(16)));
     float offset_axis_c0[4] __attribute__((aligned(16)));
     float offset_axis_d0[4] __attribute__((aligned(16)));

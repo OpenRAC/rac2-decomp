@@ -1,15 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/streak_effect.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct StreakEffectVars {
-    /* 0x00 */ u8 pad_00[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 pad_18[0x608];
-    /* 0x620 */ s32 unk_620;
-} StreakEffectVars;
 
 extern int g_streak_fade_start __attribute__((sda));
 extern int g_streak_fade_end __attribute__((sda));
@@ -22,8 +16,8 @@ void streak_effect_update(Moby *moby)
     StreakEffectVars *pvars = moby->pvars;
     int j;
     char *column;
-    if (pvars->unk_12) {
-        pvars->unk_12--;
+    if (pvars->unk_012) {
+        pvars->unk_012--;
         {
             int i;
             for (i = 0; i < 23; i++)
@@ -57,13 +51,13 @@ void streak_effect_update(Moby *moby)
             }
         }
     }
-    if (pvars->unk_12 > g_streak_fade_start) {
-        float a = IntToFloat(pvars->unk_12 - g_streak_fade_start);
+    if (pvars->unk_012 > g_streak_fade_start) {
+        float a = IntToFloat(pvars->unk_012 - g_streak_fade_start);
         float b = IntToFloat(pvars->unk_620 - g_streak_fade_start);
-        pvars->unk_14 = FastTweenColor(g_streak_color_b, g_streak_color_a, a / b);
-    } else if (pvars->unk_12 > g_streak_fade_end) {
-        float a = IntToFloat(pvars->unk_12 - g_streak_fade_end);
+        pvars->unk_014 = FastTweenColor(g_streak_color_b, g_streak_color_a, a / b);
+    } else if (pvars->unk_012 > g_streak_fade_end) {
+        float a = IntToFloat(pvars->unk_012 - g_streak_fade_end);
         float b = IntToFloat(g_streak_fade_start - g_streak_fade_end);
-        pvars->unk_14 = FastTweenColor(g_streak_color_c, g_streak_color_b, a / b);
-    } else pvars->unk_14 = 0;
+        pvars->unk_014 = FastTweenColor(g_streak_color_c, g_streak_color_b, a / b);
+    } else pvars->unk_014 = 0;
 }

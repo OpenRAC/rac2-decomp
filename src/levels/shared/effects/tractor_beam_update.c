@@ -12,15 +12,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/moby.h"
-typedef struct {
-    Vec4 start, end;
-    void *target;
-    float length;
-    int unknown28, timer, light, fade;
-    short cooldown;
-    char unknown3A[6];
-    int sound;
-} BeamState;
+#include "pvars/tractor_beam.h"
 extern PadState g_pad_state NOT_SDA;
 extern float g_beam_damping_factor NOT_SDA;
 extern float g_camera_basis_vectors_l00[4][4];
@@ -29,9 +21,9 @@ extern int g_beam_reset_flag_l00 __attribute__((sda));
 extern int gfx_add_point_light(void *, float, float, int);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 /* Per-frame update of the Tractor Beam moby. */
-void tractor_beam_update(Moby *actor) {
+void tractor_beam_update_l00(Moby *actor) {
     Vec4 offset;
-    BeamState *beam = actor->pvars;
+    TractorBeamVars *beam = actor->pvars;
     float fade;
     int stopping = g_hero.items[0].state == HERO_ITEM_RELEASED;
     int active;
@@ -42,7 +34,7 @@ void tractor_beam_update(Moby *actor) {
     if ((s32)g_hero.lock_moby && actor->state != 4 && actor->state && !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL) {
       if (!beam->timer) {
         if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 7.5f, 0, 0);
-        else if (beam->fade < 10) beam->fade++;
+        else if (beam->unk_34 < 10) beam->unk_34++;
         active = 1;
         qcopy(&beam->start, actor->position);
         beam->start.f[2] += 0.7f;
@@ -74,7 +66,7 @@ void tractor_beam_update(Moby *actor) {
         beam->target = 0;
     if (!active) {
         g_beam_reset_flag_l00 = 1;
-        if (beam->fade > 0) beam->fade--;
+        if (beam->unk_34 > 0) beam->unk_34--;
     }
     switch (actor->state) {
     case 0:
@@ -122,7 +114,7 @@ void tractor_beam_update(Moby *actor) {
         lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
         lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];
         lights[beam->light].radius = 7.5f;
-        fade = IntToFloat(beam->fade) * 0.1f;
+        fade = IntToFloat(beam->unk_34) * 0.1f;
         lights[beam->light].blue = fade;
         lights[beam->light].green = fade * 0.7f;
         lights[beam->light].red = lights[beam->light].green;

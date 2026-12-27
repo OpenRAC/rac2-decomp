@@ -16,7 +16,6 @@
 #include "structs/camera.h"
 #include "enums/skill_point.h"
 
-typedef unsigned long DispatchFlags;
 extern CameraSystem g_camera_l02;
 #define EFFECT (&D_L02_001BA3C0)
 extern float g_chainblade_angle_step __attribute__((sda));
@@ -60,7 +59,7 @@ void chainblade_update(Moby *self)
     float position[4] __attribute__((aligned(16)));
     float distance, yaw, frame, value, scale;
     int result;
-    DispatchFlags events, animFlags;
+    u64 events, animFlags;
     unsigned char flags;
 
     g_chainblade_angle_step=(PI / 4);

@@ -7,13 +7,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/particle.h"
+#include "structs/levels/update_paired_spark_emitter.h"
 
-typedef struct {
-    int color;
-    int mode;
-    char gap[2];
-    unsigned char alpha, brightness;
-} ExhaustTail;
 
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);

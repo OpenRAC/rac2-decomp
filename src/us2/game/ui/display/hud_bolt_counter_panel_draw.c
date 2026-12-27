@@ -2,8 +2,9 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "globals/player_bolts.h"
+#include "structs/hud_element.h"
 
-/* hud_bolt_counter_panel_draw_us2, the USA v2.00 copy of DrawBoltCounterPanel (src/game/ui/display/hud_draw.c): the same C,
+/* DrawBoltCounterPanel_us2, the USA v2.00 copy of DrawBoltCounterPanel (src/game/ui/display/hud_draw.c): the same C,
    where panel100 grows by 0x10 (every later member moves up 0x10), the gap after the text
    element grows from 8 to 0x18 bytes, and language 4 also takes the "." separator. */
 
@@ -13,8 +14,8 @@ extern float *widget_get_scale(void *);
 extern float *widget_get_position(void *);
 extern unsigned int *widget_get_colors(void *);
 extern void meter_draw(void *);
-extern unsigned long tex_get_effect_descriptor_us2(int);
-extern void text_draw_scaled_us2(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
+extern unsigned long GetEffectTextureDescriptor_us2(int);
+extern void FontPrintScaled_us2(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
@@ -25,30 +26,9 @@ extern int g_movie_text_x __attribute__((sda));
 extern int g_movie_text_y __attribute__((sda));
 extern unsigned int g_mpeg_foreground_color __attribute__((sda));
 
-/* A g++ 2.95 vtable entry: this-adjustment, index, function. */
-typedef struct HudVEntry {
-    short delta;
-    short index;
-    void (*fn)(void *);
-} HudVEntry;
 
-typedef struct HudElem4C {
-    char pad0[0x30];
-    HudVEntry *vtable; /* 0x30 */
-    char pad34[0x18];
-} HudElem4C;
 
-typedef struct HudElem3C {
-    char pad0[0x30];
-    HudVEntry *vtable; /* 0x30 */
-    char pad34[0x8];
-} HudElem3C;
 
-typedef struct HudText {
-    char pad0[0x34];
-    unsigned char *metrics; /* 0x34 */
-    long long style;        /* 0x38 */
-} HudText;
 
 typedef struct HudOwner {
     HudElem4C top[3];       /* 0x0 */
@@ -72,7 +52,7 @@ typedef struct HudOwner {
  * bolt counter) and the "x%d" multiplier. The vtable pointers are read through
  * &a[i] + 0x30 so that every induction value is object-relative, and each
  * loop keeps its own vtable local, as in RAC2's DRAW idiom (00337210.c). */
-void hud_bolt_counter_panel_draw_us2(void *panel)
+void DrawBoltCounterPanel_us2(void *panel)
 {
     HudOwner *object = panel;
     char separator[32];
@@ -137,8 +117,8 @@ void hud_bolt_counter_panel_draw_us2(void *panel)
             step += 3.0f;
             scale = widget_get_scale(t);
             style = t->style;
-            texture = tex_get_effect_descriptor_us2((int)style);
-            text_draw_scaled_us2(drawX, y + (float)yoffset, color, separator, -1, *scale, texture, t->metrics);
+            texture = GetEffectTextureDescriptor_us2((int)style);
+            FontPrintScaled_us2(drawX, y + (float)yoffset, color, separator, -1, *scale, texture, t->metrics);
         } while (step < (float)digits);
     }
     if (g_bolt_multiplier[0] >= 2) {

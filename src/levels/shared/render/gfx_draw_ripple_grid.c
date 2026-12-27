@@ -7,16 +7,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "structs/render/gfx_draw_ripple_grid.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxDraw17Vars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ u8 pad_10[0x24];
-    /* 0x34 */ s32 unk_34;
-} GfxDraw17Vars;
 
 extern Moby *g_moby_pool_start_l06;
 extern CameraSystem g_camera_l06;

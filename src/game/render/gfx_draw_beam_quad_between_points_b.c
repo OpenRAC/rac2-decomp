@@ -5,15 +5,8 @@
 #include "game/render.h"
 #include "pvars/robot.h"
 #include "structs/world_quad.h"
+#include "structs/gfx_beam_frame.h"
 
-typedef struct {
-    WorldQuad packet;
-    float beam_dir[4];
-    float side[4];
-    float normal[4];
-    VecQuad origin;
-    VecQuad width_offset;
-} GfxBeamQuadFrame;
 
 extern void gfx_init_large_sprite_packet_any(void *);
 extern char g_beam_quad_b_view_position[];
@@ -21,7 +14,7 @@ extern char g_beam_quad_b_view_position[];
 /* Fills an effect packet (texture 14, uv square, corners from the state block's two reference points) and draws it. */
 void gfx_draw_beam_quad_between_points_b(Moby *moby)
 {
-    GfxBeamQuadFrame work;
+    GfxBeamFrame work;
     HoveringRobotVars *pvars = moby->pvars;
     char *start_point;
     char *end_point;

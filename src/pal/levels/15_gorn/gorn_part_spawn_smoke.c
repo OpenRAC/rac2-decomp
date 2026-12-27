@@ -9,7 +9,7 @@
 #include "structs/camera.h"
 #include "structs/flight_motion.h"
 
-/* gorn_part_spawn_smoke_pal, the PAL copy of gorn_part_spawn_smoke: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale math_random_int_range(40, 70). */
+/* gorn_part_spawn_smoke_pal, the PAL copy of gorn_part_spawn_smoke: the same C, where rename SpawnSpinningSparkParticle becomes SpawnSpinningSparkParticle_pal; scale (math_random_int_range(1, 10)); scale math_random_int_range(40, 70). */
 
 /* Measured prefixes with integer/float views of the same game records. */
 extern void gorn_path_mover_init(char *);
@@ -27,7 +27,7 @@ void gorn_ship_spawn_damage_effects(void *object);
 
 extern CameraSystem g_camera_l15;
 extern unsigned char *g_spinning_particle_bytes_l15;
-extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
+extern unsigned char *SpawnSpinningSparkParticle_pal(float, float, float, float,
                                    void *, int, void *, int, int);
 
 /* Spawns a puff of smoke particle at a joint of the Gorn ship, thrown away from the hero. (PAL: 50 Hz lifetimes) */
@@ -48,7 +48,7 @@ void gorn_part_spawn_smoke_pal(Moby *object, int joint, int unused, float radius
     tilt = math_random_signed_float_range(0, DEG(80));
     yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90)));
     vec_build_spherical_offset(velocity, speed, yaw, tilt);
-    particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
+    particle = SpawnSpinningSparkParticle_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                             point, -1, velocity, 0x307F7F7F, 0);
     if (particle != 0) {
         particle->blend = 0x48;

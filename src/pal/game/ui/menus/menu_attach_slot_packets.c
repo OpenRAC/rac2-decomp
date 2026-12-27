@@ -3,15 +3,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/attach_slot_entry.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    u8 f10;
-    u8 pad11[2];
-    u8 f13;
-    u8 pad14[8];
-    u32 f1c[8];
-} MenuAttachSlotEntry;
 extern void func_PAL_002A0F68(char *);
 
 /* Links two menu slots to their picture data so they can be drawn (PAL). */

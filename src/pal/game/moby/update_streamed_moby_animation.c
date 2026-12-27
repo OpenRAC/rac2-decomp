@@ -4,14 +4,8 @@
 #include "structs/moby.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "structs/moby/update_streamed_moby_animation.h"
 
-typedef struct {
-    u8 pad0[0x34];
-    int state, reserved;
-    u8 *buffer;
-    int offset;
-    Moby *moby;
-} AnimationStream;
 extern u8 g_streamed_anim_slot;
 extern MobyClass *g_moby_classes[];
 extern u8 g_challenge_mode_count[] __attribute__((sda));

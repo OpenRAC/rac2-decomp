@@ -68,7 +68,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
    two twenty-point strands toward them with waves and world collision, sends the targets hits,
    and draws the branching sparks and glow spots. A flag in the held item's record allows the
    second target. */
-void tether_rope_update_us2(Moby *moby)
+void lock_on_tether_update_l16_us2(Moby *moby)
 {
     int locked = (&g_weapon_table_l08[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
     float reach = g_tether_reach_l08 * 0.05f;

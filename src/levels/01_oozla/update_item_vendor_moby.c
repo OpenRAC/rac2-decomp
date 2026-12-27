@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/text_id.h"
 #include "pvars/oozla_item_vendor.h"
 #include "enums/item_id.h"
@@ -75,7 +76,7 @@ void UpdateItemVendorMoby(Moby *moby)
             moby_set_state(moby, 1, -1);
         }
         moby_reset_vars_defaults(moby);
-        child = CreateMoby(0xD7E /* moby class 3454 */);
+        child = CreateMoby(MOBY_CLASS_ITEM_VENDOR_CHILD);
         state->child = child;
         if (child) {
             child->update_dist = moby->update_dist;

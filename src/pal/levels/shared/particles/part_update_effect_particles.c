@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/anchor_ring.h"
 #include "game/hero.h"
+#include "structs/particle.h"
 
 #define LIGHT_STAYS 1
 #define LIGHT_FOLLOWS_MOBY 2
@@ -20,11 +21,6 @@ typedef struct {
     u8 pad08[4];
     float size;
 } ParticleHeader;
-typedef struct {
-    u8 pad[8];
-    float radius;
-    float angle;
-} ParticleState;
 extern float g_anchor_particle_phase_steps[8] __attribute__((sda));
 extern float g_anchor_particle_radius_amplitude __attribute__((sda)), g_anchor_particle_radius_base __attribute__((sda)), g_anchor_ring_center_up_offset __attribute__((sda));
 extern float g_anchor_trail_particle_size __attribute__((sda)), g_anchor_held_particle_size __attribute__((sda));

@@ -22,12 +22,12 @@ typedef struct DamoselShotVars {
    stays on each path, as retail has it, where it would otherwise take the `$a0` move from
    behind the copy and fill the return test's `beql` slot from the epilogue. */
 
-extern CollisionHit g_last_ray_hit;
+extern CollisionHit g_collision_hit_l23;
 
 /* a 16-byte vector, aligned for the quadword copies */
 typedef struct {
     float v[4];
-} L23Vec __attribute__((aligned(16)));
+} Vec __attribute__((aligned(16)));
 
 extern void part_start_random_scale_effect(void *, s32, s32);
 
@@ -36,14 +36,14 @@ extern void part_start_random_scale_effect(void *, s32, s32);
    spark, then moves the shot to its next state. */
 void shot_update_hit_check(Moby *moby, void *origin) {
     DamoselShotVars *payload = moby->pvars;
-    L23Vec dir;
+    Vec dir;
     HitInfo hit;
     Moby *hitMoby;
 
     if (CollLine(origin, moby->position, 0, moby, 0) == 0) {
         return;
     }
-    hitMoby = g_last_ray_hit.moby;
+    hitMoby = g_collision_hit_l23.moby;
     if (hitMoby != 0) {
         if (hitMoby->oclass == MOBY_CLASS_STATE_MACHINE_ENEMY) {
             return;
@@ -53,8 +53,8 @@ void shot_update_hit_check(Moby *moby, void *origin) {
         hit.kind = 5;
         hit.strength = 3;
         hit.source_class = (u16)moby->oclass;
-        if (g_last_ray_hit.moby == g_hero.moby) {
-            QueueMobyImpact(g_last_ray_hit.moby, &hit);
+        if (g_collision_hit_l23.moby == g_hero.moby) {
+            QueueMobyImpact(g_collision_hit_l23.moby, &hit);
             actuator_play_pattern(0x2B);
         }
         part_start_random_scale_effect(moby->position, 0xA, 1);

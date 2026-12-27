@@ -12,39 +12,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/aranos_sparks.h"
 
-typedef struct {
-    char pad00[0x24];
-    float f24;
-} AranosModel;
-typedef struct AranosMoby {
-    char pad00[0x10];
-    Vec4 position;
-    unsigned char state;
-    char pad21[2];
-    unsigned char f23;
-    AranosModel *model;
-    char pad28[4];
-    float f2C;
-    char pad30;
-    unsigned char f31;
-    char pad32[2];
-    unsigned short flags;
-    char pad36[0x2E];
-    void (*hook)(void *);
-    void *ctx;
-    char pad6C[0x10];
-    unsigned short f7C;
-    char pad7E[0x1A];
-    int f98;
-    char pad9C[0xC];
-    unsigned char fA8;
-    char padA9;
-    short classId;
-    char padAC[0x14];
-    char matrix[0x30];
-    Vec4 rotation;
-} AranosMoby;
 typedef struct {
     unsigned int flag;
     int frames;
@@ -112,12 +81,6 @@ extern float g_frame_time_scale_l00 __attribute__((sda));
 extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
 extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(void *);
-typedef struct {
-    AranosMoby *sparks[16];
-    float decay[16];
-    int hold;
-    int timer;
-} AranosSparkerCtx;
 
 /* Spawns a burst of sparks around the object, then fades them until the timer runs out. */
 void aranos_spark_burst_update_pal(AranosMoby *obj) {

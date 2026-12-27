@@ -575,7 +575,7 @@
 #define g_burst_particle_color_table                D_L01_001FF164
 #define g_trail_flag_byte                           D_L01_001FF19C
 #define g_level_word_table_l01                      D_L01_001FFE80
-#define g_menu_init_entries_l01                     D_L01_0021D5F0
+#define g_level_menu_rows_l01                       D_L01_0021D5F0
 #define g_level_state_l01                           D_L01_0021D840
 #define g_level_checkpoint_l01                      D_L01_0021E4B0
 #define g_tether_ray_origins_l01                    D_L01_0023A030
@@ -606,7 +606,7 @@
 #define g_water_packet_template                     D_L01_0026A050
 #define g_subtitle_state_l01                        D_L01_0027EAC8
 #define g_ship_trail_mesh                           D_L01_0027F810
-#define g_menu_item_callback_l01                    D_L01_002882D0
+#define g_level_row_payload_l01                     D_L01_002882D0
 #define g_menu_source_entries_l01                   D_L01_0028C820
 #define g_map_band_offsets_l01                      D_L01_0028EA50
 #define g_beam_corner_vertices                      D_L01_00290030
@@ -701,7 +701,7 @@
 #define path_compute_segment_lengths_l01            func_L01_003377C8
 #define AdvancePointAlongPolyline                   func_L01_00337888
 #define math_closest_point_on_polygon_edge          func_L01_00337A60
-#define menu_build_item_list                        func_L01_0034B1C0
+#define menu_build_level_rows_l01                   func_L01_0034B1C0
 #define snd_set_slot_field                          func_L01_00355BA0
 #define save_mark_matching_level_slots              func_L01_00367F78
 #define level_set_bit_in_flag_table                 func_L01_00371228
@@ -709,7 +709,7 @@
 #define megacorp_vendor_update                      func_L01_003808C0
 #define bomb_glove_shot_update_l01                  func_L01_003835D8
 #define bomb_glove_shot_update_plain_l01            func_L01_003839F0
-#define hero_lock_on_tether_update_l01              func_L01_00388FD0
+#define lock_on_tether_update_l01                   func_L01_00388FD0
 #define DrawWavyLinkStrip                           func_L01_0038EF40
 #define ApplySpatialTriggerObjectSettings           func_L01_003907B8
 #define moby_apply_trigger_settings_to_list         func_L01_003909E0
@@ -796,7 +796,7 @@
 #define swamp_monster_hold_hero                     func_L01_003C08A0
 #define swamp_monster_update                        func_L01_003C09C0
 #define water_surface_update                        func_L01_003C2680
-#define hero_find_aim_target_l01                    func_L01_003C53D8
+#define sheepinator_find_aim_target_l01             func_L01_003C53D8
 #define UpdateCuboidTriggeredMoby                   func_L01_003C91C8
 #define DrawFiveLayerScrollingRibbons               func_L01_003C97D8
 #define scrolling_ribbon_update                     func_L01_003C9D00
@@ -872,11 +872,11 @@
 #define breakable_object_update_burst               func_L01_0040F360
 #define breakable_debris_update_2_l01               func_L01_0040F5A8
 #define breakable_object_update_2_l01               func_L01_0040F958
-#define message_trigger_update_l01                  func_L01_00410AD0
+#define item_trigger_update_l01                     func_L01_00410AD0
 #define tv_screens_update_l01                       func_L01_004110E0
 #define triggered_flash_update                      func_L01_00412E00
 #define spark_burst_update_l01                      func_L01_00412F18
-#define part_update_attached_glow_effects           func_L01_004132D8
+#define part_update_attached_glow_effects_l01       func_L01_004132D8
 #define GoldBoltUpdate                              func_L01_00416440
 #define bobbing_moby_update_2_l01                   func_L01_00416A50
 #define gold_bolt_glow_init                         func_L01_00416B30

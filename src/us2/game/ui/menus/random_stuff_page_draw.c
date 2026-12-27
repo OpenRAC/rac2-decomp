@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -29,9 +30,9 @@ int random_stuff_page_draw_us2(void)
                  (float)(g_screen_width / 2), (float)g_extras_menu_title_y, 1.0f, g_menu_alpha_scale, z);
     gfx_draw_scaled_object_two_axes((char *)image_table_find(g_ui->images, 0x8D), 0x55F0C070,
                  (float)(g_screen_width / 2), (float)g_extras_menu_title_y, 1.0f, g_menu_alpha_scale, z);
-    text_draw_centered_small(g_screen_width / 2, 65, 0x80F0F0F0UL, GetLocalizedString(0x30A2), -1);
-    text_draw_centered_small(g_screen_width / 2, 321, 0x80F0F0F0UL, GetLocalizedString(0x2C0B), -1);
-    text_draw_centered_small(g_screen_width / 2, 346, 0x80F0F0F0UL, GetLocalizedString(0x2BE5), -1);
+    text_draw_centered_small(g_screen_width / 2, 65, 0x80F0F0F0UL, GetLocalizedString(TEXT_RANDOM_STUFF), -1);
+    text_draw_centered_small(g_screen_width / 2, 321, 0x80F0F0F0UL, GetLocalizedString(TEXT_SELECT), -1);
+    text_draw_centered_small(g_screen_width / 2, 346, 0x80F0F0F0UL, GetLocalizedString(TEXT_EXIT), -1);
     AppendScreenRectPacket(312, 128, 449, 130, 0x55F0C070, 0);
     AppendScreenRectPacket(312, 265, 451, 267, 0x55F0C070, 0);
     AppendScreenRectPacket(312, 128, 314, 265, 0x55F0C070, 0);

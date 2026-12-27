@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -615,7 +616,7 @@ void level_spawn_glow_object(char *object) {
     Hero *hero_base = D_00189E20_4D98;
     Moby *glow_object;
 
-    hero_base->items[2].item_id = 0x2F;
+    hero_base->items[2].item_id = ITEM_MEGACORP_HELMET;
     if (*(int *)&hero_base->items[2].moby == 0) {
         glow_object = CreateMoby(MOBY_CLASS_PILOTS_HELMET);
         if (glow_object != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -128,16 +129,16 @@ void gadget_screen_init_us2(UiGadgetScreen *self, UiPool *owner)
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80f0f0f0;
     *widget_get_colors(&self->name_label) = 0x80f0f0f0;
-    label_set_text(&self->title, GetLocalizedString(0x2be8));
+    label_set_text(&self->title, GetLocalizedString(TEXT_GADGETS));
     self->name[0] = 0;
     label_set_text(&self->name_label, self->name);
     self->selected = 0;
-    label_set_text(self->group_titles, GetLocalizedString(0x2be5));
-    label_set_text(&self->hint, GetLocalizedString(0x2bf1));
+    label_set_text(self->group_titles, GetLocalizedString(TEXT_EXIT));
+    label_set_text(&self->hint, GetLocalizedString(TEXT_EQUIP));
     label_set_alignment(self->group_titles, 1);
     label_set_alignment(&self->hint, 1);
-    label_set_text(&self->group_titles[1], GetLocalizedString(0x2bed));
-    label_set_text(&self->group_titles[2], GetLocalizedString(0x2bee));
-    label_set_text(&self->group_titles[3], GetLocalizedString(0x2bf0));
+    label_set_text(&self->group_titles[1], GetLocalizedString(TEXT_HAND_ITEMS));
+    label_set_text(&self->group_titles[2], GetLocalizedString(TEXT_BACK_PACKS));
+    label_set_text(&self->group_titles[3], GetLocalizedString(TEXT_FOOT_ITEMS));
     gadget_screen_update_us2(self, 0, &scratch);
 }

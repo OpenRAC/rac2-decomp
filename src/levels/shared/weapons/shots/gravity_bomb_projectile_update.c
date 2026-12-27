@@ -14,16 +14,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "structs/weapons/gravity_bomb_projectile_update.h"
 
-typedef struct {
-    Vec4 previous, position, velocity;
-    unsigned char *hit;
-    int *excluded;
-    int mode;
-    float radius, response, friction;
-    int flags0, flags1, enabled, surface, active;
-    float tolerance;
-} BounceQuery;
 extern char *blast_spawn(VecQuad *, VecQuad *);
 extern float g_gravity_bomb_speed;
 extern float g_gravity_bomb_query_response __attribute__((sda));
@@ -32,15 +24,6 @@ extern float g_gravity_bomb_query_friction __attribute__((sda));
    Keep the overall extent unknown while retaining both complete vector views. */
 extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 
-/* Full transient query workspace. The exclusion list and vector members have
-   the storage and natural alignment observed in the retail stack layout. */
-typedef struct {
-    Vec4 previous;
-    int excluded[2];
-    Vec4 aim;
-    BounceQuery query;
-    Vec4 point, normal, offset;
-} BounceWorkspace;
 
 /* Updates a flying Gravity Bomb: it moves and bounces, sticks or explodes on a hit, and removes itself when it leaves the level. */
 void gravity_bomb_projectile_update(Moby *object) {

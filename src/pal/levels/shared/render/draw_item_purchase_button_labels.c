@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "game/text.h"
 #include "structs/vendor.h"
 
@@ -22,6 +22,6 @@ void draw_item_purchase_button_labels_pal(void)
     } else {
         if (g_vendor_menu_state_l00.rows.armor[g_vendor_menu_state_l00.selected].price > 0)
             text_draw_medium(0x28, L00_003781B0_X, 0x80F0F0F0UL, GetLocalizedString(TEXT_BUY), -1);
-        text_draw_right_aligned_medium(0x118, L00_003781B0_X, 0x80F0F0F0UL, GetLocalizedString(0xB60), -1);
+        text_draw_right_aligned_medium(0x118, L00_003781B0_X, 0x80F0F0F0UL, GetLocalizedString(TEXT_EXIT), -1);
     }
 }

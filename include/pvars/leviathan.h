@@ -48,7 +48,9 @@ typedef struct LeviathanVars {
     /* 0x230 */ f32 dive_scale;
     /* 0x234 */ f32 second_radius;
     /* 0x238 */ f32 pull_speed;
-    /* 0x23C */ u8 pad_23C[0x84];
+    /* 0x23C */ u8 pad_23C[0x18];
+    /* 0x254 */ s32 unk_254;
+    /* 0x258 */ u8 pad_258[0x68];
     /* 0x2C0 */ f32 mouth_position[4];
     /* 0x2D0 */ f32 target_z;
     /* 0x2D4 */ f32 rise_velocity;

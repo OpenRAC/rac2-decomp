@@ -7,20 +7,8 @@
 #include "game/math.h"
 #include "globals/swamp_patrol_positions.h"
 #include "globals/moby_entry.h"
+#include "pvars/move_to_pose.h"
 
-typedef struct {
-    unsigned char pad00[0x20];
-    float track[4];                 /* 0x20 */
-    unsigned char pad30[0x2C];
-    int flags;                      /* 0x5C */
-    float start_position[4];        /* 0x60 */
-    float start_rotation[4];        /* 0x70 */
-    int index;                      /* 0x80 */
-    float duration;                 /* 0x84 */
-    float t;                        /* 0x88 */
-    int link;                       /* 0x8C */
-    int sound;                      /* 0x90 */
-} PoseMotion;
 
 extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern Cuboid *g_cuboids_l01 MACRO_ADDR;
@@ -34,7 +22,7 @@ extern unsigned char g_has_box_breaker[];
 void move_to_pose_update(Moby *moby)
 {
     float position[4], rotation[4], delta[4];
-    PoseMotion *p = moby->pvars;
+    MoveToPoseVars *p = moby->pvars;
     float blend;
 
     qcopy(position, moby->position);

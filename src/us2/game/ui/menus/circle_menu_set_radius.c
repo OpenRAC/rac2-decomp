@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/particles.h"
 #include "game/text.h"
+#include "structs/menu_vtable.h"
 
 /* Measured target: byte-identical across all 27 levels. */
 void circle_menu_set_radius_us2(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
@@ -61,7 +62,6 @@ void prompt_bar_update_us2(UiPromptBar *object) {
     }
 }
 
-typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 
 /* Draws the prompt bar: its sprites and the button prompt texts. */
 void prompt_bar_draw_us2(UiPromptBar *object)
@@ -73,7 +73,7 @@ void prompt_bar_draw_us2(UiPromptBar *object)
 
     for (i = 4; i >= 0; i--) {
         if (*(short *)slotFlag != 0) {
-            ENTRY *t = *(ENTRY **)slotVtable;
+            MenuVtable *t = *(MenuVtable **)slotVtable;
             t->fn(slotRecord + t->n);
         }
         slotRecord += 76;

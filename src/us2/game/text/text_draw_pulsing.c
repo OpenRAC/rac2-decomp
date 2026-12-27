@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "units.h"
 #include "game/text.h"
 
@@ -33,6 +33,6 @@ void text_draw_pulsing_us2(void)
     wave = FastCos(wave * PI);
     wave = wave + 1.0f;
     style = FastTweenColor(wave * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
-    text = GetLocalizedString(TEXT_RESTART_LEVEL);
+    text = GetLocalizedString(TEXT_PRESS_START);
     text_draw_medium(0x3C, y, style, text, -1);
 }

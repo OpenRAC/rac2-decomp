@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/hit_info.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
@@ -13,17 +14,10 @@
 #include "game/collision.h"
 #include "structs/camera.h"
 #include "game/particles.h"
+#include "structs/effects/flare_spawn.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern CameraSystem g_camera_l00;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 
 typedef struct Node16 Node16;
 
@@ -73,7 +67,7 @@ extern char g_tracked_target_records[];
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0xf6d /* moby class 3949 */);
+    Moby *object = CreateMoby(MOBY_CLASS_FLARE);
     SpawnState *state;
     Moby *moby_view;
     char *camera;

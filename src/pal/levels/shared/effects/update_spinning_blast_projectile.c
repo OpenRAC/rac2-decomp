@@ -11,9 +11,8 @@ extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 #include "pvars/spinning_blast_projectile.h"
+#include "structs/effects/update_spinning_blast_projectile.h"
 
-typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
-typedef struct { Quad16 next; HitInfo move; Quad16 direction; HitInfo area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 extern void make_hit_descriptor(char *, Moby *, int, float, Quad16 *);
 extern int coll_process_hit(void *, int, void *, void *, float);

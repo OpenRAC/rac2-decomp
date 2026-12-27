@@ -10,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
 
-extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern u8 *SpawnSpinningSparkParticle_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Retail tests the first allocation again after its second and third calls;
  * preserve that behavior instead of changing the test to the newer pointer. */
@@ -27,7 +27,7 @@ void part_spawn_three_sparks_pal(Moby *self)
     pos[2] = state->floor_height;
     math_random_planar_offset(velocity, PAL_SPEED(0.5f));
     velocity[2] = PAL_SPEED(PER_SEC(5));
-    spark1 = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
+    spark1 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (spark1) {
         u8 *payload = spark1->data;
         spark1->timer = 8;
@@ -39,7 +39,7 @@ void part_spawn_three_sparks_pal(Moby *self)
     }
     math_random_planar_offset(velocity, PAL_SPEED(0.5f));
     velocity[2] = PAL_SPEED(PER_SEC(5));
-    spark2 = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
+    spark2 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (spark1) {
         u8 *payload = spark2->data;
         spark2->timer = 8;
@@ -51,7 +51,7 @@ void part_spawn_three_sparks_pal(Moby *self)
     }
     math_random_planar_offset(velocity, PAL_SPEED(PER_SEC(20)));
     velocity[2] = PAL_SPEED(PER_SEC(5));
-    spark2 = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
+    spark2 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (spark1) {
         u8 *payload = spark2->data;
         spark2->timer = 8;

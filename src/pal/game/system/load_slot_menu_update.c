@@ -11,8 +11,8 @@
 #include "game/save.h"
 #include "structs/pad.h"
 #include "game/particles.h"
+#include "structs/system/load_slot_menu_update.h"
 
-typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;

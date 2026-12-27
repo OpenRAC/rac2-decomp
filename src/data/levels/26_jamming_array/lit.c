@@ -29,7 +29,7 @@ f32 g_part_offset_positions[][4] DATA_SECTION(D_L26_001A9450) = {
 #include "data_inc/D_L26_001A9450.inc"
 };
 
-s32 g_thrown_model_id_l26 DATA_SECTION(D_L26_001AC810) = {
+s32 D_L26_001AC810 DATA_SECTION(D_L26_001AC810) = {
 #include "data_inc/D_L26_001AC810.inc"
 };
 
@@ -165,7 +165,7 @@ u32 g_effect_entry_table[2] DATA_SECTION(D_L26_001B0680) = {
 
 s32 g_effect_packet_flags DATA_SECTION(D_L26_001B06A8) = 0;
 
-f32 g_cam_zone_blend_distance DATA_SECTION(D_L26_001B133C) = {
+f32 D_L26_001B133C DATA_SECTION(D_L26_001B133C) = {
 #include "data_inc/D_L26_001B133C.inc"
 };
 
@@ -205,14 +205,14 @@ f32 g_cam_zone_aim_offset_b DATA_SECTION(D_L26_001B1364) = {
 #include "data_inc/D_L26_001B1364.inc"
 };
 
-f32 g_cam_zone_tuning_degrees DATA_SECTION(D_L26_001B1368) = {
+f32 D_L26_001B1368 DATA_SECTION(D_L26_001B1368) = {
 #include "data_inc/D_L26_001B1368.inc"
 };
 
-f32 g_cam_zone_angle_degrees DATA_SECTION(D_L26_001B136C) = {
+f32 D_L26_001B136C DATA_SECTION(D_L26_001B136C) = {
 #include "data_inc/D_L26_001B136C.inc"
 };
 
-f32 g_cam_zone_gravity_distance DATA_SECTION(D_L26_001B1370) = {
+f32 D_L26_001B1370 DATA_SECTION(D_L26_001B1370) = {
 #include "data_inc/D_L26_001B1370.inc"
 };

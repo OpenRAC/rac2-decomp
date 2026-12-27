@@ -129,7 +129,7 @@ void armed_enemy_spawn_held_object(Moby *self) {
 typedef struct {
     float x, y, z, w;
     float pad[12];
-} L02_Record40;
+} Record40;
 
 /* sda in this -G0 unit gives retail's macro load (`lui $r,%hi ; lw $r,%lo($r)`, one register); a plain
    declaration splits it into two registers and interleaves the loads. */
@@ -137,7 +137,7 @@ extern SkyEntry *g_tie_table_l02 __attribute__((sda));
 
 extern SkyEntry *g_tie_table_end_l02 __attribute__((sda));
 
-extern L02_Record40 *g_tfrag_render_data_l02 __attribute__((sda));
+extern Record40 *g_tfrag_render_data_l02 __attribute__((sda));
 
 extern int g_sky_wide_record_count __attribute__((sda));
 
@@ -162,7 +162,7 @@ void sky_shift_records_by_period(int flag, float limit) {
     }
     limit *= 1024.0f;
     for (i = 0; i < g_sky_wide_record_count; i++) {
-        L02_Record40 *wide_record = &g_tfrag_render_data_l02[i];
+        Record40 *wide_record = &g_tfrag_render_data_l02[i];
         int flagged = wide_record->z < limit ? flag : !flag;
 
         if (flagged) {
@@ -201,7 +201,7 @@ void level_update_moby_list_effects(void) {
     for (i = 0; i < g_scene_playback_state_l02.count; i++) {
         Moby *mob = g_scene_playback_state_l02.objects[i];
 
-        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_SCENE_ACTOR)
             mob->flags |= 0x800;
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
@@ -291,7 +291,7 @@ void bomb_glove_shot_update_l02(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     model = g_collision_hit_l02.moby;
-                    if (((int)model->update) != g_debris_model_id_l02 || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_id_l02 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l02.point);
                         reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l02.normal);
@@ -358,7 +358,7 @@ void bomb_glove_shot_update_plain_l02(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 model = g_collision_hit_l02.moby;
-                if (((int)model->update) != g_debris_model_id_l02 || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l02 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         void *source = &g_collision_hit_l02.point;

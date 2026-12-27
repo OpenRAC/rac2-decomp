@@ -13,7 +13,7 @@ char g_up_vector[480] DATA_SECTION(D_L06_001AC520) = {
 #include "data_inc/D_L06_001AC520.inc"
 };
 
-s32 g_model_compare_value DATA_SECTION(D_L06_001AC790) = {
+s32 D_L06_001AC790 DATA_SECTION(D_L06_001AC790) = {
 #include "data_inc/D_L06_001AC790.inc"
 };
 

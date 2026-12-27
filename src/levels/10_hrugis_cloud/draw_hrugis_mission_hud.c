@@ -14,18 +14,13 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/space_mission.h"
+#include "structs/hud_blink.h"
 
 /* DrawHrugisMissionHud: the Hrugis Cloud mission HUD. The mission text for the current stage, the ship's
    health and ammo bars, the weapon icons and the three corner sprites. */
 
 typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
 
-/* The HUD object's variables: the health bar blinks while health is low. */
-typedef struct {
-    u8 pad00[0x34];
-    s32 blinkTimer;
-    s32 blinkOn;
-} HudBlinkVars;
 
 extern Moby *g_hud_blink_moby __attribute__((sda));
 extern s32 g_selected_mission_kind __attribute__((sda));

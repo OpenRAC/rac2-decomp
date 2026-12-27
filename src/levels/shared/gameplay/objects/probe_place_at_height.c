@@ -75,8 +75,8 @@ extern int g_ribbon_color_b_l18 __attribute__((sda));
 extern float g_ribbon_small_flare_size __attribute__((sda));
 extern int g_ribbon_large_sprite_id __attribute__((sda));
 extern int g_ribbon_small_sprite_id __attribute__((sda));
-extern void part_build_jittered_curve(void *, int, void *, float);
-extern void ribbon_draw_along_points(void *, int, int, int, int, float, float);
+extern void curve_build_jittered_points_l18(void *, int, void *, float);
+extern void ribbon_draw_two_layer_l18(void *, int, int, int, int, float, float);
 
 /* Builds and draws the state's two ribbons (control points at +0 and +0xA0, faded by the
    0x158 level), then emits the paired particle bursts at +0, +0x10, +0xA0 and +0xB0. The
@@ -94,13 +94,13 @@ void ribbon_draw_with_bursts(Moby *object)
     life = math_random_int_range(48, 128);
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, &state->ribbons[0], step);
-    ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
+    curve_build_jittered_points_l18(points, count, &state->ribbons[0], step);
+    ribbon_draw_two_layer_l18(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     life = math_random_int_range(48, 128);
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, &state->ribbons[1], step);
-    ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
+    curve_build_jittered_points_l18(points, count, &state->ribbons[1], step);
+    ribbon_draw_two_layer_l18(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     small = g_ribbon_small_flare_size * (1.0f - state->progress);
     large = small * 0.5f;
     part_draw_billboard_sprite(state->ribbons[0].start, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -60,7 +61,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
             for (i = 0; i < count; i++) {
                 if (g_nearby_mobys_l09[i] != 0) {
                     if (((Moby *)g_nearby_mobys_l09[i])->oclass == MOBY_CLASS_DECOY ||
-                        ((Moby *)g_nearby_mobys_l09[i])->oclass == 0x76C /* moby class 1900 */ ||
+                        ((Moby *)g_nearby_mobys_l09[i])->oclass == MOBY_CLASS_GOLD_DECOY ||
                         ((Moby *)g_nearby_mobys_l09[i])->oclass == MOBY_CLASS_DARK_SHEEP) {
                         hit = g_nearby_mobys_l09[i];
                         vars->target = hit;

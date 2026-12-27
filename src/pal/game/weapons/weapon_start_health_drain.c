@@ -41,6 +41,13 @@ static __inline__ int IsEffect3_1271(int id)
     if(weapon->is_weapon) active=weapon->level==3;
     return active;
 }
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05;
+    /* 0x06 */ u8 unk_06;
+} WeaponStartHealthDrainTint;
+
 /* Starts draining health from a moby hit by the given weapon: finds a free slot, sets its timer and
  * colour, and queues a kill hit when health runs out (PAL: 50 Hz timings). */
 int weapon_start_health_drain_pal(Moby *target,int weapon_id,int owner)
@@ -78,8 +85,8 @@ int weapon_start_health_drain_pal(Moby *target,int weapon_id,int owner)
                     {
                     int colored=0;
                     if(slot->object->flags&0x20) {
-                        char *tint=*(char **)((u8 *)slot->object->pvars + 0x10);
-                        if(tint && *(short *)(tint)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
+                        WeaponStartHealthDrainTint *tint=*(char **)((u8 *)slot->object->pvars + 0x10);
+                        if(tint && *(short *)(tint)) {red=tint->unk_04;green=tint->unk_05;blue=tint->unk_06;colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&red,&green,&blue);
                     }

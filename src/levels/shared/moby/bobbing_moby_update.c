@@ -4,15 +4,8 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
+#include "pvars/bobbing_moby.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x60 - 0x1C];
-    f32 f60;
-    f32 f64;
-    f32 f68;
-} BobbingMobyState;
 
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -23,17 +16,17 @@ extern int g_sparkle_chance __attribute__((sda));
 /* Keeps a moby bobbing up and down and turning toward its target angles while it is in its running state. */
 void bobbing_moby_update_l01(Moby *moby)
 {
-    BobbingMobyState *vars = moby->pvars;
+    BobbingMobyVars *vars = moby->pvars;
     float bob_sine;
 
     moby->scale = ((MobyClass *)moby->pclass)->scale * g_collectible_height_scale;
 
     if (moby->state == 1) {
         bob_sine = FastSin(moby->rot[3]);
-        moby->position[2] = vars->f18 + g_bob_base_height + g_bob_amplitude * bob_sine;
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);
+        moby->position[2] = vars->unk_18 + g_bob_base_height + g_bob_amplitude * bob_sine;
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_68);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_64);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_60);
         moby->rot[3] = FastAddRotations(moby->rot[3], DEG_PER_SEC(1) * g_bolt_bob_spin_speed);
     }
 

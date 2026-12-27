@@ -16,7 +16,7 @@
    pseudo in the later blocks. position_of() brings the pseudo count to 145 at `*&menu`. */
 extern void label_init_us2(void *, void *, void *);
 extern void menu_set_word_4bc_us2(u8 *, int);
-extern int menu_choice_list_update_widgets_us2(void *, int);
+extern int choice_list_update_us2(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];
 extern char g_menu_widget_desc_second[];
@@ -94,5 +94,5 @@ void choice_list_init_us2(UiChoiceList *menu, UiPool *data)
     sprite_set_image(&self->highlight, g_ui[0]->images, 32);
     sprite_set_image(&self->row_back, g_ui[0]->images, 115);
     sprite_set_image(&self->row_frame, g_ui[0]->images, 116);
-    menu_choice_list_update_widgets_us2(self, 0);
+    choice_list_update_us2(self, 0);
 }

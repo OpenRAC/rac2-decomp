@@ -39,7 +39,7 @@
 #define MOBY_CLASS_SWINGSHOT_NODE_2                     0x323 /* Swingshot Node */
 #define MOBY_CLASS_SPAWN_POINT                          0x325 /* Spawn Point */
 #define MOBY_CLASS_TAXI                                 0x330 /* Taxi */
-#define MOBY_CLASS_FALLING_DEBRIS                       0x43E /* runs entity_age_and_blend */
+#define MOBY_CLASS_FALLING_DEBRIS                       0x43E /* runs falling_debris_update_l03 */
 #define MOBY_CLASS_PLATINUM_BOLT                        0x46E /* Platinum Bolt */
 #define MOBY_CLASS_TELEPORTER                           0x46F /* Teleporter */
 #define MOBY_CLASS_MEGACORP_VENDOR_LOGO                 0x477 /* Megacorp Vendor Logo */
@@ -267,7 +267,7 @@
 
 /*
  * More classes that the code asks for. They have no label in the community lists. The name is that of RAC1, which
- * has the same numbers up to about 1500, or comes from the function that runs the class (our own name).
+ * has the same numbers up to about 1500, or comes from the function that runs the class or from its use (our own name).
  */
 #define MOBY_CLASS_RATCHET                              0x0 /* RAC1's name */
 #define MOBY_CLASS_CLANK_2                              0xA /* RAC1's name */
@@ -297,9 +297,12 @@
 #define MOBY_CLASS_FLASH_LIGHT                          0x27F /* RAC1's name */
 #define MOBY_CLASS_BURST                                0x307 /* RAC1's name */
 #define MOBY_CLASS_NANOTECH_BALL                        0x326 /* RAC1's name */
+#define MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE          0x336 /* RAC1's train; the shots' code still tests for it */
+#define MOBY_CLASS_MINE_GROUP                           0x367 /* RAC1's number and name */
 #define MOBY_CLASS_SENTRYBOT_SHOT                       0x3A6 /* RAC1's name */
 #define MOBY_CLASS_CAMERA_OBJECT                        0x3EF /* RAC1's name */
 #define MOBY_CLASS_HOVERBOARD_BOOST_PAD                 0x474 /* RAC1's name */
+#define MOBY_CLASS_PACK_GLOW                            0x4B4 /* by use: the glow of Clank's pack in the hero's hand (slot 3) */
 #define MOBY_CLASS_TURRET_SHOT                          0x4EA /* RAC1's name */
 #define MOBY_CLASS_ELECTRIC_ARC_LIGHT                   0x4EB /* RAC1's name */
 #define MOBY_CLASS_PILOTS_HELMET                        0x50A /* RAC1's name */
@@ -311,6 +314,7 @@
 #define MOBY_CLASS_HIT_RELAY                            0x660 /* runs hit_relay_update */
 #define MOBY_CLASS_SPAWNER_2                            0x75D /* runs SpawnerMobyUpdate */
 #define MOBY_CLASS_FLOCK_MEMBER                         0x75E /* runs flock_member_update */
+#define MOBY_CLASS_GOLD_DECOY                           0x76C /* RAC1's number and name; enemies aim at it as at the Decoy */
 #define MOBY_CLASS_ITEM_THROWER                 0x81E /* runs UpdateProjectileThrower */
 #define MOBY_CLASS_HELD_BOT                             0x81F /* runs UpdateHeldBot */
 #define MOBY_CLASS_DEATH_SEQUENCE                       0x852 /* runs death_sequence_update */
@@ -323,6 +327,7 @@
 #define MOBY_CLASS_BARLOW_CREATURE                      0x8BA /* runs barlow_creature_update */
 #define MOBY_CLASS_ORB                                  0x8C4 /* runs orb_update */
 #define MOBY_CLASS_PATH_HAZARD_2                        0x8D8 /* runs UpdatePathHazard */
+#define MOBY_CLASS_TRIBESMAN_RIDER_OBJECT               0x911 /* by use: what a riding tribesman has at 0.75 above it */
 #define MOBY_CLASS_FALLING_BREAKABLE                    0x920 /* runs falling_breakable_update */
 #define MOBY_CLASS_RIDE_PLATFORM                        0x922 /* runs UpdateRidePlatform */
 #define MOBY_CLASS_FALLING_OBJECT                       0x929 /* runs falling_object_update_l17 */
@@ -334,11 +339,13 @@
 #define MOBY_CLASS_SPACE_DEBRIS_PIECE_3                 0x956 /* runs space_debris_update_piece */
 #define MOBY_CLASS_BREAKABLE                            0x972 /* runs breakable_moby_update */
 #define MOBY_CLASS_TOGGLING                             0x97A /* runs toggling_moby_update */
+#define MOBY_CLASS_SPACE_EXPLOSION                      0x986 /* runs space_explosion_draw_slot */
 #define MOBY_CLASS_PUFF                                 0x987 /* runs puff_update */
 #define MOBY_CLASS_PATH_WALKER                          0x99C /* runs path_walker_update */
 #define MOBY_CLASS_MOVING_EFFECT_STATE                  0x9A9 /* runs UpdateMovingEffectState */
+#define MOBY_CLASS_TRIBESMAN_HELD_OBJECT                0x9AC /* by use: it follows joint 3 of a tribesman on foot */
 #define MOBY_CLASS_LAMP_CONTROLLER                      0x9B0 /* runs lamp_controller_update */
-#define MOBY_CLASS_SHOOTING_ENEMY                       0x9B4 /* runs shooting_enemy_update */
+#define MOBY_CLASS_SHOOTING_ENEMY                       0x9B4 /* runs hover_enemy_update_l00 */
 #define MOBY_CLASS_THREE_PART_TURRET                    0x9B5 /* runs three_part_turret_update */
 #define MOBY_CLASS_SPARK_LANE                           0x9B9 /* runs spark_lane_update */
 #define MOBY_CLASS_TIMED_CHILD_EFFECTS                  0x9BB /* runs UpdateTimedChildEffects */
@@ -348,13 +355,16 @@
 #define MOBY_CLASS_TRAIL_PROJECTILE                     0xA02 /* runs trail_projectile_update_l03 */
 #define MOBY_CLASS_SND_EMITTER                          0xA03 /* runs snd_emitter_update */
 #define MOBY_CLASS_PATH_FOLLOWER                        0xA1F /* runs path_follower_update_l11 */
+#define MOBY_CLASS_LINKED_EFFECT                        0xA20 /* by use: linked_effect_update keeps it alive */
+#define MOBY_CLASS_LINKED_EFFECT_2                      0xA21 /* by use: linked_effect_update keeps it alive */
 #define MOBY_CLASS_BREAKABLE_DEBRIS                     0xA26 /* runs breakable_debris_update_l01 */
-#define MOBY_CLASS_ROTATING_BOUNCING_EFFECT             0xA4C /* runs UpdateRotatingBouncingEffect */
+#define MOBY_CLASS_ROTATING_BOUNCING_EFFECT             0xA4C /* runs rotating_bouncing_effect_update */
 #define MOBY_CLASS_OOZLA_TILTING_LIFT                   0xA53 /* runs UpdateOozlaTiltingLift */
 #define MOBY_CLASS_WATER_SURFACE                        0xA56 /* runs water_surface_update */
 #define MOBY_CLASS_BOT_2                                0xA59 /* runs bot_update */
 #define MOBY_CLASS_PROGRESS_PICKUP                      0xA61 /* runs progress_pickup_update */
 #define MOBY_CLASS_SPARK_SHOT                           0xA72 /* runs spark_shot_update_l03 */
+#define MOBY_CLASS_BOUNCING_DEBRIS                      0xA80 /* runs bouncing_debris_update */
 #define MOBY_CLASS_TARGET_SEEKING_PROJECTILE            0xA82 /* runs UpdateTargetSeekingProjectile */
 #define MOBY_CLASS_ROTATING_EFFECT                      0xA99 /* runs rotating_effect_update */
 #define MOBY_CLASS_THROWN_SHOT                          0xA9B /* runs thrown_shot_update */
@@ -366,6 +376,7 @@
 #define MOBY_CLASS_HIT_BOX                      0xAB7 /* the hit box of a flying enemy (assumed) */
 #define MOBY_CLASS_HOMING_SHOT                          0xABC /* runs homing_shot_update_l04 */
 #define MOBY_CLASS_HOMING_ROCKET                        0xABD /* runs homing_rocket_update */
+#define MOBY_CLASS_BLAST_EFFECT                         0xABE /* runs blast_effect_update */
 #define MOBY_CLASS_PRISON_ENERGY_FIELD                  0xAFE /* runs UpdatePrisonEnergyField */
 #define MOBY_CLASS_FLYING_ENEMY                         0xB0A /* runs flying_enemy_update_l00 */
 #define MOBY_CLASS_ROBOT                                0xB0B /* runs robot_update */
@@ -387,10 +398,11 @@
 #define MOBY_CLASS_BEAM_HAZARD                          0xB89 /* runs beam_hazard_update */
 #define MOBY_CLASS_PATROL_SHOOTER                       0xBBA /* runs patrol_shooter_update */
 #define MOBY_CLASS_HOVERBIKE_RACE                       0xBBC /* runs UpdateHoverbikeRace */
-#define MOBY_CLASS_THROWN_BURST_PROJECTILE              0xBD7 /* runs thrown_burst_projectile_update */
+#define MOBY_CLASS_THROWN_BURST_PROJECTILE              0xBD7 /* runs thrown_burst_update_l00 */
 #define MOBY_CLASS_FALLING_CHUNK                        0xBD8 /* runs falling_chunk_update */
 #define MOBY_CLASS_HOMING_MISSILE                       0xBFE /* runs UpdateHomingMissile */
 #define MOBY_CLASS_MINI_NUKE_BLAST                      0xC06 /* runs mini_nuke_blast_update */
+#define MOBY_CLASS_ARANOS_LIFT_TOP                      0xC16 /* by use: the lifts of Aranos make it at 0.25 above them */
 #define MOBY_CLASS_BREAKABLE_2                          0xC1B /* runs breakable_update_l02 */
 #define MOBY_CLASS_FADING_MOBY_LIST                     0xC41 /* runs UpdateFadingMobyList */
 #define MOBY_CLASS_EXPLODING_ENEMY              0xC86 /* runs enemy_update_explode */
@@ -428,8 +440,9 @@
 #define MOBY_CLASS_RAMPING_FLYER                        0xD55 /* runs ramping_flyer_update */
 #define MOBY_CLASS_DOBBO_PATH_ENEMY                     0xD57 /* runs dobbo_path_enemy_update */
 #define MOBY_CLASS_SPARK_TRAIL                          0xD5E /* runs spark_trail_update */
-#define MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2           0xD66 /* runs UpdateRotatingBouncingEffect */
+#define MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2           0xD66 /* runs rotating_bouncing_effect_update */
 #define MOBY_CLASS_TRIGGER_EFFECT                       0xD75 /* runs trigger_effect_update */
+#define MOBY_CLASS_ITEM_VENDOR_CHILD                    0xD7E /* by use: update_item_vendor_moby makes it */
 #define MOBY_CLASS_DOBBO_WANDERING                      0xD90 /* runs dobbo_wandering_update */
 #define MOBY_CLASS_SECURITY_ROBOT                       0xD98 /* runs security_robot_update */
 #define MOBY_CLASS_LARGE_SPARK_TRAIL                    0xD9C /* runs large_spark_trail_update */
@@ -441,9 +454,12 @@
 #define MOBY_CLASS_FLAMETHROWER_ROBOT                   0xDF4 /* runs flamethrower_robot_update_l11 */
 #define MOBY_CLASS_DRONE                                0xDF7 /* runs drone_update */
 #define MOBY_CLASS_JOBA_COMBAT_ACTOR                    0xDF9 /* runs UpdateJobaCombatActor */
+#define MOBY_CLASS_SPACE_SHIP_PART                      0xE0A /* by use: space_ship_init_and_update makes it */
 #define MOBY_CLASS_SPACE_SHIP                           0xE0B /* runs space_ship_update */
+#define MOBY_CLASS_SPACE_SHIP_PART_2                    0xE0C /* by use: space_ship_init_and_update makes it */
 #define MOBY_CLASS_SPARK_TRAIL_SHOT                     0xE1D /* runs spark_trail_shot_update */
 #define MOBY_CLASS_BEAM                                 0xE28 /* runs beam_update */
+#define MOBY_CLASS_SCENE_ACTOR                          0xE29 /* by use: the scenes set flag 0x800 on it */
 #define MOBY_CLASS_PATH_PLATFORM                        0xE2A /* runs path_platform_update */
 #define MOBY_CLASS_BEAM_SHOT                            0xE2D /* runs beam_shot_update */
 #define MOBY_CLASS_SPINNING_EFFECT                      0xE3A /* runs spinning_effect_update */
@@ -454,11 +470,14 @@
 #define MOBY_CLASS_BOUNCING_SHOT                        0xE64 /* runs bouncing_shot_update_l00 */
 #define MOBY_CLASS_THROWN_OBJECT                        0xE78 /* runs thrown_object_update_l08 */
 #define MOBY_CLASS_THROWN_PROJECTILE_2                  0xE7B /* runs thrown_projectile_update_2_l11 */
+#define MOBY_CLASS_SWINGING_ARM                         0xE7F /* runs swinging_arm_update */
 #define MOBY_CLASS_RISING                               0xE87 /* runs rising_moby_update */
+#define MOBY_CLASS_HIDDEN_TARGET                        0xE9B /* by use: not drawn, but weapons aim at it and hit it */
 #define MOBY_CLASS_GUARD                                0xEA3 /* runs guard_update_l13 */
 #define MOBY_CLASS_GUARD_ALT                            0xEA4 /* runs guard_alt_update */
 #define MOBY_CLASS_BLAST_PROJECTILE                     0xEA5 /* runs UpdateBlastProjectile */
 #define MOBY_CLASS_FLYING_PROJECTILE                    0xEA7 /* runs flying_projectile_update */
+#define MOBY_CLASS_GUARD_WEAPON                         0xEA9 /* by use: the guards hold it */
 #define MOBY_CLASS_FLYING_SHOT                          0xEAA /* runs flying_shot_update_l00 */
 #define MOBY_CLASS_EXPLODING_TRAIL_PROJECTILE           0xEAB /* runs UpdateExplodingTrailProjectile */
 #define MOBY_CLASS_EXPLOSION                            0xEAE /* runs explosion_update */
@@ -466,7 +485,9 @@
 #define MOBY_CLASS_PROJECTILE_3                         0xEBD /* runs projectile_update_l16 */
 #define MOBY_CLASS_RECEIVER_BOT_2                       0xEC0 /* runs receiver_bot_update */
 #define MOBY_CLASS_TIMED_EFFECT                         0xEC1 /* runs timed_effect_update */
+#define MOBY_CLASS_ENEMY_NOT_HIT_BY_BLASTS              0xECC /* by use: blasts and rockets pass it over */
 #define MOBY_CLASS_BOUNCING_BLAST_PROJECTILE            0xECE /* runs UpdateBouncingBlastProjectile */
+#define MOBY_CLASS_RECEIVER_BOT_3                       0xED4 /* by use: the third class of receiver_bot_update */
 #define MOBY_CLASS_FLYING_ENEMY_3                       0xEDD /* runs flying_enemy_update_l22 */
 #define MOBY_CLASS_LIGHTNING_BEAM_MACHINE               0xEE7 /* runs lightning_beam_machine_update */
 #define MOBY_CLASS_ROBOT_2                              0xEF4 /* runs robot_update_l18 */
@@ -479,7 +500,8 @@
 #define MOBY_CLASS_SNIVELAK_MISSILE                     0xF4E /* runs snivelak_missile_update */
 #define MOBY_CLASS_EFFECT_RING                          0xF59 /* runs effect_ring_update */
 #define MOBY_CLASS_TIMED_RECORD                         0xF5D /* runs timed_record_update */
-#define MOBY_CLASS_TRIGGER_ZONE                         0xF6E /* runs trigger_zone_update_l00 */
+#define MOBY_CLASS_FLARE                                0xF6D /* runs flare_update */
+#define MOBY_CLASS_TRIGGER_ZONE                         0xF6E /* runs item_trigger_update_l00 */
 #define MOBY_CLASS_FELTZIN_ENEMY_B                      0xF76 /* runs feltzin_enemy_b_update */
 #define MOBY_CLASS_HOMING_PROJECTILE_2                  0xF7A /* runs homing_projectile_update_l16 */
 #define MOBY_CLASS_HOMING_HELPER                        0xF81 /* runs homing_helper_update */
@@ -487,6 +509,7 @@
 #define MOBY_CLASS_HRUGIS_BOSS                          0xF85 /* runs hrugis_boss_update */
 #define MOBY_CLASS_HANGING_OBJECT                       0xF86 /* runs hanging_object_update */
 #define MOBY_CLASS_MISSION_TARGET_SHIP                  0xF8E /* runs mission_target_ship_update */
+#define MOBY_CLASS_SPACE_SHIP_PART_3                    0xF8F /* by use: space_ship_init_and_update makes it */
 #define MOBY_CLASS_FLYING_ENEMY_4                       0xF93 /* runs flying_enemy_update_l10 */
 #define MOBY_CLASS_FIREBALL                             0xF9E /* runs fireball_update */
 #define MOBY_CLASS_TODANO_PATH_DRIVER                   0xFA5 /* runs UpdateTodanoPathDriver */
@@ -497,18 +520,25 @@
 #define MOBY_CLASS_WAKE_ACTORS_TRIGGER                  0xFDC /* runs wake_actors_trigger_update */
 #define MOBY_CLASS_LINKED_ROTATION_FOLLOWER             0xFE2 /* runs linked_rotation_follower_update */
 #define MOBY_CLASS_TRAIL_PROJECTILE_2                   0xFE5 /* runs trail_projectile_update_l06 */
+#define MOBY_CLASS_TRIBESMAN_RIDER_PART                 0xFF9 /* by use: it follows joint 1 of a riding tribesman */
 #define MOBY_CLASS_FELTZIN_PROJECTILE                   0xFFA /* runs UpdateFeltzinProjectile */
+#define MOBY_CLASS_SNIVELAK_REMAINS                     0x10CE /* by use: what is left when update_snivelak_activation_and_debris breaks its moby */
 #define MOBY_CLASS_HOMING_PICKUP                        0x10CF /* runs UpdateHomingPickup */
 #define MOBY_CLASS_FELTZIN_ENEMY_C                      0x10F5 /* runs feltzin_enemy_c_update */
+#define MOBY_CLASS_SNIVELAK_CONTACT_SPARKS              0x10FB /* runs UpdateSnivelakContactSparks */
+#define MOBY_CLASS_ROTATING_PLATFORM                    0x10FC /* runs rotating_platform_update */
+#define MOBY_CLASS_ROTATING_PLATFORM_2                  0x10FD /* runs rotating_platform_update */
+#define MOBY_CLASS_ROTATING_PLATFORM_3                  0x10FE /* runs rotating_platform_update */
 #define MOBY_CLASS_PULSING_LIGHT                        0x110A /* runs pulsing_light_update_l10 */
 #define MOBY_CLASS_FELTZIN_TARGET_SPAWNER               0x111A /* runs feltzin_target_spawner_update */
 #define MOBY_CLASS_GUARD_2                              0x112B /* runs guard_update_l14 */
 #define MOBY_CLASS_HUD_INIT_DISPLAY_WIDTH_VALUE         0x1130 /* runs hud_init_display_width_value */
-#define MOBY_CLASS_PART_ATTACHED_GLOW_EFFECTS           0x1136 /* runs part_update_attached_glow_effects */
+#define MOBY_CLASS_PART_ATTACHED_GLOW_EFFECTS           0x1136 /* runs part_update_attached_glow_effects_l01 */
 #define MOBY_CLASS_COURSE_GATE                  0x114A /* the gates of a flying course */
 #define MOBY_CLASS_TROOPER_TORSO                        0x114B /* runs trooper_torso_update */
 #define MOBY_CLASS_GRELBIN_LIFT                         0x114D /* runs grelbin_lift_update */
 #define MOBY_CLASS_EXPLOSION_2                          0x116A /* runs explosion_update */
+#define MOBY_CLASS_HIDDEN_GATE                          0x1172 /* by use: the sliding gates and platforms make it; it is not drawn */
 #define MOBY_CLASS_HOMING_PROJECTILE_3                  0x1173 /* runs homing_projectile_update_l05 */
 #define MOBY_CLASS_PROJECTILE_4                         0x1182 /* runs UpdateProjectile */
 #define MOBY_CLASS_MUSEUM_TWEAK_MENU                    0x118A /* runs museum_tweak_menu_update */
@@ -535,6 +565,7 @@
 #define MOBY_CLASS_MUSEUM_PROJECTILE                    0x11EA /* runs UpdateMuseumProjectile */
 #define MOBY_CLASS_HOPPING_ENEMY                        0x11EB /* runs hopping_enemy_update */
 #define MOBY_CLASS_LEVEL_MARKER_FADING                  0x1204 /* runs level_marker_update_fading */
+#define MOBY_CLASS_LEVIATHAN_REMAINS                    0x1208 /* by use: it takes the place of the part of the Leviathan that broke */
 #define MOBY_CLASS_GORN_SHIP                            0x1211 /* runs gorn_ship_update */
 #define MOBY_CLASS_TRIGGER_EXPLOSION                    0x1213 /* runs moby_trigger_explosion */
 #define MOBY_CLASS_FLYING_SHOT_2                        0x1230 /* runs flying_shot_update_l23 */
@@ -549,8 +580,11 @@
 #define MOBY_CLASS_SPARK_SHOT_2                         0x1263 /* runs spark_shot_update_l18 */
 #define MOBY_CLASS_HOMING_COLLECTIBLE                   0x1266 /* runs UpdateHomingCollectible */
 #define MOBY_CLASS_SPINNING_COLLECTIBLE                 0x126C /* runs spinning_collectible_update */
+#define MOBY_CLASS_ARMOR_MAGNETIZER_SHOWN               0x127B /* by use: Todano's trader shows it until the hero owns the item */
 #define MOBY_CLASS_LAMP_CONTROLLER_5                    0x127D /* runs lamp_controller_update */
 #define MOBY_CLASS_LAMP_CONTROLLER_6                    0x128B /* runs lamp_controller_update */
+#define MOBY_CLASS_TRANSITION_SHIP                      0x128C /* by use: the ship of the flight between levels; blue flames */
+#define MOBY_CLASS_TRANSITION_SHIP_2                    0x128D /* by use: the same with orange flames */
 #define MOBY_CLASS_LAMP_CONTROLLER_7                    0x1290 /* runs lamp_controller_update */
 #define MOBY_CLASS_PART_GROW_FADE_GLOW                  0x12B2 /* runs part_update_grow_fade_glow */
 #define MOBY_CLASS_FRAGMENT_SHOCKWAVE                   0x12BE /* runs fragment_shockwave_update */
@@ -558,6 +592,9 @@
 #define MOBY_CLASS_BREAKABLE_MACHINE                    0x12C4 /* runs breakable_machine_update */
 #define MOBY_CLASS_POP_TARGET                           0x12D3 /* runs pop_target_update */
 #define MOBY_CLASS_HOMING_PROJECTILE_4                  0x12D8 /* runs homing_projectile_update_l05 */
+#define MOBY_CLASS_BURST_PART                           0x12E0 /* by use: hit_burst_update breaks it into pieces */
+#define MOBY_CLASS_BURST_PART_2                         0x12E1 /* by use: hit_burst_update breaks it into pieces */
+#define MOBY_CLASS_BURST_PART_3                         0x12E2 /* by use: hit_burst_update breaks it into pieces */
 #define MOBY_CLASS_HIT_SPARK                            0x12EA /* runs hit_spark_update */
 #define MOBY_CLASS_YEEDIL_PROJECTILE                    0x12EE /* runs yeedil_projectile_update */
 #define MOBY_CLASS_TARGETED_PROJECTILE_BURSTS           0x12EF /* runs UpdateTargetedProjectileBursts */
@@ -572,6 +609,7 @@
 #define MOBY_CLASS_GOAL_CONTROLLER                      0x1335 /* runs goal_controller_update */
 #define MOBY_CLASS_LIGHTNING_STRIP_REFRESH_CALL_CTOR    0x133E /* runs lightning_strip_refresh_call_ctor */
 #define MOBY_CLASS_LAMP_CONTROLLER_8                    0x1340 /* runs lamp_controller_update */
+#define MOBY_CLASS_TRANSITION_SHIP_3                    0x1342 /* by use: the same with orange flames */
 #define MOBY_CLASS_LAMP_CONTROLLER_9                    0x134B /* runs lamp_controller_update */
 #define MOBY_CLASS_PARENTED_EXPLOSION                   0x139C /* runs parented_explosion_update */
 #define MOBY_CLASS_EXPLOSION_3                          0x139D /* runs explosion_update */

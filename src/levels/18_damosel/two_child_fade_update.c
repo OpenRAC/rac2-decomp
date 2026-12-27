@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "structs/levels/two_child_fade_update.h"
 extern float g_fade_angle_start __attribute__((sda)), g_fade_angle_end __attribute__((sda)), g_fade_saved_scale __attribute__((sda));
 extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
@@ -14,28 +15,6 @@ extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute_
 extern u8 *g_moby_pool_start_l18;
 extern float g_burst_origin_position[] MACRO_ADDR;
 extern float g_fade_child_value;
-typedef struct {
-    int child[2];
-    int color[2];
-    float step;
-    int sound;
-} DamoselController;
-typedef struct DamoselObject {
-    u8 pad00[0x10];
-    float position[4];
-    u8 state, pad21[2], alpha;
-    u8 *config;
-    u8 pad28[9], enabled, pad32[2];
-    u16 flags;
-    u8 pad36[0x32];
-    void *data;
-    u8 pad6c[0x2a];
-    u16 timer;
-    int animation;
-    u8 pad9c[0x20], command, padbd[0x37];
-    float angle;
-    u8 padf8[8];
-} DamoselObject;
 #define CHILD(n) (s->child[(n)/4]+((DamoselObject *)D_L18_001B281C))
 #define ACTIVE(n) (((u8 *)CHILD(n)->data)[0x14])
 /* Updates a controller (moby class 3924) for two linked child objects: it fades its effect in while either child is active and fades it out again when one stops, with a sound while it changes. */

@@ -2,6 +2,7 @@
  * takes the 5/6 scale at its use, 0x37 becomes 0x2E and 0x46 becomes 0x3A. The 0xFA0 test takes
  * USA v2.00's `g_current_map_index != 0x33` and `wanted`. */
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -53,7 +54,7 @@ void level_script_update_pal(void *incoming)
         for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
             object = g_scene_playback_state_l20.objects[i];
-            if (object && object->oclass == 0xE29 /* moby class 3625 */)
+            if (object && object->oclass == MOBY_CLASS_SCENE_ACTOR)
                 object->flags |= 0x800;
             if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
                 ship_update_parts(object);

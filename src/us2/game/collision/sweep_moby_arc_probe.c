@@ -108,9 +108,7 @@ void SweepMobyArcProbe_us2(Moby *object)
                 other = g_collision_hit.moby;
                 if (other) {
                     info = other->pclass;
-                    type = info->type;
-                    surface = 5;
-                    if (type == surface) {
+                    if (info->type == 5) {
                         self->state = 9;
                         state->timer = 10;
                     }

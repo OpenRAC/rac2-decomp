@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "pvars/challenge_controller.h"
 #include "enums/text_id.h"
 #include "kill_counts.h"
@@ -30,6 +31,7 @@
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "game/ui.h"
+#include "structs/gameplay/gate_move_along_path.h"
 extern Hero g_hero;
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
@@ -78,6 +80,15 @@ extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void moby_flip_element_turn_directions(void *);
 
 extern void part_update_pulsing_glow_tint(char *), spark_emitter_update(char *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 *unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 *unk_18;
+} ChallengeControllerVars2;
 
 /* Update for the moby class 2198 challenge controller. It finds the gates, platforms and rotators of its group, runs the camera flyover and the player challenge, then rewards the player when all gates are done. */
 void challenge_controller_update(Moby *object)
@@ -191,7 +202,7 @@ void challenge_controller_update(Moby *object)
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].moby_class[0]);
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 state->saved_item = g_hero.items[0].item_id;
-                g_hero.pending_item[0] = 0x26;
+                g_hero.pending_item[0] = ITEM_ELECTROLYZER;
                 moby_show_angles_debug(object);
                 moby_set_state(object, 4, -1);
             }
@@ -348,7 +359,7 @@ void challenge_controller_update(Moby *object)
         Moby *other;
         char *data;
         Moby *actor;
-        char *vars;
+        Gate2Vars *vars;
         int i, j, k, m;
         int status;
         if (g_current_game_mode_l02 == 7) {
@@ -409,11 +420,11 @@ void challenge_controller_update(Moby *object)
                 case 3:
                     vars = ((char **)state->gates[k]->pvars);
                     actor = &g_moby_pool_start_l02[*(int *)vars];
-                    if (*(int *)(*(char **)(vars + 8) + 8) != 0) {
+                    if (*(int *)(vars->controller + 8) != 0) {
                         qcopy(&position, actor->position);
                         position.f[2] += 1.0f;
                         SpawnOpposedParticles(&position, 6, 0x88FF1010, 4, 0x7F6F6FFF);
-                        --*(int *)(*(char **)(vars + 8) + 8);
+                        --*(int *)(vars->controller + 8);
                     }
                     break;
                 case 1:
@@ -558,8 +569,8 @@ void challenge_controller_update(Moby *object)
             for (i = 0; i < state->gate_count; i++) {
                 actor = state->gates[i];
                 vars = actor->pvars;
-                if (*(int *)(*(char **)(vars + 8) + 4) != 1) {
-                    if (*(int *)(vars + 0x14) >= **(int **)(vars + 0x18) - 1) {
+                if (*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 4) != 1) {
+                    if (((ChallengeControllerVars2 *)vars)->unk_14 >= *((ChallengeControllerVars2 *)vars)->unk_18 - 1) {
                         position.q = *(VecQuad *)actor->position;
                         SpawnOpposedParticles(&position, 6, 0x5026A883, 4, 0x7F6F6FFF);
                         if (object->state_time < 2) {
@@ -610,7 +621,7 @@ void challenge_controller_update(Moby *object)
         completed = 0;
         for (i = 0; i < state->rotator_count; i++) {
             vars = ((char *)state->rotators[i]->pvars);
-            angle = FastDiffRots(*(float *)(vars + 0x10), state->rotators[i]->rot[2]);
+            angle = FastDiffRots(((ChallengeControllerVars2 *)vars)->unk_10, state->rotators[i]->rot[2]);
             if (math_fabs(angle) >= 0.08f) {
                 state->rotators[i]->rot[2] = FastAddRotations(state->rotators[i]->rot[2], 0.052359883f);
                 euler_rotation_basis(state->rotators[i]->rot_rows, state->rotators[i]->rot);
@@ -621,7 +632,7 @@ void challenge_controller_update(Moby *object)
         if (completed == state->rotator_count) {
             for (j = 0; j < state->rotator_count; j++) {
                 vars = ((char *)state->rotators[j]->pvars);
-                state->rotators[j]->rot[2] = *(float *)(vars + 0x10);
+                state->rotators[j]->rot[2] = ((ChallengeControllerVars2 *)vars)->unk_10;
                 euler_rotation_basis(state->rotators[j]->rot_rows, state->rotators[j]->rot);
             }
             moby_set_state(object, 6, -1);

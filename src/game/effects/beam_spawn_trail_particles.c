@@ -11,10 +11,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/effects/beam_spawn_trail_particles.h"
 
-typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
-typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
-typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
 extern s32 g_level_frame_count __attribute__((sda));
 extern Particle *SpawnSpinningSparkParticle(V4 *, f32, f32, f32, s32, V4 *, f32, u32, s32);
 

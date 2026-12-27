@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -25,7 +26,7 @@ void UpdateHeroJointEffect_pal(void)
     unsigned int color;
     if (g_hero.antenna_moby == 0) {
         Moby *created;
-        created = CreateMoby(0x4B4 /* moby class 1204 */);
+        created = CreateMoby(MOBY_CLASS_PACK_GLOW);
         g_hero.antenna_moby = created;
         if (created) {
             created->glow_color = 0x801432D7;

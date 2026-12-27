@@ -12,7 +12,7 @@
    record flips to state 1. In state 1 the sub-object's first float is scaled by
    2*pi/21600 (a per-frame 1/100 s turn rate) and folded into the record's own
    angle before its track block is stepped again. */
-void turn_record_update_pal(unsigned char *moby) {
+void turn_record_update_l09_pal(unsigned char *moby) {
     Moby *self = moby;
     RecordVars *vars = self->pvars;
     switch (self->state) {

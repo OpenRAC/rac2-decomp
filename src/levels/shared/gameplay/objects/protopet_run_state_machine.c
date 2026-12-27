@@ -479,7 +479,7 @@ void protopet_run_state_machine(Moby *moby)
                             vars->info.health = 0;
                             vec_scale_to_length(vec, moby->rot_rows, -1.0f);
                             vec_add_random_offset(vec, 0.3f);
-                            ApplyObjectReaction(moby, &vars->reaction.fade.timer, vec, 2);
+                            moby_start_hit_reaction(moby, &vars->reaction.fade.timer, vec, 2);
                             moby_set_state(moby, PROTOPET_IS_HIT, 3);
                         }
                     }

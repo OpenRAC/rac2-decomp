@@ -14,16 +14,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "structs/bounce_query.h"
 
-typedef struct {
-    Vec4 previous, position, velocity;
-    unsigned char *hit;
-    int *excluded;
-    int mode;
-    float radius, response, friction;
-    int flags0, flags1, enabled, surface, active;
-    float tolerance;
-} BounceQuery;
 extern char *mini_nuke_blast_create(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;
 extern float g_mini_nuke_collision_response __attribute__((sda));
@@ -32,14 +24,6 @@ extern float g_mini_nuke_collision_friction __attribute__((sda));
    Keep the overall extent unknown while retaining both complete vector views. */
 extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 
-/* Full transient query workspace. The exclusion list and vector members have
-   the storage and natural alignment observed in the retail stack layout. */
-typedef struct {
-    Vec4 previous;
-    int excluded[2];
-    BounceQuery query;
-    Vec4 point, normal, offset;
-} BounceWorkspace;
 
 /* Updates the Mini Nuke projectile: it flies and bounces, then explodes and removes itself when it lands or leaves the map. */
 void mini_nuke_projectile_update(Moby *object) {

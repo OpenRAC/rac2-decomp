@@ -10,14 +10,13 @@ void level_forward_value_b_pal(int value) {
         meter_show(&g_ui[0]->hud.hud.meter, value);
 }
 
-typedef int BatchA_A08_s32;
 extern UiState *g_ui_l00[] __attribute__((sda));
 
 /* A08-sda-offset-40 freshly exact-verified under family reservation */
-void level_store_value_pair_pal(BatchA_A08_s32 first, BatchA_A08_s32 second) {
+void level_store_value_pair_pal(s32 first, s32 second) {
     UiState *base = g_ui_l00[0];
-    BatchA_A08_s32 *values;
-    if ((BatchA_A08_s32)base == 0) return;
+    s32 *values;
+    if ((s32)base == 0) return;
     values = &base->hud.hud.meter.experience.width;
     values[0x7AA0/4] = first;
     values[0x7AA4/4] = second;

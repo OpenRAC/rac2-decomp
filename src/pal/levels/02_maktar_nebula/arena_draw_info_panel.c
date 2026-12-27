@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "globals/player_stats.h"
 #include "structs/pad.h"
@@ -67,7 +68,7 @@ void arena_draw_info_panel_pal(Moby *actor) {
     arena_draw_menu_help_prompts(actor, 0);
     half = 0.5f;
     state = actor->pvars;
-    text = (char *)GetLocalizedString(0xE6A);
+    text = (char *)GetLocalizedString(TEXT_CONGRATULATIONS);
     one = 1;
     scale = g_text_layout_scale_l02;
     x = (float)g_text_x_by_mode_l02[g_pal_region_mode];
@@ -81,15 +82,15 @@ void arena_draw_info_panel_pal(Moby *actor) {
     FontSetWindow(rect, boxX, boxY, g_font_window_param_a_l02, g_font_window_param_b_l02, g_font_window_flags_a_l02, boxHeight,
                   g_font_window_param_c_l02, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
-        text = (char *)GetLocalizedString(0xE6B);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_AN_ELECTROLYZER);
         text_draw_window_large(rect, g_text_window_large_param_l02, text, strlen(text));
     } else {
-        text = (char *)GetLocalizedString(0xE87);
-        msg = (char *)GetLocalizedString(0xE83);
+        text = (char *)GetLocalizedString(TEXT_YOU_HAVE_WON);
+        msg = (char *)GetLocalizedString(TEXT_BOLTS);
         sprintf(lineBuf, g_str_level_debug_format, text, state->score, msg);
         text_draw_window_large(rect, g_text_window_large_param_l02, lineBuf, strlen(lineBuf));
     }
-    text = (char *)GetLocalizedString(0xE6C);
+    text = (char *)GetLocalizedString(TEXT_EXIT_THE_ARENA_OR_CONTINUE_FIGHTING_TO_EARN);
     {
         float half = 0.5f;
         int one = 1;

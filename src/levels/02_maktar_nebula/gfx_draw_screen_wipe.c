@@ -25,7 +25,7 @@ extern float IntToFloat(short);
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
 /* Draws a screen-wipe transition that fades the screen and slides a band down it. */
-void gfx_draw_screen_wipe(Moby *actor) {
+void gfx_draw_screen_wipe_l02(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
     s32 color;
     float ratio;

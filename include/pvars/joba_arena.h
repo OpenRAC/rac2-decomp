@@ -89,7 +89,9 @@ typedef struct JobaArenaVars {
     /* 0x200 */ u16 frames;
     /* 0x202 */ u8 pad_202[0x4E];
     /* 0x250 */ f32 unk_250;
-    /* 0x254 */ u8 pad_254[0x2C];
+    /* 0x254 */ u8 pad_254[0x2];
+    /* 0x256 */ s16 unk_256;
+    /* 0x258 */ u8 pad_258[0x28];
     /* 0x280 */ u32 unk_280;
     /* 0x284 */ u32 unk_284;
     /* 0x288 */ u32 unk_288;

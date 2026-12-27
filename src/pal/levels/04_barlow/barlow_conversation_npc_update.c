@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "missions.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
@@ -104,7 +105,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
         level_set_visited(5);
-        give_item(0x30);
+        give_item(ITEM_BIKER_HELMET);
         snd_play_indexed_pal(5);
         if (moby->mission != MISSION_NONE) {
             int channel = moby->mission;

@@ -16,6 +16,7 @@
 #include "game/collision.h"
 #include "structs/pad.h"
 #include "structs/hero_attack.h"
+#include "structs/levels/process_hero_item_action_input.h"
 
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
@@ -84,14 +85,6 @@ typedef struct ActionView {
     unsigned char gap22E8[0x1D0];
     float blend;
 } ActionView;
-typedef union ButtonPair {
-    struct { unsigned int buffered; unsigned int pressed; } word;
-    unsigned long both;
-} ButtonPair;
-typedef struct InputView {
-    unsigned char prefix[0x1A0];
-    ButtonPair buttons;
-} InputView;
 extern unsigned char g_has_charge_boots;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
 extern int g_chosen_items[] __attribute__((sda));
@@ -133,7 +126,7 @@ int ProcessHeroItemActionInput_pal(void)
     previous_timer = g_hero.state_timer;
 
     switch (request) {
-    case 10:
+    case ITEM_WRENCH:
         if (g_hero.on_slip_ground) break;
         if (((ActionView *)&g_hero)->motion < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
             if (PadPressedWithin(mask, 8, &scratch.attack_buffered)) {
@@ -205,10 +198,10 @@ clearPending:
         g_hero.jump_blocks_grab = 0;
         break;
 
-    case 22: case 65:
+    case ITEM_CHOPPER: case 65:
         if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ||
             (((ActionView *)&g_hero)->motion > 1 && g_hero.state.control_mode != HERO_MODE_CROUCH && (g_hero.state.control_mode != HERO_MODE_JUMP || !g_hero.frames_since_landing)) ||
-            (g_hero.selected_item[0] && g_hero.selected_item[0] != 22 && g_hero.selected_item[0] != 65)) break;
+            (g_hero.selected_item[0] && g_hero.selected_item[0] != ITEM_CHOPPER && g_hero.selected_item[0] != 65)) break;
         if (!(g_pad_state.held & PAD_CIRCLE) || g_hero.items[0].ready_frames < 19) break;
         if (get_ammo(request)) {
             SetHeroMoveState_pal(0x83, 1);
@@ -219,7 +212,7 @@ clearPending:
                          (&g_weapon_table_l01[g_item_slot_to_record[request]])->moby_class[0]);
         break;
 
-    case 46: {
+    case ITEM_TRACTOR_BEAM: {
         char *target;
         if (g_pad_state.pressed & mask) {
             if (g_hero.lock_moby) {
@@ -245,7 +238,7 @@ clearPending:
         break;
     }
 
-    case 12: case 15: case 17: case 31: {
+    case ITEM_BOMB_GLOVE: case 15: case ITEM_DECOY_GLOVE: case ITEM_SYNTHENOID: {
         int action_age;
         int action_window;
         if (((g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state.control_mode != HERO_MODE_RUN && g_hero.state.control_mode != HERO_MODE_CROUCH &&
@@ -269,7 +262,7 @@ clearPending:
         break;
     }
 
-    case 53: {
+    case ITEM_WALLOPER: {
         int wrench_age;
         int wrench_window;
         if (((ActionView *)&g_hero)->motion > 1 && (g_hero.state.control_mode != HERO_MODE_JUMP || !g_hero.frames_since_landing)) break;
@@ -287,7 +280,7 @@ clearPending:
     }
 
     if (g_hero.state_timer == previous_timer) {
-        if (g_has_charge_boots && g_chosen_items[1] == 0x36 &&
+        if (g_has_charge_boots && g_chosen_items[1] == ITEM_CHARGE_BOOTS &&
             g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK &&
             !(*(unsigned long *)&g_hero.ledge_ahead_timer & 0xFFFFFFFF00000000UL)) {
             fast_dec_word_timer(&g_hero_action_timer);

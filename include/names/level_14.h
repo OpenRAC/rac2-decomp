@@ -195,7 +195,7 @@
 #define g_weapon_table_l14                 D_L14_002686F0
 #define g_level_record_source              D_L14_00284690
 #define g_level_record_dest                D_L14_00284708
-#define g_menu_entry_callback_l14          D_L14_0028D1D0
+#define g_menu_item_payload_l14            D_L14_0028D1D0
 #define g_menu_source_entries_l14          D_L14_00291720
 #define g_item_price_table_l14             D_L14_00291850
 #define g_item_price_low                   D_L14_00291878
@@ -207,14 +207,14 @@
 #define level_process_mob_list             func_L14_00304588
 #define moby_copy_pos_rot                  func_L14_00328E70
 #define moby_record_ride                   func_L14_00328E90
-#define menu_fill_selection_entries        func_L14_0035F510
+#define menu_build_level_rows_l14          func_L14_0035F510
 #define mat_build_basis_from_vecs          func_L14_00390DF8
 #define gfx_build_transformed_rows         func_L14_00390EC0
 #define part_setup_effect_entry_pairs      func_L14_00390FE8
 #define moby_add_scaled_vec_to_offset      func_L14_00391B58
 #define bomb_glove_shot_update_l14         func_L14_00399E28
 #define bomb_glove_shot_update_plain_l14   func_L14_0039A240
-#define hero_tether_beam_update_l14        func_L14_0039F820
+#define lock_on_tether_update_l14          func_L14_0039F820
 #define entity_is_flag_set                 func_L14_003C9548
 #define entity_apply_corrected_pos         func_L14_003C9658
 #define entity_start_launch_to_target      func_L14_003C96E0
@@ -223,7 +223,7 @@
 #define lift_clamp_group_riders_wide       func_L14_003CB608
 #define UpdateLaunchVolume                 func_L14_003CB868
 #define moby_turn_by_damped_angle          func_L14_003D18C8
-#define hero_find_aim_target_in_cone_l14   func_L14_003D54A8
+#define sheepinator_find_aim_target_l14    func_L14_003D54A8
 #define swinging_mover_update              func_L14_003DDD38
 #define moby_count_used_child_slots        func_L14_003DE2D8
 #define moby_clear_dead_linked             func_L14_003DE310
@@ -270,9 +270,9 @@
 #define help_prompt_update                 func_L14_003F4F98
 #define pulsing_tint_update                func_L14_00409B20
 #define moby_get_owner_vars_word           func_L14_004137F8
-#define path_compute_probe_direction       func_L14_00413CD8
+#define coll_compute_surface_direction_l14 func_L14_00413CD8
 #define path_set_link_blocked_flag         func_L14_00420B10
-#define item_check_trigger_update          func_L14_00421BC0
+#define item_trigger_update_l14            func_L14_00421BC0
 #define ribbon_update                      func_L14_004221D8
 #define part_rebuild_lightning_bolt        func_L14_00422498
 #define gfx_draw_ribbon_pair               func_L14_004228C0

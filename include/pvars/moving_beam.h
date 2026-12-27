@@ -17,6 +17,10 @@ typedef struct MovingBeamVars {
     /* 0x1C */ u8 pad_1C[0x4];
     /* 0x20 */ f32 velocity[4];
     /* 0x30 */ f32 position[4];
+    /* 0x40 */ u8 pad_40[0xA];
+    /* 0x4A */ s16 unk_4A;
+    /* 0x4E */ u8 pad_4E[0x2E];
+    /* 0x7C */ s32 unk_7C;
 } MovingBeamVars;
 
 #endif /* PVARS_MOVING_BEAM_H */

@@ -12,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
+#include "pal_frames.h"
 
 extern Moby *g_moby_pool_start_l04 MACRO_ADDR;
 extern LevelPath *g_paths_l04[];
@@ -19,7 +20,15 @@ extern int moby_step_controller_pal(void *, void *, float);
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern void hovering_object_update_motion_pal(void *);
-extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
+extern char *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, float, unsigned int, int);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} FlyingVehicleUpdateP;
 
 /* Moves a flying vehicle back and forth between two stops, turning to face each one, with sparks trailing behind and a linked rider carried along (PAL build). */
 void flying_vehicle_update_pal(Moby *moby)
@@ -116,35 +125,35 @@ void flying_vehicle_update_pal(Moby *moby)
  if (math_random_int_below(2)) angle = -angle;
  qcopy(pos, moby->position);
  pos[2] -= 0.2f;
- particle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
+ particle = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
  if (particle) {
   char *p = particle->data;
-  particle->timer = 12;
+  particle->timer = PAL_FRAMES(15);
   particle->draw_range = FloatToInt(4.0f) + 112;
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
  /* Retail really does write the first particle's header here: only the
   * subrecord belongs to the new particle. */
- middle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
+ middle = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
  if (middle) {
   char *p = middle + 0x20;
   particle->timer = 12;
   particle->draw_range = FloatToInt(4.0f) + 112;
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
- second = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
+ second = SpawnSpinningSparkParticle_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
  if (second) {
   char *p = second->data;
   int size = FloatToInt(4.0f) + 112;
-  second->timer = 21;
+  second->timer = PAL_FRAMES(25);
   second->draw_range = size;
   second->spin = math_random_int_below(255);
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
 }

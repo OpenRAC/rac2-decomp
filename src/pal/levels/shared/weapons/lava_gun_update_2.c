@@ -18,30 +18,10 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "structs/lava_gun_effects.h"
+#include "structs/lava_gun_update.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct LavaL02L00GunUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x14];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 handle;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x4];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-} LavaL02L00GunUpdateVars;
 
-typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
-typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
-typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));
@@ -64,7 +44,7 @@ void lava_l00_gun_update_l02_pal(Moby *object)
     union { VecQuad word; float v[4]; } direction;
     struct { union { VecQuad word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } packet;
     int unused, i = 0, count, enabled;
-    LavaL02L00GunUpdateVars *state = object->pvars;
+    LavaGunUpdateVars *state = object->pvars;
     char **target;
     if (g_hero.items[0].state==HERO_ITEM_RELEASED && g_lava_gun_ring_entries) {
         for (;i<35;i++) { char *entry=g_lava_gun_ring_entries+i*64; if (*(int *)(entry+0x38)>=0) { effect_slot_free(*(int *)(entry+0x38)); *(int *)(entry+0x38)=-1; } }

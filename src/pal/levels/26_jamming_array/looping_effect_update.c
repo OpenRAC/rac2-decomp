@@ -8,12 +8,7 @@
 #include "pvars/looping_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct {
-    int a;
-    float b;
-    int c;
-    int d;
-} Quad;
+#include "structs/levels/looping_effect_update.h"
 extern void moby_init_controller_params_pal(char *, char *, char *, char *, char *, char *, char *, char *,
                           char *, char *, char *);
 extern void moby_update_sway_pal(char *, char *, int);

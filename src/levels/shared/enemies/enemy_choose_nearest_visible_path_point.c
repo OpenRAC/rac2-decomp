@@ -20,10 +20,10 @@
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
 
-typedef struct L12Settings {
+typedef struct Settings {
     u8 pad[0x7C];
     s8 x, y, z, w;
-} L12Settings;
+} Settings;
 
 /* Level data. */
 extern s32 g_moby_pool_start_l12 __attribute__((sda));
@@ -133,7 +133,7 @@ void group_release_attack_slot(Moby *moby) {
 }
 
 /* Turns two of the object's flags on or off, and sets its colour/direction bytes, from the settings given by a trigger. */
-void trigger_apply_settings_to_object(int index, L12Settings *settings, int enable) {
+void trigger_apply_settings_to_object(int index, Settings *settings, int enable) {
     Moby *obj = (u8 *)(g_moby_pool_start_l12 + (index << 8));
 
     if (!obj)

@@ -150,21 +150,31 @@ void cam_build_aim_from_hero(Camera *camera)
     FastVecAdd(camera->pos, g_hero.motion.platform_carry, camera->pos);
 }
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+} CamResetModeStateVars;
+
 /* clears the seven words of the sub-object at +0x70 (the last after a refresh call), then
    clears the flag word and the identity word-16 of the table entry and the owner's +0x7E. */
 /* Clears the camera mode state and resets the camera to its starting view. */
 void cam_reset_mode_state(Camera *camera)
 {
-    char *vars = camera->state_buf;
+    CamResetModeStateVars *vars = camera->state_buf;
     char *entry;
 
-    *(int *)(vars + 0x0) = 0;
-    *(int *)(vars + 0x8) = 0;
-    *(int *)(vars + 0x4) = 0;
-    *(int *)(vars + 0xC) = 0;
-    *(int *)(vars + 0x10) = 0;
-    *(int *)(vars + 0x14) = 0;
-    *(int *)(vars + 0x18) = 0;
+    vars->unk_00 = 0;
+    vars->unk_08 = 0;
+    vars->unk_04 = 0;
+    vars->unk_0C = 0;
+    vars->unk_10 = 0;
+    vars->unk_14 = 0;
+    vars->unk_18 = 0;
     cam_build_basis_from_hero(camera);
     entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
     *(short *)(entry + 0x26) = 0;
@@ -412,7 +422,7 @@ void cam_update_angles_to_target(Camera *camera)
 
     transition += 176;
     vec_spherical_to_vector(camera->pos, &camera->type_data[16], transition);
-    *(float *)&camera->type_data[16] = FastAddRotations(*(float *)&camera->type_data[16], *(float *)(transition + 0x18));
+    *(float *)&camera->type_data[16] = FastAddRotations(*(float *)&camera->type_data[16], ((PoseCameraState *)transition)->pos_max_speed);
     *(int *)camera->type_data = 0;
     *(float *)&camera->type_data[4] = FastAddRotations(*(float *)&camera->type_data[20], *(float *)&camera->type_data[28]);
     *(float *)&camera->type_data[8] = FastAddRotations(3.1415927f, *(float *)&camera->type_data[16]);
@@ -561,6 +571,14 @@ int cam_is_hero_in_trigger(Camera *camera, char *unused)
     return 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x18];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+} InitPathMotionVars;
+
 /* Starts the path camera: resets its progress along the path, reads the field-of-view keys
    stored in the path points, replaces each point's fourth value with the length of the segment
    that follows it, and copies the active view matrix into the camera. Unless the settings say
@@ -627,12 +645,12 @@ void InitPathMotion(Camera *camera)
     }
     { u8 *vars = camera->state_buf;
     *(float *)vars = 0.03f;
-    *(float *)(vars + 4) = 0.2f;
+    ((InitPathMotionVars *)vars)->unk_04 = 0.2f;
     vec_clear_128((VecQuad *)(vars + 0x10));
     }
     { u8 *vars = camera->state_buf;
-    *(float *)(vars + 0x20) = 0.03f;
-    *(float *)(vars + 0x24) = 0.2f;
+    ((InitPathMotionVars *)vars)->unk_20 = 0.03f;
+    ((InitPathMotionVars *)vars)->unk_24 = 0.2f;
     vec_clear_128((VecQuad *)(vars + 0x30));
     }
     view_matrix = g_camera_l00.previous;

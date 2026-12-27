@@ -13,10 +13,8 @@
 #include "game/render.h"
 #include "structs/gs_packet.h"
 #include "pvars/door_vertical.h"
+#include "structs/door_packet.h"
 
-/* Three 0x90-byte quad packets (the RAC1 layout: four positions, four colours,
-   eight UVs, then tag, TEX0, TEX1 and ALPHA register words). */
-typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
 extern DoorPacket g_effect_quad_packets_a, g_effect_quad_packets_b, g_effect_quad_packets_c;
 extern u8 *g_moby_pointer_table[];
 extern int g_level_frame_count_l08 MACRO_ADDR;

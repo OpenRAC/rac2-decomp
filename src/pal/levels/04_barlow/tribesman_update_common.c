@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -42,7 +43,7 @@ int tribesman_update_common_pal(Moby *object) {
         if (data->margin==0.0f) data->margin=DEG(1)*math_random_signed_float_range(15.0f,25.0f);
         else data->margin*=DEG(1);
         if (data->unk_2B4) data->margin=math_random_signed_float_range(5.0f,30.0f)*DEG(1);
-        if (math_random_int_below(2)==1) { object->flags|=0x8000; moby_switch(object,1); }
+        if (math_random_int_below(2)==1) { object->flags|=MOBY_MIRRORED; moby_switch(object,1); }
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(14.0f);
         data->reaction.state=25; data->reaction.behavior=4;
@@ -67,13 +68,13 @@ int tribesman_update_common_pal(Moby *object) {
                 data->linked=(unsigned char *)other;
                 qcopy(object->position,other->position); qcopy(object->rot,other->rot);
                 object->collision=0; object->flags&=0xAFFF;
-                *(u8 **)(data->linked->pvars + 0x2AC)=object;
-                data->child_290=CreateMoby(0x911);
+                ((BarlowTribesmanVars *)data->linked->pvars)->child_2AC=object;
+                data->child_290=CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
                 if (!data->child_290) return 1;
                 ((u8 *)data->child_290)[0x30]=object->update_dist; ((u8 *)data->child_290)[0x31]=0;
                 refresh_moby_spatial_bounds(data->child_290);
                 { Moby *child=(u8 *)data->child_290; qcopy(child->position,object->position); child->position[2]+=0.75f; }
-                data->child_288=CreateMoby(0xFF9);
+                data->child_288=CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
                 if (!data->child_288) return 1;
                 ((u8 *)data->child_288)[0x30]=object->update_dist; data->child_288->draw_dist=(u16)object->draw_dist;
                 ((u8 *)data->child_288)[0x31]=1; data->child_288->light=object->light;
@@ -95,7 +96,7 @@ int tribesman_update_common_pal(Moby *object) {
                 data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,BARLOW_TRIBESMAN_TALKS,BARLOW_TRIBESMAN_IS_CALM);
                 if (object->next_seq!=30) anim_start_blended_pal(object,30,0,0);
             }
-            data->child_2AC=CreateMoby(0x9AC);
+            data->child_2AC=CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if (!data->child_2AC) return 1;
             ((u8 *)data->child_2AC)[0x30]=object->update_dist; data->child_2AC->draw_dist=(u16)object->draw_dist;
             ((u8 *)data->child_2AC)[0x31]=1; data->child_2AC->light=object->light;

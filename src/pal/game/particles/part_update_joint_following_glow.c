@@ -9,11 +9,21 @@
 extern CameraSystem g_camera;
 extern unsigned char *g_part_tex_following_glow_table;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 alpha;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} PartUpdateJointFollowingGlowQ;
+
 /* Follows an animated source joint, easing size and alpha toward their limits.
  * Corresponds to RAC1's update_animated_source_attached_fade_in_out_effect_particle. */
 void part_update_joint_following_glow_pal(Particle *particle)
 {
-    char *q;
+    PartUpdateJointFollowingGlowQ *q;
     float a[4], b[4];
     float f;
 
@@ -25,7 +35,7 @@ void part_update_joint_following_glow_pal(Particle *particle)
         part_kill(particle);
         return;
     }
-    *(short *)(q + 0xC) = (*(unsigned short *)(q + 0xC) + 1) & 15;
+    q->unk_0C = (q->unk_0C + 1) & 15;
     if (particle->size < 159600.0f) {
         particle->size += 4788.0f;
         if (particle->size > 159600.0f)
@@ -35,18 +45,18 @@ void part_update_joint_following_glow_pal(Particle *particle)
         if (particle->size < 159600.0f)
             particle->size = 159600.0f;
     }
-    *(float *)(q + 8) += 0.0012f;
-    particle->spin = FloatToInt(*(float *)(q + 8) * 255.0f);
-    particle->texture = g_part_tex_following_glow_table[*(short *)(q + 0xC)];
-    if (particle->size <= 159600.0f || *(float *)(q + 0x10) > 0.0f)
-        *(float *)(q + 4) += *(float *)(q + 0x10);
+    q->unk_08 += 0.0012f;
+    particle->spin = FloatToInt(q->unk_08 * 255.0f);
+    particle->texture = g_part_tex_following_glow_table[q->unk_0C];
+    if (particle->size <= 159600.0f || q->unk_10 > 0.0f)
+        q->alpha += q->unk_10;
     {
         float alpha;
         if (particle->size <= 159600.0f) {
-            alpha = *(float *)(q + 4);
+            alpha = q->alpha;
             f = 0.3f;
         } else {
-            alpha = *(float *)(q + 4);
+            alpha = q->alpha;
             f = 0.15f;
         }
         if (!(f < alpha)) {
@@ -55,15 +65,15 @@ void part_update_joint_following_glow_pal(Particle *particle)
                 return;
             }
         } else {
-            *(float *)(q + 0x10) = -*(float *)(q + 0x10);
-            *(float *)(q + 4) = alpha + *(float *)(q + 0x10);
+            q->unk_10 = -q->unk_10;
+            q->alpha = alpha + q->unk_10;
         }
     }
     particle->color = (particle->color & 0xffffff) +
-        (FloatToInt(*(float *)(q + 4) * 256.0f) << 24);
-    *(float *)(q + 0x14) += (1.0f - *(float *)(q + 0x14)) * 0.21000001f;
-    moby_transform_joint_to_world(*(void **)q, *(short *)(q + 0xE), a);
+        (FloatToInt(q->alpha * 256.0f) << 24);
+    q->unk_14 += (1.0f - q->unk_14) * 0.21000001f;
+    moby_transform_joint_to_world(*(void **)q, q->unk_0E, a);
     FastVecSub(b, g_camera.pos, a);
-    vec_scale_to_length(b, b, *(float *)(q + 0x14));
+    vec_scale_to_length(b, b, q->unk_14);
     FastVecAdd(particle->position, a, b);
 }

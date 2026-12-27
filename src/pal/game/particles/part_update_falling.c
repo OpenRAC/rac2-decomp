@@ -5,6 +5,7 @@
 #include "game/collision.h"
 
 #include "structs/vector.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
@@ -56,15 +57,15 @@ extern unsigned char *g_part_tex_glow;
 
 /* Allocates a one-byte record, nudges the source's field 8 up by 0.2, copies the source's
  * first 16 bytes into the record and fills the record's header. */
-void part_spawn_glow_pal(void *source, int alpha)
+void part_spawn_ground_splash_pal(void *source, int alpha)
 {
-    Particle *part = part_alloc(1);
+    Particle *part = part_alloc(PARTICLE_FADING_TEXTURE);
     unsigned char texture;
     int jitter;
 
     if (part == 0)
         return;
-    *(float *)((char *)source + 8) = *(float *)((char *)source + 8) + 0.2f;
+    ((Moby *)source)->bsphere[2] = ((Moby *)source)->bsphere[2] + 0.2f;
     qcopy(part->position, source);
     part->color = (alpha << 24) | 0x00907070;
     jitter = FloatToInt(2.0f);

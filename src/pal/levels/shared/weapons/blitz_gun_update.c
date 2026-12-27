@@ -50,6 +50,18 @@ static inline void SetCameraPulse(CameraSystem *camera, float amount, int ticks)
 typedef struct { float rows[2][4]; float origin[4]; float bias[4]; char *hits[20]; } RayTail;
 typedef struct { float rows[2][4]; RayTail tail; } RayBlock;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 *moby;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18;
+    /* 0x19 */ u8 unk_19;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ f32 power;
+    /* 0x20 */ s32 unk_20;
+} BlitzGunUpdateDamage;
+
 /* Control the two-stage blast and trace its individual fan rays. */
 void blitz_gun_update_pal(Moby *moby)
 {
@@ -179,13 +191,13 @@ void blitz_gun_update_pal(Moby *moby)
         unsigned short id = (u16)moby->oclass;
         WeaponRow *weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
         float power = weapon->damage;
-        *(int *)(damage + 0x14) = 0x10000;
-        *(int *)(damage + 0x20) = 1;
-        *(u8 *)(damage + 0x18) = 3;
-        *(u8 *)(damage + 0x19) = 2;
-        *(short *)(damage + 0x1A) = id;
-        *(float *)(damage + 0x1C) = power;
-        *(char **)(damage + 0x10) = moby;
+        ((BlitzGunUpdateDamage *)damage)->unk_14 = 0x10000;
+        ((BlitzGunUpdateDamage *)damage)->unk_20 = 1;
+        ((BlitzGunUpdateDamage *)damage)->unk_18 = 3;
+        ((BlitzGunUpdateDamage *)damage)->unk_19 = 2;
+        ((BlitzGunUpdateDamage *)damage)->unk_1A = id;
+        ((BlitzGunUpdateDamage *)damage)->power = power;
+        ((BlitzGunUpdateDamage *)damage)->moby = moby;
         FastVecScale(probe,moby->rot_rows[1],-1.35f);
         FastVecAdd(probe,probe,moby->position);
         FastVecScale(side,self->rot_rows,0.275f);
@@ -194,7 +206,7 @@ void blitz_gun_update_pal(Moby *moby)
         for (i = 0; i < count; i++) {
             if (g_nearby_mobys_l00[i] != g_hero.moby) {
                 FastVecScale(damage,moby->rot_rows[1],-1.5f);
-                *(float *)(damage + 0xC) = HIT_PUSH_MARK;
+                ((BlitzGunUpdateDamage *)damage)->unk_0C = HIT_PUSH_MARK;
                 QueueMobyImpact(g_nearby_mobys_l00[i],damage);
                 StartAttachedEffect(g_nearby_mobys_l00[i],26,moby);
             }

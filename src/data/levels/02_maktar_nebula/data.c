@@ -5,7 +5,7 @@ char g_level_background_data[128] DATA_SECTION(D_L02_00280A10) = {
 #include "data_inc/D_L02_00280A10.inc"
 };
 
-s16 **g_zone_trigger_event_lists[26] DATA_SECTION(D_L02_002A2200) = {
+s16 **D_L02_002A2200[26] DATA_SECTION(D_L02_002A2200) = {
 #include "data_inc/D_L02_002A2200.inc"
 };
 
@@ -45,7 +45,7 @@ s32 D_L02_002A5600[464] DATA_SECTION(D_L02_002A5600) = {
 #include "data_inc/D_L02_002A5600.inc"
 };
 
-char g_str_zone_trigger_event_debug[80] DATA_SECTION(D_L02_002A5FB0) = {
+char D_L02_002A5FB0[80] DATA_SECTION(D_L02_002A5FB0) = {
 #include "data_inc/D_L02_002A5FB0.inc"
 };
 

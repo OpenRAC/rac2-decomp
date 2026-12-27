@@ -36,12 +36,11 @@ extern void start_equipped_item_animation_pal(void);
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
 struct RumbleWave;
 
-/* hoverbomb_gun_update_l00_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
+/* hoverbomb_gun_update_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
  * become 8, 33 and 19, and the two int timers are scaled to 50 Hz as they are stored.
  * Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
-
-void hoverbomb_gun_update_l00_pal(Moby *object) {
+void hoverbomb_gun_update_pal(Moby *object) {
     float origin[4];
     WeaponRow *entry;
     HoverbombGunVars *state = object->pvars;
@@ -54,7 +53,7 @@ void hoverbomb_gun_update_l00_pal(Moby *object) {
     if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
-        anim_start_blended_with_flags(object, 1, 0, 8, 0);
+        anim_start_blended_with_flags(object, 1, 0, PAL_FRAMES(10), 0);
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation_pal();
     matrix_mul_vec3(origin, g_hoverbomb_gun_offset, object->rot_rows);
     FastVecAdd(origin, origin, object->position);
@@ -68,11 +67,11 @@ void hoverbomb_gun_update_l00_pal(Moby *object) {
             else color = 0x600FFF0F;
             hud_add_moby_marker(1.0f, 0.0f, 90.0f, object, color, 0, 31, -1, 4);
         }
-    } else g_hero.weapon_cooldown = 33;
+    } else g_hero.weapon_cooldown = PAL_FRAMES(40);
     phase = (u8)object->state;
     if (phase == 1) {
         if (g_current_game_mode_l00 != GAME_MODE_PLAY || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
-            (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19 || !allowed) return;
+            (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < PAL_FRAMES(23) || !allowed) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_hoverbomb_fire_held = phase;

@@ -14,24 +14,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+#include "structs/weapons/gravity_bomb_projectile_update.h"
 
-typedef struct {
-    Vec4 previous, position, velocity;
-    unsigned char *hit;
-    int *excluded;
-    int mode;
-    float radius, response, friction;
-    int flags0, flags1, enabled, surface, active;
-    float tolerance;
-} BounceQuery;
 
-typedef struct {
-    Vec4 previous;
-    int excluded[2];
-    Vec4 aim;
-    BounceQuery query;
-    Vec4 point, normal, offset;
-} BounceWorkspace;
 
 extern char *blast_spawn(VecQuad *, VecQuad *);
 extern float g_gravity_bomb_speed;

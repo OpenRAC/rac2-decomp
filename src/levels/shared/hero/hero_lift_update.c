@@ -13,32 +13,13 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "pvars/hero_lift.h"
 
 extern LevelPath *g_paths_l06[];
 extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern CameraSystem g_camera_l06 NOT_SDA;
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, s32);
-typedef struct {
-    char p0[0x48];
-    u8 timerA;
-    u8 p49;
-    u8 timerB;
-    char p4B[5];
-    s32 path;
-    s32 active;
-    s32 point;
-    s32 timeout;
-    float turn;
-    float homeZ;
-    float speed;
-    s32 wait;
-    float pathZ;
-    s32 p74;
-    s32 range;
-    s32 outsideWait;
-    s32 insideWait;
-} LaunchData;
 
 /* Updates a moby (class 2375) that patrols a path, grabs the hero when he is in range, lifts him up and lets him go. */
 void hero_lift_update(Moby *obj)
@@ -46,19 +27,19 @@ void hero_lift_update(Moby *obj)
     float pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    LaunchData *data = obj->pvars;
+    HeroLiftVars *data = obj->pvars;
     s32 state = obj->state;
     switch (state) {
     case 0:
         if (data->active) {
-            data->timerA = FloatToInt(15.0f);
-            data->timerB = FloatToInt(12.0f);
+            data->timer_a = FloatToInt(15.0f);
+            data->timer_b = FloatToInt(12.0f);
             obj->state = 2;
             {
                 float height = obj->position[2];
                 obj->update_dist = 255;
                 obj->flags |= MOBY_HIDDEN;
-                data->homeZ = height;
+                data->home_z = height;
                 data->wait = 30;
             }
         } else {
@@ -70,7 +51,7 @@ void hero_lift_update(Moby *obj)
             data->timeout = 600;
             if (obj->next_seq != 1) anim_start_blended(obj,1,0,10);
             obj->position[2] = g_paths_l06[data->path]->points[0].z - g_lift_path_offset;
-            data->pathZ = obj->position[2];
+            data->path_z = obj->position[2];
             obj->state = 1;
         }
         break;
@@ -86,7 +67,7 @@ void hero_lift_update(Moby *obj)
         break;
     case 2:
         fast_dec_word_timer(&data->wait);
-        if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
+        if (math_fabs(g_hero.water_surface_z-data->home_z)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
                 obj->rot[1] = -1.5533432f;
                 obj->rot[2] = FastAddRotations(g_camera_l06.rot[2],DEG(90));
@@ -106,8 +87,8 @@ void hero_lift_update(Moby *obj)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=data->insideWait;
-            else data->wait=data->outsideWait;
+            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=data->inside_wait;
+            else data->wait=data->outside_wait;
         }
         break;
     case 3:
@@ -139,7 +120,7 @@ void hero_lift_update(Moby *obj)
             pos[2]=g_hero.water_surface_z;
             part_spawn_splash_burst(obj,pos);
         }
-        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_death();
+        if (data->speed<0.0f && obj->position[2]<data->home_z) hero_record_death();
         if ((obj->anim_flags&2) && obj->next_seq!=1) anim_start_blended(obj,1,0,10);
         break;
     }

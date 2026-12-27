@@ -19,6 +19,15 @@ extern CameraSystem g_camera_l04;
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x250];
+    /* 0x250 */ s32 unk_250;
+    /* 0x254 */ s32 unk_254;
+    /* 0x258 */ u8 pad_258[0x8];
+    /* 0x260 */ s32 unk_260;
+    /* 0x264 */ s32 unk_264;
+} LinkedSequenceControllerVars;
+
 /* Controls a sequence of linked objects: waits for them to finish, plays a camera move, then puts the player at a saved spot. */
 void linked_sequence_controller_update(Moby *moby)
 {
@@ -88,15 +97,15 @@ void linked_sequence_controller_update(Moby *moby)
 
                 for (i = 0; i < 14; i++) {
                     Moby *part_a;
-                    char *part_vars;
+                    LinkedSequenceControllerVars *part_vars;
                     int part_id = *(int *)(((char *)&vars->first_part) + i * 4);
 
                     if (part_id != -1) {
                         part_a = (char *)&moby_table->bsphere[part_id * 64];
                         if (part_a) {
                             part_vars = part_a->pvars;
-                            *(int *)(part_vars + 0x260) = *(int *)(part_vars + 0x264);
-                            *(int *)(part_vars + 0x250) = *(int *)(part_vars + 0x254);
+                            part_vars->unk_260 = part_vars->unk_264;
+                            part_vars->unk_250 = part_vars->unk_254;
                             part_a->collision = part_a->pclass->collision;
                             part_a->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
                         }

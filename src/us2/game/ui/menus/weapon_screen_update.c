@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "structs/ui_us2.h"
@@ -102,7 +103,7 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
             ammo = g_item_ammo_counts[entry];
             maxAmmo = record->max_ammo;
             if (record->round_price) {
-                text += sprintf(text, g_str_shop_label_format, GetLocalizedString(0x2C5F));
+                text += sprintf(text, g_str_shop_label_format, GetLocalizedString(TEXT_AMMO));
                 if (ammo < 1000)
                     text += sprintf(text, g_str_shop_ammo_format, ammo);
                 else
@@ -112,7 +113,7 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
                 else
                     sprintf(text, g_str_shop_max_ammo_format, maxAmmo / 1000, maxAmmo % 1000);
             } else {
-                sprintf(text, g_str_shop_no_ammo_format, GetLocalizedString(0x2C4F));
+                sprintf(text, g_str_shop_no_ammo_format, GetLocalizedString(TEXT_USES_NO_AMMO));
             }
             if (buttons & 0x40) {
                 result = selection;

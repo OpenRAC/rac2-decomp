@@ -14,24 +14,11 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/weapons.h"
+#include "structs/weapons/vaporizer_bolt_spawn.h"
 extern unsigned char g_beam_weapon_index[];
 extern unsigned short g_vaporizer_bolt_fade_frames __attribute__((sda));
 extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
 extern CameraSystem g_camera_l00;
-/* Only the measured header fields are viewed; this is not a whole-object size. */
-typedef struct { char prefix[0x30]; unsigned char stamp,enabled; short tag; } HeaderView;
-typedef struct {
-    char pad00[0x10];
-    int frames;
-    float rate;
-    short slot, id;
-    char *target;
-    short age, fadeFrames;
-    float fadeRate;
-    int mode;
-    char pad2C[4];
-    VecQuad velocity, origin;
-} BoltState;
 
 /* Fires a Vaporizer bolt. It creates the bolt moby (class 3319) and sets its speed, lifetime,
    fade and trail slot. Returns the moby, or null if it cannot be made. */

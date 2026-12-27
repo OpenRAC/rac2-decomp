@@ -12,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+#include "structs/effect_quad_frame.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotorReaimVars {
@@ -153,16 +154,6 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     *(unsigned char *)((char *)state + index + 0x380) = 1;
 }
 
-/* The flat quad the effect submits: four positions, four colours, four uv
-   pairs and the four GS words (primitive, texture, mode, registers). */
-typedef struct {
-    VecQuad saved;
-    WorldQuad quad;
-    float a[4];
-    float b[4];
-    float c[4];
-    VecQuad corner;
-} EffectQuadFrame;
 
 extern CameraSystem g_camera_l11;
 extern int g_joba_beam_first_stage_registers __attribute__((sda));

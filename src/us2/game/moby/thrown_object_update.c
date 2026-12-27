@@ -41,11 +41,20 @@ extern void DamageNearbyMobys_any(char *), effect_slot_free(int), DeleteMoby(cha
 extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_update_if_below_threshold(char *);
 extern int moby_transform_point_and_rotation_by_parent(char *, char *, char *, char *, char *, char *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+} ThrownObjectVars2;
+
 /* Updates the spider bot: it is thrown, flies, lands and walks around with a timer, then is removed (USA v2.00 copy of the level 0 bot code). */
 void thrown_object_update_us2(Moby *object)
 {
     char oldpos[16], ahead[16], behind[16];
-    char *data = object->pvars;
+    ThrownObjectVars2 *data = object->pvars;
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)object->state >= 2) {
@@ -78,7 +87,7 @@ void thrown_object_update_us2(Moby *object)
     switch ((unsigned char)(char)object->state) {
     case 0: {
         object->state = 1;
-        *(int *)(data + 0x18) = 0;
+        data->unk_18 = 0;
         object->scale = 0.00025f;
         g_spider_bot_timer = 1800;
         object->collision = 0;
@@ -99,7 +108,7 @@ void thrown_object_update_us2(Moby *object)
             lancer_call_setup_any();
             object->state = 7;
             helper_set_active_flag();
-            *(int *)(data + 0x20) = 0;
+            data->unk_20 = 0;
             break;
         }
         object->scale += 0.01f;
@@ -133,7 +142,7 @@ void thrown_object_update_us2(Moby *object)
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any();
             object->state = 9;
-            *(int *)(data + 0x20) = 0;
+            data->unk_20 = 0;
         }
         break;
     }
@@ -145,16 +154,16 @@ void thrown_object_update_us2(Moby *object)
         snd_play_on_threshold_cross();
         if (fast_dec_word_timer((char *)&g_spider_bot_timer)) {
             object->state = 9;
-            *(int *)(data + 0x20) = 10;
+            data->unk_20 = 10;
         }
         if (g_pad_state.pressed & PAD_CIRCLE) {
             object->state = 9;
-            *(int *)(data + 0x20) = 10;
+            data->unk_20 = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any();
             object->state = 9;
-            *(int *)(data + 0x20) = 0;
+            data->unk_20 = 0;
         }
         break;
     }
@@ -190,14 +199,14 @@ void thrown_object_update_us2(Moby *object)
         if (result == 2) {
             if (weapon_get_group(collision.surface) || collision.surface == 12) {
                 object->state = 9;
-                *(int *)(data + 0x20) = 10;
+                data->unk_20 = 10;
             } else {
                 object->state = result;
                 vec_clear_128(data);
             }
         } else if (FastVecLength(data) > 0.4f) {
             object->state = 9;
-            *(int *)(data + 0x20) = 10;
+            data->unk_20 = 10;
         }
         break;
     }
@@ -208,7 +217,7 @@ void thrown_object_update_us2(Moby *object)
         /* fall through */
     case 5: {
         char direction[16];
-        if (fast_dec_word_timer(data + 0x20)) {
+        if (fast_dec_word_timer(&data->unk_20)) {
             vec_scale_to_length(direction, object->rot_rows, 1.0f);
             part_spawn_blast_effect_moby_any(object, object->position, direction, object->position[2]);
             PlayMobySound(1, 0, object);
@@ -216,20 +225,20 @@ void thrown_object_update_us2(Moby *object)
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 lancer_call_setup_any();
-                *(int *)(data + 0x20) = 0;
-            } else *(int *)(data + 0x20) = g_spider_bot_state_value;
-            *(int *)(data + 0x24) = 0;
+                data->unk_20 = 0;
+            } else data->unk_20 = g_spider_bot_state_value;
+            data->unk_24 = 0;
         }
         break;
     }
     case 6: {
         DamageNearbyMobys_any(object);
-        *(float *)(data + 0x24) += g_spider_bot_timer_rate * (1.0f / 60.0f);
-        if (fast_dec_word_timer(data + 0x20) && !*(int *)(data + 0x28)) object->state = 8;
+        *(float *)&data->unk_24 += g_spider_bot_timer_rate * (1.0f / 60.0f);
+        if (fast_dec_word_timer(&data->unk_20) && !data->unk_28) object->state = 8;
         break;
     }
     case 7: {
-        if (fast_dec_word_timer(data + 0x20)) object->state = 8;
+        if (fast_dec_word_timer(&data->unk_20)) object->state = 8;
         break;
     }
     case 8: {

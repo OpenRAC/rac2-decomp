@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
@@ -42,6 +43,7 @@ extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "game/hero.h"
+#include "structs/moby/rideable_moby_update.h"
 
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
@@ -54,8 +56,6 @@ typedef struct {
     s32 enabled;
     f32 opaque;
 } RideQuery;
-typedef struct { u8 b[0x400]; } RideableMobyBlock;
-typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 
 typedef struct {
     f32 x0;
@@ -330,7 +330,7 @@ void rideable_moby_update_pal(RideMoby *moby)
         }
         if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
-            s32 t = TryClaimNotice(7, 0x12ea, 1) != 0;
+            s32 t = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 fire = t;
             } else {

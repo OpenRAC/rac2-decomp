@@ -5,17 +5,8 @@
 #include "pal_frames.h"
 #include "structs/pad.h"
 #include "structs/usage_stat.h"
+#include "structs/vehicles/ship_read_steer_and_throttle.h"
 
-/* The vehicle's input block, at +0x1C0 of its motion record. */
-typedef struct {
-    char pad0[0x10];
-    int flags;
-    float steer_out;
-    char pad18[4];
-    float steer;
-    char pad20[4];
-    float throttle;
-} Input;
 
 extern s32 g_ship_steer_option MACRO_ADDR;
 extern s32 g_invert_aim_option MACRO_ADDR;

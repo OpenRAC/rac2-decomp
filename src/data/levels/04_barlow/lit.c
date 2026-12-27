@@ -37,7 +37,7 @@ void *g_race_callback_b DATA_SECTION(D_L04_001AA6A4) = 0;
 
 void *g_race_callback_d DATA_SECTION(D_L04_001AA6AC) = 0;
 
-s32 g_debris_model_id_l04 DATA_SECTION(D_L04_001AC790) = {
+s32 D_L04_001AC790 DATA_SECTION(D_L04_001AC790) = {
 #include "data_inc/D_L04_001AC790.inc"
 };
 
@@ -251,35 +251,35 @@ f32 g_grid_menu_fourth_offset_y DATA_SECTION(D_L04_001AE55C) = {
 #include "data_inc/D_L04_001AE55C.inc"
 };
 
-f32 g_tether_lock_second_limit DATA_SECTION(D_L04_001AF018) = {
+f32 D_L04_001AF018 DATA_SECTION(D_L04_001AF018) = {
 #include "data_inc/D_L04_001AF018.inc"
 };
 
-f32 g_tether_lock_angle_limit DATA_SECTION(D_L04_001AF01C) = {
+f32 D_L04_001AF01C DATA_SECTION(D_L04_001AF01C) = {
 #include "data_inc/D_L04_001AF01C.inc"
 };
 
-f32 g_tether_wave_phase_step_l04 DATA_SECTION(D_L04_001AF020) = {
+f32 D_L04_001AF020 DATA_SECTION(D_L04_001AF020) = {
 #include "data_inc/D_L04_001AF020.inc"
 };
 
-f32 g_tether_wave_amp_start_l04 DATA_SECTION(D_L04_001AF024) = {
+f32 D_L04_001AF024 DATA_SECTION(D_L04_001AF024) = {
 #include "data_inc/D_L04_001AF024.inc"
 };
 
-f32 g_tether_wave_amp_end_l04 DATA_SECTION(D_L04_001AF028) = {
+f32 D_L04_001AF028 DATA_SECTION(D_L04_001AF028) = {
 #include "data_inc/D_L04_001AF028.inc"
 };
 
-f32 g_tether_wave_phase_speed_l04 DATA_SECTION(D_L04_001AF030) = {
+f32 D_L04_001AF030 DATA_SECTION(D_L04_001AF030) = {
 #include "data_inc/D_L04_001AF030.inc"
 };
 
-f32 g_tether_spiral_phase_speed_l04 DATA_SECTION(D_L04_001AF038) = {
+f32 D_L04_001AF038 DATA_SECTION(D_L04_001AF038) = {
 #include "data_inc/D_L04_001AF038.inc"
 };
 
-f32 g_tether_spiral_phase_step_l04 DATA_SECTION(D_L04_001AF03C) = {
+f32 D_L04_001AF03C DATA_SECTION(D_L04_001AF03C) = {
 #include "data_inc/D_L04_001AF03C.inc"
 };
 
@@ -287,15 +287,15 @@ f32 g_tether_spiral_amp_l04 DATA_SECTION(D_L04_001AF040) = {
 #include "data_inc/D_L04_001AF040.inc"
 };
 
-f32 g_tether_spiral_radius_l04 DATA_SECTION(D_L04_001AF044) = {
+f32 D_L04_001AF044 DATA_SECTION(D_L04_001AF044) = {
 #include "data_inc/D_L04_001AF044.inc"
 };
 
-f32 g_tether_amp_phase_speed_l04 DATA_SECTION(D_L04_001AF04C) = {
+f32 D_L04_001AF04C DATA_SECTION(D_L04_001AF04C) = {
 #include "data_inc/D_L04_001AF04C.inc"
 };
 
-f32 g_tether_amp_phase_step DATA_SECTION(D_L04_001AF050) = {
+f32 D_L04_001AF050 DATA_SECTION(D_L04_001AF050) = {
 #include "data_inc/D_L04_001AF050.inc"
 };
 
@@ -309,7 +309,7 @@ f32 g_tether_vec_scale_l04 DATA_SECTION(D_L04_001AF0A8) = {
 #include "data_inc/D_L04_001AF0A8.inc"
 };
 
-f32 g_tether_angle_score_weight_l04 DATA_SECTION(D_L04_001AF0AC) = {
+f32 D_L04_001AF0AC DATA_SECTION(D_L04_001AF0AC) = {
 #include "data_inc/D_L04_001AF0AC.inc"
 };
 
@@ -431,7 +431,7 @@ AimQueryConfig g_nuke_aim_query_config_l04 DATA_SECTION(D_L04_001B01B0) = {
 #include "data_inc/D_L04_001B01B0.inc"
 };
 
-f32 g_aim_assist_angle_limit DATA_SECTION(D_L04_001B0280) = {
+f32 D_L04_001B0280 DATA_SECTION(D_L04_001B0280) = {
 #include "data_inc/D_L04_001B0280.inc"
 };
 

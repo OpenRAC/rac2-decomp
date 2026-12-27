@@ -41,7 +41,7 @@ void triggered_move_to_target_update(Moby *moby)
     switch ((*(&moby->state))) {
     case 0:
         if (vars->target_index==-1) {
-            moby->flags|=2;
+            moby->flags|=MOBY_NO_UPDATE;
             moby_set_state(moby,4,-1);
             return;
         }
@@ -54,7 +54,7 @@ void triggered_move_to_target_update(Moby *moby)
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_cuboids_l19[vars->target_index].position);
             qcopy_nc(moby->rot,g_cuboids_l19[vars->target_index].rotation);
-            moby->flags|=2;
+            moby->flags|=MOBY_NO_UPDATE;
             if (!(*(&vars->unk_91))) { DeleteMoby(moby); return; }
             moby_set_state(moby,3,-1);
         } else moby_set_state(moby,1,-1);
@@ -76,7 +76,7 @@ void triggered_move_to_target_update(Moby *moby)
             FastVecAdd(offset,moby->position,moby->rot_rows[2]);
             SpawnExplosionEffects(moby, delta, offset, 0, 0, 10, 3, 16, 4, 2, 9, 1, -1, 15, 1, 1, -1, 0, 0x810001);
             part_spawn_masked_debris(moby, 31, delta, 3, 6, 3, 6, 255);
-            moby->flags|=1;
+            moby->flags|=MOBY_HIDDEN;
             (*(&moby->in_view))=0;
             moby->collision=0;
             if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
@@ -102,7 +102,7 @@ void triggered_move_to_target_update(Moby *moby)
     case 3:
         if (vars->linked_moby_2!=-1 && (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby_2])+0xBC))) break;
         if ((*(&vars->unk_90))) { g_camera_l19.in_water=0; hero_detach_from_object(0); }
-        moby->flags|=2;
+        moby->flags|=MOBY_NO_UPDATE;
         break;
     }
     if ((*(&moby->state))<3) {

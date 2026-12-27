@@ -1,3 +1,4 @@
+#include "enums/text_id_us2.h"
 /* gorn_path_course_update_us2: path-marker course step of a Gorn stage object. Its own unit:
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
@@ -18,10 +19,10 @@
 #include "game/particles.h"
 #include "structs/space_mission.h"
 #include "pvars/gorn_controller.h"
+#include "structs/path_route.h"
 
 /* The private data of the object, as far as this file uses it. */
 
-typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 extern SpaceMissionState g_space_mission_state_l15 NOT_SDA;
 extern LevelPath *g_paths_l15[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;
@@ -106,10 +107,10 @@ void gorn_path_course_update_us2(Moby *moby)
     if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gorn_path_waiting_flag = 1;
         if (fast_dec_word_timer(&vars->timer_64)) { g_gorn_path_waiting_flag = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
-        else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
+        else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1); }
     } else if (g_gorn_course_miss_count >= 12) {
         g_gorn_path_waiting_flag = 1;
-        if (!fast_dec_word_timer(&vars->timer_64)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
+        if (!fast_dec_word_timer(&vars->timer_64)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1); }
         else { g_gorn_path_waiting_flag = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
     }
     if (g_gorn_path_waiting_flag) return;

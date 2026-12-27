@@ -23,6 +23,16 @@ extern Moby *g_nearby_mobys_l00[];
 extern char g_item_slot_to_record[],g_weapon_table_l00[],g_point_lights_l00[];
 extern void make_hit_descriptor(void *,void *,float,int,void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x8];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} UpdateExplodingTrailProjectileEntry;
+
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
  * its persistent trail record while active. */
 /* Updates the shot with moby class 3755: it flies forward leaving a spark trail, and when it blows up it hurts enemies nearby. */
@@ -34,7 +44,8 @@ void UpdateExplodingTrailProjectile(Moby *arg)
     int n, count, boosted;
     char **objects;
     Moby *obj;
-    char *entry,*power;
+    UpdateExplodingTrailProjectileEntry *entry;
+    char*power;
     float force;
     switch (arg->state) {
     case 0:
@@ -103,10 +114,10 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         ctx->light=part_alloc_effect_slot_2_l00(arg->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
         entry=g_point_lights_l00+32*ctx->light;
-        qcopy(entry+16,arg->position);
-        *(float *)(entry+0x18)+=1.0f;
-        *(float *)(entry+0x1C)=5.0f;
-        *(float *)entry=1.0f; *(float *)(entry+4)=0.8f;
-        *(float *)(entry+8)=0.25f; *(int *)(entry+0xC)=0;
+        qcopy((u8 *)entry+16,arg->position);
+        entry->unk_18+=1.0f;
+        entry->unk_1C=5.0f;
+        *(float *)entry=1.0f; entry->unk_04=0.8f;
+        entry->unk_08=0.25f; entry->unk_0C=0;
     }
 }

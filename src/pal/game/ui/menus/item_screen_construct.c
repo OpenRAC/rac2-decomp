@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
@@ -103,8 +104,8 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *owner)
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;
     *widget_get_colors(&self->name_label) = 0x80F0F0F0;
-    label_set_text(&self->title, GetLocalizedString(0xb65));
-    label_set_text(&self->name_label, GetLocalizedString(0xb6a));
+    label_set_text(&self->title, GetLocalizedString(TEXT_ITEMS));
+    label_set_text(&self->name_label, GetLocalizedString(TEXT_HEAD_ITEMS));
     label_set_text(self->counters, self->counter_texts);
     label_set_text(&self->counters[1], self->counter_texts[1]);
     label_set_text(&self->counters[2], self->counter_texts[2]);
@@ -115,7 +116,7 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *owner)
     widget_set_scale(&self->counters[1], scale, scale, 0.0f, 0.0f);
     widget_set_scale(&self->counters[2], scale, scale, 0.0f, 0.0f);
     self->selected = 0;
-    label_set_text(&self->hint, GetLocalizedString(0xb60));
+    label_set_text(&self->hint, GetLocalizedString(TEXT_EXIT));
     item_screen_update_pal(self, 0);
 }
 

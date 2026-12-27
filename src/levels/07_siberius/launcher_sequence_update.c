@@ -51,7 +51,7 @@ typedef struct {
     char pad11C[0x120 - 0x11C];
     int group_index;
     int next_group_timer;
-} L07State;
+} State;
 
 /* Per-frame update for moby class 3396. It works through a list of moby groups, launching the
    class 3369 and 3370 members of each in turn, and once the list is done waits and marks itself
@@ -59,7 +59,7 @@ typedef struct {
 void launcher_sequence_update(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    L07State *pvars;
+    State *pvars;
     unsigned int state;
 
     state = moby->state;

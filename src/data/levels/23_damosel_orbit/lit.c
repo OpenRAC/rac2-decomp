@@ -1,7 +1,7 @@
 /* Level 23: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_shell_model_pointer DATA_SECTION(D_L23_001AC790) = {
+s32 D_L23_001AC790 DATA_SECTION(D_L23_001AC790) = {
 #include "data_inc/D_L23_001AC790.inc"
 };
 
@@ -1557,39 +1557,39 @@ f32 g_control_zone_blend_dist DATA_SECTION(D_L23_001B1EEC) = {
 #include "data_inc/D_L23_001B1EEC.inc"
 };
 
-f32 g_control_zone_cam_speed DATA_SECTION(D_L23_001B1EF4) = {
+f32 D_L23_001B1EF4 DATA_SECTION(D_L23_001B1EF4) = {
 #include "data_inc/D_L23_001B1EF4.inc"
 };
 
-f32 g_control_zone_blend_a_start DATA_SECTION(D_L23_001B1EF8) = {
+f32 D_L23_001B1EF8 DATA_SECTION(D_L23_001B1EF8) = {
 #include "data_inc/D_L23_001B1EF8.inc"
 };
 
-f32 g_control_zone_blend_b_start DATA_SECTION(D_L23_001B1EFC) = {
+f32 D_L23_001B1EFC DATA_SECTION(D_L23_001B1EFC) = {
 #include "data_inc/D_L23_001B1EFC.inc"
 };
 
-f32 g_control_zone_blend_a_end DATA_SECTION(D_L23_001B1F00) = {
+f32 D_L23_001B1F00 DATA_SECTION(D_L23_001B1F00) = {
 #include "data_inc/D_L23_001B1F00.inc"
 };
 
-f32 g_control_zone_blend_b_end DATA_SECTION(D_L23_001B1F04) = {
+f32 D_L23_001B1F04 DATA_SECTION(D_L23_001B1F04) = {
 #include "data_inc/D_L23_001B1F04.inc"
 };
 
-f32 g_control_zone_cam_distance DATA_SECTION(D_L23_001B1F08) = {
+f32 D_L23_001B1F08 DATA_SECTION(D_L23_001B1F08) = {
 #include "data_inc/D_L23_001B1F08.inc"
 };
 
-f32 g_control_zone_cam_height DATA_SECTION(D_L23_001B1F0C) = {
+f32 D_L23_001B1F0C DATA_SECTION(D_L23_001B1F0C) = {
 #include "data_inc/D_L23_001B1F0C.inc"
 };
 
-f32 g_control_zone_aim_offset_a DATA_SECTION(D_L23_001B1F10) = {
+f32 D_L23_001B1F10 DATA_SECTION(D_L23_001B1F10) = {
 #include "data_inc/D_L23_001B1F10.inc"
 };
 
-f32 g_control_zone_aim_offset_b DATA_SECTION(D_L23_001B1F14) = {
+f32 D_L23_001B1F14 DATA_SECTION(D_L23_001B1F14) = {
 #include "data_inc/D_L23_001B1F14.inc"
 };
 

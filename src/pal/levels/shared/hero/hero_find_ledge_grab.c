@@ -14,7 +14,16 @@
 /* Related ledge-probe flow: OpenRAC/rac1-decomp hero_idle_and_animation.c,
  * check_ledge_grab (GPL-3.0); this version uses oriented vector helpers. */
 extern CollisionHit g_collision_hit_l00;
-int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 pad_2C[0x8];
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ void *unk_38;
+} HeroFindLedgeGrabOut;
+
+int hero_find_ledge_grab_pal(void *position, void *unused, HeroFindLedgeGrabOut *out)
 {
     float probe_base[4], upper_point[4], lower_point[4], step_offset[4], scratch_offset[4], to_ledge[4], ledge_point[4], above_ledge[4], behind_ledge[4], probe_start[4], edge_step[4], probe_end[4], edge_normal[4], sweep_end_a[4], sweep_end_b[4], near_offset[4], far_offset[4], down_offset[4], sweep_point[4], back_offset[4];
     TargetInfo *moby_data;
@@ -25,7 +34,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
     float height;
     float step, max;
     float down, fwd, up, top, drop, rise, back, sweep_distance, length;
-    if (out) *(int *)((u8 *)out + 0x28)=0;
+    if (out) out->unk_28=0;
     if (g_hero.ledge_probe_cooldown) return 0;
     can_grab=0;
     if (g_hero.vehicle_mode==HERO_AS_RATCHET) {
@@ -68,7 +77,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
             if(!grabbable) return 0;
             object=(void *)g_collision_hit_l00.moby;
         }
-        if(out) *(void **)(out+0x38)=(void *)g_collision_hit_l00.moby;
+        if(out) out->unk_38=(void *)g_collision_hit_l00.moby;
         qcopy(ledge_point,g_collision_hit_l00.point.f);
         FastVecSub(to_ledge,ledge_point,position);
         if(up<cam_get_view_space_height(to_ledge)) return 0;
@@ -82,8 +91,8 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
         if(out) {
             vec_scale_to_length(probe_start,&g_hero.rot_matrix[8],0.6f);
             FastVecAdd(probe_start,probe_start,ledge_point);
-            if(coll_test_point(probe_start,4,g_hero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
-            else *(int *)((u8 *)out + 0x34)&=~1;
+            if(coll_test_point(probe_start,4,g_hero.moby,0.45f)) out->unk_34|=1;
+            else out->unk_34&=~1;
         }
         height=cam_get_view_space_height(to_ledge);
         if(height+g_hero.ground_distance<rise || height<0.5f) return 0;
@@ -120,13 +129,13 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
         for(sweep_distance=0.0f;sweep_distance<max;sweep_distance+=step) {
             if(!CollLine(sweep_end_b,sweep_end_a,4,g_hero.moby,0)) {
                 if(out) {
-                    qcopy(out+0x10,sweep_point);
+                    qcopy((u8 *)out+0x10,sweep_point);
                     vec_scale_to_length(back_offset,edge_normal,back);
                     vec_scale_to_length(out,g_hero.gravity_dir,-drop);
                     FastVecAdd(out,back_offset,out);
-                    FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)(edge_normal),*(float *)((u8 *)edge_normal + 4));
-                    *(int *)((u8 *)out + 0x28)=1;
+                    FastVecAdd(out,(u8 *)out+0x10,out);
+                    out->unk_24=fast_arc_tan(*(float *)(edge_normal),*(float *)((u8 *)edge_normal + 4));
+                    out->unk_28=1;
                 }
                 return 1;
             }

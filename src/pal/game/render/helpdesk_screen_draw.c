@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -27,13 +28,13 @@ void helpdesk_screen_draw_pal(UiToggleScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0xBF0);
+    first = GetLocalizedString(TEXT_TEXT);
     second = GetLocalizedString(pair.ids[g_toggle_option_a != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0x96, color, buffer, -1);
 
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    label = GetLocalizedString(0xBEF);
+    label = GetLocalizedString(TEXT_VOICE);
     second = GetLocalizedString(pair.ids[g_subtitles_option != 0]);
     sprintf(buffer, format, label, second);
     text_draw_centered_small(0x100, 0xBE, color, buffer, -1);
@@ -77,13 +78,13 @@ void controls_screen_draw_pal(UiToggleScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0xBAB);
+    first = GetLocalizedString(TEXT_VIBRATION);
     second = GetLocalizedString(pair.ids[g_pal_language_flag_a != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0x96, color, buffer, -1);
 
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    label = GetLocalizedString(0x10FB);
+    label = GetLocalizedString(TEXT_QUICK_SELECT_PAUSE);
     second = GetLocalizedString(pair.ids[g_pal_language_flag_b != 0]);
     sprintf(buffer, format, label, second);
     text_draw_centered_small(0x100, 0xBE, color, buffer, -1);

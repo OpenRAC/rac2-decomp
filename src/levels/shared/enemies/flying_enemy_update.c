@@ -15,7 +15,7 @@ extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-/* flying_enemy_update_l00 (levels 00 and 07; 4,424 bytes): family F28, the same body as hovering_robot_update (boot),
+/* flying_enemy_update_l00 (levels 00 and 07; 4,424 bytes): family F28, the same body as flying_enemy_update (boot),
  * written from robot_update (src/game/enemies/robot_update.c).
  * g_current_game_mode_l00 (the mode word) is reached through the address macro (MACRO_ADDR): lui/lw in flow,
  * $gp in delay slots.  The part_spawn_joint_hit_effects table is an sda incomplete array.

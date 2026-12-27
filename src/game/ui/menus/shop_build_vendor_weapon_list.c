@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/weapon_row.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -62,7 +63,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
     if (is_challenge_mode()) {
         int i;
         for (i = 0; i < 56; i++) {
-            if (i != 10 && (&g_weapon_table[g_item_slot_to_record[i]])->is_weapon)
+            if (i != ITEM_WRENCH && (&g_weapon_table[g_item_slot_to_record[i]])->is_weapon)
                 vendor_list_add_item(i);
         }
     }
@@ -102,7 +103,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = 0xCDB;
-                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = (id == 9 || id == 73) ? 601 : (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = (id == ITEM_CLANK_ZAPPER || id == 73) ? 601 : (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 0;
                 g_vendor_menu_state.row_count++;
             }
@@ -113,7 +114,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 int eligible;
                 if (!(&g_weapon_table[g_item_slot_to_record[id]])->is_weapon || !g_item_owned_flags[id]) continue;
                 eligible = 0;
-                if (menu6608TypeOk(id)) eligible = id != 16;
+                if (menu6608TypeOk(id)) eligible = id != ITEM_SHEEPINATOR;
                 if (eligible) {
                     if (!menu6608HasType(id)) {
                         if ((&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && is_challenge_mode()) {
@@ -156,7 +157,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
     } else {
         int id;
         for (id = 0; id < 56; id++) {
-            if (id != 12 && id != 18 && id != 14 && id != 17 && id != 53 && id != 44) continue;
+            if (id != ITEM_BOMB_GLOVE && id != ITEM_TESLA_CLAW && id != ITEM_VISIBOMB && id != ITEM_DECOY_GLOVE && id != ITEM_WALLOPER && id != ITEM_RYNO_II) continue;
             {
                 int owned = g_item_owned_flags[id];
                 int price, classId;

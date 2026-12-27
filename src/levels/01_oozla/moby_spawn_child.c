@@ -14,6 +14,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/particles.h"
+#include "pvars/oozla_launcher.h"
 
 extern CheckpointState g_level_state_l01;
 extern CheckpointState g_level_checkpoint_l01;
@@ -57,7 +58,7 @@ u8 *moby_spawn_child_l01(Moby *owner, void *pos, void *vel, int cls, int index)
         {
             int value;
             parent += index * 4;
-            value = *(int *)(parent + 0x10);
+            value = ((OozlaLauncherVars *)parent)->paths[0];
             state->target = -1;
             state->link = value;
         }

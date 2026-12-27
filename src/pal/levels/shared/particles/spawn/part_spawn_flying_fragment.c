@@ -8,13 +8,20 @@
 #include "structs/vector.h"
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 flags;
+    /* 0x38 */ f32 unk_38;
+} PartSpawnFlyingFragmentVars;
+
 /* Spawns one flying fragment copied from a source object. It sets size, lifetime, speed, spin and bounds, picking random values when the caller passes zeros (PAL: 50 Hz scaling). */
 char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, void *rotation,
                       int lifetime, int flags, VecQuad *velocity, VecQuad *spin,
                       VecQuad *bounds, float speed) {
     Vec4 value;
     Moby *moby = (unsigned char *)CreateMoby(kind);
-    char *vars;
+    PartSpawnFlyingFragmentVars *vars;
     float scale, angle, radial;
     if (moby) {
     scale = source->scale / source->pclass->scale;
@@ -29,12 +36,12 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x80;
     moby->collision = 0;
-    if (!lifetime) *(int *)(vars + 0x30) = FloatToInt(((math_random_float_range(60.0f, 120.0f)) * 5.0f + 2.0f) * 0.16666667f);
-    else *(int *)(vars + 0x30) = lifetime;
-    *(int *)(vars + 0x34) = flags;
-    if (*(float *)(vars + 0x38) == 0.0f)
-        *(float *)(vars + 0x38) = math_random_float_range(10.0f, 15.0f) * 0.00040000002f;
-    else *(float *)(vars + 0x38) = speed;
+    if (!lifetime) vars->unk_30 = FloatToInt(((math_random_float_range(60.0f, 120.0f)) * 5.0f + 2.0f) * 0.16666667f);
+    else vars->unk_30 = lifetime;
+    vars->flags = flags;
+    if (vars->unk_38 == 0.0f)
+        vars->unk_38 = math_random_float_range(10.0f, 15.0f) * 0.00040000002f;
+    else vars->unk_38 = speed;
     if (FastVecLength(velocity) == 0.0f) {
         angle = math_random_angle();
         radial = math_random_float_range(2.0f, 4.0f) * (0.020000001f);
@@ -46,8 +53,8 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
     } else qcopy(vars, velocity);
     if (FastVecLength(spin) == 0.0f) {
         vec_random_direction(&value, PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(0.10471977f));
-        qcopy(vars + 0x10, &value);
-    } else qcopy(vars + 0x10, spin);
+        qcopy((u8 *)vars + 0x10, &value);
+    } else qcopy((u8 *)vars + 0x10, spin);
     if (FastVecLength(bounds) == 0.0f && ((float *)bounds)[3] == 0.0f) {
         qcopy(&value, moby->pclass->bsphere);
         {
@@ -55,8 +62,8 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
             FastVecScale(&value, &value, bsphere_scale);
             value.f[3] *= bsphere_scale;
         }
-        qcopy(vars + 0x20, &value);
-    } else qcopy(vars + 0x20, bounds);
+        qcopy((u8 *)vars + 0x20, &value);
+    } else qcopy((u8 *)vars + 0x20, bounds);
     refresh_moby_spatial_bounds(moby);
     }
     return moby;

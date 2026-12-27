@@ -10,6 +10,7 @@
 #include "structs/disc_table.h"
 #include "globals/hero_moby_default.h"
 #include "structs/gs_packet.h"
+#include "structs/texture_record.h"
 
 extern void VU1_syncChain(int);
 extern int gfx_wait_paths_idle(int, int);
@@ -121,9 +122,9 @@ typedef struct {
     short idx5;
     short *index;
     char pad[0x30 - 0x10];
-} BatchA_A02_Part;
+} Part;
 
-extern BatchA_A02_Part g_light_part_slots[];
+extern Part g_light_part_slots[];
 
 extern int light_part_release_first(short *, short *, int);
 extern int light_part_release_second(short *, short *, int);
@@ -135,7 +136,7 @@ extern int remove_light_from_tfrags_any(short *, short *, int);
    program, so they carry no address in their names. */
 void gfx_flush_light_part_indices(int index)
 {
-    BatchA_A02_Part *part = g_light_part_slots + index;
+    Part *part = g_light_part_slots + index;
 
     if (part->index) {
         light_part_release_first(part->index + part->idx0, part->index + part->idx0 + part->idx1, index);
@@ -195,16 +196,6 @@ void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count)
 #define PACK_FLAG_7 (*(unsigned char *)0x001A7A4B)
 #define PACK_FLAG_8 (*(unsigned char *)0x001A7A42)
 
-/* A texture record of the pack: width and height, a 16x16 CLUT and the 8-bit
-   image after it. */
-typedef struct {
-    int pad00[2];
-    int width;       /* 0x08 */
-    int height;      /* 0x0C */
-    int pad10[4];
-    char clut[0x400]; /* 0x20 */
-    char pixels[1];   /* 0x420 */
-} TextureRecord;
 
 /* Loads the texture pack of a program (the caller passes the level number;
    four boot flags replace it with packs 5 to 8) from the disc table: the
@@ -483,14 +474,33 @@ void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned cha
     tex_draw_batches(groups, textures, map, count);
 }
 
+typedef struct {
+    /* 0x00 */ u8 *unk_00;
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05;
+    /* 0x06 */ u8 unk_06;
+    /* 0x07 */ u8 unk_07;
+    /* 0x08 */ u8 pad_08[0x18];
+    /* 0x20 */ u8 *unk_20;
+} LoadCopyHeaderRelocatePointersDest;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1];
+    /* 0x01 */ u8 unk_01;
+    /* 0x02 */ u8 unk_02;
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} LoadCopyHeaderRelocatePointersSrc;
+
 /* Copies four header bytes and turns two stored offsets into real addresses. */
 void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
-    *(u8 *)(dest + 4) = *(u8 *)src;
-    *(u8 *)(dest + 5) = *(u8 *)(src + 1);
-    *(u8 *)(dest + 6) = *(u8 *)(src + 2);
-    *(u8 *)(dest + 7) = *(u8 *)(src + 3);
-    *(u8 **)(dest + 0x0) = src + *(s32 *)(src + 4);
-    *(u8 **)(dest + 0x20) = src + *(s32 *)(src + 8);
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_04 = *(u8 *)src;
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_05 = ((LoadCopyHeaderRelocatePointersSrc *)src)->unk_01;
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_06 = ((LoadCopyHeaderRelocatePointersSrc *)src)->unk_02;
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_07 = ((LoadCopyHeaderRelocatePointersSrc *)src)->unk_03;
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_00 = src + ((LoadCopyHeaderRelocatePointersSrc *)src)->unk_04;
+    ((LoadCopyHeaderRelocatePointersDest *)dest)->unk_20 = src + ((LoadCopyHeaderRelocatePointersSrc *)src)->unk_08;
 }
 
 /* RAC1 loaders.c: load_level_chunk_from_disc. Reads the level's data from the

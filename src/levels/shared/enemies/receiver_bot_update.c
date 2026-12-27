@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "kill_counts.h"
 #include "missions.h"
 #include "structs/vector.h"
@@ -205,7 +206,7 @@ void receiver_bot_update(Moby *moby) {
             moby->flags |= MOBY_IS_TARGET;
             moby->scale = pclass->scale;
             vars->state_timer = 0;
-            if (moby->oclass == 0xED4 /* moby class 3796 */)
+            if (moby->oclass == MOBY_CLASS_RECEIVER_BOT_3)
                 vars->move.radius = 1.0f;
             if (moby->oclass == MOBY_CLASS_RECEIVER_BOT)
                 vars->move.radius = 1.1f;
@@ -221,7 +222,7 @@ void receiver_bot_update(Moby *moby) {
             moby->collision = pclass->collision;
             moby->flags |= MOBY_IS_TARGET;
             moby->scale = pclass->scale;
-            if (moby->oclass == 0xED4 /* moby class 3796 */)
+            if (moby->oclass == MOBY_CLASS_RECEIVER_BOT_3)
                 vars->move.radius = 1.0f;
             if (moby->oclass == MOBY_CLASS_RECEIVER_BOT)
                 vars->move.radius = 1.1f;

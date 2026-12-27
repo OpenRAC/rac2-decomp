@@ -11,11 +11,8 @@
 #include "game/save.h"
 #include "structs/pad.h"
 #include "game/particles.h"
+#include "structs/system/load_slot_menu_update.h"
 
-/* load_slot_menu_update_us2, the USA v2.00 copy of load_slot_menu_update, at -G32 like v1.01's unit. The same C, where the
-   word g_map_state_flag becomes the accessors pending_request_get_us2/68 (one extra saved register), the back test also
-   needs g_menu_panel_flag clear, the field offset is 0x3CEA0 and the delay 0x2C93. */
-typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern PadState g_pad_state;
 extern UiState *g_ui;

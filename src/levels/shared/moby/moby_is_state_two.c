@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "pvars/capture_lift.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyCopyVars {
@@ -22,7 +23,6 @@ typedef struct MobyIs2Vars {
     /* 0x04 */ f32 unk_04;
 } MobyIs2Vars;
 
-typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
 /* Plays one of nine resident messages, chosen by the sub-object's state word. */
 /* True while the record's state byte still says 2. */
@@ -39,7 +39,7 @@ void moby_copy_sub_byte_40_to_25(Moby *object) {
 /* Advance the captured child's rising and settling states. */
 void capture_lift_update(Moby *object)
 {
-    CaptureState *state=object->pvars;
+    CaptureLiftVars *state=object->pvars;
     if (state->child && moby_is_state_six(state->child)) {
         state->child=0;
         state->speed=0;
@@ -131,7 +131,7 @@ void gfx_draw_beam_effect_passes(u8 *object) {
 
     gfx_draw_beam_strips_l02(object);
     i = 4;
-    gfx_draw_beam_end_flare(object);
+    gfx_draw_beam_end_flare_l02(object);
     do {
         gfx_draw_beam_spark_point(object);
     } while (--i >= 0);

@@ -9,6 +9,7 @@
 #include "game/movie.h"
 #include "globals/scene_played_bits.h"
 #include "globals/scene_playback_state.h"
+#include "structs/class_model.h"
 
 /* Small data: the three tables the function reaches through $gp. Their addresses
    differ from program to program, so they carry no level address and are named
@@ -20,6 +21,14 @@ extern unsigned int g_overlay_quad_origin __attribute__((sda));
 extern int g_current_map_index;
 extern unsigned long long g_overlay_quad_packet;
 extern float g_overlay_scale_table[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u64 unk_20;
+    /* 0x28 */ u64 packet;
+    /* 0x30 */ u64 unk_30;
+    /* 0x38 */ u64 unk_38;
+} GfxDrawOverlayQuadsBuf;
 
 /* Builds the four quads of one draw call: the scale comes from the resident
    mode word indexing a float table, every quad carries the grey 0x80808080,
@@ -39,10 +48,10 @@ void gfx_draw_overlay_quads(void)
 
     packet = g_overlay_quad_packet;
 
-    *(unsigned long long *)(buf + 0x20) = 0;
-    *(unsigned long long *)(buf + 0x28) = packet;
-    *(unsigned long long *)(buf + 0x30) = GS_TEX1_SMOOTH;
-    *(unsigned long long *)(buf + 0x38) = GS_BLEND_MIX | GS_BLEND_FIXED(128);
+    ((GfxDrawOverlayQuadsBuf *)buf)->unk_20 = 0;
+    ((GfxDrawOverlayQuadsBuf *)buf)->packet = packet;
+    ((GfxDrawOverlayQuadsBuf *)buf)->unk_30 = GS_TEX1_SMOOTH;
+    ((GfxDrawOverlayQuadsBuf *)buf)->unk_38 = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     FastMemCopy(buf, (unsigned char *)&g_overlay_quad_packet_header, 0x20);
 
     mode = g_current_map_index;
@@ -124,26 +133,7 @@ void scene_start_sequence_for_state(void)
     { int six = 6; g_scene_sequence_end_state = six; }
 }
 
-typedef struct PartList {
-    u8 pad00[6];
-    u8 flag;
-    u8 pad07[5];
-    u8 used;
-    u8 pad0D[0x3B];
-    u32 entries[1];
-} PartList;
 
-typedef struct ModelRec {
-    u16 flags;
-    u8 pad02[2];
-    u32 part_count;
-    u16 pad08;
-    u8 pad0A[2];
-    u16 num_parts;
-    u8 pad0E[2];
-    u32 end_off;
-    int part_off[1];
-} ModelRec;
 
 extern ScenePlaybackState g_scene_playback_state;
 extern Moby *g_scene_class_zero_moby __attribute__((sda));

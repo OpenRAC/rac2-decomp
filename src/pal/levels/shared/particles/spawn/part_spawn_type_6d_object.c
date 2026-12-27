@@ -9,7 +9,7 @@ extern char *g_object_particle_byte;
 /* PAL version of CreateType6DObject. */
 char *part_spawn_type_6d_object_pal(char *position, char *velocity, int flags, float scale)
 {
-    Particle *particle = part_alloc(0x6D);
+    Particle *particle = part_alloc(PARTICLE_SWIRLING);
     char *motion;
     float blend;
 

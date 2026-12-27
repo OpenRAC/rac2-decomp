@@ -12,11 +12,11 @@
 #include "game/moby.h"
 #include "structs/pad.h"
 #include "pvars/raritanium_pickup.h"
+#include "structs/gameplay/raritanium_pickup_update.h"
 
 extern CheckpointState g_level_checkpoint_l08;
 extern u8 g_moby_kill_counts[];
 extern int g_current_map_index[] __attribute__((sda));
-typedef struct { int duration; int timer; float progress; } PickupState;
 extern float g_hud_bar_threshold_l08 __attribute__((sda));
 extern float g_raritanium_pickup_blend __attribute__((sda));
 extern float g_raritanium_pickup_start_progress __attribute__((sda));
@@ -25,7 +25,6 @@ extern float g_pickup_pull_scale __attribute__((sda));
 extern int g_raritanium_pickup_timer __attribute__((sda));
 extern void SpawnParticlesAndDrawGlowRings(u8 *object);
 
-typedef struct { u8 p[0x8e]; short lock; } VData;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the
    mining vehicle, then follows the hero while its amount drains, and disappears when used up. */
 void raritanium_pickup_update(Moby *object)

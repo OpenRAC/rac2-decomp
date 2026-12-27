@@ -14,7 +14,22 @@
 #include "game/weapons.h"
 #include "structs/particle.h"
 
-extern char *part_spawn_spinning_spark_pal(float, void *, float, float, int, void *, float, unsigned int, int);
+extern char *SpawnSpinningSparkParticle_pal(float, void *, float, float, int, void *, float, unsigned int, int);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 first_kind;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 first_alpha;
+    /* 0x0B */ u8 unk_0B;
+} EmitLayeredSparksSub;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 brightness;
+    /* 0x0A */ s16 style;
+} EmitLayeredSparksParticle;
 
 /* Emit layered sparks while the object's effect timer remains active. */
 void EmitLayeredSparks_pal(Moby *moby)
@@ -41,15 +56,15 @@ void EmitLayeredSparks_pal(Moby *moby)
         rotation = math_random_int_below(16);
         if (math_random_int_below(2))
             rotation = -rotation;
-        particle = part_spawn_spinning_spark_pal(0.04f, position, 1.0f, 0.9f, rotation, velocity, 52500.0f, 0x7F204080, 0);
+        particle = SpawnSpinningSparkParticle_pal(0.04f, position, 1.0f, 0.9f, rotation, velocity, 52500.0f, 0x7F204080, 0);
         if (particle) {
             char *sub;
             sub = particle->data;
             particle->timer = firstStyle;
             particle->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(int *)(sub + 4) = firstKind;
-            *(unsigned char *)(sub + 0xA) = firstAlpha;
-            *(unsigned char *)(sub + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
+            ((EmitLayeredSparksSub *)sub)->first_kind = firstKind;
+            ((EmitLayeredSparksSub *)sub)->first_alpha = firstAlpha;
+            ((EmitLayeredSparksSub *)sub)->unk_0B = *(unsigned char *)(&particle->timer);
         }
     }
     rotation = 16;
@@ -58,18 +73,18 @@ void EmitLayeredSparks_pal(Moby *moby)
     secondKind = 2;
     secondAlpha = 127;
     for (count = 2; count >= 0; count--) {
-        char *particle = part_spawn_spinning_spark_pal(0.02f, position, 1.0f, 1.0f, rotation, velocity, size, 0x7FFFFFFF, 0);
+        EmitLayeredSparksParticle *particle = SpawnSpinningSparkParticle_pal(0.02f, position, 1.0f, 1.0f, rotation, velocity, size, 0x7FFFFFFF, 0);
         if (particle) {
             char *sub;
             int brightness;
             sub = (u8 *)particle + 0x20;
             brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(short *)((u8 *)particle + 0xA) = style;
-            *(unsigned char *)((u8 *)particle + 9) = brightness;
-            *(unsigned char *)((u8 *)particle + 8) = math_random_int_below(255);
-            *(int *)(sub + 4) = secondKind;
-            *(unsigned char *)(sub + 0xA) = secondAlpha;
-            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
+            particle->style = style;
+            particle->brightness = brightness;
+            particle->unk_08 = math_random_int_below(255);
+            ((EmitLayeredSparksSub *)sub)->first_kind = secondKind;
+            ((EmitLayeredSparksSub *)sub)->first_alpha = secondAlpha;
+            ((EmitLayeredSparksSub *)sub)->unk_0B = *(unsigned char *)((u8 *)particle + 0xA);
         }
         rotation = -rotation;
         style <<= 1;

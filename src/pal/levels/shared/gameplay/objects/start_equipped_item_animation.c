@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/weapon_row.h"
@@ -8,21 +9,9 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "globals/item_matrix_buffers.h"
+#include "structs/held_animation_slot.h"
 
 extern void set_hero_animation_pal(void *a, void *b, float f);
-typedef struct {
-    char reserved00[5];
-    unsigned char state;             
-    char reserved06[2];
-    float weight;
-    char reserved0C[0x17];
-    unsigned char animation;
-    int reserved24;
-    int loopCount;
-    char reserved2C[0xC];
-    unsigned char *firstMatrices;
-    unsigned char *secondMatrices;
-} HeldAnimationSlot;
 extern ItemMatrixBuffers g_item_matrix_buffers[];
 extern int g_hero_item_anim_ids[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
 
@@ -50,9 +39,9 @@ void start_equipped_item_animation_pal(void)
         duration = 9;
     else if (primary == 0x36)
         duration = 2;
-    else if (item == 0x24 || item == 0x1A)
+    else if (item == ITEM_DYNAMO || item == ITEM_BLITZ_GUN)
         duration = 2;
-    else if (item == 0x1E || item == 0x19 || item == 0x46)
+    else if (item == ITEM_LANCER || item == ITEM_HOVERBOMB_GUN || item == 0x46)
         duration = 4;
     blendDuration = duration;
     if (blendDuration < 0)

@@ -56,7 +56,7 @@ void flying_enemy_update_l11(Moby *moby)
     }
     arena_center=0;
     if (moby->parent) arena_center=arena_get_center_point((char *)moby->parent);
-    if (pvars->target) (*(VecQuad *)target_pos=*(VecQuad *)((char *)pvars->target+0x10)); else (*(VecQuad *)target_pos=*(VecQuad *)g_hero.motion.pos);
+    if (pvars->target) (*(VecQuad *)target_pos=*(VecQuad *)((Moby *)pvars->target)->position); else (*(VecQuad *)target_pos=*(VecQuad *)g_hero.motion.pos);
     if (pvars->was_hit) {
         FastVecSub(delta,target_pos,moby->position);
         target_heading=0;

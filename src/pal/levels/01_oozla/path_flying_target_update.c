@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* path_flying_target_update_pal, the PAL copy of path_flying_target_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename OozlaSpawnSplashParticles becomes OozlaSpawnSplashParticles_pal; rename part_spawn_scaled_bolts becomes part_spawn_scaled_bolts_pal. */
+/* path_flying_target_update_pal, the PAL copy of path_flying_target_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename OozlaSpawnSplashParticles becomes OozlaSpawnSplashParticles_pal; rename part_spawn_scaled_bolts becomes part_spawn_scaled_bolts_pal. */
 #include "enums/level.h"
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
@@ -24,7 +25,7 @@ extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void value_set_entry_by_index_pal(int,int);
+extern void msg_box_show_short_text_id_pal(int,int);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void OozlaSpawnSplashParticles_pal(void *);
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
@@ -67,7 +68,7 @@ void path_flying_target_update_pal(Moby *object)
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE]) {
             g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE] = 1;
             snd_play_from_global_bank(1,0,0);
-            value_set_entry_by_index_pal(0x1233,-1);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_SKILL_POINT,-1);
             g_scene_trigger_flag_l01 = mode;
         }
         moby_set_state(object,2,-1);

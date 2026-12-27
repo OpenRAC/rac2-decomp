@@ -7,21 +7,13 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/gs_packet.h"
+#include "structs/render/draw_dome_effect.h"
 
 /* DrawDomeEffect_pal has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
    docs/build/compiler-notes.md. */
 
 
-/* The dome's state (L04_C678Vars in part_spawn_paired_sparks.c): a height per band segment, then the
-   radius, the owner, the fade timer and the age the radius and heights are scaled by. */
-typedef struct {
-    float heights[28];
-    float radius;
-    void *owner;
-    int timer;
-    float age;
-} L04_DomeVars;
 
 extern int g_level_frame_count_l04 MACRO_ADDR;
 
@@ -37,7 +29,7 @@ void DrawDomeEffect_pal(Moby *moby)
     } quad;
     float matrix[16];
     union { VecQuad q; float f[4]; } rotation;
-    L04_DomeVars *dome = moby->pvars;
+    DomeVars *dome = moby->pvars;
     float radius = dome->radius * dome->age;
     float u_scroll = fast_fmod(IntToFloat(g_level_frame_count_l04), 25.333334f) * (1.0f / 25.333334f);
     int i, j, band_ring, segment;

@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "enums/hero_anim.h"
 
 extern unsigned char g_has_gravity_boots __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -42,7 +43,7 @@ void hero_handle_action_input(void)
             if (g_hero.state.current == HERO_STATE_BURN_JUMP && !g_hero.past_jump_apex) return;
             if (g_hero.health.hp) hero_set_move_state_l03(HERO_STATE_BURN_JUMP, 1);
             else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l03) hero_set_move_state_l03(HERO_STATE_ELECTRIC_DEATH, 1);
-            else if (*(int *)(((char *)g_hero.moby->pclass) + 0x1f0))
+            else if ((int)g_hero.moby->pclass->seqs[HERO_ANIM_QUICKSAND])
                 hero_set_move_state_l03(HERO_STATE_BURN_DEATH, 1);
             else hero_set_move_state_l03(HERO_STATE_DYING, 1);
         }

@@ -8,16 +8,8 @@
 
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/levels/enemy_handle_hit_sparks.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEnemyHandleVars {
-    /* 0x000 */ u8 pad_000[0x20];
-    /* 0x20 */ f32 damage_ratio;
-    /* 0x024 */ u8 pad_024[0x2];
-    /* 0x26 */ s16 timer;
-    /* 0x028 */ u8 pad_028[0x118];
-    /* 0x140 */ ColorFade fade;
-} DamoselEnemyHandleVars;
 
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));

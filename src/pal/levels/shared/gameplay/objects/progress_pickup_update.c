@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "pvars/progress_pickup.h"
 #include "kill_counts.h"
 #include "pal_units.h"
@@ -104,7 +105,7 @@ void progress_pickup_update_pal(Moby *obj)
             d->color_a=g_pickup_color_a;
             d->color_b=g_pickup_color_a_abs[1];
             d->fade=0;d->alpha=0;
-            msg_box_show_short_text_id(4893,180);
+            msg_box_show_short_text_id(TEXT_ACCESS_DENIED_ONLY_INSPECTION_PERSONNEL,180);
             if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
                 message0=d->message_a;
                 g_music_state.queued_volume=0;
@@ -126,7 +127,7 @@ void progress_pickup_update_pal(Moby *obj)
             d->color_a=g_pickup_color_b;
             d->color_b=g_pickup_color_b_abs[1];
             d->fade=0;d->alpha=0;
-            msg_box_show_short_text_id(4894,180);
+            msg_box_show_short_text_id(TEXT_INSPECTOR_BOT_DETECTED_CLEARANCE_GRANTED,180);
             message1=d->message_b;
             g_music_state.queued_volume=0;
             g_music_state.queued_secondary_track=(message1&0x3fff)+2000;

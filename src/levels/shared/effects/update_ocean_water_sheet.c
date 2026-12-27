@@ -8,24 +8,12 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "pvars/ocean_water_sheet.h"
 
 /* UpdateOceanWaterSheet updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
  * func_L06_00402570 (L06_00402570.c), which reads the same layer tables. */
 
-typedef struct {
-    int drawMode;          /* 0x00: its sign selects the draw list */
-    char pad04[0x10];
-    float level;           /* 0x14 */
-    float scale;           /* 0x18 */
-    char pad1C[0x4];
-    float limit;           /* 0x20 */
-    char pad24[0xC];
-    int outerArea;         /* 0x30 */
-    int innerArea;         /* 0x34 */
-    int water_id;          /* 0x38 */
-    float amplitude;       /* 0x3C */
-} OceanVars;
 
 extern CameraSystem g_camera_l06;
 extern LevelChunks g_level_chunks_l06;
@@ -51,7 +39,7 @@ extern TexCoord g_ocean_uv_speeds_gp[] SDATA(D_L06_001B0070);
 void UpdateOceanWaterSheet(Moby *moby)
 {
     Vec4 camera_motion, layer_motion;
-    OceanVars *vars = moby->pvars;
+    OceanWaterSheetVars *vars = moby->pvars;
     float scroll_range, wave_angle;
     int i;
 
@@ -76,17 +64,17 @@ void UpdateOceanWaterSheet(Moby *moby)
         g_water_base_height_l06 = vars->level;
         return;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->outerArea)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->outer_area)) {
         g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != LEVEL_BOLDAN &&
+    if (IsPointInCuboid(g_hero.motion.pos, vars->inner_area) && g_current_map_index != LEVEL_BOLDAN &&
         (vars->water_id != 0 || g_camera_l06.rot[2] > 0.031f || g_camera_l06.rot[2] < -1.62f ||
          (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
         g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->inner_area)) {
         g_hero.dive_lockout = 0;
         return;
     }
@@ -132,7 +120,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         if (g_water_layer_offsets[i].v < -1.0f)
             g_water_layer_offsets[i].v += 1.0f;
     }
-    if (vars->drawMode < 0)
+    if (vars->draw_mode < 0)
         gfx_add_draw_callback_second(DrawOceanWaterSheet, moby);
     else
         gfx_add_draw_callback_first(DrawOceanWaterSheet, moby);

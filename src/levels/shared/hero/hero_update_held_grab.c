@@ -42,7 +42,7 @@ void hero_update_held_grab(void)
                 if (g_hero.item_anim_frames % 6 == 0) shooter_fire_shot(object, 0);
                 if ((g_hero.item_anim_frames + 3) % 6 == 0) shooter_fire_shot(g_hero.moby, 1);
             }
-        } else if (object->oclass == 0xED4 && g_hero.item_anim_frames % 6 != 0) {
+        } else if (object->oclass == MOBY_CLASS_RECEIVER_BOT_3 && g_hero.item_anim_frames % 6 != 0) {
             shooter_fire_shot(object, 0);
         }
     }

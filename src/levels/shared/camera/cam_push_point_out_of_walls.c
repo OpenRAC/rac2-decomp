@@ -9,6 +9,13 @@ extern char g_coll_hit_position_l00[],g_coll_hit_point_l00[];
 extern void *g_cam_collision_mask_alt_l00[] __attribute__((sda));
 extern float g_cam_collision_base_radius __attribute__((sda));
 extern float ProjectPointOntoSegment(void *,void *,void *,void *,float);
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x22C];
+    /* 0x22C */ f32 unk_22C;
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ f32 unk_234;
+} CamPushPointOutOfWallsGlobal;
+
 /* Pushes a camera point out of nearby walls. It tries up to three times and returns 1 if the point had to move. */
 int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,float radius)
 {
@@ -17,11 +24,11 @@ int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,floa
     char *movement=base+352;
     char *state=base+496;
     char *origin;
-    char *global=g_camera_l00.current->state_buf;
+    CamPushPointOutOfWallsGlobal *global=g_camera_l00.current->state_buf;
     float threshold;
     float distance, limit;
     int result=0;
-    threshold=g_cam_collision_base_radius+*(float *)((u8 *)global + 564)**(float *)((u8 *)global + 556)*(*(float *)((u8 *)global + 560)-1.0f);
+    threshold=g_cam_collision_base_radius+global->unk_234*global->unk_22C*(global->unk_230-1.0f);
     vec_clear_128(accumulated);
     qcopy(original,point);
     qcopy(plane,g_coll_hit_position_l00);

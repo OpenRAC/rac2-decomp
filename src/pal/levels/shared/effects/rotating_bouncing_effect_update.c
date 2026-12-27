@@ -5,29 +5,21 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "pvars/rotating_bouncing_effect.h"
 extern void part_spawn_explosion_burst_l00_pal(void *, float, float, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern char g_impact_effect_data[] __attribute__((sda));
 extern int coll_test_point(void *, float, int, void *);
 extern char g_bounce_surface_normal[];
-typedef struct BounceState {
-    float velocity[4];
-    float spin[4];
-    float pivot[3];
-    float radius;
-    int timer;
-    int flags;
-    float gravity;
-} BounceState;
 
 /* Per-frame update of a bouncing object: runs its timed phases, then moves and bounces it. */
-void rotating_bouncing_effect_update_pal(Moby *object)
+void rotating_bouncing_effect_update_l09_pal(Moby *object)
 {
     float point[4];
     float rotation[12];
     float after[4], delta[4], probe[4];
     float matrix[16], normal_step[4], axis[4];
-    BounceState *state = object->pvars;
+    RotatingBouncingEffectVars *state = object->pvars;
     float radius, length, projection;
     switch (object->state) {
     case 0:

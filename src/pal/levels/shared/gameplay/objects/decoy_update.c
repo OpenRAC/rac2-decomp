@@ -23,7 +23,7 @@ extern u16 g_decoy_moby_index_list_l00[] MACRO_ADDR;
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_pal(char *);
+extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_l00_pal(char *);
 
 /* Steers a moving projectile, resolves its collision, then follows a struck actor. */
 void decoy_update_pal(Moby *actor) {
@@ -121,7 +121,7 @@ response_done:
             if (actor->next_seq != 2) anim_start_blended_pal(actor, 2, 0, 8);
             actor->anim_speed = math_random_float_range(0.7f, 1.05f);
         }
-        moby_spring_away_from_player(actor); moby_apply_hit_damage_pal(actor);
+        moby_spring_away_from_player(actor); moby_apply_hit_damage_l00_pal(actor);
         break;
     case 5: actor->state = 4; break;
     case 4:

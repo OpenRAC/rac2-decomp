@@ -5,13 +5,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-typedef struct {
-    u8 pad[0x70];
-    long f70;
-    long f78;
-    long f80;
-    long f88;
-} QuadPacket;
+#include "structs/quad_packet.h"
+#include "structs/ribbon_state.h"
 typedef union {
     QuadPacket header;
     struct {
@@ -26,22 +21,6 @@ typedef union {
 #define UV(p) ((p).fields.uv)
 extern CameraSystem g_camera_l00;
 
-typedef struct {
-    int timer;
-    float rate;
-    float scroll;
-    int pad0C;
-    float width0;
-    float width1;
-    float width2;
-    float width3;
-    u32 color0;
-    u32 color1;
-    u32 color2;
-    u32 color3;
-    float end[3];
-    u32 color4;
-} RibbonState;
 
 /* Draw three bands of the emitter's camera-facing ribbon. */
 

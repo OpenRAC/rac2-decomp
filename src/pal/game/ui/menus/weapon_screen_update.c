@@ -1,3 +1,4 @@
+#include "enums/text_id_pal.h"
 #include "names.h"
 /* weapon_screen_update_pal, the PAL copy of weapon_screen_update: the same C, where the menu's text buffers
    and later fields move, its last two widgets sit at +0x268 and +0x2C0, and the text ids change. */
@@ -101,7 +102,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
             ammo = g_item_ammo_counts[entry];
             maxAmmo = record->max_ammo;
             if (record->round_price) {
-                text += sprintf(text, g_str_shop_label_format, GetLocalizedString(0xBDA));
+                text += sprintf(text, g_str_shop_label_format, GetLocalizedString(TEXT_AMMO));
                 if (ammo < 1000)
                     text += sprintf(text, g_str_shop_ammo_format, ammo);
                 else
@@ -111,7 +112,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
                 else
                     sprintf(text, g_str_shop_max_ammo_format, maxAmmo / 1000, maxAmmo % 1000);
             } else {
-                sprintf(text, g_str_shop_no_ammo_format, GetLocalizedString(0xBCA));
+                sprintf(text, g_str_shop_no_ammo_format, GetLocalizedString(TEXT_USES_NO_AMMO));
             }
             if (buttons & 0x40) {
                 result = selection;

@@ -59,7 +59,7 @@ void part_spawn_glow_record(VecQuad *source, u8 red, u8 green, u8 blue, s32 hand
 
     if (handle == 0)
         return;
-    record = part_alloc(5);
+    record = part_alloc(PARTICLE_RISING_FADE);
     if (record == 0)
         return;
     qcopy(record->position, source);

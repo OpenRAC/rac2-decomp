@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -6,8 +7,16 @@ typedef float Vector[4] __attribute__((aligned(16)));
 extern Moby *g_moby_pool_start_l06;
 extern short g_decoy_moby_index_list_l06[] __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ u8 *best;
+    /* 0x44 */ s32 kind;
+} MobyFindNearestTarget;
+
 /* Find the nearest active target and fill the target's position frames. */
-int moby_find_nearest_target(Moby *moby, char *target, float distance)
+int moby_find_nearest_target(Moby *moby, MobyFindNearestTarget *target, float distance)
 {
     Moby *best = g_hero.moby;
     int kind = 0;
@@ -21,7 +30,7 @@ int moby_find_nearest_target(Moby *moby, char *target, float distance)
         Moby *candidate = &g_moby_pool_start_l06[g_decoy_moby_index_list_l06[index]];
         if (candidate &&
             (candidate->oclass == MOBY_CLASS_DECOY ||
-             candidate->oclass == 0x76C /* moby class 1900 */) &&
+             candidate->oclass == MOBY_CLASS_GOLD_DECOY) &&
             candidate->state != MOBY_FREE &&
             candidate->state != MOBY_DELETED &&
             candidate->state == 3) {
@@ -34,24 +43,24 @@ int moby_find_nearest_target(Moby *moby, char *target, float distance)
         }
     }
     if (best) {
-        *(char **)(target + 0x40) = best;
+        target->best = best;
         qcopy(target, best->position);
-        qcopy((target + 0x10), best->rot);
+        qcopy(((u8 *)target + 0x10), best->rot);
         if (best == g_hero.moby) {
-            qcopy((target + 0x20), g_hero.motion.near_ground_point);
-            qcopy((target + 0x30), g_hero.motion.body_center);
+            qcopy(((u8 *)target + 0x20), g_hero.motion.near_ground_point);
+            qcopy(((u8 *)target + 0x30), g_hero.motion.body_center);
         } else {
-            qcopy((target + 0x30), target);
-            *(float *)(target + 0x38) += 0.6f;
-            qcopy((target + 0x20), (target + 0x30));
+            qcopy(((u8 *)target + 0x30), target);
+            target->unk_38 += 0.6f;
+            qcopy(((u8 *)target + 0x20), ((u8 *)target + 0x30));
         }
     } else {
-        *(int *)(target + 0x40) = 0;
+        *(int *)&target->best = 0;
         qzero(target);
-        qzero((target + 0x10));
-        qzero((target + 0x30));
-        qzero((target + 0x20));
+        qzero(((u8 *)target + 0x10));
+        qzero(((u8 *)target + 0x30));
+        qzero(((u8 *)target + 0x20));
     }
-    *(int *)(target + 0x44) = kind;
+    target->kind = kind;
     return kind;
 }

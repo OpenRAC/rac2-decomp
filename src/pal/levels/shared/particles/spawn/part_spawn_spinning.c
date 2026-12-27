@@ -5,11 +5,21 @@
 #include "vector_math.h"
 
 /* part_spawn_spinning_l00_pal, the PAL copy of part_spawn_spinning_l00: the same C, where scale lifetime / 2; wrap particle PAL_FRAMES({e}); rewrap math_random_int_below(255); rewrap lifetime. */
-extern u8 *g_spinning_effect_byte; /* the picture */
+extern u8 *g_spinning_effect_byte; typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x4];
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} PartSpawnSpinningMotion;
+
+/* the picture */
 
 unsigned char *part_spawn_spinning_l00_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
     Particle *particle = part_alloc(PARTICLE_FALLING_SMOKE);
-    unsigned char *motion;
+    PartSpawnSpinningMotion *motion;
     if (particle) {
         motion = particle->data;
         particle->draw_range = FloatToInt(2.0f) + 0x40;
@@ -21,11 +31,11 @@ unsigned char *part_spawn_spinning_l00_pal(VecQuad *position, VecQuad *velocity,
         particle->timer = PAL_FRAMES(lifetime);
         *(VecQuad *)particle->position = *position;
         *(VecQuad *)motion = *velocity;
-        *(float *)(motion + 0xC) = math_random_float_range(4.6f, 8.6f) * 0.00040000002f;
-        *(float *)(motion + 0x18) = particle->size * 2.0f;
-        *(short *)(motion + 0x16) = math_random_int_range(0, 3);
-        *(short *)(motion + 0x14) = (((int)(lifetime / 2) * 5 + 2) / 6);
-        *(float *)(motion + 0x1C) = math_random_angle();
+        motion->unk_0C = math_random_float_range(4.6f, 8.6f) * 0.00040000002f;
+        motion->unk_18 = particle->size * 2.0f;
+        motion->unk_16 = math_random_int_range(0, 3);
+        motion->unk_14 = (((int)(lifetime / 2) * 5 + 2) / 6);
+        motion->unk_1C = math_random_angle();
     }
     return particle;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -201,7 +202,7 @@ start_path:
         coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].position, 0x10000, 50.0f, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
             level_set_visited(8);
-            level_leave_for(8,1);
+            level_leave_for(LEVEL_TABORA,1);
         }
         break;
     }

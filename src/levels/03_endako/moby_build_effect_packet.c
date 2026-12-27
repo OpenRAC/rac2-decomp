@@ -12,13 +12,13 @@
 typedef struct {
     f32 v;
     f32 w;
-} L03_Pair;
+} Pair;
 
 extern u32 g_effect_packet_texture_id __attribute__((sda));
 extern s32 g_effect_packet_mode_a __attribute__((sda));
 extern s32 g_effect_packet_mode_b __attribute__((sda));
-extern L03_Pair g_effect_packet_offset_table[] SDATA(D_L03_001B0368);
-extern L03_Pair g_effect_packet_source_table[] __attribute__((sda));
+extern Pair g_effect_packet_offset_table[] SDATA(D_L03_001B0368);
+extern Pair g_effect_packet_source_table[] __attribute__((sda));
 extern VecQuad g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
 extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
 extern CameraSystem g_camera_l03;
@@ -32,11 +32,11 @@ void moby_build_effect_packet(Moby *moby)
     f32 *vars;
     u64 mode_bits;
     s32 *pi;
-    L03_Pair *pd;
-    L03_Pair *px;
+    Pair *pd;
+    Pair *px;
     VecQuad *pq;
     VecQuad *sourceq;
-    L03_Pair *sourcex;
+    Pair *sourcex;
     int i;
 
     vars = moby->pvars;
@@ -49,9 +49,9 @@ void moby_build_effect_packet(Moby *moby)
 
     sourceq = g_effect_packet_quad_table;
     pq = (VecQuad *)packet;
-    px = (L03_Pair *)(packet + 0x54);
+    px = (Pair *)(packet + 0x54);
     sourcex = g_effect_packet_source_table;
-    pd = (L03_Pair *)(packet + 0x50);
+    pd = (Pair *)(packet + 0x50);
     pi = (s32 *)(packet + 0x40);
     for (i = 0; i < 4; i++) {
         pi[i] = g_effect_packet_index_table[i];

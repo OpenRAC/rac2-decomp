@@ -43,11 +43,11 @@ void moby_push_axis_to_linked_node(float x, float y)
         *(float *)(p + 0x20) = y;
 }
 
-extern void cam_update_zone_control(void);
+extern void cam_update_zone_control_l16(void);
 
 /* runs the level's one-shot start-up; the caller uses this only for its side effects */
 int level_run_startup(void)
 {
-    cam_update_zone_control();
+    cam_update_zone_control_l16();
     return 0;
 }

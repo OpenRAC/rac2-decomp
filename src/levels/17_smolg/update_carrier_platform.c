@@ -166,9 +166,9 @@ void UpdateCarrierPlatform(Moby *moby)
             vars->sound=-1;
         } else if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
         if (vars->destination && destination->oclass==MOBY_CLASS_TWO_TRIGGER_PATH_PLATFORM && destinationVars) {
-            if ((*(int *)((char *)destinationVars+0xAC)==2 || *(int *)((char *)destinationVars+0xA0)==-1) && *(int *)((char *)destinationVars+0xBC)!=3) {
+            if ((((CarrierVars *)destinationVars)->unk_AC==2 || ((CarrierVars *)destinationVars)->unk_A0==-1) && ((CarrierVars *)destinationVars)->unk_BC!=3) {
                 ready=1; *(VecQuad *)platform->position=target.q; vars->timer=0;
-            } else if (*(int *)((char *)destinationVars+0xAC)==1 && fast_vec_dist(platform->position,&target)<1.0f) { vars->timer=0; ready=1; }
+            } else if (((CarrierVars *)destinationVars)->unk_AC==1 && fast_vec_dist(platform->position,&target)<1.0f) { vars->timer=0; ready=1; }
         }
         if (!ready && fast_dec_word_timer(&vars->timer)) {
             if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);

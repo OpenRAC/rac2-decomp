@@ -67,7 +67,7 @@ void swamp_beast_alert_group(Moby *object) {
 
         if ((signed char)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_MUTANT_SWAMP_BEAST) {
-                *(int *)(other->pvars + 0x350) = 1;
+                ((OozlaSwampBeastVars *)other->pvars)->glow_effect = 1;
             }
         }
         if (*(short *)entry < 0)

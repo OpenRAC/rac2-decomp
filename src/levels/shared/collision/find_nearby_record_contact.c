@@ -11,9 +11,9 @@ typedef struct {
     int *owner;
     int kind;
     unsigned char unknown18[8];
-} Nearby_L11;
+} Nearby;
 
-extern Nearby_L11 *g_rails_l11;
+extern Nearby *g_rails_l11;
 extern int g_rail_count_l11;
 
 /* Finds the first record, optionally excluding or requiring one owner, whose radius holds the

@@ -114,14 +114,14 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
                 object->collision = 0;
                 object->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
                 *(u8 **)(data->mount->pvars + 0x27C) = object;
-                data->child_280 = CreateMoby(0x911);
+                data->child_280 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
                 if (!data->child_280) return 1;
                 (((u8 *)data->child_280))[0x30] = object->update_dist;
                 (((u8 *)data->child_280))[0x31] = 0;
                 refresh_moby_spatial_bounds(data->child_280);
                 qcopy_nc(data->child_280->position, object->position);
                 data->child_280->position[2] += 0.75f;
-                data->child_278 = CreateMoby(0xFF9);
+                data->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
                 if (!data->child_278) return 1;
                 (((u8 *)data->child_278))[0x30] = object->update_dist;
                 data->child_278->draw_dist = (u16)object->draw_dist;
@@ -155,7 +155,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
                 moby_set_state(object, TRIBE_FIGHTER_FOLLOWS_ENTER_PATH, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
-            data->child_29C = CreateMoby(0x9AC);
+            data->child_29C = CreateMoby(MOBY_CLASS_TRIBESMAN_HELD_OBJECT);
             if (!data->child_29C) return 1;
             (((u8 *)data->child_29C))[0x30] = object->update_dist;
             data->child_29C->draw_dist = (u16)object->draw_dist;
@@ -164,7 +164,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             refresh_moby_spatial_bounds(data->child_29C);
             data->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, data->child_29C, 3, 0);
-            data->child_278 = CreateMoby(0xFF9);
+            data->child_278 = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_PART);
             if (!data->child_278) return 1;
             (((u8 *)data->child_278))[0x30] = object->update_dist;
             data->child_278->draw_dist = (u16)object->draw_dist;
@@ -250,8 +250,8 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             u16 *ids = g_moby_group_lists_l11[object->group];
             do {
                 Moby *entry = &g_moby_pool_start_l11[*ids & 0x7FFF];
-                if (entry->oclass == MOBY_CLASS_TRIBE_FIGHTER && !*(s32 *)(entry->pvars + 0x294)) {
-                    *(s32 *)(entry->pvars + 0x294) = 1;
+                if (entry->oclass == MOBY_CLASS_TRIBE_FIGHTER && !((TribeFighterVars *)entry->pvars)->mood) {
+                    ((TribeFighterVars *)entry->pvars)->mood = 1;
                     break;
                 }
             } while (*(s16 *)ids++ >= 0);
@@ -270,8 +270,8 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             u16 *deathIds = g_moby_group_lists_l11[object->group];
             do {
                 Moby *entry = &g_moby_pool_start_l11[*deathIds & 0x7FFF];
-                if (!*(s32 *)(entry->pvars + 0x294)) {
-                    *(s32 *)(entry->pvars + 0x294) = 1;
+                if (!((TribeFighterVars *)entry->pvars)->mood) {
+                    ((TribeFighterVars *)entry->pvars)->mood = 1;
                     break;
                 }
             } while (*(s16 *)deathIds++ >= 0);

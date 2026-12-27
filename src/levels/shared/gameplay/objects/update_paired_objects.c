@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
+#include "structs/pair_game_node.h"
 
 /* The moby fields SelectCurrentOrPreferredTarget reads. */
 
@@ -32,23 +33,6 @@ extern Moby *D_L06_001B2824_1 __attribute__((sda));
 
 extern Moby *g_scene_switch_moby_l06 __attribute__((sda));
 
-typedef struct NODE {
-    char pad0[0x8];
-    int f08;
-    int f0C;
-    char pad1[0x24 - 0x10];
-    int f24;
-    int f28;
-    int f2C;
-    unsigned char f30;
-    char pad2[0x40 - 0x31];
-    int f40;
-    char pad3[0x68 - 0x44];
-    void *f68;
-    char pad4[0xB8 - 0x6C];
-    int fB8;
-    unsigned char fBC;
-} NODE;
 
 extern Vec2f g_helper_hit_position;
 
@@ -62,7 +46,7 @@ extern CameraSystem g_camera_l00;
 
 /* Updates the minigame's two ships: advances their movement and collisions, places each at its
    offset from the follow camera and rebuilds its rotation matrix. */
-void UpdatePairedObjects(NODE *object)
+void UpdatePairedObjects(PairGameNode *object)
 {
     void **pvars;
     void **ship_ref;
@@ -88,7 +72,7 @@ void UpdatePairedObjects(NODE *object)
 }
 
 /* Removes the two ships and every other object of the same kind when the minigame ends. */
-void pair_game_destroy_objects(NODE *object)
+void pair_game_destroy_objects(PairGameNode *object)
 {
     void **b = object->f68;
     Moby *p;
@@ -156,9 +140,9 @@ void moby_update_same_class(void *object)
 }
 
 /* Updates the helper object by testing its position, with an extra offset when one is set. */
-void helper_update_hit_test(NODE *object)
+void helper_update_hit_test(PairGameNode *object)
 {
-    NODE *vars = object->f68;
+    PairGameNode *vars = object->f68;
 
     if (vars->f24 == 0)
         return;

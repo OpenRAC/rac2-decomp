@@ -10,11 +10,18 @@
 extern unsigned char g_cheats[] __attribute__((sda));
 extern int hero_set_move_state_l13_pal(int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 pulse;
+    /* 0x08 */ s32 cuboid;
+    /* 0x0C */ f32 turn;
+} WarpRingTriggerVars;
+
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
 void warp_ring_trigger_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    WarpRingTriggerVars *vars = moby->pvars;
     int cam_id, cuboid, alpha;
     float turn, pulse;
 
@@ -35,13 +42,13 @@ void warp_ring_trigger_update_pal(Moby *moby)
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
                 g_hero.levitator_timer = 0x8;
-                turn = *(float *)(vars + 0xC);
+                turn = vars->turn;
                 if (turn != 0.0f)
                     g_hero.levitator_next_power = turn;
             }
         } else {
             if (g_hero.state.current == HERO_STATE_LEVITATOR) {
-                cuboid = *(int *)(vars + 8);
+                cuboid = vars->cuboid;
                 if (cuboid >= 0 && IsPointInCuboid(&g_hero.motion, cuboid) != 0)
                     hero_set_move_state_l13_pal(HERO_STATE_FALL, 1);
             }
@@ -49,8 +56,8 @@ void warp_ring_trigger_update_pal(Moby *moby)
         break;
     }
     if (moby->in_view != 0) {
-        pulse = FastAddRotations(*(float *)(vars + 4), 0.12566373f);
-        *(float *)(vars + 4) = pulse;
+        pulse = FastAddRotations(vars->pulse, 0.12566373f);
+        vars->pulse = pulse;
         alpha = FloatToInt(FastSin(pulse) * 128.0f);
         if (alpha > 0x80)
             alpha = 0x80;

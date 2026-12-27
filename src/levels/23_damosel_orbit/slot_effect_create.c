@@ -13,6 +13,14 @@ extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
 extern u8 g_camera_l23[];
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x160];
+    /* 0x160 */ f32 unk_160;
+    /* 0x164 */ u8 pad_164[0x4];
+    /* 0x168 */ s32 unk_168;
+    /* 0x16C */ s32 unk_16C;
+} SlotEffectCreateHeroBlock;
+
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
    point at g_camera_l23 + 0x140 */
@@ -78,10 +86,10 @@ void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s
             pvars->flash_frames = 0x19;
             pvars->flash_step = 0.04f;
             if (fast_vec_dist(pos, g_camera_l23 + 0x140) < 48.0f && shake_camera != 0) {
-                u8 *hero_block = g_camera_l23;
-                *(s32 *)(hero_block + 0x16C) = 0;
-                *(s32 *)(hero_block + 0x168) = 0x28;
-                *(float *)(hero_block + 0x160) = 0.075f;
+                SlotEffectCreateHeroBlock *hero_block = g_camera_l23;
+                hero_block->unk_16C = 0;
+                hero_block->unk_168 = 0x28;
+                hero_block->unk_160 = 0.075f;
             }
             if (pvars->has_distortion != 0) {
                 FastVecSub(&from_hero, moby->position, g_camera_l23 + 0x140);

@@ -25,28 +25,28 @@ extern float g_cam_step_rotation_degrees __attribute__((sda));
    (degrees); otherwise the position comes from a helper and the orientation from three
    angles through a matrix. */
 /* Moves the camera a little each frame towards its goal values, then works out its position and facing. */
-void cam_step_toward_goal(char *object)
+void cam_step_toward_goal(Camera *object)
 {
     char scaled0[16] __attribute__((aligned(16)));
     char scaled1[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char matrix[64] __attribute__((aligned(16)));
-    OrbitCameraState *state = *(char **)(object + 0x70);
+    OrbitCameraState *state = object->state_buf;
     OrbitCameraOrigin *focus = &state->origin;
 
-    *(float *)(object + 0x50) = math_step_spring_damper_stored(state, *(float *)(object + 0x50),
+    *(float *)(&object->type_data[16]) = math_step_spring_damper_stored(state, *(float *)(&object->type_data[16]),
         FastAddRotations(focus->rot[2], state->goal[0]),
         state->stiffness[0], state->damping[0], state->max_speed[0]);
-    *(float *)(object + 0x54) = math_step_spring_damper_stored(&state->vel[1], *(float *)(object + 0x54),
+    *(float *)(&object->type_data[20]) = math_step_spring_damper_stored(&state->vel[1], *(float *)(&object->type_data[20]),
         state->goal[1], state->stiffness[1], state->damping[1],
         state->max_speed[1]);
-    *(float *)(object + 0x58) = math_step_spring_damper_clamped(&state->vel[2], *(float *)(object + 0x58),
+    *(float *)(&object->type_data[24]) = math_step_spring_damper_clamped(&state->vel[2], *(float *)(&object->type_data[24]),
         state->goal[2], state->stiffness[2], state->damping[2],
         state->max_speed[2]);
-    *(float *)(object + 0x5C) = math_step_spring_damper_stored(&state->vel[3], *(float *)(object + 0x5C),
+    *(float *)(&object->type_data[28]) = math_step_spring_damper_stored(&state->vel[3], *(float *)(&object->type_data[28]),
         state->goal[3], state->stiffness[3], state->damping[3],
         state->max_speed[3]);
-    *(float *)(object + 0x60) = math_step_spring_damper_stored(&state->vel[4], *(float *)(object + 0x60),
+    *(float *)(&object->type_data[32]) = math_step_spring_damper_stored(&state->vel[4], *(float *)(&object->type_data[32]),
         state->goal[4], state->stiffness[4], state->damping[4],
         state->max_speed[4]);
     if (state->origin_snap == 0) {
@@ -66,25 +66,25 @@ void cam_step_toward_goal(char *object)
         char *owner;
 
         FastVecScale(scaled0, *(char **)((u8 *)focus + 0x44) + 0xE0, g_cam_step_scale_a);
-        FastVecAdd(object + 0x30, *(char **)((u8 *)focus + 0x44) + 0x10, scaled0);
+        FastVecAdd(object->pos, *(char **)((u8 *)focus + 0x44) + 0x10, scaled0);
         FastVecScale(scaled1, *(char **)((u8 *)focus + 0x44) + 0xC0, g_cam_step_scale_b);
-        FastVecAdd(object + 0x30, object + 0x30, scaled1);
+        FastVecAdd(object->pos, object->pos, scaled1);
         owner = *(char **)((u8 *)focus + 0x44);
         qcopy(object, owner + 0xC0);
-        qcopy(object + 0x10, owner + 0xD0);
-        qcopy(object + 0x20, owner + 0xE0);
-        math_build_axis_angle_quat(rotation, object + 0x10, g_cam_step_rotation_degrees * DEG(1));
+        qcopy(object->basis[1], owner + 0xD0);
+        qcopy(object->basis[2], owner + 0xE0);
+        math_build_axis_angle_quat(rotation, object->basis[1], g_cam_step_rotation_degrees * DEG(1));
         vec_rotate_by_quaternion(object, object, rotation);
-        vec_rotate_by_quaternion(object + 0x20, object + 0x20, rotation);
+        vec_rotate_by_quaternion(object->basis[2], object->basis[2], rotation);
     } else {
-        vec_spherical_to_vector(object + 0x30, object + 0x50, focus);
-        *(float *)(object + 0x40) = state->roll;
-        *(float *)(object + 0x44) = FastAddRotations(*(float *)(object + 0x54),
-                                                  *(float *)(object + 0x5C));
-        *(float *)(object + 0x48) = FastAddRotations(3.1415927f, *(float *)(object + 0x50));
-        *(float *)(object + 0x48) = FastAddRotations(*(float *)(object + 0x48),
-                                                  *(float *)(object + 0x60));
-        euler_to_matrix(matrix, object + 0x40);
+        vec_spherical_to_vector(object->pos, &object->type_data[16], focus);
+        *(float *)(object->type_data) = state->roll;
+        *(float *)(&object->type_data[4]) = FastAddRotations(*(float *)(&object->type_data[20]),
+                                                  *(float *)(&object->type_data[28]));
+        *(float *)(&object->type_data[8]) = FastAddRotations(3.1415927f, *(float *)(&object->type_data[16]));
+        *(float *)(&object->type_data[8]) = FastAddRotations(*(float *)(&object->type_data[8]),
+                                                  *(float *)(&object->type_data[32]));
+        euler_to_matrix(matrix, object->type_data);
         copy_matrix3x4(object, matrix);
     }
 }

@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/explosion.h"
+#include "structs/particle_burst.h"
 
 /* part_spawn_large_explosion_pal, the PAL copy of part_spawn_large_explosion: the same C, where emitter
  * counts and lifetimes take the 50 Hz scale, per-frame rates become 6/5 (0.00405556 becomes
@@ -22,15 +23,6 @@ extern int g_large_explosion_flash_life __attribute__((sda));
 extern Vec4 g_zero_vector_l05 __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern u8 *g_particle_texture_table_l05[] NOT_SDA; /* the pictures of each PARTICLE_* type */
-/* Integer and FP arguments retain their respective EE ABI bank order. */
-typedef struct BurstPayload {
-    u8 pad00[4];
-    int kind;
-    u8 pad08[2];
-    u8 alpha, fade;
-    u8 pad0C[0x10];
-    float size;
-} BurstPayload;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
 /* Spawns the large explosion: flares, smoke, sparks, trails, a shockwave ring and spinning sparks, sized by the object's settings. */
 void part_spawn_large_explosion_pal(Moby *moby)

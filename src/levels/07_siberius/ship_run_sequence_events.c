@@ -49,7 +49,7 @@ void ship_run_sequence_events(Moby *moby)
         switch(i) {
         case 0:
             if(g_ship_sequence_event_states[i]==0) {
-                if(moby_count_group_not_in_state(*(int *)((u8 *)vars->ship_part->pvars + 0x94),-1)==0) {
+                if(moby_count_group_not_in_state(((SiberiusShipVars *)vars->ship_part->pvars)->groups[0],-1)==0) {
                     snd_play_from_class_bank(1,0,vars->ship_part,0x11d9);
                     g_ship_sequence_event_states[i]=1;
                 } else if((g_level_frame_count_l07[0]&7)==(((int)vars->ship_part>>8)&7)) {
@@ -70,8 +70,8 @@ void ship_run_sequence_events(Moby *moby)
             if(g_ship_sequence_event_states[i]==0 && (u8 *)g_hero.platform_moby==(void *)vars->target_F8) {
                 u8 *rider_vars=g_hero.platform_moby->pvars;
                 int idx;
-                moby_switch_group(*(int *)((u8 *)rider_vars + 0x94),1);
-                idx=*(int *)((u8 *)rider_vars + 0xb8);
+                moby_switch_group(((SiberiusShipVars *)rider_vars)->groups[0],1);
+                idx=((SiberiusShipVars *)rider_vars)->switch_moby;
                 pos.q=g_ship_sequence_start_pos;
                 rot.q=g_ship_sequence_start_rot;
                 moby_attach_to_parent(&g_moby_pool_start_l07[0][idx],vars->target_F8,&pos,&rot);
@@ -91,14 +91,14 @@ void ship_run_sequence_events(Moby *moby)
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
                 if(moby_count_group_not_in_state(part_vars->groups[1],-1)==0 && moby_count_group_not_in_state(part_vars->groups[2],-1)==0) {
-                    entity_set_state_five(&g_moby_pool_start_l07[0][*(int *)((u8 *)vars->target_F8->pvars + 0xb8)]);
+                    entity_set_state_five(&g_moby_pool_start_l07[0][((SiberiusShipVars *)vars->target_F8->pvars)->switch_moby]);
                     boss_start_move_tier(&g_moby_pool_start_l07[0][vars->linked_moby],vars->target_F8,0);
                     g_ship_sequence_event_states[i]=2;
                 } else if((g_level_frame_count_l07[0]&7)==(((int)(void *)vars->target_F8>>8)&7)) {
                     FastVecSub(&pos,g_hero.motion.pos,vars->target_F8->position);
                     vec_transform_by_object_or_given(vars->target_F8,&pos,&pos,0);
                     if(pos.f[0]<-12.0f) {
-                        entity_set_state_five(sibEntities+(*(int *)((u8 *)vars->target_F8->pvars + 0xb8)<<8));
+                        entity_set_state_five(sibEntities+(((SiberiusShipVars *)vars->target_F8->pvars)->switch_moby<<8));
                         boss_start_move_tier(&g_moby_pool_start_l07[0][vars->linked_moby],vars->target_F8,0);
                         g_ship_sequence_event_states[i]=2;
                     }
@@ -138,7 +138,7 @@ void ship_run_sequence_events(Moby *moby)
             break;
         case 6:
             if(g_ship_sequence_event_states[i]==0 && (u8 *)g_hero.ground_moby==vars->lift_moby && g_hero.grounded_frames) {
-                moby_switch_group(*(int *)((u8 *)((u8 *)((Moby *)vars->lift_moby)->pvars) + 0x94),1);
+                moby_switch_group(((SiberiusShipVars *)(u8 *)((Moby *)vars->lift_moby)->pvars)->groups[0],1);
                 g_ship_sequence_event_states[i]=2;
             }
             break;

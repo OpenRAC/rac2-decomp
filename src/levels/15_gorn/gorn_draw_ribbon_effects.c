@@ -37,7 +37,7 @@ extern void gfx_draw_scrolling_grid_if_enabled(void);
 extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
 
-extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
+extern void gfx_draw_ribbon_with_halo_l15(void *, int, int, float, float, float, int, int, int);
 extern DisplayBuffers g_screen_adjust_offsets;
 extern char g_part_channel_points[];
 
@@ -52,10 +52,10 @@ void gorn_draw_ribbon_effects(Moby *moby) {
     if (fast_dec_word_timer(vars + 0x50) == 0) {
         char *ribbon_data = g_part_channel_points;
 
-        DrawGornRibbon(ribbon_data, 0x46, 0x46, 3.2f, 6.35f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1010);
-        DrawGornRibbon(ribbon_data + 0xA0, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
-        DrawGornRibbon(ribbon_data + 0x140, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
-        DrawGornRibbon(ribbon_data + 0x1E0, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
+        gfx_draw_ribbon_with_halo_l15(ribbon_data, 0x46, 0x46, 3.2f, 6.35f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1010);
+        gfx_draw_ribbon_with_halo_l15(ribbon_data + 0xA0, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
+        gfx_draw_ribbon_with_halo_l15(ribbon_data + 0x140, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
+        gfx_draw_ribbon_with_halo_l15(ribbon_data + 0x1E0, 0x20, 0x20, 3.1f, 6.19f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1040);
     }
 }
 

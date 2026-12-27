@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "globals/request_queue.h"
 #include "structs/hero.h"
 #include "structs/draw.h"
@@ -136,9 +137,8 @@ gated:
 #include "common.h"
 #include "game/movie.h"
 #include "globals/scene_playback_state.h"
+#include "structs/cutscene_camera.h"
 
-typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
-typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
 
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
@@ -415,19 +415,19 @@ void mpeg_play_movie(void)
 }
 
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
-void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } level_leave_for(0, 0); }
+void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } level_leave_for(LEVEL_ARANOS_TUTORIAL, 0); }
 
 /* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
-} F6510Record;
+} Record;
 extern VendorState g_vendor_menu_state_l00;
 
 /* Returns the price of the selected shop entry: a weapon upgrade's cost, or a table price. */
 int GetSelectedShopItemPrice(void)
 {
-    F6510Record local;
+    Record local;
     int offset = g_vendor_menu_state_l00.selected * 24;
     int result = 0;
 

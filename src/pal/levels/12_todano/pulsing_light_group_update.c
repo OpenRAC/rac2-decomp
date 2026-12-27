@@ -4,8 +4,9 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "pvars/pulsing_light_group.h"
 
-/* pulsing_light_group_update_l12_pal, the PAL copy of pulsing_light_group_update: the same C, where the period in word 8
+/* pulsing_light_group_update_pal, the PAL copy of pulsing_light_group_update: the same C, where the period in word 8
    is scaled to 50 Hz and the frame counter is read with lui/lw instead of through $gp. The scale
    builds in the local's own register (retail's sll/addu/addiu/mflo all target it) only outside a
    loop's preserved subexpressions, so both loops call an inline helper that holds the colour.
@@ -33,52 +34,54 @@ static inline int pulse_colour(int *vars) {
  * group member whose +0x31 flag is set; states 1 and 2 set it on the counted targets. The colour
  * comes from PulseColor with words 10 and 11 and a phase angle of g_level_frame_count_l12 modulo
  * the period in word 8. */
-void pulsing_light_group_update_l12_pal(Moby *moby) {
-    int *vars = moby->pvars;
+void pulsing_light_group_update_pal(Moby *obj) {
+    PulsingLightGroupVars *vars = obj->pvars;
     int i;
-    int target_count;
+    int n;
     int first;
     int second;
     s16 *ids;
     u8 *member;
+    int period;
+    float phase;
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
-        target_count = 0;
-        first = vars[3] << 24; first |= vars[2] << 16; first |= vars[1] << 8; first |= vars[0];
-        vars[10] = first;
-        second = vars[7] << 24; second |= vars[6] << 16; second |= vars[5] << 8; second |= vars[4];
-        vars[11] = second;
-        vars[9] = 0;
-        if (vars[12] != -1) {
-            vars[9] = 1;
+        n = 0;
+        first = vars->alpha_a << 24; first |= vars->blue_a << 16; first |= vars->green_a << 8; first |= vars->red_a;
+        vars->color_a = first;
+        second = vars->alpha_b << 24; second |= vars->blue_b << 16; second |= vars->green_b << 8; second |= vars->red_b;
+        vars->color_b = second;
+        vars->has_started = 0;
+        if (vars->group != -1) {
+            vars->has_started = 1;
             do {
-                if (++target_count >= 4) break;
-                if (vars[12 + target_count] == -1) break;
-                vars[9]++;
+                if (++n >= 4) break;
+                if (((int *)vars)[12 + n] == -1) break;
+                vars->has_started++;
             } while (1);
         }
-        if (vars[9]) {
-            STUB_printf(g_str_pulsing_light_debug_a, moby->uid);
-            moby_set_state(moby, 2, -1);
+        if (vars->has_started) {
+            STUB_printf(g_str_pulsing_light_debug_a, obj->uid);
+            moby_set_state(obj, 2, -1);
         } else {
-            STUB_printf(g_str_pulsing_light_debug_b, moby->uid);
-            moby_set_state(moby, 1, -1);
+            STUB_printf(g_str_pulsing_light_debug_b, obj->uid);
+            moby_set_state(obj, 1, -1);
         }
         break;
     case 1:
-        if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
-            ids = g_moby_group_lists_l12[moby->group];
+        if (moby_count_group_not_in_state(obj->group, -1) >= 2) {
+            ids = g_moby_group_lists_l12[obj->group];
             do {
                 member = &g_moby_pool_start_l12[0][(*(u16 *)ids & 0x7FFF)];
                 if (member[0x31]) {
-                    *(int *)(member + 0x78) = pulse_colour(vars);
+                    ((Moby *)member)->glow_color = pulse_colour(vars);
                 }
             } while (*ids++ >= 0);
         }
     case 2:
-        for (i = 0; i < vars[9]; i++) {
-            Moby *target = &g_moby_pool_start_l12[0][vars[12 + i]];
+        for (i = 0; i < vars->has_started; i++) {
+            Moby *target = &g_moby_pool_start_l12[0][((int *)vars)[12 + i]];
             if (target->in_view) {
                 target->glow_color = pulse_colour(vars);
             }

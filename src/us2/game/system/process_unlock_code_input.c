@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "game/audio.h"
 #include "game/moby.h"
 
@@ -11,7 +12,7 @@ extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag MACRO_ADDR;
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 
 /* Corresponds to RAC1 process_unlock_code_input. */
 void process_unlock_code_input_us2(void) {
@@ -64,7 +65,7 @@ void process_unlock_code_input_us2(void) {
             if (!g_skill_points[index80]) {
                 g_skill_points[index80] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index_us2(0x1233, -1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag = 1;
             }
         }

@@ -11,17 +11,11 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "structs/levels/gorn_ship_update_flight.h"
 
 
 extern LevelPath *g_paths_l15[];
 extern Moby *g_moby_pool_start_l15 __attribute__((sda));
-typedef struct GornOwner {
-    char pad00[0x11C];
-    int flag11C;
-    Moby *target;
-    char pad124[0xC];
-    int timer;
-} GornOwner;
 extern char g_ship_route_points[];
 extern CollisionHit g_collision_hit_l15;
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);

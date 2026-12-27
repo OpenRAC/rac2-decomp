@@ -20,14 +20,9 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "structs/rotor_path.h"
 
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
-/* A path stores its point count in a 16-byte header, followed by vectors. */
-typedef struct RotorPath {
-    int count;
-    char pad04[12];
-    float points[0][4];
-} RotorPath;
 
 /* The rotor's state (the object's field 0x68): a 13-point chain, the ten records it drives
    and the path it follows. Only the fields these functions use are named. */
@@ -429,7 +424,7 @@ void chain_creature_set_segments_anim(Moby *moby, int animation, int mode, int b
 /* Switches the linked end segment to a given animation unless it already plays it. */
 void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int blend)
 {
-    int record = (*(int *)(moby->pvars + 0x358) << 8) + g_moby_pool_start_l11;
+    int record = (((ChainCreatureVars *)moby->pvars)->linked_moby << 8) + g_moby_pool_start_l11;
 
     if (*(unsigned char *)(record + 0x43) != animation)
         anim_start_blended(record, animation, mode, blend);
@@ -759,13 +754,13 @@ void chain_creature_clear_sound_flags(Moby *obj)
         state->sound = -1;
     }
     records = (char *)g_moby_pool_start_l11;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x2;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x4;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x40;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags &= 0xEFFF;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x1;
-    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->in_view = 0;
-    MOBY_AT(g_moby_pool_start_l11, *(int *)(obj->pvars + 0x358))->collision = 0;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->flags |= 0x2;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->flags |= 0x4;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->flags |= 0x40;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->flags &= 0xEFFF;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->flags |= 0x1;
+    MOBY_AT(records, ((ChainCreatureVars *)obj->pvars)->linked_moby)->in_view = 0;
+    MOBY_AT(g_moby_pool_start_l11, ((ChainCreatureVars *)obj->pvars)->linked_moby)->collision = 0;
 }
 
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */

@@ -40,9 +40,17 @@ typedef struct {
     short duration;
 } MotionPrefix;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x18];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+} InitPathMotionSaved;
+
 /* Sets up a path camera: clears its motion state, totals the path lengths, picks the weighted nodes,
    copies the start transform and fires the start event (PAL: 50 Hz duration). */
-void cam_path_motion_init_pal(Camera *object)
+void InitPathMotion_pal(Camera *object)
 {
     PathConfig *data = (PathConfig *)g_camera_defs_l00[object->def_index].info;
     MotionPrefix *motion;
@@ -105,12 +113,12 @@ void cam_path_motion_init_pal(Camera *object)
     }
     { u8 *saved = object->state_buf;
     *(float *)saved = 0.03f;
-    *(float *)(saved + 4) = 0.2f;
+    ((InitPathMotionSaved *)saved)->unk_04 = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x10));
     }
     { u8 *saved = object->state_buf;
-    *(float *)(saved + 0x20) = 0.03f;
-    *(float *)(saved + 0x24) = 0.2f;
+    ((InitPathMotionSaved *)saved)->unk_20 = 0.03f;
+    ((InitPathMotionSaved *)saved)->unk_24 = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x30));
     }
     transform = g_camera_l00.previous;

@@ -28,6 +28,16 @@ extern short g_beam_quad_uv_table[][4][2] MACRO_ADDR;
 extern float g_quad_beam_directions[][4];
 extern float g_quad_beam_corner_uvs[][2];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 distance;
+    /* 0x20 */ f32 unk_20;
+} DrawEffectRecordQuadsRecord;
+
 /* Builds and submits the two quads for each active effect record. */
 void DrawEffectRecordQuads(Moby *object)
 {
@@ -49,7 +59,7 @@ void DrawEffectRecordQuads(Moby *object)
         alphaScale = 32.0f;
     {
         int index, texture;
-        char *record = 0;
+        DrawEffectRecordQuadsRecord *record = 0;
         unsigned int color = 0;
         float age, radius, distance, sine, cosine, width;
         float *weight = 0;
@@ -59,8 +69,8 @@ void DrawEffectRecordQuads(Moby *object)
         int side, i;
         for (i = 0; i < 80; ++i) {
             record = base + i * stride;
-            if (*(short *)(record + 0x12)) {
-                age = (float)*(short *)(record + 0x10) * *(float *)(record + 0x20);
+            if (record->unk_12) {
+                age = (float)record->unk_10 * record->unk_20;
                 scale = alphaScale * age;
                 color = (unsigned int)FloatToInt(scale) << 24;
                 angle = age * PI * g_beam_quad_angle_rate;
@@ -75,7 +85,7 @@ void DrawEffectRecordQuads(Moby *object)
                 second.color[2] = color;
                 second.color[1] = color;
                 second.color[0] = color;
-                distance = *(float *)(record + 0x1C);
+                distance = record->distance;
                 growth = g_beam_quad_growth_limit - distance;
                 radius = distance + growth * age;
                 qcopy(position, record);
@@ -88,10 +98,10 @@ void DrawEffectRecordQuads(Moby *object)
                 FastVecCross(up, right, forward);
                 forward[3] = right[3] = up[3] = 0.0f;
                 position[3] = 1.0f;
-                sine = FastCos(*(float *)(record + 0x14));
-                cosine = FastSin(*(float *)(record + 0x14));
+                sine = FastCos(record->unk_14);
+                cosine = FastSin(record->unk_14);
                 {
-                    float *weights = (float *)(record + 40);
+                    float *weights = (float *)((u8 *)record + 40);
                     for (side = 0; side < 4; ++side) {
                         shapeRow = g_beam_quad_shape_table[side];
                         uvRow = g_beam_quad_uv_table[side];

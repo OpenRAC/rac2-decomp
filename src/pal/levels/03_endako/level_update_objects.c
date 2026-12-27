@@ -18,7 +18,7 @@ extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four rows of three quadwords, filled from twelve joints of one object. */
 extern VecQuad g_joint_world_matrices[][3];
-extern void update_equipment_pieces_pal(void *);
+extern void ship_update_parts_pal(void *);
 extern void emit_scaled_object_particles_pal(void *);
 
 /* Per-frame pass over the Endako objects: flags some, spins the 0xFA0 ones, and runs the map 3 sequence for objects 1 to 3. (PAL: 50 Hz timings) */
@@ -32,10 +32,10 @@ void level_update_objects_pal(void)
     for (i = 0; i < g_scene_playback_state_l03.count; i++) {
         u8 *base = (unsigned char *)&g_scene_playback_state_l03;
         object = *(u8 **)(base + i * 4 + 0x18C);
-        if (object != 0 && object->oclass == 0xE29)
+        if (object != 0 && object->oclass == MOBY_CLASS_SCENE_ACTOR)
             object->flags |= 0x800;
         if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
-            update_equipment_pieces_pal(object);
+            ship_update_parts_pal(object);
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = object->pvars;
             if (vars != 0)

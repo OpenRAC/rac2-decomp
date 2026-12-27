@@ -4,29 +4,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/gameplay/thrown_item_spawn.h"
 
 /* thrown_item_spawn - 292 bytes, 28 places.  Needs -mno-split-addresses (the
  * absolute load of g_level_frame_count reuses $v1) and -frac2-qcopy (register-address
  * lq/sq for the position copy).  The chained zero keeps one $f1 for the four
  * float clears; the store order below is what sched1 turns into retail's. */
 
-typedef struct {
-    char pad0[0x30];
-    int owner;
-    short pad34;
-    short x36;
-    float x38;
-    float x3C;
-    char pad40[0x1C];
-    int x5C;
-    float x60;
-    float x64;
-    int x68;
-    float x6C;
-    float x70;
-    int x74;
-    int x78;
-} ThrownItemVars;
 
 extern int g_level_frame_count;
 

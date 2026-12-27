@@ -277,7 +277,7 @@ extern ParticleEffectSlots g_health_drain_slots_l01[];
 extern char *g_nearby_mobys_l01[];
 
 /* Updates up to 30 glow effects attached to other mobys: pulses their colour, throws sparks near them and frees them when the target is gone. */
-void part_update_attached_glow_effects(Moby *moby) {
+void part_update_attached_glow_effects_l01(Moby *moby) {
     float spark_a[4], spark_b[4];
     int i;
 
@@ -294,7 +294,7 @@ void part_update_attached_glow_effects(Moby *moby) {
         dead = 0;
         if (*(signed char *)(((u8 *)slot->target) + 0x20) < 0)
             dead = 1;
-        if (!*(int *)(((u8 *)slot->target) + 0x98))
+        if (!((Moby *)slot->target)->collision)
             dead = 1;
         if (fast_dec_word_timer(slot))
             dead = 1;
@@ -318,7 +318,7 @@ void part_update_attached_glow_effects(Moby *moby) {
 
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
+                float x = ((Moby *)slot->target)->bsphere[3] * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -326,7 +326,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             }
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
+                float x = ((Moby *)slot->target)->bsphere[3] * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 

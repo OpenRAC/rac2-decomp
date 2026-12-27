@@ -12,6 +12,7 @@
 
 #include "pvars/damosel_effect_ring.h"
 #include "structs/moby.h"
+#include "structs/particles/circling_effect.h"
 
 typedef struct {
     u8 pad00[8];

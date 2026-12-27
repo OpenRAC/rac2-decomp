@@ -10,28 +10,11 @@
 #include "game/moby.h"
 
 #include "structs/moby.h"
+#include "pvars/collision_ring.h"
+#include "structs/levels/update_collision_ring.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct UpdateCollisionRingVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ f32 unk_34;
-} UpdateCollisionRingVars;
 
-typedef struct {
-    Vec4 direction;
-    u8 *owner;
-    s32 flags;
-    u8 type, count;
-    u16 classId;
-    f32 amount;
-    s32 mode;
-    f32 extra;
-} Query;
 typedef struct {
     Vec4 points[33];
     union { Query query; struct { Vec4 point, direction; } particle; } work;
@@ -55,7 +38,7 @@ extern f32 g_ring_edge_param_b;
 void UpdateCollisionRing(Moby *object)
 {
     Frame frame;
-    UpdateCollisionRingVars *state = object->pvars;
+    CollisionRingVars *state = object->pvars;
     u8 *position = object->position;
     s32 i, j, k, segment, next, size, count;
     u32 color0, color1, color;
@@ -82,7 +65,7 @@ void UpdateCollisionRing(Moby *object)
     color0 = FastTweenColor(g_ring_color_a & 0xFFFFFF, g_ring_color_a, state->unk_28);
     color1 = FastTweenColor(g_ring_color_b & 0xFFFFFF, g_ring_color_b, state->unk_28);
     DrawTwoLayerPolylineRibbon(frame.points, g_ring_ribbon_layer_a, g_ring_ribbon_layer_b, 33,
-                     color0, color1, g_ring_edge_param_a, g_ring_edge_param_b, state->unk_2C);
+                     color0, color1, g_ring_edge_param_a, g_ring_edge_param_b, state->unk_2_c);
     if (!game_is_playing())
         return;
     for (k = 0; (f32)k < (f32)g_ring_particle_density * state->unk_24; k++) {

@@ -65,7 +65,7 @@ extern void hero_start_target_state(void *, int, float);
 
 extern char g_str_angles_debug[];
 
-extern void UpdateRotatingBouncingEffect(void);
+extern void rotating_bouncing_effect_update(void);
 
 extern void gfx_add_draw_callback_third(void *, void *);
 
@@ -107,16 +107,10 @@ typedef struct MobyFlipElementPart {
     int f20;
 } MobyFlipElementPart;
 
-typedef struct MobyFlipElementEntry {
-    char pad[104];
-    MobyFlipElementPart *sub;
-    char pad2[140];
-    float f248;
-} MobyFlipElementEntry;
 
 typedef struct G {
     char pad[192];
-    MobyFlipElementEntry *arr[22];
+    Moby *arr[22];
     int count;
 } G;
 
@@ -127,9 +121,7 @@ typedef struct Outer {
 
 extern CameraSystem g_camera_l02;
 
-typedef int BatchA_A17_s32;
 
-typedef short BatchA_A17_BatchAs16;
 
 /* Walks an inline array of element pointers; for each element whose sub-object flag at +4 is zero it rewrites a 270-degree angle to -90, scales it by pi/180, compares a helper result against 0.001 and routes it through one of two pi/2 helpers, toggles the flag, then calls a two-pointer helper with element+192 and element+240. */
 /* Flips each element in the list to the opposite turn direction and turns it a quarter turn. Then it plays a sound for the first element. */
@@ -139,16 +131,16 @@ void moby_flip_element_turn_directions(Outer *outer)
     int i;
 
     for (i = 0; i < list->count; i++) {
-        MobyFlipElementPart *sub = list->arr[i]->sub;
+        MobyFlipElementPart *sub = list->arr[i]->pvars;
 
         if (sub->f4 == 0) {
             if (sub->f0 == 270.0f)
                 sub->f0 = -90.0f;
-            if (FastDiffRots(list->arr[i]->f248, sub->f0 * DEG(1))
+            if (FastDiffRots(list->arr[i]->rot[2], sub->f0 * DEG(1))
                 < 0.001f)
-                list->arr[i]->f248 = FastAddRotations(list->arr[i]->f248, DEG(90));
+                list->arr[i]->rot[2] = FastAddRotations(list->arr[i]->rot[2], DEG(90));
             else
-                list->arr[i]->f248 = fast_subtract_rotations(list->arr[i]->f248, DEG(90));
+                list->arr[i]->rot[2] = fast_subtract_rotations(list->arr[i]->rot[2], DEG(90));
             sub->f20 = !sub->f20;
             euler_rotation_basis((char *)list->arr[i] + 192, (char *)list->arr[i] + 240);
         }
@@ -215,14 +207,14 @@ void moby_show_angles_debug(Moby *moby)
 
 /* The level's three trigger boxes, each a lower and an upper bound, and the point they hold:
    the point has to lie inside every box. */
-typedef struct L02Box {
+typedef struct Box {
     float lo;
     float hi;
-} L02Box;
+} Box;
 
-typedef struct L02Boxes {
-    L02Box b[3];
-} L02Boxes;
+typedef struct Boxes {
+    Box b[3];
+} Boxes;
 
 struct L02Vec {
     float x, y, z, w;
@@ -231,12 +223,12 @@ struct L02Vec {
 /* Checks if the player is close to the object and inside its three boxes. Returns 1 when the player is in the zone. */
 int moby_is_hero_inside_trigger_boxes(Moby *moby)
 {
-    L02Boxes box;
+    Boxes box;
     struct L02Vec vec;
     ChallengeControllerVars *vars;
     float distance;
 
-    box = *(L02Boxes *)g_trigger_boxes;
+    box = *(Boxes *)g_trigger_boxes;
     vars = moby->pvars;
     distance = vec_distance_xy(moby->position, g_hero.motion.pos);
     if (distance > 24.0f)
@@ -287,7 +279,7 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
         } else if (moby->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER) {
             gfx_pack_render_command_fields(moby, 0x505010, 14, 14, 14);
             if (moby->oclass == MOBY_CLASS_ROTATING_PIECE)
-                gfx_pack_render_command_fields(*(void **)(moby->pvars + 0x1C), 0x505010, 14, 14, 14);
+                gfx_pack_render_command_fields(((RangedEnemyVars *)moby->pvars)->blocks.parts, 0x505010, 14, 14, 14);
         }
         if (moby->oclass == 0xAF9 || moby->oclass == 0xAFA ||
             moby->oclass == 0xAFB || moby->oclass == 0xAFD ||
@@ -340,10 +332,10 @@ void turret_aim_at_hero_l02(Moby *moby) {
 
 extern int g_moby_group_count_l02 __attribute__((sda));
 
-typedef struct L02NearBlock {
+typedef struct NearBlock {
     char pad[0x378];
     unsigned short f378;
-} L02NearBlock;
+} NearBlock;
 
 /* Finds the entity of the object's group nearest to the player (within 1000.0), then adds
    0x19 to the +0x378 timer of every other entity of the group. */
@@ -355,7 +347,7 @@ void moby_delay_group_except_nearest(Moby *owner)
     unsigned short *cursor2;
     Moby *entity;
     Moby *nearest;
-    L02NearBlock *vars;
+    NearBlock *vars;
     float min_dist;
     float dist;
 
@@ -396,14 +388,13 @@ void moby_delay_group_except_nearest(Moby *owner)
     }
 }
 
-typedef int L02Word;
 
-extern L02Word g_moby_group_count_l02 __attribute__((sda));
+extern s32 g_moby_group_count_l02 __attribute__((sda));
 
-typedef struct L02GroupEntityObj {
+typedef struct GroupEntityObj {
     char pad[0x378];
     short f378;
-} L02GroupEntityObj;
+} GroupEntityObj;
 
 /* Gives every entity of the object's group a random timer between 0x1E and 0x5A at +0x378
    of its private block. */
@@ -422,7 +413,7 @@ void moby_randomize_group_timers(Moby *owner)
         while (owner->group != MOBY_NO_GROUP && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
                ((cursor != 0 && (short)cursor[-1] >= 0) ||
                 cursor == (unsigned short *)g_moby_group_lists_l02[owner->group])) {
-            L02GroupEntityObj *vars;
+            GroupEntityObj *vars;
 
             entity = &g_moby_pool_start_l02[*cursor & 0x7FFF];
             if (entity == 0)
@@ -465,7 +456,7 @@ void moby_set_group_state_timer(unsigned char *owner) {
 extern int g_current_map_index[] __attribute__((sda));
 extern AreaList *g_areas_l02 __attribute__((sda));
 extern char g_spherical_world_center_l02[] __attribute__((sda));
-extern void chickenbot_alert_group(void *);
+extern void moby_set_group_alert_flag_l02(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
@@ -537,7 +528,7 @@ void enemy_init(Moby *obj) {
     }
     hit = moby_apply_damage_to_object(obj, &vars->reaction.fade.timer, 0);
     if (hit) {
-        chickenbot_alert_group(obj);
+        moby_set_group_alert_flag_l02(obj);
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
     if ((unsigned int)(obj->behavior - 3) >= 2)
@@ -660,33 +651,33 @@ extern void chickenbot_emit_sparks(char *);
 
 extern int g_level_frame_count_l02 __attribute__((sda));
 
-typedef struct L02PairWord {
+typedef struct PairWord {
     int a;
     int b;
-} L02PairWord;
+} PairWord;
 
-extern L02PairWord g_chickenbot_color_pair;
+extern PairWord g_chickenbot_color_pair;
 
 extern void gfx_add_draw_callback_first(void *, void *);
 
 /* The kind's private block, at +0x68 of the object and of each entity. */
-typedef struct L02Kind330 {
+typedef struct Kind {
     char pad[0x328];
     float f328;
     float f32C;
     int f330;
-} L02Kind330;
+} Kind;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_level_frame_count_l02 differs from the object's word at +0x330, walks the object's group
    and refreshes every live entity of kind 0xA4E, then registers chickenbot_emit_sparks. */
 void chickenbot_update_group_pulse_color(Moby *owner) {
     ChickenbotVars *vars = owner->pvars;
-    L02PairWord color_pair = g_chickenbot_color_pair;
+    PairWord color_pair = g_chickenbot_color_pair;
     float phase;
     unsigned short *cursor;
     Moby *entity;
-    L02Kind330 *ent_vars;
+    Kind *ent_vars;
 
     phase = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
     vars->angle = phase;
@@ -714,16 +705,16 @@ void chickenbot_update_group_pulse_color(Moby *owner) {
 typedef struct {
     s32 a;
     s32 b;
-} L02Range_CF1B8;
+} Range;
 
 extern Vec2f g_puff_speed_pair;
 extern Vec2f g_puff_size_pair;
-extern L02Range_CF1B8 g_puff_kind_range;
+extern Range g_puff_kind_range;
 typedef struct {
-    L02Range_CF1B8 r[2];
-} L02Ranges_CF1B8;
+    Range r[2];
+} Ranges;
 
-extern L02Ranges_CF1B8 g_puff_count_ranges;
+extern Ranges g_puff_count_ranges;
 
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
@@ -732,8 +723,8 @@ void part_spawn_two_puffs(Moby *self)
 {
     Vec2f speed = g_puff_speed_pair;
     Vec2f size = g_puff_size_pair;
-    L02Range_CF1B8 kind = g_puff_kind_range;
-    L02Ranges_CF1B8 count = g_puff_count_ranges;
+    Range kind = g_puff_kind_range;
+    Ranges count = g_puff_count_ranges;
     f32 vel[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
     s32 i;
@@ -782,7 +773,7 @@ void moby_reset_and_run_dispatch(Moby *moby) {
     Moby *self = moby;
 
     if (((AndDispatchVars *)self->pvars)->unk_3C == 0)
-        UpdateRotatingBouncingEffect();
+        rotating_bouncing_effect_update();
     gfx_add_draw_callback_third(part_spawn_fading_spark, self);
 }
 
@@ -856,8 +847,8 @@ int moby_get_busy_flag(Moby *moby) {
 
 /* Sets the object's busy flag. */
 void moby_set_busy_flag(Moby *moby) {
-    BatchA_A17_s32 vars = (BatchA_A17_s32)(BatchA_A17_s32)moby->pvars;
-    *(BatchA_A17_s32 *)((char *)vars + 0xBC) = 1;
+    s32 vars = (s32)(s32)moby->pvars;
+    *(s32 *)((char *)vars + 0xBC) = 1;
 }
 
 /* Clears the object's busy flag. */
@@ -933,7 +924,7 @@ void fade_reduce_by_10000(void) {
 
 /* Copies the byte at +0x40 of the object held at +0x68 over its byte at +0x25. */
 void moby_copy_vars_byte_40_to_25(Moby *moby) {
-    SndEmitterVars *vars = (SndEmitterVars *)((BatchA_A17_s32)moby->pvars);
+    SndEmitterVars *vars = (SndEmitterVars *)((s32)moby->pvars);
 
     vars->pad_15[16] = vars->pad_15[43];
 }
@@ -1043,8 +1034,8 @@ int moby_get_vars_counter(Moby *moby) {
 /* A17-ptr-store-16 freshly exact-verified under family reservation */
 /* Sets the object's counter value to 1. */
 void moby_set_vars_counter_to_1(Moby *moby) {
-    BatchA_A17_s32 vars = (BatchA_A17_s32)(BatchA_A17_s32)moby->pvars;
-    *(BatchA_A17_BatchAs16 *)((char *)vars + 0x30) = 1;
+    s32 vars = (s32)(s32)moby->pvars;
+    *(s16 *)((char *)vars + 0x30) = 1;
 }
 
 /* Clears the object's counter value. */
@@ -1054,5 +1045,5 @@ void moby_clear_vars_counter(Moby *moby) {
 
 /* Calls a helper with two small numbers. */
 void moby_call_helper_two_one(void) {
-    level_leave_for(2, 1);
+    level_leave_for(LEVEL_MAKTAR_NEBULA, 1);
 }

@@ -94,7 +94,7 @@ typedef struct RobotVars {
     /* 0x5B0 */ JointTurn right_turn;
 } RobotVars;
 
-/* Moby class 2826, the robot that hovers: hovering_robot_update, robot_init_check_health. The same up to 0x298. */
+/* Moby class 2826, the robot that hovers: flying_enemy_update, robot_init_check_health. The same up to 0x298. */
 typedef struct HoveringRobotVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;

@@ -48,7 +48,7 @@ void gadgetron_hound_update_us2(Moby *object)
             if(vars->aim.found==1) {
                 if(vars->linked_moby!=-1) {
                     Moby *pool=(Moby *)g_moby_pool_start_l04[0];
-                    object->flags&=0xffbe;
+                    object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     object->collision=object->pclass->collision;
                     if(pool[vars->linked_moby].oclass==MOBY_CLASS_FALLING_OBJECT) {
                         moby_set_state(object,HOUND_RIDES,3); anim_start_immediate(object,7,0);
@@ -71,7 +71,7 @@ void gadgetron_hound_update_us2(Moby *object)
                         }
                     }
                 }
-                object->flags&=0xffbe;
+                object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                 object->collision=object->pclass->collision;
             } else if(vars->was_hit!=0) {
                 moby_set_state(object,HOUND_ROAMS_ALERT,1);

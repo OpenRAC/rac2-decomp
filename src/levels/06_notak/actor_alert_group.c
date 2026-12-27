@@ -22,6 +22,8 @@
 #include "structs/voice.h"
 #include "game/render.h"
 #include "structs/area.h"
+#include "structs/pulse_marker.h"
+#include "pvars/patrol_shooter.h"
 
 extern Moby *g_moby_pool_start_l06 __attribute__((sda));
 
@@ -57,7 +59,7 @@ void actor_alert_group(Moby *moby)
 
         if ((signed char)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_PATROL_SHOOTER) {
-                *(int *)(other->pvars + 0x258) = 1;
+                ((PatrolShooterVars *)other->pvars)->was_hit = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -208,25 +210,14 @@ extern Moby *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda
 extern int g_moby_group_count_l06;
 extern int g_level_frame_count_l06;
 
-/* Overlays for an owner (L06Obj) and the state block it points to (L06Cfg); only the fields the
-   next two functions touch are named. */
-typedef struct {
-    char pad0[0x220];
-    float vec[4];
-    char pad1[0x324 - 0x230];
-    float scale;
-    float angle;
-    float blend;
-    int stamp;
-} L06Cfg;
 
 typedef struct {
     int a;
     int b;
-} L06ColorPair;
+} ColorPair;
 
 extern void marker_draw_group(Moby *);
-extern L06ColorPair g_marker_color_pairs[];
+extern ColorPair g_marker_color_pairs[];
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
@@ -235,10 +226,10 @@ extern L06ColorPair g_marker_color_pairs[];
 void marker_update_pulse(Moby *self)
 {
     NotakWanderingCreatureVars *vars = self->pvars;
-    L06ColorPair colors = g_marker_color_pairs[0];
+    ColorPair colors = g_marker_color_pairs[0];
     unsigned short *id_cursor;
     Moby *entity;
-    L06Cfg *entity_vars;
+    PulseMarkerConfig *entity_vars;
     float angle;
     float blend;
 
@@ -285,7 +276,7 @@ void marker_draw_group(Moby *self)
     unsigned short *id_cursor;
     unsigned short *id_list;
     Moby *entity;
-    L06Cfg *entity_vars;
+    PulseMarkerConfig *entity_vars;
     float corner[4];
 
     if (self->group == 0xFF)

@@ -54,8 +54,8 @@ void UpdateAutoTargetFire(Moby *moby, SynthenoidVars *vars)
     vars->shot_phase ^= 1;
     found = moby_get_or_find_target(muzzle_position, g_camera_l00.matrix[0], g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), g_homing_param, g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), 0);
     if (found) {
-        if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == MOBY_CLASS_RECEIVER_BOT_2 || found->oclass == 0xED4 /* moby class 3796 */) &&
-            *(unsigned char *)(found->pvars + 0x3B1) == 255) {
+        if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == MOBY_CLASS_RECEIVER_BOT_2 || found->oclass == MOBY_CLASS_RECEIVER_BOT_3) &&
+            ((SynthenoidVars *)found->pvars)->unk_3B1 == 255) {
             vars->target = 0;
             return;
         }

@@ -66,7 +66,7 @@ void pulsing_light_group_update(Moby *obj) {
                 if (member[0x31]) {
                     period = vars->period;
                     phase = IntToFloat(g_level_frame_count_l12 % period) * (2 * PI) / IntToFloat(period) - PI;
-                    *(int *)(member + 0x78) = PulseColor(vars->color_a, vars->color_b, phase);
+                    ((Moby *)member)->glow_color = PulseColor(vars->color_a, vars->color_b, phase);
                 }
             } while (*ids++ >= 0);
         }

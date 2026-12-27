@@ -12,13 +12,9 @@
 #include "game/particles.h"
 #include "game/camera.h"
 #include "pal_frames.h"
+#include "structs/levels/armed_enemy_update_combat.h"
 
-typedef struct {
-    unsigned char reserved[0x60];
-    volatile unsigned char animation_flags;
-} ActorAnimationFlags;
 
-typedef struct { char pad[0x10]; Vec4f position; } ActorPosition;
 
 /* The animation flag byte belongs to the incoming actor. All six measured
  * reads use this one field view, including the two snapshots taken before the

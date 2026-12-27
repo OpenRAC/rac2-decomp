@@ -29,7 +29,7 @@
 #define g_map_id_list_l06                       D_L06_001AA770
 #define g_scene_switch_moby_l06                 D_L06_001AC000
 #define g_up_vector                             D_L06_001AC520
-#define g_model_compare_value                   D_L06_001AC790
+#define g_shot_model_id_l06                     D_L06_001AC790
 #define g_idle_frame_counter                    D_L06_001AD3A0
 #define g_tether_reach_l06                      D_L06_001AF014
 #define g_tether_side_limit_l06                 D_L06_001AF018
@@ -280,11 +280,11 @@
 #define lock_on_tether_update_l06               func_L06_003D64C0
 #define collectable_pickup_update               func_L06_003E0D88
 #define hud_show_pickup_notice                  func_L06_003E1040
-#define moby_hit_inside_rectangle               func_L06_003E11A0
+#define coll_hit_mobys_inside_box_l06           func_L06_003E11A0
 #define link_watcher_update                     func_L06_003E1498
 #define taxi_is_flying                          func_L06_003E3CC8
 #define hud_show_event_notice                   func_L06_003E3CF0
-#define hero_is_on_moby                         func_L06_003E3ED0
+#define hero_is_on_moby_l06                     func_L06_003E3ED0
 #define UpdateRouteMoby                         func_L06_003E3F28
 #define moby_move_along_path                    func_L06_003E4BE0
 #define moby_turn_parts_toward_targets          func_L06_003E4F08
@@ -315,7 +315,7 @@
 #define hero_lift_update                        func_L06_00403710
 #define part_spawn_splash_burst                 func_L06_00403DA8
 #define parent_linked_sound_update              func_L06_00403F60
-#define aim_find_best_target                    func_L06_0040C270
+#define sheepinator_find_aim_target_l06         func_L06_0040C270
 #define flock_release_second_member             func_L06_0041CAB0
 #define flock_second_member_update              func_L06_0041CB10
 #define patrol_shooter_update                   func_L06_0041DED8

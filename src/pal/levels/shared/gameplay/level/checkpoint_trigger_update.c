@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "kill_counts.h"
 #include "missions.h"
 #include "enums/hero_state.h"
@@ -82,7 +83,7 @@ activate:
             *packed = value;
         }
         if (state->saves_checkpoint && g_last_checkpoint_actor != actor) {
-            msg_box_show_short_text_id(0xE5B, 90);
+            msg_box_show_short_text_id(TEXT_CONTINUE_POINT, 90);
             g_last_checkpoint_actor = actor;
         }
         state->delay = 750;

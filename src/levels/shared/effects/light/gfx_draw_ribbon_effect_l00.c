@@ -1,0 +1,110 @@
+#include "common.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "structs/quad_packet.h"
+#include "structs/ribbon_state.h"
+typedef union {
+    QuadPacket header;
+    struct {
+        Vec4 vertex[4];
+        u32 color[4];
+        float uv[8];
+        long control[4];
+    } fields;
+} EffectPacket;
+#define VERTEX(p, i) (&(p).fields.vertex[i])
+#define COLORS(p) ((p).fields.color)
+#define UV(p) ((p).fields.uv)
+extern CameraSystem g_camera_l00;
+
+
+/* Draw three bands of the emitter's camera-facing ribbon. */
+
+void gfx_draw_ribbon_effect_l00(Moby *object) {
+    Vec4 endpoint;
+    Vec4 origin;
+    EffectPacket packet;
+    Vec4 camera_delta;
+    Vec4 segment;
+    Vec4 midpoint;
+    Vec4 normal;
+    RibbonState *state = object->pvars;
+    Vec4 *position;
+    float life;
+    float alpha;
+    int i;
+    u32 color;
+    float *end;
+
+    end = state->end;
+    endpoint.f[0] = end[0];
+    endpoint.f[1] = end[1];
+    endpoint.f[2] = end[2];
+    endpoint.f[3] = 0.0f;
+    origin.q = *(VecQuad *)object->position;
+    life = IntToFloat(state->timer) * state->rate;
+    /* Turns the remaining-life fraction into a pulse that rises and then falls (probably a
+       sine). */
+    life = FastSin(life * PI);
+    gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
+    alpha = life * 128.0f;
+    COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =
+        state->color0 | ((u32)FloatToInt(alpha) << 24);
+    COLORS(packet)[2] = COLORS(packet)[3] =
+        state->color1 | ((u32)FloatToInt(alpha) << 24);
+    UV(packet)[0] = 0.0f; UV(packet)[1] = 0.0f; UV(packet)[2] = 0.0f; UV(packet)[3] = 1.0f;
+    UV(packet)[4] = 1.0f; UV(packet)[5] = 0.0f; UV(packet)[6] = 1.0f; UV(packet)[7] = 1.0f;
+    for (i = 0; i < 4; i++) {
+        UV(packet)[i * 2] -= state->scroll;
+        if (UV(packet)[i * 2] <= 7.0f) UV(packet)[i * 2] += 7.0f;
+    }
+    state->scroll -= 0.1f;
+    if (state->scroll <= 4.0f) state->scroll += 4.0f;
+    position = &origin;
+    FastVecSub(&camera_delta, position, g_camera_l00.pos);
+    FastVecSub(&segment, &endpoint, position);
+    FastVecScale(&segment, &segment, 0.5f);
+    FastVecAdd(&midpoint, position, &segment);
+    FastVecCross(&normal, &camera_delta, &segment);
+    vec_scale_to_length(&normal, &normal, state->width0);
+    FastVecAdd(VERTEX(packet,0), position, &normal);
+    FastVecSub(VERTEX(packet,1), position, &normal);
+    vec_scale_to_length(&normal, &normal, state->width1);
+    FastVecAdd(VERTEX(packet,2), &midpoint, &normal);
+    FastVecSub(VERTEX(packet,3), &midpoint, &normal);
+    draw_world_quad(&packet, 0, 0);
+    COLORS(packet)[0] = COLORS(packet)[2];
+    COLORS(packet)[1] = COLORS(packet)[3];
+    COLORS(packet)[2] = COLORS(packet)[3] = state->color2;
+    vec_copy(VERTEX(packet,0), VERTEX(packet,2));
+    vec_copy(VERTEX(packet,1), VERTEX(packet,3));
+    FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
+    FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
+    draw_world_quad(&packet, 0, 0);
+    gfx_init_quad_packet_state(&packet.header, 14, 1, 0x80);
+    color = state->color3 | ((u32)FloatToInt(life * 64.0f) << 24);
+    COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] = color;
+    UV(packet)[0] = 0.0f;
+    UV(packet)[1] = 0.0f;
+    UV(packet)[2] = 0.0f;
+    UV(packet)[3] = 1.0f;
+    UV(packet)[4] = 1.0f;
+    UV(packet)[5] = 0.0f;
+    UV(packet)[6] = 1.0f;
+    UV(packet)[7] = 1.0f;
+    COLORS(packet)[2] = COLORS(packet)[3] = state->color4;
+
+    vec_scale_to_length(&normal, &normal, state->width2);
+    FastVecAdd(VERTEX(packet,0), position, &normal);
+    FastVecSub(VERTEX(packet,1), position, &normal);
+    FastVecAdd(&midpoint, position, &segment);
+    FastVecAdd(&midpoint, &midpoint, &segment);
+    vec_scale_to_length(&normal, &normal, state->width3);
+    FastVecAdd(VERTEX(packet,2), &midpoint, &normal);
+    FastVecSub(VERTEX(packet,3), &midpoint, &normal);
+    draw_world_quad(&packet, 0, 0);
+}

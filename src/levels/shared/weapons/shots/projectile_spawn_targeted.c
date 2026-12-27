@@ -12,20 +12,10 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/weapons/projectile_spawn_targeted.h"
 
 /* Spawns moby 0x5DA as a projectile fired by owner, aimed at target when there is one. */
 
-typedef struct {
-    float position[3];
-    Moby *owner, *target;
-    float scale, speed, spread, turn;
-    unsigned short life;
-    unsigned char enabled, active;
-    float phase;
-    int material;
-    float basis[4], argument[4];
-    int sound;
-} SpawnData;
 
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;

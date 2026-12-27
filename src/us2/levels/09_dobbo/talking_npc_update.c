@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -105,7 +106,7 @@ void talking_npc_update_us2(Moby *obj) {
             moby_set_state(obj, TALKING_NPC_WAITS, -1);
             g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] = 1;
             g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 1;
-            level_leave_for(22, 1);
+            level_leave_for(LEVEL_DOBBO_ORBIT, 1);
         }
         break;
     case TALKING_NPC_WAITS:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "globals/player_stats.h"
 #include "structs/collision.h"
 #include "moby_classes.h"
@@ -85,7 +86,7 @@ void InitializeHero(void)
         (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_chosen_items[0] == 0)
-        g_chosen_items[0] = 30;
+        g_chosen_items[0] = ITEM_LANCER;
 
     for (i = 0; i < 40; i++) {
         g_hero_joint_eases[i].attached = 0;

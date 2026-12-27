@@ -9,9 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct SmallSlotReset128Owner {
-    unsigned char prefix_00[0x120]; void *slots_120[10]; int count_148; int active_14c;
-} SmallSlotReset128Owner;
+#include "structs/hero/hero_attach_to_object.h"
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern void hero_update_speed_targets_l18_pal(void);

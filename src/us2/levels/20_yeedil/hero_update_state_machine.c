@@ -109,6 +109,20 @@ extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineV20_;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;
+} HeroUpdateStateMachineV10_;
+
 /* Runs the hero state machine for one frame: one big switch on the hero state decides movement and animation (USA v2.00). */
 void hero_update_state_machine_l20_us2(void) {
     f32 accel_factor;
@@ -1352,9 +1366,9 @@ block_224:
             vec_scale_to_length(v40, &g_hero, 2.0f);
             make_hit_descriptor(v10, g_hero.moby, 0x10000, 2.0f, v40);
             v10[3] = HIT_PUSH_MARK;
-            (*(u8*)((u8*)v20+9)) = 1;
-            (*(u16*)((u8*)v20+0xA)) = 0x47;
-            (*(u8*)((u8*)v20+8)) = 0;
+            (((HeroUpdateStateMachineV20_ *)v20)->unk_09) = 1;
+            (((HeroUpdateStateMachineV20_ *)v20)->unk_0A) = 0x47;
+            (((HeroUpdateStateMachineV20_ *)v20)->unk_08) = 0;
             coll_process_hit(0.4f, v0, 0x10, g_hero.moby, v10);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1660,11 +1674,11 @@ block_224:
                     v30[1] = 2.0f * FastSin(g_hero.motion.rot[2]);
                     v30[2] = 1.3f;
                     make_hit_descriptor(v0, g_hero.moby, 0x30000, 3.0f, v30);
-                    (*(u8*)((u8*)v10+9)) = 3;
+                    (((HeroUpdateStateMachineV10_ *)v10)->unk_09) = 3;
                     v0[3] = HIT_PUSH_MARK;
-                    (*(u8*)((u8*)v10+8)) = 0;
+                    (((HeroUpdateStateMachineV10_ *)v10)->unk_08) = 0;
                     hit_yaw = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)v10+0xA)) = ((u16)weapon_moby->oclass);
+                    (((HeroUpdateStateMachineV10_ *)v10)->unk_0A) = ((u16)weapon_moby->oclass);
                     v40[0] = FastCos(hit_yaw) * 0.8f;
                     hit_y_ahead = FastSin(hit_yaw) * 0.8f;
                     v40[2] = 0.55f;
@@ -2025,7 +2039,7 @@ block_224:
         temp_a1_6 = g_hero.items[0].item_id;
         rail_steer_enabled = 0;
         use_aim_pose = ((&g_weapon_table_l20[g_item_slot_to_record[(s32)temp_a1_6]])->hold_type != 0);
-        if ((s32)temp_a1_6 == 0xD) {
+        if ((s32)temp_a1_6 == ITEM_SWINGSHOT) {
             use_aim_pose = 0;
         }
         if (use_aim_pose != 0) {

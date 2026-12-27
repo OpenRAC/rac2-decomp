@@ -6,9 +6,8 @@
 #include "globals/wave_channels.h"
 
 
-typedef int BatchA_A07_s32;
 
-extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
+extern s32 g_current_map_index[] __attribute__((sda));
 
 extern u8 g_wave_channels_l24[];
 
@@ -59,8 +58,8 @@ s32 level_is_tracked_object_of_selected_class(s32 selection) {
 
 /* A07-sda-multi-eq-44 freshly exact-verified under family reservation */
 /* Tells whether a global value is one of three known numbers (0x16, 0x17 or 0x2CE). */
-BatchA_A07_s32 level_is_special_global_value(void) {
-    BatchA_A07_s32 value = g_current_map_index[0];
+s32 level_is_special_global_value(void) {
+    s32 value = g_current_map_index[0];
     return (value == LEVEL_DOBBO_ORBIT) | (value == 0x2CE) | (value == LEVEL_DAMOSEL_ORBIT);
 }
 

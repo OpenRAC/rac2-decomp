@@ -40,9 +40,9 @@
 #define g_hero_state_data_bytes_l12             D_L12_001ACEE8
 #define g_scene_tuning_floats                   D_L12_001AD230
 #define g_scene_tuning_float_extra              D_L12_001AD234
-#define g_hit_trigger_param_a                   D_L12_001AEC40
-#define g_hit_trigger_param_b                   D_L12_001AEC48
-#define g_hit_trigger_param_c                   D_L12_001AEC50
+#define g_fade_in_param_c_l12                   D_L12_001AEC40
+#define g_fade_in_param_b_l12                   D_L12_001AEC48
+#define g_fade_in_param_a_l12                   D_L12_001AEC50
 #define g_hit_trigger_value                     D_L12_001AEC70
 #define g_water_wave_color_a                    D_L12_001AEE34
 #define g_water_wave_color_b                    D_L12_001AEE38
@@ -425,7 +425,7 @@
 #define todano_build_trail_slice_meshes         func_L12_002FFF88
 #define todano_refresh_scene_tuning             func_L12_00300138
 #define todano_scene_update_events              func_L12_00300410
-#define menu_init_list_entries                  func_L12_0035A838
+#define menu_build_level_rows_l12               func_L12_0035A838
 #define linked_chain_reset                      func_L12_00388038
 #define hit_trigger_update                      func_L12_00388090
 #define gfx_draw_water_wave_strips              func_L12_00389988
@@ -433,7 +433,7 @@
 #define homing_follower_update                  func_L12_00389F80
 #define bomb_glove_shot_update_l12              func_L12_00393458
 #define bomb_glove_shot_update_plain_l12        func_L12_00393870
-#define lock_on_tether_update_todano            func_L12_00398E50
+#define lock_on_tether_update_l12               func_L12_00398E50
 #define mirrored_fragment_update                func_L12_003A0F00
 #define glow_resize_matching_mobys              func_L12_003A6E18
 #define moby_sync_level_setting                 func_L12_003A6EF8
@@ -441,7 +441,7 @@
 #define UpdateTodanoItemTradeNpc                func_L12_003B5240
 #define hero_tracking_head_update               func_L12_003BE7D0
 #define spinning_effect_update_todano           func_L12_003BF7D0
-#define hero_find_aim_assist_target             func_L12_003CC140
+#define sheepinator_find_aim_target_l12         func_L12_003CC140
 #define pulsing_sliding_block_update            func_L12_003D4110
 #define tracked_object_is_open                  func_L12_003DE4B0
 #define space_tourist_update_l12                func_L12_003DF9A0
@@ -480,7 +480,7 @@
 #define guard_clear_hit_value                   func_L12_00412DA0
 #define guard_restore_hit_value                 func_L12_00412DE0
 #define guard_switch_animation                  func_L12_00412E50
-#define guard_spray_flame_sprites               func_L12_00413108
+#define guard_spray_flame_sprites_l12           func_L12_00413108
 #define InitStateDataWithPartner                func_L12_004135A8
 #define path_hand_state_to_nearest              func_L12_00413CE0
 #define guard_alert_group                       func_L12_00413EA8
@@ -495,7 +495,7 @@
 #define todano_guard_update                     func_L12_00415128
 #define slow_spinning_update                    func_L12_00416390
 #define single_child_rise_controller_update     func_L12_004163E8
-#define requirement_trigger_update              func_L12_00417690
+#define item_trigger_update_l12                 func_L12_00417690
 #define barrier_field_update                    func_L12_00417CA8
 #define gfx_draw_barrier_field_strips           func_L12_00418418
 #define part_spawn_driver_spark_bursts          func_L12_00418D20
@@ -554,7 +554,7 @@
 #define timed_explosion_debris_update           func_L12_00429868
 #define UpdateSpinningBlastProjectile           func_L12_00429A50
 #define part_spawn_two_flare_effects            func_L12_00429D60
-#define gfx_draw_laser_beam                     func_L12_00429ED8
+#define gfx_draw_laser_beam_l12                 func_L12_00429ED8
 #define g_linked_chain_reset_values             ref_L12_00388038_01
 #define g_todano_reset_chain_head               ref_L12_00388038_02
 #define g_homing_follower_check_moby_base       ref_L12_00389F80_00

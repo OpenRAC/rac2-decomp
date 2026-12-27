@@ -9,33 +9,32 @@
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern char *g_moby_group_lists_l02[];
 extern int g_moby_group_count_l02 __attribute__((sda));
-typedef int L02Word;
-extern L02Word g_moby_group_count_l02 __attribute__((sda));
+extern s32 g_moby_group_count_l02 __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 extern void chickenbot_emit_sparks(char *);
 extern int g_level_frame_count_l02 __attribute__((sda));
-typedef struct L02PairWord {
+typedef struct PairWord {
     int a;
     int b;
-} L02PairWord;
-extern L02PairWord g_chickenbot_color_pair;
-typedef struct L02Kind330 {
+} PairWord;
+extern PairWord g_chickenbot_color_pair;
+typedef struct Kind {
     char pad[0x328];
     float f328;
     float f32C;
     int f330;
-} L02Kind330;
+} Kind;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_level_frame_count_l02 differs from the object's word at +0x330, walks the object's group
    and refreshes every live entity of kind 0xA4E, then registers chickenbot_emit_sparks. */
 void chickenbot_update_group_pulse_color_pal(Moby *owner) {
     ChickenbotVars *vars = owner->pvars;
-    L02PairWord color_pair = g_chickenbot_color_pair;
+    PairWord color_pair = g_chickenbot_color_pair;
     float phase;
     unsigned short *cursor;
     Moby *entity;
-    L02Kind330 *ent_vars;
+    Kind *ent_vars;
 
     phase = FastAddRotations(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
     vars->angle = phase;

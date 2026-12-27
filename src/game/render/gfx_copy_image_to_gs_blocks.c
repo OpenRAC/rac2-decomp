@@ -14,6 +14,7 @@
 #include "globals/object_preview_state.h"
 #include "structs/dma_regs.h"
 #include "structs/hero.h"
+#include "structs/moby_pool_lists.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -89,10 +90,10 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     int data_offset = 0;
 
     while (remaining > 0) {
-        *(int *)(g_dma_packet_cursor_l02) = DMA_CNT(6);
-        *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(6);
+        DMA_WORD_TAG(g_dma_packet_cursor_l02) = DMA_CNT(6);
+        DMA_WORD_ADDR(g_dma_packet_cursor_l02) = 0;
+        DMA_WORD_VIF0(g_dma_packet_cursor_l02) = 0;
+        DMA_WORD_VIF1(g_dma_packet_cursor_l02) = VIF_DIRECT(6);
         {
             int *next = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
             g_dma_packet_cursor_l02 = next;
@@ -106,9 +107,9 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
             data_offset += 12288;
             g_dma_packet_cursor_l02 = (int *)((char *)p + 0x60);
             *(int *)((char *)p + 0x60) = DMA_REF(768);
-            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = off;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(768);
+            DMA_WORD_ADDR(g_dma_packet_cursor_l02) = off;
+            DMA_WORD_VIF0(g_dma_packet_cursor_l02) = 0;
+            DMA_WORD_VIF1(g_dma_packet_cursor_l02) = VIF_DIRECT(768);
             g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
         }
     }
@@ -144,10 +145,10 @@ long long tex_upload_blocks_return_setup(void *data, int destination, int width,
             int *next;
             int *cursor;
             int source;
-            *(int *)(g_dma_packet_cursor_l02) = DMA_CNT(6);
-            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(6);
+            DMA_WORD_TAG(g_dma_packet_cursor_l02) = DMA_CNT(6);
+            DMA_WORD_ADDR(g_dma_packet_cursor_l02) = 0;
+            DMA_WORD_VIF0(g_dma_packet_cursor_l02) = 0;
+            DMA_WORD_VIF1(g_dma_packet_cursor_l02) = VIF_DIRECT(6);
             next = g_dma_packet_cursor_l02 + 4;
             g_dma_packet_cursor_l02 = next;
             remaining -= block;
@@ -158,9 +159,9 @@ long long tex_upload_blocks_return_setup(void *data, int destination, int width,
             offset += block;
             g_dma_packet_cursor_l02 = cursor + 24;
             *(int *)((char *)cursor + 0x60) = dma_tag;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = source;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = vif_tag;
+            DMA_WORD_ADDR(g_dma_packet_cursor_l02) = source;
+            DMA_WORD_VIF0(g_dma_packet_cursor_l02) = 0;
+            DMA_WORD_VIF1(g_dma_packet_cursor_l02) = vif_tag;
             g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
         } while (remaining > 0);
     }
@@ -408,36 +409,56 @@ Manipulator *manipulator_get(int index) {
 
 extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ u8 *object;
+} SlotAllocForObjectP;
+
 /* Finds a free slot in the 64-slot table, sets it up for an object and returns its number. */
 int slot_alloc_for_object(unsigned char *object, unsigned int flags)
 {
     char *p = g_object_slot_table;
     int i = 0;
     do {
-        if (*(unsigned char **)(p + 0x40) != 0) {
+        if (((SlotAllocForObjectP *)p)->object != 0) {
             i++;
             p += 0x50;
             continue;
         } else {
-            *(int *)(p + 4) = -1;
-            *(unsigned char **)(p + 0x40) = object;
+            ((SlotAllocForObjectP *)p)->unk_04 = -1;
+            ((SlotAllocForObjectP *)p)->object = object;
             p[3] = 0;
             p[0] = 0;
-            *(int *)(p + 0xC) = 0;
-            *(int *)(p + 8) = 0;
-            *(int *)(p + 0x10) = 0;
-            *(int *)(p + 0x14) = 0;
-            *(int *)(p + 0x18) = 0;
-            *(int *)(p + 0x1C) = 0;
-            *(int *)(p + 0x30) = 0;
-            *(int *)(p + 0x34) = 0;
-            *(int *)(p + 0x38) = 0;
-            *(int *)(p + 0x3C) = 0;
+            ((SlotAllocForObjectP *)p)->unk_0C = 0;
+            ((SlotAllocForObjectP *)p)->unk_08 = 0;
+            ((SlotAllocForObjectP *)p)->unk_10 = 0;
+            ((SlotAllocForObjectP *)p)->unk_14 = 0;
+            ((SlotAllocForObjectP *)p)->unk_18 = 0;
+            ((SlotAllocForObjectP *)p)->unk_1C = 0;
+            ((SlotAllocForObjectP *)p)->unk_30 = 0;
+            ((SlotAllocForObjectP *)p)->unk_34 = 0;
+            ((SlotAllocForObjectP *)p)->unk_38 = 0;
+            ((SlotAllocForObjectP *)p)->unk_3C = 0;
             p[2] = 0;
-            *(int *)(p + 0x20) = 0;
-            *(int *)(p + 0x24) = 0;
-            *(int *)(p + 0x28) = 0;
-            *(int *)(p + 0x2C) = 0;
+            ((SlotAllocForObjectP *)p)->unk_20 = 0;
+            ((SlotAllocForObjectP *)p)->unk_24 = 0;
+            ((SlotAllocForObjectP *)p)->unk_28 = 0;
+            ((SlotAllocForObjectP *)p)->unk_2C = 0;
             p[1] = 0;
             AttachManipulator(object, flags, p);
             break;
@@ -656,17 +677,6 @@ void slot_list_remove(ExtraIndexState48 *state, int index) {
     }
 }
 
-/* The 64-entry table of the family above: two rows of 64 words, eight more words, and
-   three counters.  (The same table is indexed as words by slot_list_add: 0x88 -> 0x220,
-   0x89 -> 0x224.) */
-typedef struct {
-    int row0[64];
-    int row1[64];
-    int row2[8];
-    int count;
-    int flag;
-    int limit;
-} NearestMobyList;
 
 extern float vec_dist_squared(char *origin, char *point);
 

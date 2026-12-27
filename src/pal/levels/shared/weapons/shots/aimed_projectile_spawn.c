@@ -7,7 +7,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* aimed_projectile_spawn_pal, the PAL copy of SpawnAimedProjectile: the same C, where 1.0f / 60.0f becomes
+/* SpawnAimedProjectile_pal, the PAL copy of SpawnAimedProjectile: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -17,10 +17,8 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
-
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
@@ -41,15 +39,13 @@ typedef struct ProjectileState {
     /* 0x54 */ int handle;
 } ProjectileState;
 
-
-
 extern CameraSystem g_camera_l00;
 extern CollisionHit g_collision_hit_l00;
 extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
-char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void *color, float height)
+char *SpawnAimedProjectile_pal(Moby *owner, void *position, Moby *target, void *color, float height)
 {
     Vector aim, offset, side_offset, forward_offset, trace_end, trace_direction;
     Moby *projectile = CreateMoby(MOBY_CLASS_HOMING_SHOT_7);
@@ -146,7 +142,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         }
         state->life = 250;
         if (target) {
-            float *target_position = target->position;
+            float *target_position = (float *)target->position;
 
             state->last_target[0] = target->position[0];
             state->last_target[1] = target_position[1];

@@ -32,7 +32,7 @@ void trooper_torso_update_attachment(Moby *object)
     moby_transform_joint_to_world(object,0,data->torso->position);
     math_approach_target_with_direction_mode(&data->torso->rot[2], data->torso_yaw, &data->torso_turn_velocity, data->move.turn_accel, data->move.turn_braking, data->move.max_turn_speed, 0);
     data->torso->anim_speed=object->anim_speed;
-    if ((unsigned)(object->state-1)<3 || object->state==16) trooper_draw_flame_sprays(object);
+    if ((unsigned)(object->state-1)<3 || object->state==16) guard_spray_flame_sprites_l09(object);
     if (data->aim.found==1 && !data->is_blind) {
         moby_transform_joint_to_world(data->torso,4,point);
         FastVecSub(point,data->aim.position,point);

@@ -2,7 +2,7 @@
  * 0x2F55-0x2F59 become 0xE7A-0xE7E, the hit timer's length is scaled to 50 Hz, the counter is set
  * just before its loop, and the 1/60 frame step becomes 1/50. */
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -96,7 +96,7 @@ void hud_draw_health_gauge_pal(Moby *moby)
             scale = math_ease_out_quad(progress) * 2.0f + 0.5f;
             alpha = IntegerPower(3, 1.0f - progress) * 127.0f;
             fade = FloatToInt(alpha * 0.5f) << 24;
-            msg = GetLocalizedString(0xe7e);
+            msg = GetLocalizedString(TEXT_GOT_RARITANIUM_2F59);
             DrawCenteredScaledText(0x100, 0x20, fade | 0x80, msg, 0x11, scale * 0.96f);
             fade = FloatToInt(alpha * 0.75f) << 24;
             DrawCenteredScaledText(0x100, 0x20, fade | 0x60, msg, 0x11, scale * 0.98f);
@@ -104,15 +104,15 @@ void hud_draw_health_gauge_pal(Moby *moby)
             DrawCenteredScaledText(0x100, 0x20, fade | 0x40, msg, 0x11, scale);
         } else if (state->active != 0) {
             if (state->limit > g_hud_bar_threshold_l08) {
-                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(0xe7a), 10);
+                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(TEXT_RARITANIUM_AT), 10);
                 sprintf(text, g_str_gauge_limit_format, __extendsfdf2(state->limit));
                 text_draw_centered_large(0x100, 0x28, 0x80008000, text, 3);
-                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(0xe7b), 6);
+                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(TEXT_METERS), 6);
             } else if (g_pad_state.held & PAD_L1) {
-                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(0xe7c), 13, 1.4f);
+                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(TEXT_RETRIEVING), 13, 1.4f);
             } else {
                 float pulse = FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.1f)) * 0.1f + 1.2f;
-                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(0xe7d), 0x11, pulse);
+                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(TEXT_TO_DRILL), 0x11, pulse);
             }
         }
         if (state->hit_count != 0) {

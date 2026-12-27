@@ -53,10 +53,10 @@ extern void *part_spawn_bubble_pal(void *, void *, f32, f32);
 extern void pad_clamp_stick_to_unit_range(void *, f32 *, f32);
 extern float AdjustHeroAnimationSpeedForTargetFrame(f32, f32, f32, f32);
 extern void hero_start_pose_offset(f32, f32, f32);
-extern void part_emit_hero_side_particles_pal(s32, s32);
-extern void part_emit_hero_trail_spark_pal(s32, s32);
+extern void part_emit_hero_bow_wave_pal(s32, s32);
+extern void part_emit_hero_water_drop_pal(s32, s32);
 extern void EmitHeroRandomizedMotionEffects_pal(s32, s32, s32);
-extern void part_emit_hero_dust_and_debris_pal(s32, s32, s32);
+extern void part_emit_hero_splash_pal(s32, s32, s32);
 extern void ProbeHeroAirborneWallContact_pal(void);
 extern s32 ProbeLedgeGrab_pal(f32 *, f32 *, void *);
 extern s32 hero_slot_item_id(s32);
@@ -552,7 +552,7 @@ void hero_update_state_machine_l08_pal(void) {
         substate_s32 = g_hero.state.step;
         if (substate_s32 == 1) {
             if (g_hero.state_timer == substate_s32) {
-                part_emit_hero_dust_and_debris_pal(3, 0x10, 0);
+                part_emit_hero_splash_pal(3, 0x10, 0);
                 if (g_ripple_surfaces_l08 != 0) {
                     RippleDisturb(g_ripple_surfaces_l08, g_ripple_surface_count_l08, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, -0.3f);
                 }
@@ -843,10 +843,10 @@ block_224:
             part_spawn_jittered_after_delay(0xF, 0x1E);
         }
         if (g_hero.motion.flat_speed > 0.030000001f) {
-            part_emit_hero_trail_spark_pal(4, 0xC);
+            part_emit_hero_water_drop_pal(4, 0xC);
         }
         if ((g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) && (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC(1)))) {
-            part_emit_hero_side_particles_pal(0, 1);
+            part_emit_hero_bow_wave_pal(0, 1);
         }
         if (g_hero.splash_effect_timer != 0) {
             g_hero.splash_effect_timer -= 1;
@@ -1603,10 +1603,10 @@ block_224:
         }
         if ((g_hero.wading != 0) || (force_slide_fx != 0)) {
             if (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC(1))) {
-                part_emit_hero_side_particles_pal(0, 2);
+                part_emit_hero_bow_wave_pal(0, 2);
             }
             if (g_hero.motion.flat_speed > PAL_SPEED(PER_SEC_SQ(30))) {
-                part_emit_hero_trail_spark_pal(2, 4);
+                part_emit_hero_water_drop_pal(2, 4);
             }
             EmitHeroRandomizedMotionEffects_pal(5, 2, 0);
         }
@@ -2038,7 +2038,7 @@ block_224:
         }
         if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
             if (g_hero.state_timer == 0x11) {
-                part_emit_hero_dust_and_debris_pal(3, 0x10, 1);
+                part_emit_hero_splash_pal(3, 0x10, 1);
                 if (g_ripple_surfaces_l08 != 0) {
                     RippleDisturb(g_ripple_surfaces_l08, g_ripple_surface_count_l08, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.35f);
                 }

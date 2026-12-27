@@ -4,19 +4,13 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
-typedef struct {
-    u8 q[8];
-    f32 height;
-    u8 pad0C[4];
-    s32 drop;
-    s32 state;
-} L03Vars9C38;
+#include "structs/moby/moby_start_drop.h"
 extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));
 
 /* Starts the object falling; when not quiet it first lifts the object a little and gives it a downward push (PAL: 50 Hz rates). */
 void moby_start_drop_pal(Moby *self, s32 quiet) {
-    L03Vars9C38 *vars = self->pvars;
+    MobyStartDropVars *vars = self->pvars;
 
     if (self->state != 2) {
         self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;

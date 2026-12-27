@@ -10,6 +10,7 @@
 #include "globals/language_offsets.h"
 #include "structs/memcard.h"
 #include "structs/menu_item.h"
+#include "structs/menu_stream.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
 typedef struct {
@@ -50,26 +51,7 @@ typedef struct {
     int age;
 } MenuSystem;
 
-/* A resource on disc: its first sector and its length in sectors. */
-typedef struct {
-    int sector;
-    int count;
-} StreamEntry;
 
-/* A menu screen that streams resources from disc into its two buffers. */
-typedef struct {
-    u8 pad00[0x30];
-    StreamEntry *entries;
-    int flags;
-    u8 pad38[8];
-    int *languageBase;
-    int state;
-    int buffer[2];
-    int loaded[2];
-    int fixed;
-    int frames;
-    int offset;
-} MenuStream;
 
 extern int menu_stream_chunk_set_latch(int);
 extern int g_selected_map_index;

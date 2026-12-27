@@ -15,27 +15,9 @@
 #include "game/gameplay.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "structs/hero/hero_update_lean_reference.h"
+#include "structs/delayed_slot.h"
 
-typedef struct {
-    int a;
-    int b;
-    float c;
-    float d;
-} WordVec;
-typedef struct {
-    u8 pad000[0x80];
-    u8 area080[0x218 - 0x80];
-    short h218;
-    u8 pad21a[0x2a0 - 0x21a];
-    VecQuad q2A0;
-    u8 pad2b0[0x2c0 - 0x2b0];
-    u8 area2C0[0x31c - 0x2c0];
-    float f31C;
-    u8 pad320[0x34e - 0x320];
-    short h34E;
-    u8 pad350[0x22c3 - 0x350];
-    u8 b22C3;
-} ResidentState;
 
 extern char  D_L00_001B8C80_2[];
 extern CollisionHit g_collision_hit_l00;
@@ -204,18 +186,11 @@ void hero_queue_delayed_event(int event_id, int delay, int event_arg)
         return;
     }
 }
-/* The eight 8-byte entries hero_queue_delayed_event claims at resident +0x23EC. */
-typedef struct {
-    short pending;
-    short id;
-    short timer;
-    short arg;
-} DelayedSlot_9CA8;
 extern struct {
     u8 pad0[0x149D];
     u8 b149D;
     u8 pad149e[0x23EC - 0x149E];
-    DelayedSlot_9CA8 slots[8];
+    DelayedSlot slots[8];
 } D_00189E20_9CA8;
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
    fires: id 0x16 calls hero_play_footstep_sound_dust with the resident byte at +0x149D, any other id
@@ -276,6 +251,13 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
         cam_reset_default();
     level_apply_nearest_env_preset(g_hero.moby);
 }
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} HeroProbeGroundSlopeAheadBuf;
+
 /* Casts a 10 unit ray along what is probably the camera's view and, on a hit, stores the yaw and
    pitch from a point just ahead of and above the hero to the hit point. Returns 1 on a hit, 0
    otherwise. */
@@ -289,10 +271,10 @@ int hero_probe_ground_slope_ahead(void)
     if (CollLine(view + 320, buf, 4, g_hero.moby, 0)) {
         hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         FastVecSub(buf + 32, g_collision_hit_l00.point.i, buf + 16);
-        angle = fast_arc_tan(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
+        angle = fast_arc_tan(((HeroProbeGroundSlopeAheadBuf *)buf)->unk_20, ((HeroProbeGroundSlopeAheadBuf *)buf)->unk_24);
         g_hero.aim_yaw = angle;
         angle = vec_length_xy(buf + 32);
-        g_hero.aim_pitch = fast_arc_tan(angle, *(float *)(buf + 0x28));
+        g_hero.aim_pitch = fast_arc_tan(angle, ((HeroProbeGroundSlopeAheadBuf *)buf)->unk_28);
         return 1;
     }
     return 0;
@@ -304,6 +286,14 @@ extern struct {
     u8 pad0[0x150];
     float x, y, z;
 } D_L00_001B8C80_A508;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 pad_68[0xE];
+    /* 0x76 */ s16 unk_76;
+} HeroSetupAttachedObjectTransformVars;
+
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
    and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.
@@ -313,7 +303,8 @@ void hero_setup_attached_object_transform(void)
     float scratch[4];
     u8 transform[48], level_transform[48], composed[64];
     Moby *object;
-    char *record, *matrix;
+    HeroSetupAttachedObjectTransformVars *record;
+    char *matrix;
     int special;
     if (g_hero.items[0].thrown)
         return;
@@ -339,8 +330,8 @@ void hero_setup_attached_object_transform(void)
     record = object->pvars;
     if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > DEG(38)
         && !g_hero.wall_is_crate)
-        *(short *)(record + 0x76) = 1;
-    matrix = record + 0x40;
+        record->unk_76 = 1;
+    matrix = (u8 *)record + 0x40;
     vec_clear_128(matrix);
     if (!special)
         cam_offset_point_by_side_direction(matrix, matrix, 1.0f);
@@ -359,8 +350,8 @@ void hero_setup_attached_object_transform(void)
     }
     copy_matrix_rotation(composed, transform);
     mat_get_euler_angles(composed, object->rot);
-    *(int *)(record + 0x64) = 0;
-    *(float *)(record + 0x60) = 0.38333336f;
+    record->unk_64 = 0;
+    record->unk_60 = 0.38333336f;
     if (g_hero.motion.platform_speed < PER_SEC(20)) {
         moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);

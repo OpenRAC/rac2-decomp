@@ -67,7 +67,7 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 4356 | [`path_follower_update_l16`](../../../src/levels/16_snivelak/path_follower_update.c) | Moves an object along a path of points, waits, then walks back along the path in reverse. | 2 |
 | 4359 | [`moby_activate_linked`](../../../src/levels/16_snivelak/moby_activate_linked.c) | runs the object's start-up state once and marks the four sub-objects it carries as alive | 1 |
 | 4379 | [`snivelak_curved_projectile_update`](../../../src/levels/16_snivelak/snivelak_curved_projectile_update.c) | Blends three motion segments and finishes with the object's destruction effect. | made by code |
-| 4398 | [`spinning_marker_update`](../../../src/levels/16_snivelak/spinning_marker_update.c) | Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it. | 5 |
+| 4398 | [`spinning_marker_update_l16`](../../../src/levels/16_snivelak/spinning_marker_update.c) | Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it. | 5 |
 | 4421 | [`trigger_box_update`](../../../src/levels/16_snivelak/moby_activate_linked.c) | next frame: arms the object once the shared render state names it, then hands its box to the collision pass | 1 |
 | 4428 | [`rotation_cycle_update`](../../../src/levels/16_snivelak/turret_explode_into_debris.c) | Controls the timed rotation cycle and restores the original settings. | 4 |
 | 4436 | [`UpdateCuboidTrigger`](../../../src/levels/16_snivelak/update_cuboid_trigger.c) | Waits for its linked object or trigger, then wakes the eight targets it lists. | 3 |

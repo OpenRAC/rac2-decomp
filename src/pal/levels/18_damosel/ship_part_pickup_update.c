@@ -1,9 +1,10 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* ship_part_pickup_update_pal, the PAL copy of ship_part_pickup_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
+/* ship_part_pickup_update_pal, the PAL copy of ship_part_pickup_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
 #include "pvars/ship_part_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ extern u8 g_game_flag_table[];
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l18;
-extern void value_set_entry_by_index_pal(int, int);
+extern void msg_box_show_short_text_id_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
@@ -65,7 +66,7 @@ void ship_part_pickup_update_pal(Moby *obj) {
         u32 old = timer++;
         obj->state_time = timer;
         if (old > 33) {
-            value_set_entry_by_index_pal(0x1293, 100);
+            msg_box_show_short_text_id_pal(TEXT_YOU_GOT_A_HYPNOMATIC_PART_1293, 100);
             n = g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] ? 1 : 2;
             if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) n--;
             if (n > 0) subtitle_request_voice_line_pal(0xa0f, 0x66);

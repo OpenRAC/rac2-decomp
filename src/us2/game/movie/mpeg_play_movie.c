@@ -9,6 +9,7 @@
 #include "game/save.h"
 #include "structs/disc_table.h"
 #include "game/ui.h"
+#include "structs/movie/mpeg_play_movie.h"
 
 extern DiscTable g_disc_table;
 
@@ -20,7 +21,6 @@ extern DiscTable g_disc_table;
    the slot and either chains the next scene or returns to the game. */
 typedef unsigned long long U64_5FB8;
 typedef struct { U64_5FB8 packet; unsigned short tex0, tex1; unsigned char width, height; short psm; } Display_5FB8;
-typedef struct { int frame; short *frames; char pad[0x2C]; int field34, active, mode; } Stream_5FB8;
 extern int g_movie_play_size, g_movie_play_sector;
 extern char g_str_no_movie_message[];
 extern int g_movie_request_queue[];

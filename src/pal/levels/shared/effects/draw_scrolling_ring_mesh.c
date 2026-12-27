@@ -1,0 +1,96 @@
+#include "common.h"
+#include "structs/vector.h"
+#include "structs/weapon_row.h"
+#include "structs/world_quad.h"
+#include "game/render.h"
+#include "vector_math.h"
+
+/* DrawScrollingRingMesh_pal, the PAL copy of DrawScrollingRingMesh: the same C, where each scroll speed
+ * is scaled by 1.2f for 50 Hz. */
+
+extern float g_sheepinator_beam_uv_x_step __attribute__((sda)), g_sheepinator_beam_uv_y_step __attribute__((sda));
+extern float g_sheepinator_beam_scroll_x __attribute__((sda)), g_sheepinator_beam_scroll_x_rate __attribute__((sda));
+extern float g_sheepinator_beam_scroll_y __attribute__((sda)), g_sheepinator_beam_scroll_z __attribute__((sda));
+extern float g_sheepinator_beam_scroll_rate __attribute__((sda));
+extern int g_beam_ribbon_param_a __attribute__((sda)), g_beam_ribbon_param_b __attribute__((sda));
+extern float g_beam_ribbon_width_scale __attribute__((sda)), g_beam_ribbon_halo_scale __attribute__((sda)), g_beam_ribbon_scroll_speed __attribute__((sda));
+extern int g_beam_ribbon_halo_color_idle __attribute__((sda)), g_beam_ribbon_halo_color_active __attribute__((sda));
+extern float g_beam_ribbon_uv_offset __attribute__((sda)), g_beam_ribbon_uv_rate __attribute__((sda));
+extern int g_beam_packet_color_idle __attribute__((sda)), g_beam_packet_color_active __attribute__((sda)), g_beam_packet_texture_id __attribute__((sda));
+extern char g_sheepinator_ribbon_inner_points[], g_sheepinator_ribbon_outer_points[];
+extern float g_sheepinator_ribbon_surface_a[][20][4], g_sheepinator_ribbon_surface_b[][20][4];
+
+extern char g_weapon_active_index[], g_camera_eye_l00[];
+
+extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
+extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
+
+/* Scrolls the textures, draws the two halo ribbons and two child effects, then draws rows
+ * 2 to 11 of a 20-column ring mesh, culling faces turned from the camera; each face is drawn
+ * twice with its own scrolling V. Same mesh loop as RAC1's suck_beam_draw_mesh. */
+void DrawScrollingRingMesh_pal(char *moby)
+{
+    WorldQuad packet;
+    float edge_a[4], edge_b[4], face_normal[4], to_camera[4];
+    float x, y, z;
+    int color, i, j;
+
+    g_beam_ribbon_uv_offset -= g_beam_ribbon_uv_rate * 1.2f;
+    if (g_beam_ribbon_uv_offset <= -8.0f) g_beam_ribbon_uv_offset += 8.0f;
+    DrawScrollingRibbonWithHalo(g_sheepinator_ribbon_inner_points, g_beam_ribbon_param_a, g_beam_ribbon_param_b, 12, g_beam_ribbon_width_scale, g_beam_ribbon_halo_scale, g_beam_ribbon_scroll_speed, g_beam_ribbon_halo_color_idle);
+    DrawScrollingRibbonWithHalo(g_sheepinator_ribbon_outer_points, g_beam_ribbon_param_a, g_beam_ribbon_param_b, 12, g_beam_ribbon_width_scale, g_beam_ribbon_halo_scale, g_beam_ribbon_scroll_speed, g_beam_ribbon_halo_color_active);
+    DrawLightningArcSparks(moby);
+    DrawTwoPassCameraQuad(moby);
+    color = g_weapon_table_l00[(unsigned char)g_weapon_active_index[0]].level ? g_beam_packet_color_active : g_beam_packet_color_idle;
+    packet.tex0 = GetEffectTextureDescriptor(g_beam_packet_texture_id);
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.clamp = GS_CLAMP_REPEAT;
+    x = g_sheepinator_beam_scroll_x;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
+    g_sheepinator_beam_scroll_x -= g_sheepinator_beam_scroll_x_rate * 1.2f;
+    if (g_sheepinator_beam_scroll_x <= -8.0f) g_sheepinator_beam_scroll_x += 8.0f;
+    g_sheepinator_beam_scroll_y -= g_sheepinator_beam_scroll_rate * 1.2f;
+    if (g_sheepinator_beam_scroll_y <= -7.0f) g_sheepinator_beam_scroll_y += 7.0f;
+    g_sheepinator_beam_scroll_z += g_sheepinator_beam_scroll_rate * 1.2f;
+    if (g_sheepinator_beam_scroll_z >= 5.0f) g_sheepinator_beam_scroll_z -= 5.0f;
+    for (i = 2; i < 12; i++) {
+        y = g_sheepinator_beam_scroll_y;
+        z = g_sheepinator_beam_scroll_z;
+        for (j = 0; j < 20; j++) {
+            qcopy((Vec4A *)packet.corners[0], g_sheepinator_ribbon_surface_a[i][j]);
+            qcopy((Vec4A *)packet.corners[1], g_sheepinator_ribbon_surface_a[i][(j + 1) % 20]);
+            qcopy((Vec4A *)packet.corners[2], g_sheepinator_ribbon_surface_b[i][j]);
+            qcopy((Vec4A *)packet.corners[3], g_sheepinator_ribbon_surface_b[i][(j + 1) % 20]);
+            FastVecSub(edge_a, (Vec4A *)packet.corners[0], (Vec4A *)packet.corners[1]);
+            FastVecSub(edge_b, (Vec4A *)packet.corners[2], (Vec4A *)packet.corners[1]);
+            FastVecCross(face_normal, edge_b, edge_a);
+            FastVecSub(to_camera, (Vec4A *)packet.corners[1], g_camera_eye_l00);
+            if (FastVecDot(face_normal, to_camera) >= 0.0f) {
+                y += g_sheepinator_beam_uv_y_step;
+                z += g_sheepinator_beam_uv_y_step;
+                continue;
+            }
+            if (i == 11) {
+                packet.colors[0] = packet.colors[1] = g_beam_packet_color_idle & 0xffffff;
+            }
+            packet.uv[1][0] = packet.uv[0][0] = x;
+            packet.uv[0][1] = packet.uv[2][1] = y;
+            packet.uv[1][1] = y + g_sheepinator_beam_uv_y_step;
+            packet.uv[2][0] = x - g_sheepinator_beam_uv_x_step;
+            packet.uv[3][0] = x - g_sheepinator_beam_uv_x_step;
+            packet.uv[3][1] = y + g_sheepinator_beam_uv_y_step;
+            y += g_sheepinator_beam_uv_y_step;
+            draw_world_quad((Vec4A *)packet.corners[0], 0, 0);
+            packet.uv[1][0] = packet.uv[0][0] = x;
+            packet.uv[0][1] = packet.uv[2][1] = z;
+            packet.uv[1][1] = z + g_sheepinator_beam_uv_y_step;
+            packet.uv[2][0] = x - g_sheepinator_beam_uv_x_step;
+            packet.uv[3][0] = x - g_sheepinator_beam_uv_x_step;
+            packet.uv[3][1] = z + g_sheepinator_beam_uv_y_step;
+            z += g_sheepinator_beam_uv_y_step;
+            draw_world_quad((Vec4A *)packet.corners[0], 0, 0);
+        }
+        x += g_sheepinator_beam_uv_x_step;
+    }
+}

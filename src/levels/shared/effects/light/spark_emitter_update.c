@@ -5,20 +5,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/effects/spark_emitter_update.h"
 
 
-typedef struct {
-    s32 lo;
-    s32 hi;
-} L02Range_C4ED8;
 
-typedef struct {
-    f32 a;
-    f32 b;
-} L02Pair_C4ED8;
 
-extern L02Range_C4ED8 g_spark_range_l02 NOT_SDA;
-extern L02Pair_C4ED8 g_spark_speed_pair NOT_SDA;
+extern Range g_spark_range_l02 NOT_SDA;
+extern Pair g_spark_speed_pair NOT_SDA;
 
 /* Three spark directions. Retail takes the first two by $gp address, the third by its
    absolute address, and flips the y of the last two through absolute (assembler
@@ -33,8 +26,8 @@ extern void part_spawn_spark_burst_line(void *, void *, void *, int, int, int, i
 /* Every so often throws out a burst of sparks from the object and plays a sound, then picks a new random wait time. */
 void spark_emitter_update(Moby *self)
 {
-    L02Range_C4ED8 range = g_spark_range_l02;
-    L02Pair_C4ED8 speed = g_spark_speed_pair;
+    Range range = g_spark_range_l02;
+    Pair speed = g_spark_speed_pair;
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));
     f32 dir1[4] __attribute__((aligned(16)));

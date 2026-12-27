@@ -20,17 +20,10 @@
 #include "game/save.h"
 #include "structs/moby.h"
 #include "globals/path_end_masks.h"
+#include "structs/levels/mothership_update.h"
 
 typedef struct L23Boss L23Boss;
 
-typedef struct L23Tint {
-    char pad00[8];
-    signed char r;
-    char pad09;
-    signed char g;
-    char pad0B;
-    signed char b;
-} L23Tint;
 
 struct L23Boss {
     char pad000[0x20];
@@ -247,7 +240,7 @@ void mothership_update(Moby *moby) {
                 } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     g_mothership_part_moby = obj;
                 } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
-                    L23Tint *tint;
+                    Tint *tint;
                     g_mothership_moby = obj;
                     obj->update_dist = 255;
                     tint = g_mothership_moby->pvars;

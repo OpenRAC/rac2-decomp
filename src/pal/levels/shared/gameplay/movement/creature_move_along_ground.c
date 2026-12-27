@@ -9,6 +9,7 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "game/enemies.h"
+#include "structs/walk_path.h"
 extern unsigned int moby_get_vars_state_word_any(unsigned int);
 extern void coll_compute_surface_direction_any_2(char *, char *, int);
 extern void creature_compute_motion_pal(char *, char *, void *, VecQuad *, void *, void *, char *);
@@ -61,13 +62,7 @@ int creature_move_along_ground_pal(Moby *object, char *target)
     return data->result;
 }
 
-typedef struct {
-    char pad0[0xC4];
-    char *path;
-    short cur;
-    short goal;
-} Walk;
-extern Walk *moby_get_vars_state_word_any_2(char *);
+extern WalkPath *moby_get_vars_state_word_any_2(char *);
 extern int creature_move_along_ground_pal(Moby *, char *);
 extern int g_current_map_index __attribute__((section(".sdata")));
 
@@ -75,7 +70,7 @@ extern int g_current_map_index __attribute__((section(".sdata")));
  * once it is within half a unit of it; returns 1 when the goal is reached (PAL). */
 int AdvancePathWaypoint_pal(Moby *obj, char *path)
 {
-    Walk *w = moby_get_vars_state_word_any_2(obj);
+    WalkPath *w = moby_get_vars_state_word_any_2(obj);
 
     if (w == 0)
         return 0;

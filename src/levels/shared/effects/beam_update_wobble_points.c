@@ -129,6 +129,14 @@ void weapon_get_attachment_world_pos(Moby *moby, int joint_index, char *out, cha
     FastVecAdd(out, out, moby->position);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 first_kind;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 first_alpha;
+    /* 0x0B */ u8 unk_0B;
+} EmitLayeredSparksSub;
+
 /* Emit layered sparks while the object's effect timer remains active. */
 void EmitLayeredSparks(Moby *moby)
 {
@@ -160,9 +168,9 @@ void EmitLayeredSparks(Moby *moby)
             sub = particle->data;
             particle->timer = firstStyle;
             particle->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(int *)(sub + 4) = firstKind;
-            *(unsigned char *)(sub + 0xA) = firstAlpha;
-            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(&particle->timer);
+            ((EmitLayeredSparksSub *)sub)->first_kind = firstKind;
+            ((EmitLayeredSparksSub *)sub)->first_alpha = firstAlpha;
+            ((EmitLayeredSparksSub *)sub)->unk_0B = *(unsigned char *)(&particle->timer);
         }
     }
     rotation = 16;
@@ -180,9 +188,9 @@ void EmitLayeredSparks(Moby *moby)
             particle->timer = style;
             particle->draw_range = brightness;
             particle->spin = math_random_int_below(255);
-            *(int *)(sub + 4) = secondKind;
-            *(unsigned char *)(sub + 0xA) = secondAlpha;
-            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(&particle->timer);
+            ((EmitLayeredSparksSub *)sub)->first_kind = secondKind;
+            ((EmitLayeredSparksSub *)sub)->first_alpha = secondAlpha;
+            ((EmitLayeredSparksSub *)sub)->unk_0B = *(unsigned char *)(&particle->timer);
         }
         rotation = -rotation;
         style <<= 1;

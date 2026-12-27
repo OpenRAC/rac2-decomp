@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/ui.h"
+#include "structs/menu_vtable.h"
 
 /* choice_list_draw_us2, the v2.00 copy of choice_list_draw
    (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the menu's fields lie 0x70
@@ -30,7 +31,6 @@ typedef struct {
     int count;
     int showSpecial;
 } ListMenu;
-typedef struct { short pad[4]; short offset; short pad2; void (*call)(char *); } ListVtable;
 typedef struct {
     ListRect *position;
     ListRect *scale;

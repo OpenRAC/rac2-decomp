@@ -20,7 +20,7 @@ extern void EmitJitteredParticleTrail(char *);
 
 extern void part_spawn_spark_burst_l20(char *, int, int);
 
-extern void gfx_draw_projectile_trail(void);
+extern void gfx_draw_projectile_trail_l20(void);
 
 
 extern CollisionHit g_collision_hit_l20;
@@ -43,7 +43,7 @@ void projectile_update_l20(Moby *moby) {
         DeleteMoby(moby);
     } else {
         EmitJitteredParticleTrail(moby);
-        gfx_add_draw_callback_third(gfx_draw_projectile_trail, moby);
+        gfx_add_draw_callback_third(gfx_draw_projectile_trail_l20, moby);
     }
 }
 

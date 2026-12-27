@@ -10,16 +10,16 @@
  * x * 60.0f becomes (x * 300.0f + 2.0f) * 0.16666667f. */
 typedef struct {
  int count; char pad4[12]; float points[0][4];
-} Route1006;
+} RouteData;
 typedef struct {
  char pad0[0x310]; float progress;
  int path_index, point_index;
  char pad31c[0x654-0x31c]; int route_index;
  float lateral; int lateral_timer;
  char pad660[0x6a0-0x660]; float route_pos[4];
- char pad6b0[0x6d0-0x6b0]; Route1006 *route;
+ char pad6b0[0x6d0-0x6b0]; RouteData *route;
  int fraction; float distance;
-} RouteState1006;
+} RouteState;
 
 
 extern int g_race_bike_mode __attribute__((sda));
@@ -29,7 +29,7 @@ extern void update_linked_route_selection_pal(void *);
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 
 /* Advance the sampled route and update its bounded lateral offset. */
-void hoverbike_update_route_steering_pal(Moby *bike,RouteState1006 *state) {
+void hoverbike_update_route_steering_pal(Moby *bike,RouteState *state) {
  int old_route_index,i; float gap,angle; float v[4] __attribute__((aligned(16))); float out[4] __attribute__((aligned(16)));
  update_linked_route_selection_pal(bike);
  state->progress=UpdateNearestRoutePoint(bike,state,&state->path_index,&state->point_index,g_current_lap,g_race_bike_mode);

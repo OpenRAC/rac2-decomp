@@ -8,20 +8,20 @@ extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern char *g_moby_group_lists_l02[];
 extern int g_moby_group_count_l02 __attribute__((sda));
 
-typedef struct L02PairWordB {
+typedef struct PairWordB {
     int a;
     int b;
-} L02PairWordB;
+} PairWordB;
 
-extern L02PairWordB g_chickenbot_spark_params;
+extern PairWordB g_chickenbot_spark_params;
 
-typedef struct L02PushBlock {
+typedef struct PushBlock {
     char pad0[0x220];
     char m[0x104];
     float f324;
     char pad1[4];
     float f32C;
-} L02PushBlock;
+} PushBlock;
 
 /* Draws a glowing billboard for every live Megacorp chickenbot in the owner's group. Each one's
    position comes from a fixed offset scaled by the bot's value at pvars +0x324 and run through
@@ -29,12 +29,12 @@ typedef struct L02PushBlock {
 void chickenbot_emit_sparks(Moby *owner)
 {
     Vec4f offset;
-    L02PairWordB spark_colors;
+    PairWordB spark_colors;
     float spark_position[4];
     unsigned short *group_list;
     unsigned short *entry;
     Moby *bot;
-    L02PushBlock *bot_vars;
+    PushBlock *bot_vars;
     int color;
 
     if (owner->group == 0xFF)

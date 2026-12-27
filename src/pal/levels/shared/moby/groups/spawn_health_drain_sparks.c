@@ -11,7 +11,7 @@
 typedef struct { u32 color[2]; } EffectPalette;
 extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
-extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *, unsigned int, int);
+extern char *SpawnSpinningSparkParticle_pal(float, float, float, float, char *, int, char *, unsigned int, int);
 
 /* Scheduled by UpdateHealthDrainSlots. Emits two randomized spark particles around the object of each
    occupied slot, tinted with one of the palette's two colours. */
@@ -54,7 +54,7 @@ void SpawnHealthDrainSparks_pal(char *object)
                 position[1] += owner->bsphere[1] * 0.0009765f;
                 position[2] += owner->bsphere[2] * 0.0009765f;
                 kind = math_random_int_range(1, 5);
-                particle = part_spawn_spinning_spark_pal(0.0f, 1.0f, 1.01f,
+                particle = SpawnSpinningSparkParticle_pal(0.0f, 1.0f, 1.01f,
                                          math_random_float_range(0.25f, 1.0f) * 210000.0f,
                                          (char *)position, kind, (char *)direction, 0x5A182, 1);
                 palette = g_effect_palette_table[0];

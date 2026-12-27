@@ -1,5 +1,6 @@
-/* orb_update_us2, the USA v2.00 copy of orb_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+/* orb_update_us2, the USA v2.00 copy of orb_update: the same C, where rename msg_box_show_short_text_id becomes msg_box_show_short_text_id_us2. */
 #include "common.h"
+#include "enums/text_id_us2.h"
 #include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -26,7 +27,7 @@ extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l08 __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
-extern void value_set_entry_by_index_us2(int, int);
+extern void msg_box_show_short_text_id_us2(int, int);
 void orb_update_us2(Moby *moby) {
     OrbVars *vars;
     float to_hero[4] __attribute__((aligned(16)));
@@ -94,7 +95,7 @@ void orb_update_us2(Moby *moby) {
             if (!level_get_saved_count() && !g_skill_points[SKILL_POINT_HEAL_YOUR_CHI]) {
                 g_skill_points[SKILL_POINT_HEAL_YOUR_CHI] = 1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index_us2(0x1233,-1);
+                msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l08 = 1;
             }
         } else gfx_draw_glowing_spark_rings(moby);

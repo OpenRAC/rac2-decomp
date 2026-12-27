@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_pal.h"
 #include "structs/ui_pal.h"
 #include "game/save.h"
 #include "game/render.h"
@@ -45,7 +45,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
     switch (sel) {
     case 0:
         label_set_text(&menu->name_label, GetLocalizedString(TEXT_PLATINUM_BOLT));
-        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
         sprintf(menu->counter_texts, g_str_count_format, count_platinum_bolts());
@@ -53,7 +53,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
                       widget_get_position(menu->counters)[1], 0.0f, 0.0f);
         label_set_alignment(menu->counters, 2);
         label_draw_pal(menu->counters);
-        sprintf(menu->counter_texts[1], g_str_string_format, GetLocalizedString(0xBCD));
+        sprintf(menu->counter_texts[1], g_str_string_format, GetLocalizedString(TEXT_USED));
         label_set_alignment(&menu->counters[1], 0);
         label_draw_pal(&menu->counters[1]);
         sprintf(menu->counter_texts[1], g_str_count_format, count_spent_platinum_bolts());
@@ -61,7 +61,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
                       widget_get_position(&menu->counters[1])[1], 0.0f, 0.0f);
         label_set_alignment(&menu->counters[1], 2);
         label_draw_pal(&menu->counters[1]);
-        sprintf(menu->counter_texts[2], g_str_string_format, GetLocalizedString(0xBCE));
+        sprintf(menu->counter_texts[2], g_str_string_format, GetLocalizedString(TEXT_REMAIN));
         label_set_alignment(&menu->counters[2], 0);
         label_draw_pal(&menu->counters[2]);
         sprintf(menu->counter_texts[2], g_str_count_format, count_free_platinum_bolts());
@@ -71,7 +71,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         label_draw_pal(&menu->counters[2]);
         break;
     case 1:
-        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
         sprintf(menu->counter_texts, g_str_count_format, g_crystals);
@@ -83,7 +83,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         label_set_text(&menu->name_label, GetLocalizedString(TEXT_CRYSTALS));
         break;
     case 2:
-        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
         sprintf(menu->counter_texts, g_str_count_format, g_moonstones);
@@ -95,7 +95,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         label_set_text(&menu->name_label, GetLocalizedString(TEXT_MOONSTONES));
         break;
     case 3:
-        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
         sprintf(menu->counter_texts, g_str_count_format, g_bolt_count);
@@ -103,7 +103,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
                       widget_get_position(menu->counters)[1], off, off);
         label_set_alignment(menu->counters, 2);
         label_draw_pal(menu->counters);
-        sprintf(menu->counter_texts, g_str_grid_label_format, GetLocalizedString(0xBCC), g_bolt_count);
+        sprintf(menu->counter_texts, g_str_grid_label_format, GetLocalizedString(TEXT_FOUND), g_bolt_count);
         label_set_text(&menu->status, GetLocalizedString(TEXT_RARITANIUM));
         label_set_text(&menu->name_label, GetLocalizedString(TEXT_RARITANIUM));
         break;

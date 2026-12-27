@@ -2,14 +2,15 @@
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* text_draw_scaled_us2, the USA v2.00 copy of FontPrintScaled: the same C, with the VU1_addGSregister call text_draw_line also makes. */
+
+/* FontPrintScaled_us2, the USA v2.00 copy of FontPrintScaled: the same C, with the VU1_addGSregister call text_draw_line also makes. */
 struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
 extern int g_screen_flag_enabled __attribute__((sda));
 extern int g_text_color_table[8] __attribute__((sda));
 
 /* Draws a string with the given font texture and glyph metrics at a float position and scale, handling colour-change and overlay characters. */
-void text_draw_scaled_us2(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,
+void FontPrintScaled_us2(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,
                    u64 texture, u8 *metrics) {
     struct Glyph_F6668 *glyphs = (struct Glyph_F6668 *)metrics;
     unsigned int colors[4];

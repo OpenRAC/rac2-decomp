@@ -17,8 +17,9 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "pal_units.h"
 
-extern int g_projectile_model_ref __attribute__((sda));
+extern int g_shot_model_id_l00 __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern void part_emit_sparkle_pal(void *);
@@ -26,7 +27,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Moves a falling projectile, bounces it off surfaces it hits and spawns hit effects when it lands (PAL). */
-void projectile_falling_update_l00_pal(Moby *moby) {
+void projectile_falling_update_pal(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -38,7 +39,7 @@ void projectile_falling_update_l00_pal(Moby *moby) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.040000003f;
+    frame.velocity.f[2] = PAL_SPEED(PER_SEC(2));
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -99,7 +100,7 @@ void projectile_falling_update_l00_pal(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer_18 <= 0xF1) {
                     model = g_collision_hit_l00.moby;
-                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l00.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
@@ -132,7 +133,7 @@ extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a bouncing projectile and passes each hit on to the impact code, using a different one after 16 bounces (PAL). */
-void projectile_bouncing_update_l00_pal(Moby *moby) {
+void projectile_bouncing_update_pal(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -142,7 +143,7 @@ void projectile_bouncing_update_l00_pal(Moby *moby) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.040000003f;
+    frame.velocity.f[2] = PAL_SPEED(PER_SEC(2));
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -170,7 +171,7 @@ void projectile_bouncing_update_l00_pal(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0xF2) {
                 model = g_collision_hit_l00.moby;
-                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l00 || model->oclass == MOBY_CLASS_METROPOLIS_TRAIN_LOCOMOTIVE) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;
@@ -178,7 +179,7 @@ void projectile_bouncing_update_l00_pal(Moby *moby) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
@@ -187,7 +188,7 @@ void projectile_bouncing_update_l00_pal(Moby *moby) {
                 moby->command = 1;
                 qcopy(position, &g_collision_hit_l00.point);
                 reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
             }
         }

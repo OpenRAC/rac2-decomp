@@ -131,7 +131,7 @@ f32 g_death_piece_params_a[8] DATA_SECTION(D_L09_001AF9E0) = {
 #include "data_inc/D_L09_001AF9E0.inc"
 };
 
-f32 g_aim_target_max_angle_l09 DATA_SECTION(D_L09_001B0460) = {
+f32 D_L09_001B0460 DATA_SECTION(D_L09_001B0460) = {
 #include "data_inc/D_L09_001B0460.inc"
 };
 

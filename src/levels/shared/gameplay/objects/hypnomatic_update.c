@@ -432,7 +432,7 @@ void part_spawn_spark_burst_2_l00(float *position, float *direction, int count, 
 }
 
 /* Normalises and combines two temporary vectors from a state block, dispatches on the combined result and conditionally scales the output vector. */
-void coll_compute_surface_direction(char *moby, char *out_vector, int keep_sign)
+void coll_compute_surface_direction_l00(char *moby, char *out_vector, int keep_sign)
 {
     float a[4];
     float b[4];
@@ -601,7 +601,7 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
     } while (i >= 0);
 }
 
-/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update, which
+/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update_l09, which
    the level 09 file already carries). In state 0, as long as the live word the sub-object
    opens with is not -1, the record is stamped 0xFF, the shared eight-argument starter is
    run on the sub-object's track block and the record flips to state 1. In state 1 the
@@ -611,7 +611,7 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
 /* State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the
    track at pvars+0x30 and goes to state 1. State 1: turns the moby by the pvars speed (probably
    arcminutes per frame) and steps the track. */
-void tracked_state_update(unsigned char *moby) {
+void turn_record_update_l00(unsigned char *moby) {
     Moby *self = moby;
     TrackedVars *vars = self->pvars;
     switch (self->state) {
@@ -659,6 +659,14 @@ void moby_init_vars_once(Moby *moby)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} PartSpawnSparkShowerExtra;
+
 /* Runs 20 local iterations; the first two calls each pass integer 2 to the same bound target; on each non-null final result, stores a short at +10, an int at +36, and bytes at +42 and +43. */
 /* Spawns twenty small sparks at a position, each with a random speed and grey shade. */
 void part_spawn_spark_shower_l00(char *unused, char *position)
@@ -685,12 +693,12 @@ void part_spawn_spark_shower_l00(char *unused, char *position)
                 0.0066666673f);
         particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, speed, shade, 1);
         if (particle != 0) {
-            char *extra = particle->data;
+            PartSpawnSparkShowerExtra *extra = particle->data;
 
             particle->timer = 120;
-            *(int *)(extra + 4) = 2;
-            *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
+            extra->unk_04 = 2;
+            extra->unk_0A = 127;
+            extra->unk_0B = *(unsigned char *)(&particle->timer);
         }
     } while (i >= 0);
 }

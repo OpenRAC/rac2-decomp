@@ -12,6 +12,7 @@
 #include "game/audio.h"
 #include "structs/usage_stat.h"
 #include "enums/skill_point.h"
+#include "structs/region_scan.h"
 
 /* track_find_farthest_entry and region_scan_objects of mob_list_update_flags.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -34,18 +35,6 @@ extern unsigned char g_skill_points[] __attribute__((sda)), g_has_sheepinator[] 
 extern short g_missed_experience[] __attribute__((sda));
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_release_busy_flag[] __attribute__((sda)), g_scene_trigger_flag_l09[] __attribute__((sda));
-typedef struct {
-    int region[4];
-    int entered;
-    int hint14;
-    int hint18;
-    int hint1c;
-    char pad20[0xc];
-    int f2c;
-    char pad30[0x28];
-    int scan;
-    int count;
-} RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
 extern Moby *g_moby_pool_start_l09 MACRO_ADDR, *g_moby_pool_end_l09 MACRO_ADDR;
 

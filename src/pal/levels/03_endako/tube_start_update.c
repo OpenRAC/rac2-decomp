@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
 #include "structs/cuboid.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -66,7 +67,7 @@ void tube_start_update_pal(Moby *actor)
     case 1:
         if (g_hero.ground_moby==actor && g_hero.grounded_frames
             && vec_distance_xy(actor->position,g_hero.motion.pos)<2.0f) {
-            TryClaimNotice(8,0x12FB,1);
+            TryClaimNotice(8,TEXT_ACTIVATE_TRANSLOCATOR,1);
             if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed&PAD_TRIANGLE)) {
                 PlayMobySound(0,0,actor);
                 angle=FastAddRotations(actor->rot[2],(PI / 2));

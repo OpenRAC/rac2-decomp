@@ -52,10 +52,26 @@ int vec_find_point_nearest_wanted_distance(void *pos, LevelPath *path, float tar
     return best;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
+} SaveMobyBytesEntry;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s16 subtype;
+    /* 0x0E */ s16 class_id;
+} SaveMobyBytesNewEntry;
+
 /* Looks for a matching record in a small list and updates it, or adds a new record at the end of the list. */
 void save_moby_bytes(void *valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
 {
-    char *newEntry;
+    SaveMobyBytesNewEntry *newEntry;
     s32 count;
     s32 index;
     s32 tag = mode;
@@ -69,14 +85,14 @@ void save_moby_bytes(void *valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
         key = (s16)(valueA - *(u16 *)&owner->pvars);
 
     for (index = 0; index < list[0]; index++) {
-        char *entry = (char *)list + 4 + index * 16;
+        SaveMobyBytesEntry *entry = (char *)list + 4 + index * 16;
         if (*(s32 *)entry != key) continue;
-        if (*(u16 *)(entry + 8) != valueB) continue;
-        if (subtype != *(s16 *)(entry + 0xC)) continue;
-        if (classId != *(s16 *)(entry + 0xE)) continue;
-        tag = *(s16 *)(entry + 0xA);
+        if (entry->unk_08 != valueB) continue;
+        if (subtype != entry->unk_0C) continue;
+        if (classId != entry->unk_0E) continue;
+        tag = entry->unk_0A;
         if (tag != 0) {
-            mem_copy_aligned(entry + 4, valueA, valueB);
+            mem_copy_aligned((u8 *)entry + 4, valueA, valueB);
             return;
         }
     }
@@ -84,11 +100,11 @@ void save_moby_bytes(void *valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
     newEntry = (char *)list + 4 + count * 16;
     list[0] = count + 1;
     *(s32 *)newEntry = key;
-    mem_copy_aligned(newEntry + 4, valueA, valueB);
-    *(u16 *)(newEntry + 8) = valueB;
-    *(s16 *)(newEntry + 0xA) = tag;
-    *(s16 *)(newEntry + 0xC) = subtype;
-    *(s16 *)(newEntry + 0xE) = classId;
+    mem_copy_aligned((u8 *)newEntry + 4, valueA, valueB);
+    newEntry->unk_08 = valueB;
+    newEntry->unk_0A = tag;
+    newEntry->subtype = subtype;
+    newEntry->class_id = classId;
 }
 
 /* Updates a collectable pickup (moby class 750): it waits for the hero to touch it, gives the item, then shrinks and fades away. */

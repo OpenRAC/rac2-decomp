@@ -6,15 +6,7 @@
 
 #include "moby_classes.h"
 #include "structs/moby.h"
-typedef struct {
-    float vel[4];
-    char pad10[4];
-    int arg;
-    char pad18[4];
-    int timer;
-    char pad20[8];
-    int index;
-} CloudWork;
+#include "structs/levels/cloud_spawn_object.h"
 extern char g_cloud_start_points[];
 extern Moby *g_cloud_boss_actor __attribute__((sda));
 extern Moby *g_moby_list_head_l10;

@@ -17,6 +17,14 @@ extern LevelPath *g_paths_l04[];
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern void hovering_object_update_motion(void *);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2];
+    /* 0x0A */ u8 unk_0A;
+    /* 0x0B */ u8 unk_0B;
+} FlyingVehicleUpdateP;
+
 /* Moves a flying vehicle back and forth between two stops, turning to face each one, with sparks trailing behind and a linked rider carried along. */
 void flying_vehicle_update(Moby *moby)
 {
@@ -117,9 +125,9 @@ void flying_vehicle_update(Moby *moby)
   char *p = particle->data;
   particle->timer = 15;
   particle->draw_range = FloatToInt(4.0f) + 112;
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(&particle->timer);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
  /* Retail really does write the first particle's header here: only the
   * subrecord belongs to the new particle. */
@@ -128,9 +136,9 @@ void flying_vehicle_update(Moby *moby)
   char *p = middle->data;
   particle->timer = 15;
   particle->draw_range = FloatToInt(4.0f) + 112;
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(&particle->timer);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
  second = SpawnSpinningSparkParticle(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
  if (second) {
@@ -139,8 +147,8 @@ void flying_vehicle_update(Moby *moby)
   second->timer = 25;
   second->draw_range = size;
   second->spin = math_random_int_below(255);
-  *(int *)(p + 4) = 2;
-  *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(&particle->timer);
+  ((FlyingVehicleUpdateP *)p)->unk_04 = 2;
+  ((FlyingVehicleUpdateP *)p)->unk_0A = 0xDF;
+  ((FlyingVehicleUpdateP *)p)->unk_0B = *(unsigned char *)(&particle->timer);
  }
 }

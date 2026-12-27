@@ -1,16 +1,6 @@
 #include "common.h"
+#include "structs/ui/gauge_update_fade_counters.h"
 
-typedef struct {
-    char pad00[0x08];
-    int current;
-    int *limit;
-    char pad10[0x5C];
-    int state;
-    unsigned char counter[4];
-    int clamped;
-    char pad78[4];
-    int level;
-} Gauge;
 
 /* Updates the fade counters of a HUD gauge: they grow while the level is full and shrink back otherwise (PAL: full at 4). */
 void gauge_update_fade_counters_pal(Gauge *gauge)

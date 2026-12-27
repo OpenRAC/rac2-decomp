@@ -15,6 +15,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/weapons.h"
+#include "structs/moby_pool_lists.h"
 
 typedef union { VecQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
 typedef struct {
@@ -32,8 +33,7 @@ extern float g_miniturret_bounce __attribute__((sda));
 extern void *g_miniturret_surface_height_tiles __attribute__((sda));
 extern int g_miniturret_surface_box_count[] __attribute__((sda));
 extern unsigned char *g_miniturret_ground_moby[] __attribute__((sda));
-typedef struct { int row0[64]; int row1[64]; int row2[8]; int count; int flag; int limit; } ProjectilePool;
-extern ProjectilePool g_miniturret_list __attribute__((nosda));
+extern NearestMobyList g_miniturret_list __attribute__((nosda));
 extern unsigned char *g_miniturret_ride_mobys[] __attribute__((nosda));
 extern Vec3f g_miniturret_ride_offsets[] __attribute__((nosda));
 typedef void (*ProjectileDrawCallback)(void *);

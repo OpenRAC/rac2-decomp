@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_us2.h"
 #include "missions.h"
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
@@ -13,17 +13,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
+#include "pvars/help_prompt.h"
 
-typedef struct {
-    int zone[4];
-    int row;
-    int hintZone;
-    int count;
-    int pad1C;
-    int target;
-    char *moby;
-    int active;
-} PrisonHelpState;
 
 /* help_prompt_update_us2, the USA v2.00 copy of help_prompt_update: the same C, where the gadget
    level limit 2 becomes limit = is_challenge_mode() ? 5 : 2, and the two-armed weapon_set_level call
@@ -75,7 +66,7 @@ static inline void prisonHelp(int msg, int idx)
    and records which help messages were already shown. */
 void help_prompt_update_us2(Moby *obj)
 {
-    PrisonHelpState *st = obj->pvars;
+    HelpPromptVars *st = obj->pvars;
     float vel[4] __attribute__((aligned(16)));
     int limit = 2;
 
@@ -121,7 +112,7 @@ void help_prompt_update_us2(Moby *obj)
         if (moby_enters_state(obj))
             st->count = 0;
         if (g_current_game_mode_l14 != 2 && st->count >= 6) {
-            weapon_set_level(10, limit);
+            weapon_set_level(ITEM_WRENCH, limit);
             gfx_run_screen_update_steps(2);
             if (st->moby) {
                 ((Moby *)st->moby)->flags |= MOBY_HIDDEN;
@@ -141,7 +132,7 @@ void help_prompt_update_us2(Moby *obj)
     }
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(TEXT_HAMMER_HELP, 97);
-    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !MISSION_IS_DONE(st->row) &&
+    if (IsPointInCuboid(g_hero.motion.pos, st->hint_zone) && !MISSION_IS_DONE(st->row) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(TEXT_FORCEFIELD_HELP, 94);
     st->count++;

@@ -131,7 +131,7 @@ extern void prompt_bar_set_text_offsets(struct UiPromptBar *bar, float text_aX, 
 extern void prompt_bar_set_texts(struct UiPromptBar *object, unsigned int text_a, unsigned int text_b, void *text_c);
 extern void prompt_bar_set_texts_enabled(void *bar, int enabled);
 extern void prompt_bar_update(struct UiPromptBar *object);
-extern int quick_select_screen_update(struct UiQuickSelectScreen *self, int buttons);
+extern int func_0033FB98(struct UiQuickSelectScreen *self, int buttons);
 extern void func_0029CC50(int first, int second, int third);
 extern void resident_msg_box_init_short_alt(void *first, int second);
 extern void shop_choose_item_colors(int item, void *first, void *second, void *value);

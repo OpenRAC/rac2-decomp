@@ -14,18 +14,8 @@ extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/levels/expanding_ring_blast_update.h"
 
-typedef struct {
-    u8 pad00[0x34];
-    u8 damage;
-    u8 pad35[0x1b];
-    Vec4A origin;
-    f32 heightSpeed;
-    f32 angularSpeed;
-    s32 timer;
-    f32 radius;
-    f32 age;
-} ExpandingRingBlastVars;
 extern u8 *g_hud_timer_a_state_l12;
 extern u8 *g_second_tracked_object MACRO_ADDR;
 extern Vec4 g_zero_vector_l12 MACRO_ADDR;

@@ -5,7 +5,7 @@
 
 /*
  * Class 2616.
- * Its update: tracked_state_update.
+ * Its update: turn_record_update_l00.
  */
 typedef struct TrackedVars {
     /* 0x000 */ s64 tie_group;
