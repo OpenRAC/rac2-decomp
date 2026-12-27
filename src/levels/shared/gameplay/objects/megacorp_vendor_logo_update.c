@@ -139,8 +139,6 @@ void part_spawn_sparkle_drift(Moby *moby)
     } while (i >= 0);
 }
 
-/* Same body as part_spawn_sparkle_drift, with this function's own callees. */
-
 extern float g_ground_sparkle_drift_a_min __attribute__((sda));
 extern float g_ground_sparkle_drift_a_max __attribute__((sda));
 extern unsigned char g_ground_sparkle_alpha __attribute__((sda));

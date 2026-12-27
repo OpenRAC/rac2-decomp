@@ -39,8 +39,6 @@ extern s32 coll_process_hit(void *pos, f32 radius, s32 flag, void *obj, s32 arg)
 /* The level's table of the records the spawner looks through. */
 extern u32 g_nearby_mobys_l01[];
 
-/* Scatters the measured primitive around the object, a1 times. */
-
 /* Aims at the target and spews fire-like sparks and smoke, and lights up the spot it hits. */
 void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -158,7 +156,6 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     }
 }
 
-/* Marks the records of type 0xA26 the object finds and collects them in a1. */
 /* Finds nearby objects of one kind, marks them and remembers up to 16 of them. */
 void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_out) {
     s32 i;
@@ -398,7 +395,6 @@ void moby_wake_on_first_update(Moby *moby) {
 void moby_set_flag_bits(Moby *moby) {
     moby->flags |= 0x802;
 }
-
 
 extern CameraDef *g_camera_defs_l01 __attribute__((sda));
 

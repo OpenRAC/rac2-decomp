@@ -61,14 +61,21 @@ void pad_reset_input_state(int value)
 /* The record at 0x88 of the second argument decides: arm it with the four
    sub-addresses and light bit 0x40 on the record's 0x94 word when it takes. */
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ s32 unk_88;
+    /* 0x8C */ u8 pad_8C[0x8];
+    /* 0x94 */ s32 unk_94;
+} MobyStartAttachmentRecord;
+
 /* Starts the attachment on the object when it has one, and marks it as started. */
 void moby_start_attachment(Moby *object, char *owner)
 {
-    char *record = owner;
+    MobyStartAttachmentRecord *record = owner;
 
-    if (*(int *)(record + 0x88) != 0) {
-        if (moby_transform_point_and_rotation_by_parent(object, *(int *)(record + 0x88), object->position, object->rot,
+    if (record->unk_88 != 0) {
+        if (moby_transform_point_and_rotation_by_parent(object, record->unk_88, object->position, object->rot,
                                 object->position, object->rot) != 0)
-            *(int *)(record + 0x94) = *(int *)(record + 0x94) | 0x40;
+            record->unk_94 = record->unk_94 | 0x40;
     }
 }

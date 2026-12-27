@@ -198,6 +198,11 @@ extern CollisionHit g_collision_hit_l08;
 extern RideableMobyBlock g_hud_gauge_values;
 extern void hud_draw_health_gauge(void);
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} RideableMobyVars;
+
 /* Updates a rideable moby (class 2140): lets the player get on, steers it while ridden, and handles getting off. */
 void RideableMobyUpdate(RideMoby *moby)
 {
@@ -665,9 +670,9 @@ void RideableMobyUpdate(RideMoby *moby)
                 break;
             }
             if (vars->indicator_state != 0 && vars->target != 0) {
-                u8 *anim = vars->target->pvars;
+                RideableMobyVars *anim = vars->target->pvars;
                 vars->indicator_offset = FloatToInt(IntToFloat((g_hover_step_count - 1) << 5)
-                    * IntToFloat(*(s32 *)(anim + 0x4)) / (IntToFloat(*(s32 *)(anim + 0x0)) * 60.0f));
+                    * IntToFloat(anim->unk_04) / (IntToFloat(anim->unk_00) * 60.0f));
             } else {
                 vars->indicator_offset = 0x200;
             }

@@ -15,6 +15,12 @@ typedef struct {
     /* 0x20 */ s32 unk_20;
 } SndFadeLoopingByDistanceState;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 high;
+} SndFadeLoopingByDistanceDefinition;
+
 /* The sound table owner has unknown complete extent. Retail indexes 112-byte
  * records and accesses halfword +0x7e and words +0x84/+0x88 of that address view.
  * The two local vectors and the state's first vector are 16-byte aligned by the
@@ -25,7 +31,7 @@ int snd_fade_looping_by_distance(Moby *owner, SndFadeLoopingByDistanceState *sta
     Vec4 position;
     Vec4 difference;
     VoicePoolRow *record;
-    unsigned char *definition;
+    SndFadeLoopingByDistanceDefinition *definition;
     int id, current, value;
     float near_distance, far_distance;
     if (state->unk_1C != owner) return -1;
@@ -34,8 +40,8 @@ int snd_fade_looping_by_distance(Moby *owner, SndFadeLoopingByDistanceState *sta
     id = record->voice.sound;
     if (id != state->unk_18) return -1;
     definition = ((unsigned char *)owner->pclass->sounds) + id * 32;
-    if (low == -100000) low = *(int *)(definition + 0x10);
-    if (high == -100000) high = *(int *)(definition + 0x14);
+    if (low == -100000) low = definition->unk_10;
+    if (high == -100000) high = definition->high;
     current = record->voice.pitch_bend;
     far_distance = state->far_distance;
     near_distance = state->near_distance;

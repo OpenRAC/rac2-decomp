@@ -11,6 +11,13 @@
 extern float g_walk_dust_scale_curve[];
 extern Particle *SpawnSpinningSparkParticle(float *, float, float, float, int, float *, float, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} JobaWalkAndScatterDustData;
+
 /* Steps along the vector at +0xC0, weighted by the walk table at the animation frame, and
    turns toward the target; on frames 5 and 15 it scatters ten dust particles at a joint
    (3, then 2). A state change hands over to the shared handler instead. */
@@ -20,7 +27,7 @@ void joba_walk_and_scatter_dust(Moby *obj, float *target)
     float frame, frameStart, scale;
     int index, i, type, next;
     short lifetime;
-    char *data;
+    JobaWalkAndScatterDustData *data;
     Particle *particle;
 
     if (obj->seq != obj->next_seq) {
@@ -57,10 +64,10 @@ void joba_walk_and_scatter_dust(Moby *obj, float *target)
                 particle->blend = 0x44;
                 data = particle->data;
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
-                *(float *)(data + 0x1C) = IntToFloat(5);
-                *(int *)(data + 4) = 3;
-                data[0xA] = 0x20;
-                data[0xB] = (*(char *)(&particle->timer));
+                data->unk_1C = IntToFloat(5);
+                data->unk_04 = 3;
+                ((u8 *)data)[0xA] = 0x20;
+                ((u8 *)data)[0xB] = (*(char *)(&particle->timer));
             }
         }
     }

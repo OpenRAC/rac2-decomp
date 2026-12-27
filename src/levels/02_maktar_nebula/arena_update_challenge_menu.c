@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/progress_flag.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -27,7 +28,7 @@ extern WeaponRow g_weapon_table_l02[];
 #define MENU ((WeaponRow *)D_L02_00264A70)
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table_2 __attribute__((sda));
-#define TABLE ((int **)&g_arena_challenge_table_2)
+#define TABLE ((MaktarChallenge **)&g_arena_challenge_table_2)
 
 /* Handles the challenge menu: moving up and down the list, picking a challenge, and cancelling. */
 void arena_update_challenge_menu(Moby *object)
@@ -40,7 +41,7 @@ void arena_update_challenge_menu(Moby *object)
     if (state->timer_11A==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<13) {
             for (i=state->selected_challenge+1;i<14;i++) {
-                if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
+                if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i]->needs)]) continue;
                 if (i>=12 && !is_challenge_mode()) continue;
                 if (i==7) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
@@ -58,12 +59,12 @@ void arena_update_challenge_menu(Moby *object)
             }
         } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->selected_challenge>0) {
             found=0;
-            if (state->selected_challenge==1) {
+            if (state->selected_challenge==MAKTAR_CHALLENGE_HAZARD) {
                 state->selected_challenge=0;
                 found=1;
                 snd_play_from_global_bank(3,0,0);
             } else for (i=state->selected_challenge-1;i>=0;i--) {
-                if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
+                if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i]->needs)]) continue;
                 if (i>=12 && !is_challenge_mode()) continue;
                 if (i==7) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
@@ -85,7 +86,7 @@ void arena_update_challenge_menu(Moby *object)
     } else FastDecTimer((short *)&state->timer_11A);
     input = (PadState *)&g_pad_state;
     if (input->pressed_unmasked&PAD_CROSS) {
-        if (state->selected_challenge==0) {
+        if (state->selected_challenge==MAKTAR_CHALLENGE_ELECTROLYZER) {
             state->challenge=(unsigned short)state->selected_challenge;
             state->wave=0;
             g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE]=state->selected_challenge;
@@ -96,10 +97,10 @@ void arena_update_challenge_menu(Moby *object)
             input->pressed_unmasked=0;
             goto clear_buttons;
         } else {
-            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->selected_challenge][2])]) return;
-            if (state->selected_challenge>=12 && !is_challenge_mode()) return;
-            if (state->selected_challenge==7 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].level) return;
-            if (state->selected_challenge==8 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
+            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->selected_challenge]->needs)]) return;
+            if (state->selected_challenge>=MAKTAR_CHALLENGE_DODGE_CHAINBLADE && !is_challenge_mode()) return;
+            if (state->selected_challenge==MAKTAR_CHALLENGE_LANCER_ONLY && !g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (state->selected_challenge==MAKTAR_CHALLENGE_MINI_NUKE_ONLY && !g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
         }
         state->challenge=(unsigned short)state->selected_challenge;
         state->wave=0;

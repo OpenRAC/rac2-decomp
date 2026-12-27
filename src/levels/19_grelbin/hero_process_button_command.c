@@ -8,12 +8,10 @@
 #include "game/hero.h"
 #include "enums/hero_anim.h"
 
-
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l19 __attribute__((sda));
 extern u8 g_has_gravity_boots __attribute__((sda));
 
-/* Same body as hero_read_button_command, with this function's own callees. */
 /* Reads the newest button command and sets the hero's jump, attack, hover and grab requests, starting an attack state when allowed. */
 void hero_process_button_command(void)
 {

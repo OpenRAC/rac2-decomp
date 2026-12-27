@@ -653,12 +653,18 @@ void linked_trigger_update(Moby *moby)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
+} ObjectSetKindFiveSettings;
+
 /* Stores two values in the settings block of the object of kind 5, finding that object first if needed. */
 void object_set_kind_five_settings(float value_a, float value_b)
 {
     Camera *first = g_camera_l06.current;
     Camera *target;
-    char *settings;
+    ObjectSetKindFiveSettings *settings;
 
     if (first->id != 5) {
         target = cam_find_record(5);
@@ -666,6 +672,6 @@ void object_set_kind_five_settings(float value_a, float value_b)
         target = first;
     }
     settings = (char *)target->state_buf + 0xE0;
-    *(float *)(settings + 0x44) = value_a;
-    *(float *)(settings + 0x48) = value_b;
+    settings->unk_44 = value_a;
+    settings->unk_48 = value_b;
 }

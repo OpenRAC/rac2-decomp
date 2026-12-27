@@ -4,11 +4,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 
-
 extern s32 g_menu_chunk_table_l24[] __attribute__((sda));
 
 extern u32 g_menu_chunk_flags_l24[] __attribute__((sda));
-
 
 /* The chunk table: a key and its flags, one pair per chunk. */
 typedef struct {
@@ -79,7 +77,6 @@ void menu_stream_chunk_table_init(s32 param)
     }
 }
 
-
 /* The chunk table again, as signed (key, flags) pairs indexed directly: read
    through a Chunk cast of the int array, the loop compiles to another shape. */
 typedef struct {
@@ -134,7 +131,6 @@ int menu_stream_chunk_get_size(int key)
     return -1;
 }
 
-/* authored C for independently verified level-native body */
 /* Marks the stream chunk with this key as holding the latch. Returns 0 if found, 1 if not. */
 s32 menu_stream_chunk_set_latch(s32 key) {
  s32 count=0;
@@ -178,7 +174,6 @@ void pack_image_descriptor(unsigned short *box,MenuScreen *screen) {
  box[5]=screen->height>>1;
  box[8]=0x10;box[9]=0;
 }
-
 
 typedef struct {
     char b[8];
@@ -227,7 +222,6 @@ void save_clear_slot_and_start(int saveName, int slotIndex)
         g_memcard_state.job = CARD_JOB_SAVE;
     }
 }
-
 
 /* If scoring is switched on, adds an amount to the running total and passes it on. */
 void hud_add_to_active_total(s32 object, s32 amount)

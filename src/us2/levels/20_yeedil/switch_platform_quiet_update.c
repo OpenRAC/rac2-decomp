@@ -1,5 +1,4 @@
 #include "common.h"
-#include "pvars/yeedil_boss.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -10,9 +9,7 @@
 extern unsigned char g_saved_mission_flags[];
 extern unsigned char g_saved_mission_flags[];
 
-/* The five behaviours the object's state byte selects; the table in the level's data
-   holds the address of each. */
-/* Updates a platform that rises when a switch is pressed, like the one above but silent (USA v2.00). */
+/* A platform that slides out when its mission is done, and back when it is switched on, without a sound (USA v2.00). */
 void switch_platform_quiet_update_us2(Moby *moby) {
     SwitchPlatformQuietVars *vars;
     unsigned char sel;
@@ -22,13 +19,13 @@ void switch_platform_quiet_update_us2(Moby *moby) {
     switch (sel) {
     case 0:
         vars->start_x = moby->position[0];
-        moby_set_state(moby, YEEDIL_BOSS_STANDS, -1);
+        moby_set_state(moby, QUIET_SWITCH_PLATFORM_WAITS_FOR_MISSION, -1);
         return;
-    case 1:
+    case QUIET_SWITCH_PLATFORM_WAITS_FOR_MISSION:
         if ((g_saved_mission_flags[((unsigned char *)moby)[0xB0] + *(int *)0x1A79F8 * 16] & 0x80) == 0) break;
-        moby_set_state(moby, YEEDIL_BOSS_HOLDS_ORB, -1);
+        moby_set_state(moby, QUIET_SWITCH_PLATFORM_SLIDES_OUT, -1);
         return;
-    case 2:
+    case QUIET_SWITCH_PLATFORM_SLIDES_OUT:
         if (moby_enters_state(moby) != 0) {
             vars->velocity = 0;
         }
@@ -37,11 +34,11 @@ void switch_platform_quiet_update_us2(Moby *moby) {
                       vars->acceleration, vars->acceleration,
                       vars->slide_acceleration);
         return;
-    case 3:
+    case QUIET_SWITCH_PLATFORM_WAITS_FOR_SWITCH:
         if (moby_is_switched_on(moby) == 0) break;
-        moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
+        moby_set_state(moby, QUIET_SWITCH_PLATFORM_SLIDES_BACK, -1);
         return;
-    case 4:
+    case QUIET_SWITCH_PLATFORM_SLIDES_BACK:
         if (moby_enters_state(moby) != 0) {
             vars->velocity = 0;
         }

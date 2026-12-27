@@ -9,7 +9,6 @@
 
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
-/* handle is valid and the entry's class byte is a live one */
 /* Tells whether the linked object is running (or when there is no link, says yes). */
 s32 moby_is_linked_running_l08(s32 mobyIndex)
 {
@@ -24,7 +23,6 @@ s32 moby_is_linked_running_l08(s32 mobyIndex)
     return 1;
 }
 
-/* handle is valid and the entry's class byte is a live one */
 /* Tells whether the linked object is running (or when there is no link, says yes). */
 s32 moby_is_linked_running_2_l08(s32 mobyIndex)
 {

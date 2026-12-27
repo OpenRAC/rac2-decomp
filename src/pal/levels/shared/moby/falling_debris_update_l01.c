@@ -8,7 +8,6 @@
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-/* Same body as falling_debris_update_l03, with this function's own callees. */
 void falling_debris_update_l01_pal(Moby *moby) {
     FallingDebrisVars *vars = moby->pvars;
     MobyClass *owner = moby->pclass;

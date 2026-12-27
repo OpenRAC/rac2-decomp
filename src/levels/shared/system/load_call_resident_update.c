@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "game/movie.h"
 #include "game/ui.h"
 
@@ -8,30 +9,30 @@
  * (load_forward_resident_address in vibration_screen_update_l00.c only matches with the default profile), so they
  * live here, in a unit of their own. */
 
-extern char *g_movie_player_state_l00[];
+extern MovieState *g_movie_player_state_l00[];
 
 /* Tells if the movie player has enough sound to start. */
 int level_is_movie_audio_primed(void)
 {
-    return mpeg_is_audio_primed(g_movie_player_state_l00[0] + 0xD9100);
+    return mpeg_is_audio_primed(&g_movie_player_state_l00[0]->audio);
 }
 
 /* The release twin of level_is_movie_audio_primed. */
 void load_call_resident_release(void)
 {
-    mpeg_update_audio_if_active((int *)(g_movie_player_state_l00[0] + 0xD9100));
+    mpeg_update_audio_if_active(&g_movie_player_state_l00[0]->audio);
 }
 
 /* The same thunk with the first sub-object's lookup helper and a constant of 0xD9090. */
 int load_call_first_lookup(void)
 {
-    mpeg_save_ipu_dma_state(g_movie_player_state_l00[0] + 0xD9090);
+    mpeg_save_ipu_dma_state(&g_movie_player_state_l00[0]->video.input);
     return 1;
 }
 
 /* The twin of load_call_first_lookup with the second sub-object's lookup helper. */
 int load_call_second_lookup(void)
 {
-    mpeg_restore_ipu_dma_state(g_movie_player_state_l00[0] + 0xD9090);
+    mpeg_restore_ipu_dma_state(&g_movie_player_state_l00[0]->video.input);
     return 1;
 }

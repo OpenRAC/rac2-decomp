@@ -60,7 +60,6 @@ extern float g_trail_width_b __attribute__((sda));
 
 extern float g_trail_width_c __attribute__((sda));
 
-/* the quad record handed to the draw helper */
 /* the spin state at object + 0x68 */
 typedef struct {
     float turn;

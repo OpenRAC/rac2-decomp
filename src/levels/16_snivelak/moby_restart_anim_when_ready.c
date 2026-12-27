@@ -11,7 +11,6 @@
 /* math_clamp_speed_to_braking_limit is in the sibling file math_clamp_speed_to_braking_limit.c: it needs the -g profile, whose
    line labels let the assembler reproduce the padding before its division. */
 
-/* runs the readiness helper once when the handle is in state 1 with flag 2 set */
 /* Restarts the object's animation once it is in state 1 and its ready flag is set. */
 void moby_restart_anim_when_ready(Moby *object) {
     if (object->next_seq == 1 && (object->anim_flags & MOBY_ANIM_ENDED) != 0) {
@@ -29,8 +28,6 @@ extern void part_spawn_random_bursts_outside_box(char *);
 
 extern void EmitParticlesOutsideCentralBox(char *);
 
-/* Tears the resident down (state 0) or starts it once the readiness test passes
-   (state 1), chosen by the record's own state byte. */
 /* Shuts the object down in state 0, or fires off its effects once it is ready in state 1. */
 void spawner_update_l16(char *object) {
     Moby *self = object;

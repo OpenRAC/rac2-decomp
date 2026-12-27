@@ -16,9 +16,9 @@ extern void debug_print_stub(void *, ...);
  *       int end = p + 0x3300;
  *       pad2_initialized = 1;
  *       do {
- *           *(int *)(p + 0) = 0;
- *           *(int *)(p + 4) = 0;
- *           *(int *)(p + 8) = 0;
+ *           p[0] = 0;
+ *           p[1] = 0;
+ *           p[2] = 0;
  *           p += 0x330;
  *       } while (p < end);
  *       return 1;
@@ -127,10 +127,14 @@ int pad_init_socket_table(void) {
     return 1;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x74];
+    /* 0x7C */ s32 unk_7C;
+} ScePad2CreateSocketSlotBuf;
+
 /* rac1-decomp src/core/001236F0.c: func_00124BC8 */
-/* scePad2CreateSocket(param, buf). c5: `desc.w0 = 0` moved inside the
-   else (null) block instead of shared before the if, probing the last
-   1-byte beqz/beql (branch-likely) difference from c4. */
 /* Creates a controller socket and sets up its two data buffers. Returns the socket number or a negative error. */
 int scePad2CreateSocket(void *param, char *buf) {
     Pad2SockParam desc;
@@ -166,11 +170,11 @@ int scePad2CreateSocket(void *param, char *buf) {
     slot_buf = buf;
     for (i = 1; i >= 0; i--) {
         slot_buf[0] = 0;
-        *(int *)(slot_buf + 0x7C) = 0;
+        ((ScePad2CreateSocketSlotBuf *)slot_buf)->unk_7C = 0;
         slot_buf[1] = 0;
         slot_buf[3] = 0;
         slot_buf[2] = 0;
-        *(int *)(slot_buf + 4) = 0;
+        ((ScePad2CreateSocketSlotBuf *)slot_buf)->unk_04 = 0;
         memset(slot_buf + 0x1C, 0xFF, 0x20);
         slot_buf += 0x80;
     }
@@ -187,10 +191,6 @@ extern int pad_expand_button_mask(unsigned char *, int *);
 
 extern void *func_001153D4(void *, const void *, unsigned int);
 
-/* Read entry id's current record into dst: open the entry if it is not
-   (scePad2LinkDriver), fetch the record (pad_select_newer_buffer), copy its p[2]-byte
-   payload from +0x1C and hand the bytes after it to pad_expand_button_mask with
-   the entry's slot array. Returns the length, or -1. */
 /* Reads the latest data record for a controller port into a buffer. Returns the length, or -1. */
 int pad_read_record(int id, void *dst) {
     unsigned char *record;
@@ -219,10 +219,6 @@ int pad_read_record(int id, void *dst) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124DF0 */
-/* Opens entry `port` of the table if it is not (scePad2LinkDriver), sends
-   command {2, 3, 2, 1} through dbc_send_command, expands the 40-bit mask it
-   returns into the entry's slots (pad_expand_button_mask) and returns the result
-   word dbc_send_command filled in. */
 /* Reads which buttons a controller has and fills in the port's button slots. */
 int pad_read_button_mask(int port, void *reply_bytes) {
     McCmd cmd;
@@ -247,16 +243,6 @@ int pad_read_button_mask(int port, void *reply_bytes) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124EE0 */
-/* scePad2GetState(port): link the pad if needed (scePad2LinkDriver), then
-   ask scePad2CheckDma (scePad2CheckDma) whether new data has arrived.
-   If so, fetch the active "side" struct (pad_select_newer_buffer) and take its
-   state byte directly if it looks initialised (+0x4 != 0); otherwise
-   try one more relink and use it anyway on success, else forget this
-   port's link and return 0. If CheckDma says nothing changed, build
-   the RPC command word (the same McCmd bitfield union as
-   pad_read_button_mask's {2,3,2,1}, here {0xC,2,1,1}) and round-trip it
-   through dbc_send_command; return its state byte on success, 0 on
-   failure. */
 /* Gets the current state of the controller on a port, and returns 0 if it is not available. */
 int scePad2GetState(int port) {
     Pad2Buf buf;

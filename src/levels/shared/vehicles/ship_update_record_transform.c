@@ -11,8 +11,6 @@ extern void FastVecScale(char *, char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern int coll_process_hit(char *, float, int, char *, int);
 
-/* Builds the object's 0x30 block from a bound record and, when the lookup succeeds,
-   its colour constant. */
 /* Moves the ship's saved position back by a given amount and sets the ship's color if the model lookup works. */
 void ship_update_record_transform(char *object, float strength)
 {

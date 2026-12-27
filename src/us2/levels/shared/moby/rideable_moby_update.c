@@ -212,6 +212,11 @@ extern CollisionHit g_collision_hit_l08;
 extern RideableMobyBlock g_hud_gauge_values;
 extern void hud_draw_health_gauge(void);
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} RideableMobyVars;
+
 /* Updates a rideable hover moby (levels 8, 19 and 30): hits, steering, thrust and effects, per state (v2.00 copy). */
 void RideableMobyUpdate_us2(RideMoby *moby)
 {
@@ -678,9 +683,9 @@ void RideableMobyUpdate_us2(RideMoby *moby)
                 break;
             }
             if (vars->x8A != 0 && vars->x6C != 0) {
-                u8 *anim = ((u8 **)vars->x6C->pvars);
+                RideableMobyVars *anim = ((u8 **)vars->x6C->pvars);
                 vars->x8C = FloatToInt(IntToFloat((g_hover_step_count - 1) << 5)
-                    * IntToFloat(*(s32 *)(anim + 0x4)) / (IntToFloat(*(s32 *)(anim + 0x0)) * 60.0f));
+                    * IntToFloat(anim->unk_04) / (IntToFloat(anim->unk_00) * 60.0f));
             } else {
                 vars->x8C = 0x200;
             }

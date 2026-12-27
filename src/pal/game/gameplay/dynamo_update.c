@@ -17,8 +17,6 @@
 #include "globals/pool_effect_slots.h"
 #include "pvars/dynamo.h"
 
-/* The launch record QueueMobyImpact takes. */
-
 /* The launcher's state. */
 
 extern PoolEffectSlots g_pool_effect_slots[3];

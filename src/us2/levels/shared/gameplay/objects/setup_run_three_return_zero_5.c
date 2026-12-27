@@ -18,6 +18,13 @@ int setup_run_three_return_zero_5_l00_us2(void)
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern MenuSystem g_menu_system_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} InputCallbackSendRequest2Entry;
+
 /* The same guarded callback update with its own setup call and pending-request reader. */
 int input_callback_send_request_2_l00_us2(void)
 {
@@ -43,11 +50,11 @@ return_value:
     else {
         ui_update_list_menu_l00(flags);
         if (((int)state->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            char *entry = (char *)list_menu_get_selected_record(D_L00_001A904C_3 + 0x3E760);
+            InputCallbackSendRequest2Entry *entry = (char *)list_menu_get_selected_record(D_L00_001A904C_3 + 0x3E760);
             struct { short unused; unsigned short id; int value; } request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }

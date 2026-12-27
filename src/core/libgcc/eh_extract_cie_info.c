@@ -34,6 +34,13 @@ typedef struct {
     s32 v;
 } __attribute__((packed)) UA32;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 eh_ptr;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ s32 ra_regno;
+} CieInfo;
+
 /* Reads the shared header of a frame record and gives back where its instructions start. */
 s8 *eh_extract_cie_info(s32 fde, s32 info) {
     s32 uleb_value[4];
@@ -49,13 +56,13 @@ s8 *eh_extract_cie_info(s32 fde, s32 info) {
     aug_end = *(s32 *)info + strlen(*(s32 *)info);
     read_ptr = aug_end + 1;
     if (strcmp(*(s32 *)info, g_str_eh_cie_augmentation_b) == 0) {
-        *(s32 *)(info + 4) = ((UA32 *)read_ptr)->v;
+        ((CieInfo *)info)->eh_ptr = ((UA32 *)read_ptr)->v;
         read_ptr = aug_end + 5;
     } else {
-        *(s32 *)(info + 4) = 0;
+        ((CieInfo *)info)->eh_ptr = 0;
     }
     read_ptr = eh_read_sleb128(eh_read_uleb128(read_ptr, info + 8), info + 0xC);
-    *(s32 *)(info + 0x10) = *(u8 *)read_ptr;
+    ((CieInfo *)info)->ra_regno = *(u8 *)read_ptr;
     read_ptr = read_ptr + 1;
     if (*(s8 *)*(s32 *)info == 0x7A) {
         read_ptr = eh_read_uleb128(read_ptr, (s32) uleb_value) + uleb_value[0];

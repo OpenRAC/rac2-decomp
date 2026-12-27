@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
 
-
 extern int list_menu_get_selected_index(int);
 
 extern int option_list_get_selected(unsigned char *);
 
 /* Qwen draft (branch qwen/autonomy, 4419d477), checked by tools/check.py */
 void prompt_bar_draw(int);
-
 
 extern char *icon_construct_l00(void *);
 
@@ -50,7 +48,6 @@ int list_page_update(UiListPage *object, int flags)
     return (flags >> 6) & 1;
 }
 
-
 extern int prompt_bar_construct(void *);
 extern void *label_construct(void *);
 
@@ -60,7 +57,6 @@ char *help_log_screen_construct(UiHelpLogScreen *object) {
     label_construct(&object->label);
     return object;
 }
-
 
 extern void prompt_bar_update(char *p);
 extern void prompt_bar_set_position(char *p, float x, float y);
@@ -81,7 +77,6 @@ void help_log_screen_draw(UiHelpLogScreen *object) {
   prompt_bar_draw(&object->prompts);
 }
 
-/* Calls twelve sub-object handlers in sequence, each with the object base plus a fixed byte offset (8, 684, 744, 816, 888, 960, 1040, 1112, 1184, 1256, 1328, 1400), then returns the object pointer. */
 /* Cleans up a menu page made of a frame and eleven text parts. */
 char *planet_screen_construct(UiPlanetScreen *object)
 {

@@ -5,8 +5,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-
-
 typedef struct {
     /* 0x000 */ u8 pad_000[0x258];
     /* 0x258 */ f32 unk_258;
@@ -14,10 +12,6 @@ typedef struct {
     /* 0x260 */ f32 unk_260;
 } HeroUpdateBlendChannelsHero;
 
-/* The level's runtime block: the three channel floats are set from the mode
-   word, the two state words and the mode byte, then the aim check decides
-   whether the channels are ramped towards their targets or the distance to
-   the target is measured. */
 /* Slowly moves the player's three blend values toward targets that depend on the current action. */
 void hero_update_blend_channels_l09(void) {
     int mode;

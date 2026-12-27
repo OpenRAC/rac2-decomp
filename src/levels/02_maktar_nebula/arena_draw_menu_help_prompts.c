@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "hud_scale.h"
 #include "structs/ui.h"
 #include "structs/gs_packet.h"
@@ -21,7 +22,7 @@ extern float g_hud_scale_l02;
 extern int g_level_frame_count_l02;
 extern u8 g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_table_l02[];
-extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
+extern MaktarChallenge *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
 extern int arena_get_challenge_save_index(int);
 
@@ -67,7 +68,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_prompt_color_a_l02, g_help_prompt_color_b_l02, pulse);
     if (enabled) {
-        if (state->selected_challenge != 0) {
+        if (state->selected_challenge != MAKTAR_CHALLENGE_ELECTROLYZER) {
             label = (char *)image_table_find(g_ui_l02->images, 0x4b);
             x3 = (float)g_help_prompt_button_x;
             if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
@@ -75,7 +76,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             gfx_draw_scaled_object_two_axes(label, button_color, x3, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
         for (i = state->selected_challenge + 1; i < 14; i++) {
-            if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
+            if (g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i]->needs)] == 0) continue;
             if (i >= 12 && !is_challenge_mode()) continue;
             if (i == 7) {
                 entry_record = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;

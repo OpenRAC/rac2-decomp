@@ -10,7 +10,6 @@
 #include "game/collision.h"
 #include "game/audio.h"
 
-
 extern float g_shot_speed_scale_l23 __attribute__((sda));
 
 extern float g_shot_min_aim_dot __attribute__((sda));
@@ -22,16 +21,10 @@ extern s32 g_boss_effect_position;
 /* A 16-byte global vector: retain the unsplit address form, as in retail. */
 extern VecQuad g_hero_back_dir MACRO_ADDR;
 
-
 extern void mothership_project_point_onto_surface(void *, float);
-
 
 extern s32 mothership_is_held(void);
 
-
-/* Creates the follower object for `src` (the effect that tracks `target`, or the hero, or nothing): copies
-   the pose rows, fills the state, and when it has a live target works out the direction, the distance and
-   the aim test, dropping the target when the aim, the range or the helper says so. */
 /* Creates a homing shot. It chooses a target (given, the hero, or none), points the shot
    at it, and drops the target if it is too far, off to the side or blocked. */
 u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32 track_point) {

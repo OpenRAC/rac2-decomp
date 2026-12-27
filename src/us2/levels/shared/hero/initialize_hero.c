@@ -15,7 +15,6 @@
 #include "game/animation.h"
 #include "structs/hero/initialize_hero.h"
 
-
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_chosen_items[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
@@ -103,6 +102,3 @@ void InitializeHero_us2(void)
 }
 
 /* Incomplete sda array: retail clears this word as `lui $at; sw` (compiler-notes.md). */
-/* walks one loaded entry of an owner's list and hands it to the vector routine when the
-   tag bits are set, else to the count-driven copy, then polls and returns the caller's
-   handle */

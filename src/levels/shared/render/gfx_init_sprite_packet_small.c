@@ -85,7 +85,6 @@ typedef struct {
     float v208, f212, f216, v220;
 } LavaGunGlowLocals;
 
-/* shared native body of family 5a97ab89858c */
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
 void gfx_init_sprite_packet_small(WorldQuad *packet)
 {
@@ -109,7 +108,6 @@ void gfx_init_sprite_packet_small(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-/* shared native body of family 9a8a2404 */
 /* Fills a sprite packet like the one before, but with a wider (double size) shape. */
 void gfx_init_sprite_packet_large(WorldQuad *packet)
 {

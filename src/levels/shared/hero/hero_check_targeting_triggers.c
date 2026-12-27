@@ -114,7 +114,6 @@ int hero_is_in_swing_or_grind_mode(void)
     return r;
 }
 
-/* shared native body of family 0be97c76a107 */
 /* Gives each of the seven weapon slot objects the same 8 bytes from the hero object. */
 void hero_copy_color_to_slot_objects(void)
 {
@@ -381,6 +380,12 @@ void cam_update_blend_angles(void)
     g_hero_state_fields.s24_ec = 1;
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x11B4];
+    /* 0x11B4 */ s32 unk_11B4;
+    /* 0x11B8 */ s32 unk_11B8;
+} HeroResetIdleLookEntry;
+
 /* Clears where the hero looks while standing still. */
 void hero_reset_idle_look(void)
 {
@@ -392,8 +397,8 @@ void hero_reset_idle_look(void)
     g_hero.idle_look_yaw = 0;
     entry = &g_hero;
     for (i = 3; i >= 0; i--) {
-        *(int *)(entry + 0x11B4) = 0;
-        *(int *)(entry + 0x11B8) = 0;
+        ((HeroResetIdleLookEntry *)entry)->unk_11B4 = 0;
+        ((HeroResetIdleLookEntry *)entry)->unk_11B8 = 0;
         entry += 0x10;
     }
 }

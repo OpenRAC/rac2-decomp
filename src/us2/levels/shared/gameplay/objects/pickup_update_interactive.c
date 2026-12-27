@@ -16,20 +16,6 @@
 #include "structs/weapon_row.h"
 #include "structs/gameplay/pickup_update_interactive.h"
 
-
-
-/* Measured purchase-panel layout and pricing records. */
-/* Layouts measured from the selected-item panel. */
-
-/* Walks up to 25 records of 10 bytes; for each record whose 16-bit key is non-negative and whose table byte is set, resolves an object through a helper and copies/relocates it with the record's 16-bit length, capping the destination table at 25 entries. */
-/* Shared slot table: the first free record of a 112-byte table is filled with the index and the
- * caller's value; returns the record number, or -1 when the index is out of range. */
-/* Same slot table as snd_start_in_slot, but with the caller's own record: the helper gets the
- * slot's record, the value goes in at 0x40 and the helper's second value becomes the fifth
- * argument; the record's index word is written at 126 and the value word at 140. */
-/* Builds a slot index out of three weight/kind arguments and fills the same 112-byte record as
- * above; the record's value word comes from the fifth argument, the helper's from the sixth. */
-
 /* Table search: walks the 8-byte records of g_sound_lookup_table until the key is
  * found or the -1 terminator is met, and stores the record's index and value. */
 typedef void (*DrawCallback)(void *);
@@ -118,18 +104,8 @@ void pickup_update_interactive_us2(Moby *object) {
     }
 }
 
-/* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
- * two helpers when the entry ahead is greater; returns 1. */
 #define NOT_SDA __attribute__((section(".data")))
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 
-/* The tick gate's callee is a neighbouring local function in six of the programs. */
-/* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident
- * word and the boot flag, then the subsystem updates and the resident object's callback. */
-/* Dispatch on a mode word: mode 1 goes through the recording wrapper, the other modes replay. */
-/* Draws the selected-item panel, its value and label, and the top counter. */
-/* Draws the selected purchase prompt, quantity, total price and bolt icon. */
-/* Measured rows of the confirmation prompt: the price is their first word. */
 /* The call must reach the compiler's builtin: its argument setup order differs from a plain call. */
-/* Draws the confirmation prompt, with another message and layout when the price is affordable. */

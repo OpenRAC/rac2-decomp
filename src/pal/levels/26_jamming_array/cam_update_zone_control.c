@@ -32,7 +32,6 @@ extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
 
-/* Same body as cam_update_zone_control_l23, with this function's own callees. */
 void cam_update_zone_control_l26_pal(Camera *camera)
 {
     CameraDef *entry = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l23);

@@ -59,9 +59,16 @@ static __inline__ float initial_health(void)
     return health;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u8 *unk_20;
+    /* 0x24 */ u8 pad_24[0x8];
+    /* 0x2C */ f32 unk_2C;
+} MuseumVehicleUpdateHitSlot;
+
 /* Updates the museum hover vehicle (moby class 3887): damage, health, steering, bobbing and its states. */
 void MuseumVehicleUpdate(Moby *moby) {
-    VehicleVars *vars; char *hit_slot;
+    VehicleVars *vars; MuseumVehicleUpdateHitSlot *hit_slot;
 
     char activate;
     float deg_per_sec_to_rad_per_frame, bob_step, tilt_amplitude, tilt_x_rate, tilt_y_rate, bob;
@@ -70,14 +77,14 @@ void MuseumVehicleUpdate(Moby *moby) {
     if (moby->state) {
         moby->position[2]=vars->height;
         hit_slot=moby_get_hit(moby,1,0);
-        if (hit_slot && *(char **)((char *)hit_slot+0x20) && ((Moby *)*(char **)((char *)hit_slot+0x20))->oclass!=MOBY_CLASS_MUSEUM_VEHICLE && ((Moby *)*(char **)((char *)hit_slot+0x20))->oclass!=0x942 /* moby class 2370 */) {
-            if (((Moby *)*(char **)((char *)hit_slot+0x20))->oclass!=MOBY_CLASS_MUTANT_SANDFLY && (*(char **)((char *)hit_slot+0x20)!=vars->lastHit || !vars->hitTimer)) {
+        if (hit_slot && hit_slot->unk_20 && ((Moby *)hit_slot->unk_20)->oclass!=MOBY_CLASS_MUSEUM_VEHICLE && ((Moby *)hit_slot->unk_20)->oclass!=0x942 /* moby class 2370 */) {
+            if (((Moby *)hit_slot->unk_20)->oclass!=MOBY_CLASS_MUTANT_SANDFLY && (hit_slot->unk_20!=vars->lastHit || !vars->hitTimer)) {
                 *(unsigned char *)((char *)vars+0x87)=0xD2;*(unsigned char *)((char *)vars+0x88)=0xD2;*(unsigned char *)((char *)vars+0x89)=0xD2;
                 gfx_start_color_fade(moby,&vars->flash);
-                vars->health-=*(float *)((char *)hit_slot+0x2C);
+                vars->health-=hit_slot->unk_2C;
                 g_hero.ship_hp=vars->health;
                 if (vars->health<=0.0f) moby->state=5;
-                vars->lastHit=*(char **)((char *)hit_slot+0x20);
+                vars->lastHit=hit_slot->unk_20;
                 vars->hitTimer=g_vehicle_hit_timer_reset;
             }
         }

@@ -882,8 +882,8 @@
 #define arena_get_center_point                   func_L11_004417E8
 #define arena_is_point_in_polygon                func_L11_00441808
 #define arena_get_group_index                    func_L11_00441858
-#define arena_consume_waiting_fighter            func_L11_00441868
-#define arena_add_waiting_fighter                func_L11_00441978
+#define arena_take_attack_turn_l11               func_L11_00441868
+#define arena_give_back_attack_turn_l11          func_L11_00441978
 #define arena_set_group_a_active_count           func_L11_00441A58
 #define arena_set_group_b_active_count           func_L11_00441D08
 #define arena_is_target_outside                  func_L11_00441FB8
@@ -893,8 +893,8 @@
 #define arena_is_wave_complete_l11               func_L11_00442710
 #define arena_start_challenge_result_scene       func_L11_004427B8
 #define arena_is_entity_far_in_direction         func_L11_00442B60
-#define arena_release_spawn_groups               func_L11_00442C80
-#define arena_assign_fighters_to_spawns          func_L11_00442E38
+#define arena_put_away_crates                    func_L11_00442C80
+#define arena_bring_crates_l11                   func_L11_00442E38
 #define arena_start_intro_script                 func_L11_00443380
 #define arena_update_intro_script                func_L11_004433D8
 #define UpdateJobaClassSelectionMenu             func_L11_00443498

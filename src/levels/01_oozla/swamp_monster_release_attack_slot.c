@@ -62,7 +62,6 @@ void swamp_monster_release_attack_slot(Moby *moby)
     vars->is_first_frame = 0;
 }
 
-/* Releases the sub-objects at 0xC0, 0xBC, 0xC4 and 0x26, first bumping the counter at 0x96. */
 /* Cleans up the swamp monster arm timers when it is removed. */
 void swamp_monster_release_arm_timers(u8 *moby)
 {
@@ -95,7 +94,6 @@ void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u3
     *sound_flag = 1;
 }
 
-/* While the owner's kind (+0x95) is 6, serves the two entities whose ids lie at +0xA0 and +0xA4. */
 /* Shares health between this body and its two linked parts. When it runs out, both play their death moves. */
 s32 swamp_monster_sync_linked_parts_health(Moby *moby)
 {
@@ -142,11 +140,6 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
     return vars->has_goal;
 }
 
-/* Sends the timer string and steps the 0x2E/0x28/0x2A state fields of the owner. */
-
-/* Seeds the state block (random timers, the saved position, its mode bytes), lets the table
-   entry it names inherit the object's float at +0x18, then starts either the flagged (0xAC)
-   or the plain animation. */
 /* Sets up a body part when it appears, picks random timers and starts its first animation. */
 void swamp_monster_init_linked_body_part(Moby *moby)
 {
@@ -184,7 +177,6 @@ void swamp_monster_init_linked_body_part(Moby *moby)
     moby_set_state(moby, 0, SWAMP_EYE_WAITS);
 }
 
-/* Releases the three sub-objects at 0xBC, 0xB4 and 0x26, first bumping the counter at 0x96. */
 /* Cleans up the part timers when it is removed. */
 void swamp_monster_release_timers(Moby *moby)
 {

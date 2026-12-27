@@ -10,27 +10,18 @@
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-
-
-
-
 extern int g_enemy_relocate_slot_count __attribute__((sda));
 
 extern int g_boss_part_index __attribute__((sda));
 
 extern int g_enemy_relocate_count __attribute__((sda));
 
-
 extern void mothership_project_point_onto_surface(char *, float);
-
 
 extern void boss_find_nearest_path_point(char *, char *, int);
 
 extern void enemy_reset_calm(char *);
 
-
-/* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
-   target, or the average of two of them), picked by math_random_int_below(8). */
 /* Moves the enemy to a random spot near the hero and restarts its attack. The spawn counters go up by one. */
 void enemy_relocate_near_hero(Moby *moby) {
     DamoselEnemy2Vars *pvars = moby->pvars;

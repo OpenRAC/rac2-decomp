@@ -25,8 +25,6 @@ extern s32 g_trail_size_range_gp SDATA(D_L07_001B0E70);
 extern f32 g_trail_life_range[] MACRO_ADDR;
 extern f32 g_trail_life_range_gp SDATA(D_L07_001B0E78);
 
-/* The state block at object + 0x68; only the fields this function touches are named. */
-
 /* Moves a shot with a trail of sparks and, when it hits something, turns it into a fading
    impact effect. */
 void spark_trail_shot_update(Moby *object)

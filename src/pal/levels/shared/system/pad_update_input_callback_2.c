@@ -26,10 +26,6 @@
 
 /* ---- Path ---- */
 
-/* Moves an index of a list by delta. With wrap it goes round, else it stops at the ends. */
-/* Moves a point along a path; returns whether it came to the end. */
-/* Gives the nearest place on a piece of a path, and returns how far it is. */
-
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* ---- Pause menu ---- */
 
@@ -40,9 +36,6 @@ extern MenuSystem g_menu_system_l00;
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
-
-/* These call into the module: they draw a part of the menu, */
-/* and these give it the pressed buttons. */
 
 /*
  * The functions that handle the buttons of a page are alike. Triangle goes to the page before this one, or returns -1

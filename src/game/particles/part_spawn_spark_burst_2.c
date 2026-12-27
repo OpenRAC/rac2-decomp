@@ -388,9 +388,9 @@ void cam_clear_moby_in_view(void) {
 extern char g_object_free_type_table[] __attribute__((sda));
 extern char g_object_type_table[] __attribute__((sda));
 extern char g_object_base_table[] __attribute__((sda));
-extern char g_object_derived_table_a[] __attribute__((sda));
-extern char g_object_derived_table_b[] __attribute__((sda));
-extern char g_object_derived_table_c[] __attribute__((sda));
+extern char g_sprite_vtable[] __attribute__((sda));
+extern char g_bar_vtable[] __attribute__((sda));
+extern char g_icon_vtable[] __attribute__((sda));
 extern char g_str_assert_file[];
 extern char g_str_assert_expr[];
 extern int g_hud_mode __attribute__((sda));
@@ -640,7 +640,7 @@ void widget_destroy(UiWidget *widget, int flags)
 
 UiSprite *sprite_construct(UiSprite *widget) {
     widget_construct(widget);
-    widget->base.vtable = g_object_derived_table_a;
+    widget->base.vtable = g_sprite_vtable;
     return widget;
 }
 
@@ -700,7 +700,7 @@ void sprite_set_frame(UiSprite *widget, f32 value) {
 
 UiBar *bar_construct(UiBar *widget) {
     widget_construct(widget);
-    widget->base.vtable = g_object_derived_table_b;
+    widget->base.vtable = g_bar_vtable;
     return widget;
 }
 
@@ -741,7 +741,7 @@ void bar_set_other_alpha(UiBar *widget, s32 third_alpha, s32 fourth_alpha) {
 
 UiIcon *icon_construct(UiIcon *widget) {
     widget_construct(widget);
-    widget->base.vtable = g_object_derived_table_c;
+    widget->base.vtable = g_icon_vtable;
     return widget;
 }
 

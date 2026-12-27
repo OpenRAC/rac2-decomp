@@ -18,13 +18,20 @@ extern float g_glowing_trail_scroll SDATA(D_L00_001B05B4);
 extern int part_alloc_effect_slot(char *, float, float, float, int);
 extern void glowing_trail_update(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0xA];
+    /* 0x1E */ u16 unk_1E;
+} CreateTargetedMovingEffectData;
+
 /* Creates a moving effect aimed at a target or along the player direction. */
 char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float scale)
 {
     float point[4], offset[4];
     Moby *object = CreateMoby(MOBY_CLASS_HOMING_MISSILE);
     HomingMissileVars *vars;
-    char *data;
+    CreateTargetedMovingEffectData *data;
     float speed, lifetime;
     int valid, count;
     if (object) {
@@ -44,7 +51,7 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float sc
             data = moby_get_target_info(target);
             if (data) {
                 gravity_get_up_direction(target->position, offset, 1);
-                FastVecScale(offset, offset, *(float *)(data + 0x10));
+                FastVecScale(offset, offset, data->unk_10);
                 FastVecAdd(point, point, offset);
             }
             FastVecSub(vars->velocity, point, pos);
@@ -66,7 +73,7 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float sc
         vars->target = target;
         if (target) {
             data = moby_get_target_info(target);
-            if (data) *(unsigned short *)(data + 0x1e) |= 0x80;
+            if (data) data->unk_1E |= 0x80;
         }
         vars->unk_40 = 1.0f;
         vars->roll_speed = math_random_float_range(0.0f, 0.06981318f);

@@ -64,7 +64,7 @@ int mission_list_enter_pal(int *object)
             *(int *)g_level_page_entry_value = *(int *)(0x70000100 + 4 * *(int *)(base + (index << 2)));
         }
     }
-    *(int *)((char *)object + 0xA4) = 0;
+    object[41] = 0;
     return 0;
 }
 

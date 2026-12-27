@@ -6,9 +6,6 @@
 extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table_alt2[];
 
-/* Screen-id lookup: a finished player mode wins, then a running screen whose two
-   gates are clear returns the armed item's word, otherwise the health/state pair
-   picks the fallback id. */
 /* Looks up which id to use for the current screen from the hero state. */
 int hero_get_screen_id(Hero *hero)
 {

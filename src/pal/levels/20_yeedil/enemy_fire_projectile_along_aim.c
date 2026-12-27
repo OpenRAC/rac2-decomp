@@ -28,7 +28,6 @@ extern int coll_sweep_from_object(char *, char *, int, int, float, float, float,
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
 
-
 /* yeedil_boss_place_group_member reads a global through $gp: its near miss is in
    nonmatching/levels/func_L20_004431E0.c and belongs in the -G8 sibling. */
 
@@ -54,16 +53,10 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
 
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 
-
 extern unsigned char g_saved_mission_flags[];
-/* The five behaviours the object's state byte selects; the table in the level's data
-   holds the address of each. */
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 
-
 extern unsigned char g_saved_mission_flags[];
 
-/* The five behaviours the object's state byte selects; the table in the level's data
-   holds the address of each. */
 /* debris_spawn_piece_l20 reaches four globals through $gp: its near miss is in
    nonmatching/levels/func_L20_00448A18.c and belongs in the -G8 sibling. */

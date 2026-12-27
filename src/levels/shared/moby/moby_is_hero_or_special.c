@@ -73,8 +73,6 @@ extern void DeleteMoby(void *entry);
 
 extern void trooper_flag_legs_in_group_any(char *object, int value);
 
-/* index -> entry of a per-level table; a live entry's first word is a one-based id. */
-
 /* Returns 1 if the object is the hero or is in one of a few special states, otherwise 0. */
 int moby_is_hero_or_special(u8 *object)
 {
@@ -186,8 +184,6 @@ void projectile_update_orientation(Moby *object)
     vars->angle = fast_subtract_rotations(vars->angle, DEG(18));
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }
-
-/* the effect's record: four blocks, four colour words, a matrix and a vector */
 
 /* measures the object against the level's target point and hands the effect to the stage */
 void part_spawn_targeted_spark_quad(Moby *object)
@@ -343,7 +339,6 @@ void trooper_torso_update(Moby *object)
     }
 }
 
-/* spawns one measured stage with the object's placement lifted by DY */
 /* Gives back the shared counter this object was holding, if it had taken one. */
 void shared_counter_release(Moby *object)
 {
@@ -389,11 +384,6 @@ void trooper_clear_value_self_torso(Moby *object)
     if (parent->state != MOBY_DELETED)
         parent->collision = 0;
 }
-
-/* shared native body of family cd6f3d9eca5f8edd */
-/* attempt 1 - shape read straight off the disassembly:
-   save object's word 152 from its owner's field 16, then repeat for a second
-   object found through two pointer hops, skipping the sentinel byte values. */
 
 /* Copies a value from the owner of the object and of its linked Megacorp Trooper Torso into each of them. */
 void trooper_copy_owner_value_self_torso(Moby *moby)

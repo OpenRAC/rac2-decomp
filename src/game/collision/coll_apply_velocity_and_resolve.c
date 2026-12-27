@@ -6,11 +6,6 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* Resolve up to eight movement/collision steps, preserving the input position.
- * Shared quadword helpers express the real position snapshot and controller clear;
- * the four-float views include the complete sixteen-byte vector writes.
- */
-
 /* Retail callers also pass a fourth scratch pointer. This body does not read it;
  * keep the slot explicit so its C interface agrees with those callers.
  */

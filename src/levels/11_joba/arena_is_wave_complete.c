@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -30,44 +31,27 @@ extern u8 *g_moby_pool_start_l11[3] __attribute__((sda));
 
 extern u8 *g_moby_group_lists_l11[];
 
-/* One class record of the measured class table: six halfwords, then the two flag
-   bytes at 0x14 and 0x15.  The record is 26 bytes long. */
-typedef struct {
-    s16 half[6];
-    u8 pad0[8];
-    u8 flag14;
-    u8 flag15;
-    u8 pad1[4];
-} JobaClassRecordView;
-
-typedef struct {
-    s32 count;
-    JobaClassRecordView *records;
-} JobaClassTableView;
-
 /* The class table itself: an array of pointers to the per-class entries. */
 extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 
-/* Checks the state's six counters against the class record and reports whether the
-   class may still be used. */
 /* Tells whether the current wave is finished: all fighters of the wave were used and none are left alive. */
 s32 arena_is_wave_complete_l11(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 index = state->challenge;
     s32 cls = state->wave;
-    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[index];
-    JobaClassRecordView *rec = &entry->records[cls];
+    JobaChallenge *entry = ((JobaChallenge **)&g_arena_challenge_table_2_l11)[index];
+    JobaWave *rec = &entry->waves[cls];
     u32 *counters = (u32 *)state->placed;
     s32 same = 1;
     s32 i;
     s32 result;
     for (i = 0; i < 6; i++) {
-        same &= (counters[i] == (u32)rec->half[i]);
+        same &= (counters[i] == (u32)rec->fighters[i]);
     }
-    if (rec->flag14 != 0) {
+    if (rec->has_megapede != 0) {
         same &= (u32)state->placed[6];
     }
-    if (rec->flag15 != 0) {
+    if (rec->has_arachnoid != 0) {
         same &= (u32)state->placed[7];
     }
     result = 0;
@@ -87,7 +71,6 @@ extern Moby *D_L11_001B359C_abs[3] __attribute__((sda));
 
 extern s32 arena_is_entity_far_in_direction(u8 *);
 
-
 /* Claims the slot at the state's count (+0x18C) in its 0x120 table: an empty slot is taken as it
    is, a filled one only when moby_has_free_child_slot_state2 refuses its entity and the count is still below
    the class record's limit (byte 0x16), which then advances. The slot gets the first entity of the
@@ -98,8 +81,8 @@ extern s32 arena_is_entity_far_in_direction(u8 *);
 /* Picks the next fighter that will lead the current squad. */
 void arena_choose_next_squad_member(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
-    JobaClassRecordView *rec = &entry->records[state->wave];
+    JobaChallenge *entry = ((JobaChallenge **)&g_arena_challenge_table_2_l11)[state->challenge];
+    JobaWave *rec = &entry->waves[state->wave];
     u8 *slot = *(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120);
     s32 ok = 0;
     u16 *listStart;
@@ -108,7 +91,7 @@ void arena_choose_next_squad_member(Moby *obj) {
     Moby *member;
 
     if (slot != 0) {
-        if (moby_has_free_child_slot_state2(slot) == 0 && state->spawn_slot < *((u8 *)rec + 0x16) - 1) {
+        if (moby_has_free_child_slot_state2(slot) == 0 && state->spawn_slot < rec->max_squads - 1) {
             ok = 1;
             state->spawn_slot = state->spawn_slot + 1;
         }
@@ -129,13 +112,13 @@ void arena_choose_next_squad_member(Moby *obj) {
                 break;
             if (arena_is_entity_far_in_direction(member)) {
                 if (moby_has_free_child_slot_state2(member)) {
-                    slots = (u8 **)state->enemy_counts;
+                    slots = (u8 **)state->squads;
                     *(u8 **)((u8 *)slots + (state->spawn_slot << 2)) = member;
                     break;
                 }
             }
         }
-        slots = (u8 **)state->enemy_counts;
+        slots = (u8 **)state->squads;
         if (*(u8 **)((u8 *)slots + (state->spawn_slot << 2)) == 0) {
             for (cursor = (u16 *)g_moby_group_lists_l11[state->enemy_group];
                  (state->enemy_group & 0xFF) != 0xFF && state->enemy_group <= g_moby_group_count_l11 && cursor != 0 &&
@@ -146,7 +129,7 @@ void arena_choose_next_squad_member(Moby *obj) {
                     break;
                 if (moby_has_free_child_slot_state2(member)) {
                     if (vec_distance_xy(member->position, g_hero.motion.pos) > 30.0f) {
-                        slots = (u8 **)state->enemy_counts;
+                        slots = (u8 **)state->squads;
                         *(u8 **)((u8 *)slots + (state->spawn_slot << 2)) = member;
                         return;
                     }
@@ -177,7 +160,6 @@ extern void flamethrower_robot_init(char *, int, int);
 
 extern void drone_init_state(char *, int, int);
 
-/* arms the script bridge over the measured buffers and starts it on the shared slot */
 /* Starts the short intro script that moves the camera. */
 void arena_start_intro_script(void) {
     s32 buffer[4];
@@ -188,8 +170,6 @@ void arena_start_intro_script(void) {
     cam_set_pose_rotation(&g_arena_intro_script_handle_b);
 }
 
-/* Turns the script's angle around the actor and hands the result to the level's
-   helpers when the angle is small enough. */
 /* Keeps the intro script going and changes the arena state once the camera has turned far enough. */
 void arena_update_intro_script(Moby *obj) {
     s32 objState;
@@ -208,8 +188,6 @@ void arena_update_intro_script(Moby *obj) {
     }
 }
 
-/* Turns the script's angle around the actor, hands the result to the level's helpers
-   and counts the class the script's identifier names. */
 /* Places a fighter in the arena, turns it toward the middle and starts it. It also counts the fighter as used. */
 s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
     JobaArenaVars *state = object->pvars;
@@ -229,11 +207,11 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
     fighter->rot[2] = state->turn_phase;
     euler_rotation_basis(fighter->rot_rows, fighter->rot);
     switch (fighter->oclass) {
-    case 0xD98 /* Joba security robot */:
+    case MOBY_CLASS_SECURITY_ROBOT:
         security_robot_init(fighter, 0, 1);
         state->placed[0] += 1;
         break;
-    case 0xDCF /* Joba smasher robot */:
+    case MOBY_CLASS_SMASHER_ROBOT:
         smasher_robot_init(fighter, 0, 1);
         state->placed[1] += 1;
         break;
@@ -261,13 +239,13 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (*(s32 *)((u8 *)state + off) == 0xFF) \
+    if (state->off == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[state->off]; \
     if (q == 0) \
         return; \
-    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
+    for (p = q; (state->off & 0xFF) != 0xFF && state->off <= D_L11_001B35B8_1[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[state->off]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -277,7 +255,7 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 #define HALF(limit, off) \
     { \
         s32 n, m, i, k; \
-        if (*(s16 *)(rec + (limit)) != 0) { \
+        if (rec->limit != 0) { \
             m = 0; \
             n = 0; \
             for (k = 15; k >= 0; k--) \
@@ -294,8 +272,8 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
                 } \
             } END_IDS \
             if (n != 0) { \
-                for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
-                    FOR_EACH_ID(p, 0x17C) { \
+                for (i = 0; i < 1000 && m < rec->limit; i++) { \
+                    FOR_EACH_ID(p, teleporter_group) { \
                         e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
@@ -314,23 +292,18 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
         } \
     }
 
-/* For each of the object's two groups (state words 0x178 and 0x174), gathers the entities
-   moby_is_state_six accepts and counts the ones it refuses; then, while that count is below the
-   limit of the class record the state names (the halfword at 0x10, at 0x12 for the second
-   group), hands the gathered entities, last first, to teleporter_bind_captured_object together with entities
-   of the group at state word 0x17C. */
-/* Hands waiting fighters to their spawn points until enough of each group are in the arena. */
-void arena_assign_fighters_to_spawns(Moby *object) {
+/* Brings new crates into the arena through the teleporters until there are enough of both kinds. */
+void arena_bring_crates_l11(Moby *object) {
     JobaArenaVars *state = object->pvars;
-    JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
-    u8 *rec = (u8 *)&entry->records[state->wave];
+    JobaChallenge *entry =
+        ((JobaChallenge **)&g_arena_challenge_table_2_l11)[state->challenge];
+    JobaWave *rec = &entry->waves[state->wave];
     u8 *buf[16];
     u16 *p;
     u8 *e;
 
-    HALF(0x10, 0x178)
-    HALF(0x12, 0x174)
+    HALF(crates_b, crate_group_b)
+    HALF(crates_a, crate_group_a)
 }
 
 extern const f32 g_joba_arena_cam_a_dist __attribute__((sda));

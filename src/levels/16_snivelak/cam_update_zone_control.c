@@ -67,7 +67,6 @@ extern f32 g_zone_cam_angle_degrees __attribute__((sda));
 
 extern f32 g_zone_cam_gravity_radius __attribute__((sda));
 
-/* Same body as cam_update_zone_control_l23, with this function's own callees. */
 /* Controls the camera while the player is near this spot, choosing distance and angle from what the player is doing. */
 void cam_update_zone_control_l16(Camera *camera)
 {

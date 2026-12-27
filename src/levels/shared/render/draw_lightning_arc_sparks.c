@@ -21,11 +21,6 @@ extern Vec4 g_sheepinator_spark_positions[] __attribute__((sda));
 extern Vec4 g_sheepinator_spark_directions[] __attribute__((sda));
 extern Vec4 g_beam_corner_table_l00[4] __attribute__((sda));
 
-/* Draws a quad for each of the three active sparks of sheepinator_update_beam_shape's table: basis from
-   the spark's direction g_sheepinator_spark_directions[i] and the up vector g_hero_state_block, placed at
-   g_sheepinator_spark_positions[i], corners g_beam_corner_table_l00 scaled by g_sheepinator_spark_sizes[i], alpha from
-   g_sheepinator_spark_alphas[i] and colour g_sheepinator_beam_color_active or g_sheepinator_beam_color_idle by the current record's
-   active byte. */
 /* Draws the three bright sparks that run along the Sheepinator beam. */
 void DrawLightningArcSparks(void)
 {

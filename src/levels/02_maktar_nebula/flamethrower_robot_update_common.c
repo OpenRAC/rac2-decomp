@@ -36,8 +36,8 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void IncrementMaktarTypeCounter(void *, int);
-extern int arena_take_enemy_quota(void *, int);
+extern void arena_give_back_attack_turn_l02(void *, int);
+extern int arena_take_attack_turn_l02(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
 extern CameraSystem g_camera_l02;
@@ -203,7 +203,6 @@ void flamethrower_robot_knock_out(Moby *moby) {
 }
 
 /* sweeps the two effect tracks of the actor relative to a head position */
-/* records the actor's two shot counters, then arms it */
 /* Remembers what the robot was doing, then makes it turn around. */
 void flamethrower_robot_save_state_turn(Moby *moby) {
     FlamethrowerRobotVars *vars = moby->pvars;
@@ -232,10 +231,6 @@ void blade_ball_update_hit_reaction(Moby *moby) {
         moby->state_time = moby->state_time + 1;
 }
 
-/* Updates the actor's halfword at +0x1B8: below kind 4 it only clears it and the word at +0x184;
-   while it is 1, or when the flag at +0x31 is set and arena_take_enemy_quota agrees, it keeps it at 1
-   and calls weapon_select_aim_target on the slot at +0x1B0; otherwise it clears it and, for kinds 8 and 0xB,
-   picks one of two states by the word at +0x180. */
 /* Checks whether the blade ball may chase its target. If not, it goes back to patrolling. */
 void blade_ball_update_targeting(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
@@ -248,7 +243,7 @@ void blade_ball_update_targeting(Moby *moby) {
             vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
             vars->target = vars->aim.moby;
         } else {
-            if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != MOBY_CLASS_RATCHET) {
+            if (moby->in_view != 0 && arena_take_attack_turn_l02(moby->parent, moby->oclass) != 0) {
                 vars->was_hit = 1;
                 vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
                 vars->target = vars->aim.moby;
@@ -265,7 +260,6 @@ void blade_ball_update_targeting(Moby *moby) {
     }
 }
 
-/* resets the actor's aim: three records and the two shared limits */
 /* Wakes the blade ball up: restores its health and puts it in its active state. */
 void blade_ball_wake(Moby *moby, int alertDelay) {
     BladeBallVars *vars = moby->pvars;
@@ -292,9 +286,6 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
     }
 }
 
-/* Lets go of the slot the actor holds (+0x19C) when that slot's record still names it and is live,
-   ends the state at +0x1B8 when it is 1 (IncrementMaktarTypeCounter), starts the effect pair when the actor
-   is shown (+0x31), then clears the state and the shared fields as flamethrower_robot_knock_out does. */
 /* Blows up the blade ball: stops its sound, plays the blast effect and puts it back in its idle state. */
 void blade_ball_explode(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
@@ -308,7 +299,7 @@ void blade_ball_explode(Moby *moby) {
     vars->slot = -1;
     if ((s16)vars->was_hit == 1) {
         vars->was_hit = 0;
-        IncrementMaktarTypeCounter(moby->parent, moby->oclass);
+        arena_give_back_attack_turn_l02(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0.3f, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0, 0, 0, 0, 0.0f);
@@ -330,12 +321,6 @@ extern u8 g_visited_endako __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern RequestQueue g_request_queue_l02;
 
-/* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
-   record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_visited_endako and the
-   byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
-   record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
-   moby_set_state with 2. Kind 2 runs level_set_visited and snd_play_indexed with 3 and calls
-   moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 /* Waits for the player to reach a certain point, then plays a short series of messages once. */
 void message_sequence_update(Moby *moby) {
     MessageSequenceVars *state = moby->pvars;
@@ -471,10 +456,6 @@ extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
-/* Throws two sparks from a point 1.5 in front of the actor (carried by the matrix at +0xC0, then
-   moved to the position at +0x10): the first with a velocity drawn between the first two range
-   words per frame (no spread in this level's table), the second from a random point within 1.5
-   of the first, falling at a speed drawn between the last two. */
 /* Throws two small sparks from a point in front of the object. */
 void part_throw_front_sparks(Moby *moby) {
     SparkRange range = g_spark_range_2_l02;
@@ -651,16 +632,6 @@ typedef struct {
     u8 padE0[0x100 - 0xE0];
 } Ent;
 
-/* Controller of the level's moving entity (state byte at +0x20; the words at +0x4 and +0xC of
-   its state name two entities of the table g_moby_pool_start_l02). State 0 shows it (byte +0x30 = 0xFF),
-   clears the armed word at +0x8 and goes to state 1. State 1 follows g_current_game_mode_l02: when it is 2
-   the mode of the level block g_scene_playback_state_l02 decides. Mode 0 hands DrawRadialQuadEffect and the
-   handler at g_stage_draw_callback to the second entity and path_draw_nearest_record_quad to itself, and once
-   (anim_start_blended resets the entity's mode first) pushes the first entity by -2 along its +0xD0
-   axis. Mode 1 hands the two handlers to the second entity. Mode 6 does that too, then sets that
-   entity's float at +0x6C to 100.0 and its flag 2, writes the colour 0x40FF00EA to three words of
-   g_stage_controller_data and to the part at +0x198 of the block, and hands level_reset_effect_object to itself.
-   With g_current_game_mode_l02 not 2 it undoes the push (+2 along the axis) and clears the armed word. */
 /* Controller that switches a moving object and a nearby effect on or off depending on the current stage of the level. */
 void stage_controller_update(Moby *moby) {
     L02_CtlState *vars = moby->pvars;
@@ -732,12 +703,6 @@ extern int g_current_map_index __attribute__((sda));
    in the last call's setup (a plain declaration splits it and the scheduler lifts the `lui`). */
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
-/* A breakable placed in the world, numbered by the halfword at +0xB2. Whether it was broken before
-   is kept in g_moby_kill_counts (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
-   the number picking the nibble) and in a flag byte of its own. State 0 releases it when either
-   says so, otherwise it goes to state 1. State 1 asks moby_get_hit what touches it: an actor of
-   kind 0x9C8 breaks it (effect object 0xE43 started on it, the burst and the 0x3FFF ring, the
-   count raised up to 7, the object released); with nothing there it only sets byte +0xA8 to 0xFF. */
 /* A breakable object. A player attack destroys it, and the game remembers how many times it has been broken. */
 void breakable_update_l02(Moby *moby) {
     Impact *hitRecord;
@@ -788,8 +753,6 @@ void breakable_update_l02(Moby *moby) {
 }
 
 /* rac1-decomp src/core/00118A40.c: func_00119100 */
-/* Takes an argument its callers pass (e.g. _close_r) and ignores
-   it; an unused parameter costs no codegen. */
 /* Always returns -1, whatever it is given. */
 int return_minus_one(int unusedArg) {
     return -1;

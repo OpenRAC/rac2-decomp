@@ -8,7 +8,6 @@
 #include "game/hero.h"
 #include "game/camera.h"
 
-
 extern CollisionHit g_collision_hit_l00;
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
@@ -18,8 +17,6 @@ extern int g_spherical_world_l16 __attribute__((sda));
 extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
-
-/* Same body as hero_process_input_command, with this function's own callees. */
 
 int hero_push_out_of_collisions_pal(int mode)
 {

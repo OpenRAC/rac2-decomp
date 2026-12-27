@@ -9,6 +9,18 @@
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} PathUpdateHeroHeadingP1;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} PathUpdateHeroHeadingP0;
+
 extern CameraSystem g_camera_l02;
 extern LevelPath *g_paths_l02[];
 extern float g_path_heading_easing_scale __attribute__((sda));
@@ -56,11 +68,11 @@ void path_update_hero_heading_pal(Moby *actor) {
     if (j > last)
         j = last;
     {
-        char *p0 = (char *)((u8 *)path + (i) * 16);
-        char *p1 = (char *)((u8 *)path + (j) * 16);
+        PathUpdateHeroHeadingP0 *p0 = (char *)((u8 *)path + (i) * 16);
+        PathUpdateHeroHeadingP1 *p1 = (char *)((u8 *)path + (j) * 16);
 
-        segment_angle = fast_arc_tan(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
-                           *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
+        segment_angle = fast_arc_tan(p1->unk_10 - p0->unk_10,
+                           p1->unk_14 - p0->unk_14);
     }
     hero_angle = fast_arc_tan(dir[0], dir[1]);
     hero_angle = FastAddRotations(hero_angle, PI);

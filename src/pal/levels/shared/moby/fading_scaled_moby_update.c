@@ -8,9 +8,6 @@
 
 extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, int);
 
-/* Halves whatever the two floats say, doubles it back, rescales it by the
- * controller's rate, then hands the result to the placement call as the alpha;
- * the controller's counter also drives the byte at +0x23 (a 127/40 ramp). */
 /* Per-frame update for moby class 1427: rescales the object, fades it in with a timer, places an effect on it and removes it when the timer ends. */
 void fading_scaled_moby_update_pal(u8 *moby) {
     Moby *obj = moby;

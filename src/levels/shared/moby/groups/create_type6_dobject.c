@@ -2,10 +2,8 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-
 extern char *g_object_particle_byte;
 
-/* Create a type-0x6D object with two vector records and a packed identifier. */
 /* Spawns a short-lived particle with a random lifetime and a fading tint. */
 char *CreateType6DObject(char *position, char *velocity, int flags, float scale)
 {

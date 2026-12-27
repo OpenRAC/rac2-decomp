@@ -2,7 +2,6 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-
 #include "common.h"
 #include "moby_classes.h"
 #include "structs/vector.h"
@@ -31,7 +30,6 @@ struct SpawnObject {
 
 extern float g_attached_effect_scale __attribute__((sda));
 /* Installs the same aligned input vector in the owner and its attached state. */
-/* Same body as part_spawn_attached_effect, with this function's own callees. */
 /* Creates an effect object that follows the owner and starts at the given position. */
 SpawnObject *effect_create_attached(u8 *owner, VecQuad *position)
 {

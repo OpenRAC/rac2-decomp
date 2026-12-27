@@ -8,7 +8,6 @@
 #include "game/particles.h"
 #include "game/audio.h"
 
-
 /* The spawn bounds: minimum vector at +0x00, maximum vector at +0x10. An incomplete `sda` array
    gives retail's mix: element 0 is a one-instruction load (GP in a call's delay slot, absolute
    elsewhere), while every other element is a `sym+offset` address, which cc1 counts as two
@@ -21,9 +20,6 @@ extern float g_debris_velocity_matrix[] SDATA(D_L07_001B0C20);
 extern float g_debris_child_param_range[] __attribute__((sda));
 extern float g_debris_child_param_range_gp[] SDATA(D_L07_001B0C30);
 
-/* A four-state burst: state 1 passes the rotated, offset position to part_spawn_blast_effect_moby, state 2
-   spawns nine children that run this function in state 3, where each counts down a random
-   lifetime. */
 /* Per-frame update for moby class 3387: a burst effect that spawns nine short-lived pieces and
    then goes away. */
 void burst_debris_update(Moby *moby)

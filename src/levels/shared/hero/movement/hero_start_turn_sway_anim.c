@@ -487,8 +487,6 @@ ASM_FUNC("asm/levels", level_draw_helper);
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
 extern MobList g_level_update_mob_list;
 
-/* shared callee, named by its catalogue row (04:0031D3C8) */
-
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
    0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
    get that pointer's block (from +0xC) to moby_pulse_glow. */
@@ -757,7 +755,6 @@ typedef struct {
     /* 0x2C */ f32 unk_2C;
 } PartUpdateStreakSelf;
 
-/* Same body as part_update_stretched_streak, with this function's own callees. */
 /* Moves a streak effect along its direction each frame and fades it out. */
 void part_update_streak_l04(PartUpdateStreakSelf *self) {
     Vec4 buf, offset;

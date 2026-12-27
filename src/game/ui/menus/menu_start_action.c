@@ -54,19 +54,10 @@ int menu_process_request(short param_1, int param_2, int *param_3);
 /* map_page_frame_enter: owner ABI/declaration review retained. */
 extern int g_menu_choice;
 
-
-
-
-
-
-
-
-
 extern char *menu_stream_chunk_claim_free (s32);
 
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
 typedef unsigned long long undefined8;
-
 
 extern u32 release_menu_stream_buffer(u32);
 
@@ -82,13 +73,19 @@ extern signed char g_menu_arrow_offset_b[];
 
 extern void menu_stream_chunk_table_init(int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s32 unk_04;
+} MenuStartActionArgs;
+
 /* Starts a menu action using the two values stored in the menu object. */
-void menu_start_action(void *args)
+void menu_start_action(MenuStartActionArgs *args)
 {
   int result[4];
 
   result[0] = 0;
-  menu_process_request(*(short *)(args + 2), *(int *)(args + 4), result);
+  menu_process_request(args->unk_02, args->unk_04, result);
   return;
 }
 
@@ -139,7 +136,7 @@ int mission_list_enter(int *object)
             *(int *)g_level_page_entry_value = *(int *)(0x70000100 + 4 * *(int *)(base + (index << 2)));
         }
     }
-    *(int *)((char *)object + 0xA4) = 0;
+    object[41] = 0;
     return 0;
 }
 
@@ -442,7 +439,7 @@ int part_update_effect_slots(EffectSlots *effects)
             entry = effects->entries[0];
             if ((*(unsigned long long *)(entry + 0x40) & 0xFFFF0000ULL) != 0x99990000ULL)
                 break;
-            id = *(unsigned char *)(entry + 0x40);
+            id = entry[64];
             if (id < 0x4D)
                 break;
             if (id < 0x92)
@@ -587,8 +584,6 @@ int menu_picture_leave(MenuPicture *object) {
     snd_pump_music_and_disc_read(1);
     return 0;
 }
-
-
 
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
@@ -975,7 +970,6 @@ typedef struct {
     s32 points_right; /* 0x38 */
 } MenuArrow;
 
-/* Two-branch draw set-up: copies a 2-byte record from one of two tables into a 16-byte local, then issues a draw call with five float arguments (scale, per-instance angle, two constants, colour value) plus a 64-bit attribute word, a geometry handle, a fifth integer argument -1 and a local buffer. */
 /* Draws a small arrow with a label on one side of the menu, depending on a flag in the object. */
 int menu_side_arrow_draw(MenuArrow *object)
 {

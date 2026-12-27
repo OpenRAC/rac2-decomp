@@ -16,7 +16,6 @@
 #include "structs/hit_info.h"
 #include "game/particles.h"
 
-/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
 extern void stub_empty_l05_pal(void *);
@@ -119,8 +118,6 @@ finish:
     light_spot_add_nearby_object(moby);
     gfx_add_draw_callback_third(gfx_draw_energy_blast, moby);
 }
-
-/* End of a shot's flight: the optional burst, then the object is removed. */
 
 /* Per-frame update of a shot: moves it, removes it when it leaves the 2..1021 world box or expires
  * (with a last collision test), and otherwise tests for a hit and leaves a three-step trail.

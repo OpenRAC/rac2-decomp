@@ -6,7 +6,6 @@
 
 extern f32 g_exhaust_puff_offset[4] __attribute__((sda));
 
-/* Two puffs at the object's offset point, each with a small random drift and growth. */
 /* Puffs out two small clouds of smoke from the ship. */
 void ship_spawn_exhaust_puffs(Moby *object)
 {

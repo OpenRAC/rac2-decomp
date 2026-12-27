@@ -49,8 +49,6 @@ extern PendingEntry g_help_pending_entries[];
 
 extern int item_is_on_menu_page(int);
 
-/* Find a mapped record by its unsigned halfword class and return its opaque word. */
-
 /* req_reset_queue : clears three fields, initializes a block, then sets two flags */
 
 /* 48-byte `ldl/ldr` → `sdl/sdr` stack copy of an absolute global, then a */
@@ -96,7 +94,6 @@ void quick_select_add_item(int item)
         g_quick_select_items[i] = item;
 }
 
-/* search56 byte-mapped E0 records by U16class3C, return opaque32 marker0 elsezero */
 /* Looks through the 56 help records for one with the given class code and returns its first word, or 0. */
 unsigned int icon_is_of_weapon(unsigned int key)
 {

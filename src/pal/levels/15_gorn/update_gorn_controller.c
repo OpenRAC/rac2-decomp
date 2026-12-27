@@ -19,8 +19,6 @@
 #include "structs/ship_item.h"
 #include "pal_frames.h"
 
-/* A moby: one 0x100-byte entry of the moby table. */
-
 /* The controller's instance data. */
 
 extern SpaceMissionState g_space_mission_state_l15;

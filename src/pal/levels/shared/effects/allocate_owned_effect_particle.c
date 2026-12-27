@@ -30,7 +30,7 @@ char *AllocateOwnedEffectParticle_pal(BlastRecord *rec, int mode, float amount, 
             }
             break;
         }
-        piece = g_blast_pool_l00 + i * 128;
+        piece = (BlastPiece *)(g_blast_pool_l00 + i * 128);
         piece->owner = rec;
         ++rec->piece_count;
         {
@@ -50,7 +50,7 @@ char *AllocateOwnedEffectParticle_pal(BlastRecord *rec, int mode, float amount, 
             piece->size_end = math_random_float_range(0.75f, 1.0f);
             piece->speed = zero;
             piece->life = piece->timer = math_random_int_range(83, 100);
-            qcopy(piece, *(char **)((u8 *)piece + 0x7C) + 32);
+            qcopy(piece, *(char * *)&piece->owner + 32);
             vec_scale_to_length(offset_a, piece->direction, math_random_float_range(0.15f, 0.75f));
             FastVecAdd(piece, offset_a, piece);
             piece->unk_70 = 2;
@@ -84,7 +84,7 @@ zero_angle:
             piece->speed = 0.07000001f;
             piece->life = piece->timer = 75;
             vec_scale_to_length(offset_a, piece->owner, 0.2f);
-            FastVecAdd(piece, *(char **)((u8 *)piece + 0x7C) + 32, offset_a);
+            FastVecAdd(piece, *(char * *)&piece->owner + 32, offset_a);
             vec_scale_to_length(offset_b, piece->direction, 0.75f);
             FastVecAdd(piece, offset_b, piece);
             piece->spin_end = math_random_signed_float_range(0.062831864f, 0.12566373f);

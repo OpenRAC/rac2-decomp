@@ -7,7 +7,6 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-
 extern unsigned char *moby_get_target_info(unsigned char *);
 extern void moby_set_state(unsigned char *, int, int);
 extern int track_count_entries(unsigned char *);
@@ -15,7 +14,6 @@ extern void DeleteMoby(unsigned char *);
 extern void path_measure_start_followers(unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
 extern LevelPath *g_paths_l09[];
-/* Initializes the record channels and selects its initial track state. */
 /* Sets up the moby's starting values, then either prepares it as a parent object or starts it at the first point of its path. */
 void patrol_drone_init(Moby *moby) {
  PatrolDroneVars *vars = moby->pvars;

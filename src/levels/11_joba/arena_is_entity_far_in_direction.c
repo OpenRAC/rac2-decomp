@@ -7,9 +7,6 @@
 
 extern CameraSystem g_camera_l11;
 
-
-/* Measures the actor's distance to the level's helper and reports whether it is
-   past the level's threshold. */
 /* Tells whether a character is far enough away and on the right side of the arena. */
 s32 arena_is_entity_far_in_direction(Moby *moby) {
     Vec4 reference_dir;

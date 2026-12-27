@@ -2,11 +2,20 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ VecQuad unk_10;
+    /* 0x20 */ u8 pad_20[0x78];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 pad_9C[0xC];
+    /* 0xA8 */ s32 unk_A8;
+} LightningBoltBuildJitteredState;
+
 extern void math_interpolate_cubic_vector_2_any(void *, void *, void *, void *, void *, float);
 extern void gfx_draw_beam_ribbon_through_points(void *, int, void *, int);
 
 /* Builds a jagged lightning bolt of 25 points between two ends, with small random wobble, and draws it (PAL: lower threshold, 8). */
-void lightning_bolt_build_jittered_pal(char *object, char *state) {
+void lightning_bolt_build_jittered_pal(char *object, LightningBoltBuildJitteredState *state) {
     Vec4 points[25];
     Vec4 start, end, jitter;
     int i;
@@ -14,10 +23,10 @@ void lightning_bolt_build_jittered_pal(char *object, char *state) {
     for (i = 0; i < 24; i++) {
         t = IntToFloat(i) / IntToFloat(23);
         start.q = *(VecQuad *)state;
-        end.q = *(VecQuad *)(state + 0x10);
-        FastVecAdd(&start, &start, state + 0x20);
-        FastVecAdd(&end, &end, state + 0x30);
-        math_interpolate_cubic_vector_2_any(&points[i], state + 0x20, state + 0x30, &start, &end, t);
+        end.q = *(VecQuad *)(&state->unk_10);
+        FastVecAdd(&start, &start, (u8 *)state + 0x20);
+        FastVecAdd(&end, &end, (u8 *)state + 0x30);
+        math_interpolate_cubic_vector_2_any(&points[i], (u8 *)state + 0x20, (u8 *)state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -25,7 +34,7 @@ void lightning_bolt_build_jittered_pal(char *object, char *state) {
         vec_scale_to_length(&jitter, &jitter, 0.075f);
         FastVecAdd(&points[i], &points[i], &jitter);
     }
-    if (*(int *)(state + 0xA8) >= 8)
+    if (state->unk_A8 >= 8)
         gfx_draw_beam_ribbon_through_points(object, math_random_int_range(0x40, 0x80), points, 25);
     else
         gfx_draw_beam_ribbon_through_points(object, math_random_int_range(0, 0x40), points, 25);

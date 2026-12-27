@@ -20,6 +20,7 @@
 #include "structs/world_quad.h"
 #include "structs/throw_target.h"
 #include "game/weapons.h"
+#include "pvars/vaporizer_bolt.h"
 
 /* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -70,7 +71,6 @@ typedef struct ParticleColorLink {
     Node24 *f24;
 } ParticleColorLink;
 
-/* Family 40487154aa250cc8: fixed-field addend writes into one resource record. */
 /* Makes the object pulse: it scales its three axes by wobbling amounts and eases the wobble values back. */
 void moby_pulse_axis_scale(Moby *object)
 {
@@ -283,7 +283,6 @@ void gfx_init_quad_packet_block(WorldQuad *entry)
     entry->corners[3][3] = 1.0f;
 }
 
-/* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 /* Scales four vectors in a row by the same amount. */
 void vec_scale_four_c(char *vectors, float scale)
 {
@@ -301,7 +300,6 @@ extern void vec_scale_four_c_any(char *, float);
 
 extern CameraSystem g_camera_l00;
 
-/* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
 void gfx_draw_camera_facing_sprite_d(float *pos, int color_base, int alpha, char *texture, int flag_bits,
                        float size, float roll, float pull)
@@ -384,7 +382,6 @@ void gfx_init_quad_packet_block_copy(WorldQuad *entry)
     entry->corners[3][3] = 1.0f;
 }
 
-/* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 /* Scales four vectors in a row by the same amount. */
 void vec_scale_four_copy(char *vectors, float scale)
 {
@@ -400,7 +397,6 @@ extern void gfx_reset_draw_packet_copy_any_2(char *pkt);
 
 extern void vec_scale_four_copy_any(char *, float);
 
-/* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
 void gfx_draw_camera_facing_sprite_copy(float *pos, int color_base, int alpha, char *texture, int flag_bits,
                        float size, float roll, float pull)
@@ -465,16 +461,6 @@ extern unsigned short **g_instance_groups __attribute__((sda));
 
 extern unsigned char *g_tie_table_l00 __attribute__((sda));
 
-/* A three-state object whose record (the pointer at +0x68) carries a group index at +0, two
-   RGB triples and two RGBA quadruples as separate bytes, a packed colour at +0x10 and a few
-   angle and flag words. State 0 arms it: an index outside the group table releases the object;
-   otherwise the two angles are turned into radians, the byte triples are packed into the words
-   at +0x14, +0x18, +0x30 and +0x34, and the object is handed to the binder with
-   gfx_draw_lit_group_points as its handler (state 2), or parked in state 1 when the word at +0x1C is set.
-   State 1 steps the angle at +0xC and eases the colour at +0x10 towards one of the two packed
-   colours; when it changed, its three bytes go to every entity of the group's id list. State 2
-   re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
-   record's word at +0x68 either supplies its low byte or the object gets 0xFF. */
 /* Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. */
 void color_fade_update_l00(Moby *moby)
 {
@@ -579,11 +565,6 @@ extern Vec4 g_shape_a_vertices[];
 extern short g_shape_a_quad_indices[][4][2];
 extern float g_shape_a_uvs[][2];
 
-/* Draws 50 quads through the object's frame (its basis at 0xC0 and position at 0x10). Per
-   quad, a transformed table point is offset from the 0x001B8C80 vector and normalised, a
-   second table vector is transformed, and both go to FastVecDot (its result is unused);
-   the four corners then take their vertices and UVs from tables, and a corner at
-   z = -0.002112 gets a transparent colour. */
 /* Draws the 50 quads of the first shape, fading with the object alpha. */
 void shape_a_draw_fifty_quads(Moby *object)
 {
@@ -710,7 +691,6 @@ void shape_b_draw_fifty_quads(Moby *object)
 
 /* bouncing_explosive_spawn uses its dedicated quadword-copy profile. */
 
-/* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three axis vectors for the object from its direction and a reference vector. */
 void moby_build_axes(Moby *moby, char *reference)
 {
@@ -728,9 +708,6 @@ void moby_handler_empty(void)
 {
 }
 
-/* Runs the three per-frame passes; when any of them reports work the record is handed to the
-   binder with the shared follow-up pass as its handler, otherwise a record in state 2 is
-   advanced by the shared state call. */
 /* Updates the Vaporizer by running its three passes; it keeps running while any pass has work and ends when all are done. */
 void vaporizer_update_passes(Moby *moby)
 {
@@ -747,7 +724,6 @@ void vaporizer_update_passes(Moby *moby)
     }
 }
 
-/* Reads the short at +26 of the object held at +104, calls a callee with (3076, that short), then calls one callee with this when the result is zero or three callees with this when it is non-zero. */
 /* Draws the Vaporizer effects, or removes the object if its table entry is gone. */
 void vaporizer_draw_effects(Moby *moby)
 {
@@ -768,7 +744,6 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
 } VaporizerUpdateTimedRecordsVars;
 
-/* Walks 120 records of 64 bytes from a base resolved through two descriptor lookups; for each live record it calls an update helper and, when that reports zero, counts it and advances a float pair by one step, clearing the record's live flag otherwise. */
 /* Updates up to 120 timed records of the Vaporizer and returns how many are still running. */
 int vaporizer_update_timed_records(int *moby)
 {
@@ -779,8 +754,8 @@ int vaporizer_update_timed_records(int *moby)
     char *timer;
 
     entry = ((Moby *)moby)->pvars;
-    base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(entry + 0x1A));
-    base = base + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(entry + 0x1A)) + 4);
+    base = level_get_slot_body(MOBY_CLASS_VAPORIZER, ((VaporizerBoltVars *)entry)->weapon_slot);
+    base = base + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, ((VaporizerBoltVars *)entry)->weapon_slot) + 4);
     timer = base + 16;
     entry = base;
 
@@ -934,7 +909,6 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
-/* Same body as 23626ad829daa908 with the node field 4 bytes earlier: calls a helper with a referenced node and three identity bytes, then copies them into a linked record guarded by a flag bit and a non-zero leading short. */
 /* Copies three color bytes of the object into the record linked to it, if that record is in use. */
 void part_copy_color_to_linked_record(ParticleColorLink *link)
 {

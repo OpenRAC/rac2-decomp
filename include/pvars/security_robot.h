@@ -52,7 +52,7 @@ typedef struct SecurityRobotVars {
     /* 0x35C */ s32 group;
     /* 0x360 */ s32 aim_target;
     /* 0x364 */ s16 fire_timer;
-    /* 0x366 */ s16 alert_kind;
+    /* 0x366 */ s16 fight_kind; /* 1: it has an attack turn of the arena, 2: it fights another robot */
     /* 0x368 */ s16 has_fired;
     /* 0x36A */ s16 shots_left;
     /* 0x36C */ s16 mode;

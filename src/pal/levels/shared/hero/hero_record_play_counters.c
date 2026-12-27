@@ -14,14 +14,6 @@ extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l0
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
 #undef ITEM_DEF
 
-/* Nested 3x3 sweep over two rows-of-four arrays: sums the results of calling the same routine with the difference of each of the nine element pairs, returns the sum. */
-
-/* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
- * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
- * the return.  It lives in the level's data, so it is named by its address. */
-/* Dispatches on the argument through the level's table: the five listed cases write
- * 0x46 at +0x1FC and 3 at +0x24F4 of the resident block, the other twenty-six and every
- * argument out of the range only return. */
 /* Read through its macro symbol: the copy reorg puts in a branch delay slot assembles
  * $gp-relative, the one in ordinary flow as lui/lw. */
 extern int g_play_frame_count_l00[] __attribute__((sda));
@@ -34,8 +26,6 @@ extern int g_play_frame_count_l00[] __attribute__((sda));
  * block's word at +0x1500 is set and its mode at +0x1248 is not 10. */
 void UpdateHeroSlotCallbacks(void);
 
-/* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
-/* Zeroes a 16-byte global block, calls a setup helper, runs a per-slot reset helper over seven 16-byte units of a global table, then clears three word fields of a block 256 bytes below the table base. */
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 
 extern int g_current_map_index[] __attribute__((sda));
@@ -76,13 +66,6 @@ void hero_record_death_pal(void)
     g_hero.fall_fade_pending = 1;
 }
 
-/* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
-
-/* Test whether a scalar lies below a plane within its configured depth, rejecting unordered values */
 /* clears the two floats at the head of the window block; the second store is the one the
    scheduler parks in the jr delay slot, so it is written second */
 void hero_clear_speeds(void);
-
-/* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
-/* Fills a two-float scratch buffer from one region of a fixed global, passes it with three forwarded floats and an out-parameter to another callee, stores the returned float back into the global, then feeds that out value to a final callee. */
-/* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */

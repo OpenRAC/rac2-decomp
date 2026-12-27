@@ -56,7 +56,7 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     }
 }
 
-extern void arena_add_waiting_fighter(char *p, int id);
+extern void arena_give_back_attack_turn_l11(char *p, int id);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
                          int, int, int);
 
@@ -75,7 +75,7 @@ void drone_reset_to_idle_pal(Moby *moby)
     vars->slot = -1;
     if (vars->has_aimed == 1) {
         vars->has_aimed = 0;
-        arena_add_waiting_fighter(moby->parent, moby->oclass);
+        arena_give_back_attack_turn_l11(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
@@ -110,7 +110,7 @@ void fighter_update_contacts_pal(Moby *obj)
         state->reaction.radius = 0.5f;
         state->reaction.height = 0.5f;
         state->move.max_step_up = 0.5f;
-        state->is_awake = 0;
+        state->has_attack_turn = 0;
         state->reaction.state = 13;
         state->reaction.behavior = 4;
         state->reaction.bounce = 0.4f;
@@ -128,7 +128,7 @@ void fighter_update_contacts_pal(Moby *obj)
     }
 
     if (obj->in_view) {
-        if (obj->state >= JOBA_DRONE_ENTERS) {
+        if (obj->state >= JOBA_FIGHTER_ENTERS) {
             hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->source) && !obj->in_view) {
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)

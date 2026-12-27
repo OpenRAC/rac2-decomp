@@ -23,6 +23,12 @@ extern CheckpointState g_level_checkpoint_l08;
 #include "structs/collision.h"
 #include "structs/moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} UpdateTaboraChaseEnemyAIHit;
+
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
 extern int moby_is_linked_running_l08(int),moby_is_linked_gone_2_l08(int),moby_is_linked_gone_l08(int),moby_is_linked_running_or_gone_l08(int);
 extern void STUB_printf(void *,int,int);
@@ -276,8 +282,8 @@ void UpdateTaboraChaseEnemyAI_us2(Moby *object)
             }
             break;
         case 2:
-            {u8 *hit=(u8 *)state->hit;
-            if(hit)moby_step_at_own_position_factor(object,fast_arc_tan(*(float *)((u8 *)hit + 0x10)-object->position[0],*(float *)((u8 *)hit + 0x14)-object->position[1]));
+            {UpdateTaboraChaseEnemyAIHit *hit=(u8 *)state->hit;
+            if(hit)moby_step_at_own_position_factor(object,fast_arc_tan(hit->unk_10-object->position[0],hit->unk_14-object->position[1]));
             else moby_step_at_own_position_factor(object,fast_arc_tan(state->search_center[0]-object->position[0],state->search_center[1]-object->position[1]));}
             if(object->seq==7 && moby_get_anim_value(object)>24) {
                 crawler_spawn_spit_effect(object);

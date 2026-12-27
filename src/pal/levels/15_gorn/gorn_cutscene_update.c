@@ -57,13 +57,13 @@ extern void space_spawn_enemy_group_pal(u8 *a0, s32 a1);
 extern void ship_start_scene_pal(void *, void *, int);
 extern void gorn_finish_challenge_stage_pal(void *, int);
 
-void gorn_cutscene_update_pal(Moby *self)
+void gorn_cutscene_update_pal(Moby *moby)
 {
     Vector step;
     Vector ahead;
     Vec4 up;
     Vector basis[3];
-    GornControllerVars *vars = self->pvars;
+    GornControllerVars *vars = (GornControllerVars *)moby->pvars;
 
     if (g_mission_initialized_l15 == 0) {
         u8 **list;
@@ -111,7 +111,7 @@ void gorn_cutscene_update_pal(Moby *self)
         FastVecAdd(ahead, target_pos, step);
         if (CollLine(target_pos, ahead, 0, target_moby, 0) != 0) {
 
-            if ((u8 *)g_collision_hit_l15.moby != 0 && g_collision_hit_l15.moby->oclass == MOBY_CLASS_GORN_SHIP)
+            if ((u8 *)g_collision_hit_l15.moby != 0 && ((Moby *)g_collision_hit_l15.moby)->oclass == MOBY_CLASS_GORN_SHIP)
                 distance = fast_vec_dist(g_collision_hit_l15.point.f, target_pos);
         }
         if (distance < 16.0f)
@@ -129,7 +129,7 @@ void gorn_cutscene_update_pal(Moby *self)
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
         mat_get_euler_angles(basis, g_cutscene_camera_rotation_l15);
         ship_start_scene_pal(camera_pos, g_cutscene_camera_rotation_l15, 300);
-        self->state = 3;
+        moby->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
         if (fast_dec_word_timer(&vars->timer_6C) == 0)
@@ -140,13 +140,13 @@ void gorn_cutscene_update_pal(Moby *self)
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
         g_feltzin_challenge_data_l15--;
-        moby_switch(&g_moby_pool_start_l15[*(int *)((u8 *)vars + 0x28)], 1);
+        moby_switch(&g_moby_pool_start_l15[*(int *)&vars->next_moby], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         space_set_ship_stopped(1);
         level_set_visited(0x10);
     } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
         space_reset_enemy_kinds();
-        gorn_finish_challenge_stage_pal(self, 0);
+        gorn_finish_challenge_stage_pal(moby, 0);
     }
 }

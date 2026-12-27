@@ -22,6 +22,13 @@ extern CollisionHit g_collision_hit_l03;
 extern void hero_build_relative_offset(float *, float, float, float, int);
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ u32 unk_3C;
+} UpdateEndakoHeroGroundContactsRecord;
+
 /* Checks the ground under the hero each frame and records its height, slope, tilt and type. Also updates the gravity direction and water state. */
 void UpdateEndakoHeroGroundContacts(void)
 {
@@ -75,14 +82,14 @@ void UpdateEndakoHeroGroundContacts(void)
         }
         if (g_hero.ground_type != GROUND_BURNING || (unsigned int)(g_hero.state.current - 0x79) > 1) {
             if ((unsigned char *)g_collision_hit_l03.moby) {
-                unsigned char *record;
+                UpdateEndakoHeroGroundContactsRecord *record;
                 if (moby_is_in_special_class_range((char *)(unsigned char *)g_collision_hit_l03.moby))
                     g_hero.on_no_walk_moby = 1;
                 record = (unsigned char *)moby_get_target_info((unsigned char *)g_collision_hit_l03.moby);
-                if (record && (*(unsigned short *)(record + 0x1e) & 8))
+                if (record && (record->unk_1E & 8))
                     g_hero.on_no_walk_moby = 1;
                 record = (unsigned char *)moby_get_ride((unsigned char *)g_collision_hit_l03.moby);
-                if (record && (*(unsigned int *)(record + 0x3c) & 8))
+                if (record && (record->unk_3C & 8))
                     g_hero.on_no_walk_moby = 1;
             }
             if (g_collision_hit_l03.surface > 0) {

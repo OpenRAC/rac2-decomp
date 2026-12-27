@@ -126,7 +126,3 @@ extern int func_35A620(int);
 extern int func_32E728(float);
 /* The object runs through five states. The dispatch reads the level's own jump table (five
    words in the level's data at 0x2E1F00); `cases` only keeps the labels alive. */
-/* The same re-arm, with two probe addresses and two flags. */
-/* Re-arms the object when the shared probe accepts its live handle. */
-/* The same re-arm, with the level's second probe address. */
-/* The same re-arm, gated on the shared live-object probe. */

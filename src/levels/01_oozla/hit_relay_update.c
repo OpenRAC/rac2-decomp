@@ -15,13 +15,11 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-
 extern void DeleteMoby(void *);
 
 extern Impact *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
-
 
 /* Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. */
 void hit_relay_update(Moby *object) {
@@ -68,7 +66,6 @@ void hero_get_clamped_stick_tilt(float *out_x, float *out_y) {
     else if (*out_y < -1.0f)
         *out_y = -1.0f;
 }
-
 
 extern int coll_process_hit(char *, float, int, char *, int);
 
@@ -140,7 +137,6 @@ int swamp_beast_claim_group_slot(Moby *object) {
     return result;
 }
 
-
 /* Throws a number of small particles around the object at the given height. A height of -1 means use the height of what it stands on. */
 void part_spawn_surface_particles(Moby *object, int count, float height)
 {
@@ -172,8 +168,6 @@ void part_spawn_surface_particles(Moby *object, int count, float height)
     }
 }
 
-/* Clears the measured 0x350 word when it is set, then draws the new duration
-   if the old one is still short. */
 /* Runs the creature's timers each frame and picks a new random wait when the old one is short. */
 void swamp_beast_update_timers(Moby *object) {
     OozlaSwampBeastVars *vars = object->pvars;
@@ -198,27 +192,33 @@ void swamp_beast_update_timers(Moby *object) {
 /* swamp_beast_find_best_patrol_position uses the SDA pointer to the position table. */
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 rating;
+} SwampBeastFindBestPatrolPositionResult;
+
 /* Of the (up to four) positions whose indices are listed at the state's +0x310, copies the one
    vec_distance_xy rates highest against g_hero_position to OUT (its rating at +0xC), then stores
    coll_probe_ground_height_below's value for it at +0x8. A position is the 16-byte record at +0x30 of the
    index's 0x80-byte entry in the g_cuboids_l01 table. */
-void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
+void swamp_beast_find_best_patrol_position(Moby *object, SwampBeastFindBestPatrolPositionResult *result) {
     s32 *index_list = (s32 *)(((OozlaSwampBeastVars *)object->pvars)->ids);
     u8 pos[16] __attribute__((aligned(16)));
     s32 count = 4;
     f32 rating;
 
-    *(f32 *)(result + 0xC) = 0.0f;
+    result->rating = 0.0f;
     while (--count >= 0) {
         if (*index_list != -1) {
             qcopy(pos, g_cuboids_l01[*index_list].position);
             rating = vec_distance_xy(pos, g_hero.motion.pos);
-            if (*(f32 *)(result + 0xC) < rating) {
+            if (result->rating < rating) {
                 qcopy(result, pos);
-                *(f32 *)(result + 0xC) = rating;
+                result->rating = rating;
             }
         }
         index_list++;
     }
-    *(f32 *)(result + 0x8) = coll_probe_ground_height_below(result, 0, 10.0f);
+    result->unk_08 = coll_probe_ground_height_below(result, 0, 10.0f);
 }

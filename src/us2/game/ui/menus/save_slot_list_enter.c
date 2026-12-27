@@ -11,12 +11,18 @@
 extern int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+} SaveSlotListEnterObject;
+
 /* Prepares a menu page when it opens and clears its two image slots. */
-int save_slot_list_enter_us2(char *object)
+int save_slot_list_enter_us2(SaveSlotListEnterObject *object)
 {
     menu_stream_chunk_table_init(1);
-    *(int *)(object + 0x48) = menu_stream_chunk_claim_free(0);
-    *(int *)(object + 0x4C) = 0;
+    object->unk_48 = menu_stream_chunk_claim_free(0);
+    object->unk_4C = 0;
     menu_clear_block_fields();
     menu_clear_counter();
     if (g_menu_panel_active != 0 && g_ui != 0)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "globals/player_stats.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -9,7 +10,7 @@
 #include "structs/pad.h"
 #include "game/movie.h"
 
-extern char *g_movie_player_state[] __attribute__((sda));
+extern MovieState *g_movie_player_state[] __attribute__((sda));
 extern int g_loader_state_word[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -55,7 +56,7 @@ int read_mpeg(char *vd, char *rb, int *file) {
         }
         if (hit && !aborted) {
             aborted = 1;
-            mpeg_dec_set_state_running(g_movie_player_state[0] + 0xD9048);
+            mpeg_dec_abort(&g_movie_player_state[0]->video);
         }
         n = readBufBeginPut(rb, &put);
         if (toread > 0 && n > 0xFFFF) {
@@ -74,10 +75,10 @@ int read_mpeg(char *vd, char *rb, int *file) {
             left -= used;
         }
         proceedAudio();
-        if (!started && voBufIsFull(g_movie_player_state[0] + 0xD9168) && mpeg_is_audio_buffer_full()) {
+        if (!started && voBufIsFull(&g_movie_player_state[0]->output) && mpeg_is_audio_buffer_full()) {
             started = 1;
             mpeg_wait_for_field_start(1);
-            mpeg_start_audio_playback((u8 *)(g_movie_player_state[0] + 0xD9100));
+            mpeg_start_audio_playback(&g_movie_player_state[0]->audio);
         }
     }
 
@@ -87,11 +88,11 @@ int read_mpeg(char *vd, char *rb, int *file) {
         proceedAudio();
         mpeg_start_decoder_dma();
     }
-    while (!mpeg_is_decoder_drained(vd) && videoDecGetState(vd) != 3 && !mpeg_vobuf_is_empty(g_movie_player_state[0] + 0xD9168)) {
+    while (!mpeg_is_decoder_drained(vd) && videoDecGetState(vd) != 3 && !mpeg_vobuf_is_empty(&g_movie_player_state[0]->output)) {
         mpeg_start_decoder_dma();
     }
     mpeg_clear_flag();
-    mpeg_stop_audio_playback((u8 *)(g_movie_player_state[0] + 0xD9100));
+    mpeg_stop_audio_playback(&g_movie_player_state[0]->audio);
     snd_SetMasterVolume(5, g_sound_state.group_volume[5]);
     snd_Pump();
     return aborted;

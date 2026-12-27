@@ -27,7 +27,6 @@ extern float g_explosion_vel_scale __attribute__((sda));
 extern float g_explosion_accel_scale __attribute__((sda));
 extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
-/* Emits randomized particle trails, then the owner's explosion effect. */
 /* Sprays random trails of particles, then starts the explosion effect. */
 void part_spawn_explosion_particles_l01(Moby *moby, void *base_velocity)
 {

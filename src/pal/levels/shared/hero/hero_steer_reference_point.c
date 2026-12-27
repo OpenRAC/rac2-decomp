@@ -8,7 +8,6 @@
 #include "structs/vector.h"
 
 extern void hero_slide_along_wall_any(int);
-/* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
 /* reads a scalar through DATA0 and, when it exceeds 0.001f, re-normalises the vector at DATA0 (and DATA0-112) from the elapsed float, clamping the amount at zero; otherwise it runs the plain refresh entry point. */
 void hero_steer_reference_point_pal(void)
 {
@@ -83,24 +82,4 @@ void hero_steer_reference_point_pal(void)
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
-/* The resident block the slot table lives in, and the two vector helpers. */
-/* Transform the direction into resident space and return its selected angle delta. */
-/* The resident id this forwards, and the helper it calls. */
-/* Forward the sound index, flags and resident object pointer; return the result. */
-/* Claims the first free slot of the eight 8-byte entries at resident +0x23EC: a slot whose
-   leading short is clear takes the three arguments, a pending marker and its two extra
-   fields, and the search stops at the first one taken. */
-/* The eight 8-byte entries hero_queue_delayed_event claims at resident +0x23EC. */
-/* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
-   fires: id 0x16 calls hero_play_footstep_sound_dust with the resident byte at +0x149D, any other id
-   goes to hero_play_sound with the entry's argument. */
-/* The resident block, as far as hero_reset_position_and_direction touches it. */
-/* Reset the hero position and direction, the resident movement state and the related level objects. */
-/* queries a resident table with a stack request and blends a vector back into the resident record */
 /* The resident fields hero_setup_attached_object_transform reads and writes. */
-
-/* The level vector at +0x150 of the block hero_probe_ground_slope_ahead queries. */
-/* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
-   and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
-   and the parent transform) and pass the composed transform to the object at +0xF0.
-   Does nothing once the byte at +0x123A is set. */

@@ -5,6 +5,18 @@
 #include "game/math.h"
 extern HeroEase g_hero_joint_eases[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ f32 unk_68;
+} UpdateHeroIdleRandomJointEntry;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x11B4];
+    /* 0x11B4 */ f32 unk_11B4;
+    /* 0x11B8 */ f32 unk_11B8;
+} UpdateHeroIdleRandomTargetBase;
+
 /* Adapted from RAC1's hero_idle_and_animation.c (GPL-3.0).
  * Refreshes four idle rotation targets and copies them to their manipulators.
  */
@@ -22,7 +34,7 @@ void UpdateHeroIdleRandomRotationTargets(void) {
     heroBase = base;
     jointTable = g_hero_joint_eases;
     for (i = 0; i < 4; i++) {
-        char *targetBase;
+        UpdateHeroIdleRandomTargetBase *targetBase;
         if (fast_dec_word_timer(&timers[i])) {
             if (i == 0) {
                 int *firstTimer;
@@ -50,9 +62,9 @@ void UpdateHeroIdleRandomRotationTargets(void) {
         jointIndex = i + 13;
         base = (char *)(jointIndex * 0xB0);
         {
-            char *jointEntry = jointTable + (int)base;
-            *(float *)(jointEntry + 0x68) = *(float *)(targetBase + 0x11B8);
-            *(float *)(jointEntry + 0x64) = *(float *)(targetBase + 0x11B4);
+            UpdateHeroIdleRandomJointEntry *jointEntry = jointTable + (int)base;
+            jointEntry->unk_68 = targetBase->unk_11B8;
+            jointEntry->unk_64 = targetBase->unk_11B4;
         }
     }
 }

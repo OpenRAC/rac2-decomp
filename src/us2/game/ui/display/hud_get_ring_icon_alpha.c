@@ -28,7 +28,6 @@ void hud_set_counts_other_items_us2(UiHud *screen, int mode)
     }
 }
 
-
 /* Stores a value and, if the fade flag is set, clears it and restarts the HUD fades. */
 void hud_show_ammo_us2(UiHud *screen, void *sound, int value)
 {
@@ -46,7 +45,6 @@ void hud_show_ammo_us2(UiHud *screen, void *sound, int value)
         icon_set(&screen->weapon_icon, sound, 0);
     }
 }
-
 
 /* Stores a value and, if the fade flag is set, clears it and restarts six fading widgets at the PAL/NTSC speed. */
 void hud_show_ring_us2(UiHud *screen, int value)
@@ -99,7 +97,6 @@ void hud_select_ring_slot_us2(UiHud *screen, int text, float value)
     widget_set_visible(label, text);
 }
 
-
 /* Stores a value and, if the fade flag is set, clears it and restarts four fading widgets. */
 void hud_show_bolts_us2(UiHud *screen, int value)
 {
@@ -115,7 +112,6 @@ void hud_show_bolts_us2(UiHud *screen, int value)
 
 extern s32 hud_construct_us2(void *p);
 
-/* walks 26 consecutive 72-byte records calling one leaf per record, then calls four more leaves on fixed offsets of the same object and returns the object pointer */
 /* Constructs the HUD's 26 widget records and its other parts, and returns the HUD. */
 unsigned char *hud_item_panel_construct_us2(UiHudParts *hud)
 {

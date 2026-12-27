@@ -4,6 +4,7 @@
 #include "game/text.h"
 
 /* msg_box_init_state_pal, the PAL copy of msg_box_init_state: the same C, plus a store of the second argument at +0x1C4. */
+
 /* Sets up a message box: position, mode and duration, and measures its text width. */
 void msg_box_init_state_pal(UiTextBox *box, int mode, int duration, float x, float y)
 {
@@ -11,7 +12,7 @@ void msg_box_init_state_pal(UiTextBox *box, int mode, int duration, float x, flo
 
     box->kind = mode;
     *(float *)((int)box->position) = x;
-    *(float *)((int)box->position + 4) = y;
+    box->position[1] = y;
     box->text[255] = 0;
     box->timer = duration;
     *(int *)box->lines = (int)text;

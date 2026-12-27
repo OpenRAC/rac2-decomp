@@ -74,12 +74,18 @@ static __inline__ int hud_coord(int mode, float value, float half, float offset,
     return (int)scaled;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+} DrawWupashCombatHudState;
+
 /* Draws the whole HUD: counters, health and ammo bars, the selected item icons and the corner sprites. */
 int DrawWupashCombatHud_us2(void)
 {
     char text[128];
     int health_colors[2], ammo_colors[2];
-    char *state=((Moby *)g_mission_moby)->pvars;
+    DrawWupashCombatHudState *state=((Moby *)g_mission_moby)->pvars;
     ShipItem *row;
     float icon_x,icon_y,fill_ratio,fill;
     int selection=1, color, result;
@@ -141,14 +147,14 @@ int DrawWupashCombatHud_us2(void)
         }
         fill=(float)g_space_mission_state_l25.health*0.01f;
         if(fill>0.3f) {
-            *(int *)((u8 *)state + 0x28)=1;
-        } else if(fast_dec_word_timer(state+0x24)) {
-            *(int *)((u8 *)state + 0x24)=5; *(int *)((u8 *)state + 0x28)^=1;
+            state->unk_28=1;
+        } else if(fast_dec_word_timer(&state->unk_24)) {
+            state->unk_24=5; state->unk_28^=1;
         }
         health_colors[1]=FastTweenColor(0x800000ff,0x8000ff00,fill);
         health_colors[0]=0x800000ff;
         edge=fill*200.0f+156.0f;
-        if(*(int *)((u8 *)state + 0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,health_colors);
+        if(state->unk_28) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,health_colors);
         selection=ship_item_get_owned_level(SHIP_ITEM_BOOST);
         ammoCount=IntToFloat(g_ship_items_l25[selection].ammo);
         fill=ammoCount/IntToFloat(g_ship_items_l25[selection].max_ammo);

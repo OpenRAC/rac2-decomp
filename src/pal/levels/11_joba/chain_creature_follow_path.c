@@ -14,45 +14,19 @@
 #include "globals/path_entry_data.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
 
-/* The rotor's state (the object's field 0x68): a 13-point chain, the ten records it drives
-   and the path it follows. Only the fields these functions use are named. */
-/* A basis vector whose fourth word is cleared as an integer. */
-/* A rotor moby, and each 256-byte record of the level's table has the same layout. */
-
-/* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
-   takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
-/* Hands two reads of the state's quadword to the two measured stage helpers. */
-/* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
-
-/* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
-   sound and moves out along its +0xE0 direction over half a turn (pi/120 a frame); when the
-   parent leaves 2 it does the same back, only while g_hero_position is more than 6 away, and at a
-   full turn returns to its saved position and waits again. */
-/* Re-arms the measured stage guard, then clears it. */
-/* Same body as actor_update_loop_effect, with this function's own callees. */
-
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 extern void IntegrateVerletChain(void *obj);
 extern void chain_creature_update_segments(void *obj);
 extern void chain_creature_update_linked(void *obj);
 
-/* Runs the ten rotors' update, one frame each, and restarts the entry timer. */
-/* Walks the ten measured indices, clearing each record selected through 0x330. */
-/* Invalidates the measured slot at 0x43 of the 256-byte record indexed by 0x358. */
-/* A 16-byte aligned vector, copied as one quadword. */
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
    from its old position plus a small downward pull, and the old position takes the point's
    previous value. The damping blends 0.97 to 0.98 with the count at 0x378. */
 void IntegrateVerletChain(void *object);
 
-/* Lays the thirteen chain points out from the object's position: the step starts as the
-   reversed first basis axis, each segment takes its length from the twelve floats at 0x2F0,
-   and each old point takes the new point's value. */
 /* Builds the measured three-axis basis of the object and hands it to the three slots. */
 void chain_creature_turn_to_face(char *obj, char *direction, float a, float b, float c);
 
-/* Record `index` of the level's 256-byte record table. */
-/* The record the object's state lists at `i`, and the one it links to. */
 /* The same records for stores, with the addition ordered as retail orders it there. */
 /* Updates the positions and orthonormal bases of the ten enabled records. */
 void chain_creature_update_segments(void *object);
@@ -60,10 +34,6 @@ void chain_creature_update_segments(void *object);
 /* Updates the single record selected by the state index at 0x358. */
 void chain_creature_update_linked(void *object);
 
-/* Clears the two 16-bit flags at 0x374/0x376 of the object held at 0x68. */
-
-/* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
-/* Chooses the state-dependent path, then finds its nearest point. */
 /* Follows the current path, steers toward its next point and releases the sound at the end. */
 int chain_creature_follow_path_pal(Moby *object)
 {
@@ -119,20 +89,10 @@ int chain_creature_follow_path_pal(Moby *object)
     return 1;
 }
 
-/* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
-
-/* Releases the object's measured slot and clears the six flags of its record. */
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 extern void drone_kill_with_effects(char *);
 
 extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int e, int f, int g);
 
-/* Bumps the 16-bit counter at 0x96 while it is under the measured ceiling, then re-arms. */
-/* True when the byte at 0x20 is above the measured small-id range. */
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects(char *obj);
-
-/* Places out at src plus dist along the heading from src to out's old position, the heading
-   and the distance each jittered at random; z comes from src. */
-/* Maps the measured selector onto its small index. */
-/* Maps the measured selector onto its large index. */

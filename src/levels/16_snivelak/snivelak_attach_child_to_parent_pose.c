@@ -42,8 +42,6 @@ extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 
 extern void STUB_printf(void *);
 
-/* Raises the handle's measured flag, rebuilds the motion record from the level's
-   pair of measured vectors and submits both halves of the sub-object. */
 /* Sets up a child object so it starts on the parent's position and direction. */
 void snivelak_attach_child_to_parent_pose(Moby *child, u8 *parent)
 {
@@ -56,8 +54,6 @@ void snivelak_attach_child_to_parent_pose(Moby *child, u8 *parent)
     transform_vector(child->position, &g_snivelak_attach_offset, parent);
 }
 
-/* Raises the level's one-shot flag while the counter is low, then hands the sub-object
-   its tail record. */
 /* Plays voice lines and a sound when the hero reaches certain moments of the fight. */
 void snivelak_play_voice_cues(Moby *moby)
 {
@@ -82,8 +78,6 @@ void snivelak_play_voice_cues(Moby *moby)
     fast_dec_word_timer(&vars->voice_delay);
 }
 
-/* Two timed transitions of the same handle: the first drops the swung state once the
-   measured clock passes the level's threshold, the second raises it below the other. */
 /* Switches the boss between a flying state and a hovering state depending on how high the hero is. */
 void snivelak_switch_fly_hover_state(Moby *moby)
 {
@@ -112,8 +106,6 @@ void snivelak_switch_fly_hover_state(Moby *moby)
     }
 }
 
-/* Arms the object the level has just spawned: the entry latch, the two measured speed
-   ratios, the object's own timer, then the two children and the hero sensor. */
 /* Updates the Snivelak boss each frame: setup, hearing the hero, taking damage; returns 1 when it dies. */
 s32 snivelak_boss_update(Moby *moby)
 {

@@ -3,6 +3,13 @@
 
 #include "structs/moby_blocks.h"
 
+enum CyclingPlatformState {
+    CYCLING_PLATFORM_RISES = 1,
+    CYCLING_PLATFORM_WAITS_ABOVE = 2,
+    CYCLING_PLATFORM_SINKS = 3,
+    CYCLING_PLATFORM_WAITS_BELOW = 4
+};
+
 /*
  * Class 4678.
  * Its update: cycling_platform_update.

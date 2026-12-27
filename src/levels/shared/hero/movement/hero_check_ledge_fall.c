@@ -12,7 +12,6 @@ extern int g_current_map_index;
 extern int g_level_frame_count;
 extern char g_ground_query_height[];
 
-/* Same body as hero_check_fall_transition plus a mode-4 early exit before the resident checks. */
 /* Checks whether the hero has walked off a ledge and, if so, starts the falling state. */
 int hero_check_ledge_fall(void)
 {

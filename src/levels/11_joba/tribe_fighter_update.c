@@ -45,6 +45,18 @@ extern s32 tribesman_tick_linked_clock(u8 *);
 extern void saur_beast_prepare_two_stage_anim(u8 *arg0);
 extern int enemy_walk_toward_target_l11(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} TribeFighterUpdatePatrolPoint;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} TribeFighterUpdatePatrolPoint2;
+
 /* Updates one of the Joba tribe fighters (a sibling of the Tribesman). It picks animations from its mode, chases and faces the hero, throws spark shots, rides or follows a linked partner, and removes itself when it is done. */
 void tribe_fighter_update(Moby *moby) {
     f32 work_vec[4] __attribute__((aligned(16)));
@@ -718,15 +730,15 @@ void tribe_fighter_update(Moby *moby) {
         if (vars->route_path != -1) {
             patrol_point = (int *)((u8 *)g_paths_l11[vars->route_path] + (vars->route_point) * 16);
             linked_moby3 = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
-            moby_step_controller(moby, moby->position, fast_arc_tan(*(f32 *)((u8 *)patrol_point + 0x10) - moby->position[0],
-                                                           *(f32 *)((u8 *)patrol_point + 0x14) - moby->position[1]));
+            moby_step_controller(moby, moby->position, fast_arc_tan(((TribeFighterUpdatePatrolPoint *)patrol_point)->unk_10 - moby->position[0],
+                                                           ((TribeFighterUpdatePatrolPoint *)patrol_point)->unk_14 - moby->position[1]));
             moby->position[0] = linked_moby3->position[0];
             moby->position[1] = linked_moby3->position[1];
             moby->position[2] = linked_moby3->position[2] + 1.5f;
             euler_rotation_basis(linked_moby3->rot_rows, moby->rot);
             patrol_point2 = (int *)((u8 *)g_paths_l11[vars->route_path] + (vars->route_point) * 16);
-            if (fast_arc_tan(*(f32 *)((u8 *)patrol_point2 + 0x10) - moby->position[0],
-                              *(f32 *)((u8 *)patrol_point2 + 0x14) - moby->position[1]) <= 0.6108653f) {
+            if (fast_arc_tan(((TribeFighterUpdatePatrolPoint2 *)patrol_point2)->unk_10 - moby->position[0],
+                              ((TribeFighterUpdatePatrolPoint2 *)patrol_point2)->unk_14 - moby->position[1]) <= 0.6108653f) {
                 if (++vars->route_point >= 2)
                     vars->route_point = 0;
             }

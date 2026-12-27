@@ -338,8 +338,6 @@ void cloud_puff_update(u8 *moby) {
     vars->sound = snd_play_from_class_bank(0, 6, self, 0xF8D);
 }
 
-/* Sets the cloud puff up: the builder's record gets state 2, the effect is
-   started, the object's own state and flags are written and its timer is set. */
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
 void cloud_puff_init(Moby *moby) {
     u8 *vars = moby->pvars;

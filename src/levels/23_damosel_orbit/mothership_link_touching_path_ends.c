@@ -9,8 +9,6 @@
    lq/sq (-frac2-qcopy), and the copy is a scheduling barrier (-frac2-qcopy-barrier), as
    retail's copy macro was. */
 
-/* The level state at +0x68: the 47 list slots start at +0x230. */
-
 /* The lists: a count word, then 16-byte points from +0x10. */
 extern int *g_path_lists[];
 

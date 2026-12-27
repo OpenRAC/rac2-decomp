@@ -33,8 +33,6 @@ void probe_place_at_height(Moby *obj) {
     }
 }
 
-/* hands the two sampled buffers and the measured flag pair to the shared placement. */
-
 /* The state's banner timer: the shared helper refits the object's height against the
    state's own rise, and the two ends of the countdown are eased into the frame rate. */
 extern f32 g_fade_burst_intensity_start __attribute__((sda));

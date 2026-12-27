@@ -39,7 +39,7 @@ void actor_revive_pal(Moby *actor, int value) {
         short flag = state->reaction.fade.timer;
 
         state->state_frames = value;
-        state->is_counted = 0;
+        state->has_attack_turn = 0;
         if (flag != 0) {
             state->reaction.fade.timer = 0;
             set_moby_color(actor, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
@@ -52,7 +52,7 @@ void actor_revive_pal(Moby *actor, int value) {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
-extern void IncrementMaktarTypeCounter(Moby *, int);
+extern void arena_give_back_attack_turn_l02(Moby *, int);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
@@ -61,9 +61,9 @@ void actor_tear_down_pal(Moby *actor) {
     char buffer[0x10];
     int i;
 
-    if (state->is_counted == 1)
-        IncrementMaktarTypeCounter(actor->parent, 0xB22);
-    state->is_counted = 0;
+    if (state->has_attack_turn == 1)
+        arena_give_back_attack_turn_l02(actor->parent, 0xB22);
+    state->has_attack_turn = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;

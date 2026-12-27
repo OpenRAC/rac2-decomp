@@ -4,7 +4,6 @@
 #include "game/render.h"
 #include "globals/screen_width.h"
 
-
 /* Text box laid out by text_panel_init/msg_box_init_state: text at +0xA8, its line table at +0x1D8. */
 
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
@@ -13,21 +12,8 @@ extern char g_str_framed_box_fmt_single_short[], g_str_framed_box_fmt_double_sho
 extern ScreenWidth g_screen_width __attribute__((sda));
 extern void text_box_draw_frame_us2(char *, unsigned int, unsigned int, float, float, float, float);
 
-/* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
-/* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
-/* Measured target: byte-identical across all 27 levels. */
-
-/* shared native body of family 5b6bba31 */
 /* a bump/free-list allocator. `p` (the parameter, moved to `$a1`) is a six-word */
 
-
-/* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
-   cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
-/* Initialises an object: two float stores through the pointer at +0, clears byte +423, stores an int at +440, calls a callee with (this+168, -1) storing its result at +468 and the address at +472, sets +432 to 1 and writes 1.0f through the pointer at +4. */
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
@@ -95,6 +81,5 @@ void text_draw_framed_box_us2(UiTextBox *object, short *box, int style, char *te
     }
     box[9] = flags;
 }
-
 
 extern int sprintf(char *, char *, ...);

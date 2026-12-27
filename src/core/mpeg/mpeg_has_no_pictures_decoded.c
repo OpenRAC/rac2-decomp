@@ -14,7 +14,6 @@ extern int mpeg_clear_buffer_flags(sceMpeg *);
    per callback type. */
 typedef int (*MpegCbFn)(void *, void *, void *);
 
-
 extern void mpeg_send_event_one(int);
 
 extern void mpeg_init_counters(void *, int, int);
@@ -114,9 +113,6 @@ void *mpeg_dispatch_callback(sceMpeg *mpeg, int *event) {
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BCC8 */
-/* No declaration needed: the definition above precedes this caller. The
-   extern that used to sit here guessed `void (int, void *)` and now
-   conflicts with the real signature. */
 /* Sends video event number 1 to the registered callback. */
 void mpeg_send_event_one(int mpeg) {
     int event[8];

@@ -23,30 +23,20 @@
 
 /* ---- Particles ---- */
 
-
 /* ---- Path ---- */
-
 
 /* ---- Pause menu: its data ---- */
 
-
-/* ---- Pause menu: lists, slots and small helpers ---- */
-
-
 /* KEPT in the next two: the address as an integer, because retail adds the start of the list to the index. */
 
-
 /* ---- Pause menu: opening ---- */
-
 
 /* A packet that sends a picture to video memory. */
 typedef struct {
     long q[12];
 } GsLoadImage __attribute__((aligned(16)));
 
-
 /* ---- Pause menu: one frame ---- */
-
 
 #define COUNT_MAX 32000 /* where update_count stops */
 
@@ -107,6 +97,5 @@ void menu_update_pause_us2(void)
         menu_close_and_save_choices_us2();
     }
 }
-
 
 /* ---- Pause menu: input ---- */

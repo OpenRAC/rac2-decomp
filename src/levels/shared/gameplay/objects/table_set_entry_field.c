@@ -168,7 +168,6 @@ s32 taxi_is_flying(Moby *moby) {
 extern char g_paths_l17[];
 extern char g_path_point_template[];
 
-/* Same body as platform_attach_path_to_lift, with this function's own callees. */
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */
 void path_update_attached_point_table(Moby *moby)
 {

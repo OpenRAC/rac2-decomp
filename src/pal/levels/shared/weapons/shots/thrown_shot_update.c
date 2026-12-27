@@ -18,10 +18,14 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "pal_frames.h"
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
+
 typedef struct { char *target; int zero; } QueryExclude;
+
 typedef struct { char *item; } Candidate;
+
 extern char g_nearby_mobys_l00[];
 extern const QueryParams g_thrown_shot_query_params;
 extern CollisionHit g_collision_hit_l00;
@@ -107,7 +111,7 @@ void thrown_shot_update_pal(Moby *self)
         }
         if (fast_dec_word_timer(&vars->timer)) {
             self->state = 4;
-            vars->timer = 134;
+            vars->timer = PAL_FRAMES(161);
         }
         break;
     case 2: {

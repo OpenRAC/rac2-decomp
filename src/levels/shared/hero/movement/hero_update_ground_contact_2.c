@@ -20,6 +20,13 @@ extern void hero_build_relative_offset(float *, float, float, float, int);
 /* This entry is +0x24 inside the catalogued ASM extent, not a new function identity. */
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ u32 unk_3C;
+} HeroUpdateGroundContactRecord;
+
 /* Checks the ground under the hero each frame: finds the floor height and slope, and works out how his feet should tilt. */
 void hero_update_ground_contact_l07(void)
 {
@@ -83,14 +90,14 @@ void hero_update_ground_contact_l07(void)
             g_hero.sink_surface_z = g_collision_hit_l07.point.f[2];
         } else {
             if ((unsigned char *)g_collision_hit_l07.moby) {
-                unsigned char *record;
+                HeroUpdateGroundContactRecord *record;
                 if (moby_is_in_special_class_range((char *)(unsigned char *)g_collision_hit_l07.moby))
                     g_hero.on_no_walk_moby = 1;
                 record = (unsigned char *)moby_get_target_info((unsigned char *)g_collision_hit_l07.moby);
-                if (record && (*(unsigned short *)(record + 0x1e) & 8))
+                if (record && (record->unk_1E & 8))
                     g_hero.on_no_walk_moby = 1;
                 record = (unsigned char *)moby_get_ride((unsigned char *)g_collision_hit_l07.moby);
-                if (record && (*(unsigned int *)(record + 0x3c) & 8))
+                if (record && (record->unk_3C & 8))
                     g_hero.on_no_walk_moby = 1;
             }
             if (g_collision_hit_l07.surface > 0) {

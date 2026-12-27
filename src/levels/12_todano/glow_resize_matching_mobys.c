@@ -260,7 +260,6 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     if (vars->partner) moby_copy_joint_transform_to_object(self,vars->partner,2,0);
 }
 
-/* Raises the measured flag on every record of the object's own table. */
 /* Alerts every Mutant Test-Squirrel in the same group as this object. */
 void squirrel_alert_group(Moby *object) {
     s32 moby_base;
@@ -286,6 +285,13 @@ void squirrel_alert_group(Moby *object) {
 
 extern LevelPath *g_paths_l12[];
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x138];
+    /* 0x138 */ s32 path_index;
+    /* 0x13C */ u8 pad_13C[0x238];
+    /* 0x374 */ u8 *unk_374;
+} SquirrelAlertForObjectVars;
+
 /* Finds the Mutant Test-Squirrel in a group whose zone contains the given object, wakes it up
    and makes it go for that object. */
 u8 *squirrel_alert_for_object(s32 index, Moby *obj)
@@ -302,8 +308,8 @@ u8 *squirrel_alert_for_object(s32 index, Moby *obj)
         Moby *rec = &g_moby_pool_start_l12[*entry & 0x7FFF];
 
         if (rec->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-            u8 *vars = rec->pvars;
-            LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
+            SquirrelAlertForObjectVars *vars = rec->pvars;
+            LevelPath *zone = g_paths_l12[vars->path_index];
 
             if (point_in_path_xy(obj->position, zone->points, zone->count) != 0) {
                 if (rec->state == 9) {
@@ -319,7 +325,7 @@ u8 *squirrel_alert_for_object(s32 index, Moby *obj)
                         anim_start_blended(rec, 7, 0, 0x14);
                     }
                 }
-                *(u8 **)(vars + 0x374) = obj;
+                vars->unk_374 = obj;
                 found = rec;
                 break;
             }
@@ -415,6 +421,12 @@ void guard_handle_hit_handover(Moby *moby) {
     guard_update_aim_point(moby);
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x384];
+    /* 0x384 */ f32 unk_384;
+    /* 0x388 */ f32 unk_388;
+} GuardAimPartnerHandsJointVars;
+
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them
    randomly when the guard is stunned. */
 void guard_aim_partner_hands(Moby *moby) {
@@ -439,17 +451,17 @@ void guard_aim_partner_hands(Moby *moby) {
                     if((vars->torso->parts_left>>(i+4))&1) {
                         moby_transform_joint_to_world(vars->torso,i,offset);
                         FastVecSub(offset,vars->aim.position,offset);
-                        *(float *)(joint_vars+0x384)=-fast_arc_tan(vec_length_xy(offset),offset[2]);
-                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),vars->torso->rot[2]);
-                        if(i) { if(*(float *)(joint_vars+0x388)>DEG(5)) *(float *)(joint_vars+0x388)=DEG(5); }
+                        ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_384=-fast_arc_tan(vec_length_xy(offset),offset[2]);
+                        ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_388=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),vars->torso->rot[2]);
+                        if(i) { if(((GuardAimPartnerHandsJointVars *)joint_vars)->unk_388>DEG(5)) ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_388=DEG(5); }
                         else { if(vars->arm_turns[0].goal[2]<-DEG(5)) vars->arm_turns[0].goal[2]=-DEG(5); }
                     }
                 }
         } else if(vars->is_blind) {
             u8 *joint_vars=vars;
             for(i=1;i>=0;i--,joint_vars+=0x80) {
-                *(float *)(joint_vars+0x384)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
-                *(float *)(joint_vars+0x388)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+                ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_384=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+                ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_388=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
             }
         }
         for(i=0;i<2;i++) joint_turn_update(vars->torso,((u8 *)vars->arm_turns)+i*0x80,i+7,0.02f,0.3f);

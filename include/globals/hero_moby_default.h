@@ -23,9 +23,9 @@ typedef struct HeroMobyDefault {
     /* 0x030 */ s32 audio;
     /* 0x034 */ u8 pad_034[0x4];
     /* 0x038 */ u64 draw_packet; /* goes to the first entry of g_tex_draw_packets */
-    /* 0x040 */ s32 unk_040; /* this and the next two come from the settings of the level */
-    /* 0x044 */ s32 unk_044;
-    /* 0x048 */ s32 unk_048;
+    /* 0x040 */ s32 ship_path; /* this and the next two come from the settings of the level */
+    /* 0x044 */ s32 ship_camera_start_cuboid;
+    /* 0x048 */ s32 ship_camera_end_cuboid;
     /* 0x04C */ u8 pad_04C[0x18];
     /* 0x064 */ s32 scene; /* one of 0 to 3 at random; 4: the last one */
     /* 0x068 */ s32 phase;

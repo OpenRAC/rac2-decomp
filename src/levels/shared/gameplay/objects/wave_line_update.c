@@ -119,7 +119,6 @@ void wave_line_update(Moby *object)
     }
 }
 
-/* Clear both entry tables and reset the record state. */
 /* Clears the two point lists of the wave line effect and resets its counters. */
 void wave_line_reset_effect(Moby *object)
 {

@@ -15,8 +15,6 @@
    into `lw $v,offs($gp)` at a site inside a `.set nomacro` region (a compiler delay slot). */
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
-/* Walks the 0x68 context's two counters: one stamps the record's byte 0x20D and the other
-   gives the modulus the first is folded by, or zero when it is not positive. */
 /* Passes the turn to the next member of the creature's group. */
 void group_advance_turn(Moby *moby) {
     DesertDuneMonsterVars *vars;
@@ -122,9 +120,6 @@ void creature_pick_random_target(Moby *moby) {
 
 extern LevelPath *g_paths_l08[];
 
-/* The actor's per-frame world transform: the record's own position goes through the
-   model's matrix, is scaled, and is folded into the model; when the actor names a part,
-   the part's table entry replaces it, and the model's own length ends up in the radius. */
 /* Works out the spot the creature aims at, bent around its leader when close, and shifts it by the path points. */
 void creature_compute_aim_point(Moby *moby) {
     f32 offset[4];
@@ -169,30 +164,35 @@ void creature_compute_aim_point(Moby *moby) {
     vars->wander_point[2] = vars->target_z;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u8 *target;
+    /* 0x24 */ u8 pad_24[0x8];
+    /* 0x2C */ f32 unk_2C;
+} MobyHalveLinkedScaleLink;
+
 /* Halves the size of the linked effect when it belongs to one of four certain kinds of moby. */
 void moby_halve_linked_scale(char *moby) {
-    char *link;
+    MobyHalveLinkedScaleLink *link;
     Moby *target;
     s16 classId;
     link = ((char *(*)(s32 a, s32 b, s32 c))moby_get_hit)((s32)moby, -1, 1);
     if (link == 0) {
         return;
     }
-    target = *(char **)(link + 0x20);
+    target = link->target;
     if (target == 0) {
         return;
     }
     classId = target->oclass;
     if (classId == 0xA66 /* moby class 2662 */ || classId == MOBY_CLASS_TARGET_SEEKING_PROJECTILE ||
         classId == MOBY_CLASS_HOMING_SHOT_3 || classId == MOBY_CLASS_BOUNCING_EXPLOSIVE) {
-        *(f32 *)(link + 0x2C) = *(f32 *)(link + 0x2C) * 0.5f;
+        link->unk_2C = link->unk_2C * 0.5f;
     }
 }
 
 extern void moby_update_ground_probe(char *);
 
-/* The record's whole per-frame pass: the sibling step, the aim vector copied out of the
-   sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */
 /* Runs the creature's body each frame and reacts to hits: pushes it back, and cleans up on death. */
 void creature_update_hit_reaction(Moby *moby) {
     DesertDuneMonsterVars *vars = moby->pvars;
@@ -221,4 +221,3 @@ void creature_update_hit_reaction(Moby *moby) {
 }
 
 /* Collision sweep and movement update are in dune_monster_sweep_attack.c. */
-

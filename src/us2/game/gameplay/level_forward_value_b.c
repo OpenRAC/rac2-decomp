@@ -12,7 +12,6 @@ void level_forward_value_b_us2(int value) {
 
 extern UiState *g_ui_l00[] __attribute__((sda));
 
-/* A08-sda-offset-40 freshly exact-verified under family reservation */
 /* Stores two values in the level object, if one is loaded. */
 void level_store_value_pair_us2(s32 first, s32 second) {
     UiState *base = g_ui_l00[0];

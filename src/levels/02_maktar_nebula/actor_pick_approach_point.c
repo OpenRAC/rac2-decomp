@@ -5,10 +5,6 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-
-/* Moves the actor's effect point to a spot around the target position at arg1: the heading from
-   the target to the actor plus up to a quarter turn either way, at a distance of 8 plus or minus
-   2; the point is copied from arg1 into the state (+0x4A0) and then offset in x and y. */
 /* Picks a random spot near the target for the actor to walk to, about 8 units away. */
 void actor_pick_approach_point(Moby *actor, float *target_pos) {
     CombatActorVars *state;

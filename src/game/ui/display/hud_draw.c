@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "structs/ui.h"
@@ -38,7 +39,7 @@ void hud_draw(UiHudParts *hud)
     UpdateViewContext();
 }
 
-extern char *g_movie_player_state[] __attribute__((sda));
+extern MovieState *g_movie_player_state[] __attribute__((sda));
 extern int g_movie_player_thread_id __attribute__((sda));
 typedef int (*CleanupCallback)(void);
 extern int timer_update_vsync_counters(void);
@@ -57,15 +58,15 @@ void mpeg_shutdown_player(void)
 {
     sceCdSyncS(0);
     mpeg_noop_read_buffer_hook(g_movie_player_state[0]);
-    mpeg_noop(g_movie_player_state[0] + 0xd9168);
+    mpeg_noop(&g_movie_player_state[0]->output);
     TerminateThread(g_movie_player_thread_id);
     DeleteThread(g_movie_player_thread_id);
     kernel_process_queue_entry_c(2);
-    RemoveDmacHandler(2, *(int *)(g_movie_player_state[0] + 0xd8000 + 0x10f8));
+    RemoveDmacHandler(2, g_movie_player_state[0]->dmac_handler_id);
     sceGsSyncVCallback(timer_update_vsync_counters);
-    mpeg_dec_shutdown(g_movie_player_state[0] + 0xd9048);
-    mpeg_reset_audio_dma(g_movie_player_state[0] + 0xd9100);
-    mpeg_return_true(g_movie_player_state[0] + 0xd9040);
+    mpeg_dec_shutdown(&g_movie_player_state[0]->video);
+    mpeg_reset_audio_dma(&g_movie_player_state[0]->audio);
+    mpeg_return_true(&g_movie_player_state[0]->file);
     sceCdSyncS(0);
     D_CTRL &= ~2;
 }
@@ -89,7 +90,7 @@ int mpeg_play_movie_2(void *streamSource, void *sourceMode, char *pool, char *st
     BuildAspectBlitStrips(volume, volume);
     ChangeThreadPriority(GetThreadId(), 1);
     if (mpeg_start_player(streamSource, sourceMode, mode)) {
-        result = read_mpeg(g_movie_player_state[0] + 0xd9048, g_movie_player_state[0], g_movie_player_state[0] + 0xd9040);
+        result = read_mpeg(&g_movie_player_state[0]->video, g_movie_player_state[0], &g_movie_player_state[0]->file);
     }
     mpeg_shutdown_player();
     g_movie_buffer_pool[0] = 0;
@@ -180,19 +181,19 @@ int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)
     if (length < first_size)
         first_size = length;
     second_size = length - first_size;
-    mpeg_dec_get_free_regions((unsigned char *)(g_movie_player_state[0] + 0xD9048),
+    mpeg_dec_get_free_regions((unsigned char *)(&g_movie_player_state[0]->video),
                   &first_address, &first_count, &second_address, &second_count);
     result = mpeg_copy_split_buffer((first_address & 0x0FFFFFFF) | 0x20000000, first_count,
                            (second_address & 0x0FFFFFFF) | 0x20000000, second_count,
                            data_address, first_size, read_buffer, second_size);
     if (result > 0) {
-        if (mpeg_dec_add_timestamp(g_movie_player_state[0] + 0xD9048,
+        if (mpeg_dec_add_timestamp(&g_movie_player_state[0]->video,
                           GS_VALUE(packet, 2),
                           GS_VALUE(packet, 3),
                           first_address, result) == 0)
             mpeg_set_debug_value(g_str_mpeg_feed_callback);
     }
-    mpeg_dec_add_pending_bytes(g_movie_player_state[0] + 0xD9048, result);
+    mpeg_dec_add_pending_bytes(&g_movie_player_state[0]->video, result);
     return result > 0;
 }
 

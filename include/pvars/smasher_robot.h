@@ -51,7 +51,7 @@ typedef struct SmasherRobotVars {
     /* 0x4C0 */ s32 group;
     /* 0x4C4 */ s32 aim_target;
     /* 0x4C8 */ s16 hits_left;
-    /* 0x4CA */ s16 alert_kind;
+    /* 0x4CA */ s16 has_attack_turn; /* the arena lets it attack now */
     /* 0x4CC */ s16 last_state;
     /* 0x4CE */ s16 sub_state;
     /* 0x4D0 */ s16 wait_frames;

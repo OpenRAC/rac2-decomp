@@ -18,7 +18,6 @@
 
 extern unsigned char g_has_charge_boots __attribute__((sda));
 
-/* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
 /* Updates the Charge Boots pickup (moby class 3696): when Ratchet walks up to it, the pickup sound plays and it is collected. */
 void charge_boots_pickup_update(Moby *arg)
 {
@@ -135,7 +134,6 @@ void sheep_shot_spawn_hit_sparks(float *pos, int unused, int mode)
 
 extern void func_00310440(char *arg);
 
-/* shared native body of family af5b3bc3a678ed5c */
 /* Sets the starting values of a new object the first time it runs. */
 void moby_init_first_frame(char *object)
 {

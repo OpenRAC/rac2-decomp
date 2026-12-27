@@ -43,22 +43,13 @@ void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
 /* Small-data handles: the resident mode word (-0x7600 -> 0x001A79F0), the resident
    release word (-0x5FB0 -> 0x001A9040) and the level's record table (0x386C ->
    0x001B285C), all read with $gp pinned at 0x001AEFF0. */
-/* Drops the record the sub-object points at, once, when the resident mode word says 9,
-   then rebuilds the sub-object's effect with both blend weights at zero. */
 /* The same resident mode word, read here as an ordinary global (lui + lw) rather than
    through $gp: the two references name the same word, one small and one not. */
-/* Releases the record the sub-object holds once the resident mode word says 9, then
-   rebuilds the sub-object's effect. */
-/* The same release as dobbo_update_release_record, with this level's own calls: when the
-   resident mode word says 9 the record the sub-object holds is released, then the
-   record's update runs with the value moby_apply_damage_to_object returned, and the sub-object's
-   effect is rebuilt from the sub-object's own index and position. */
 /* The walks below read the group table of id lists absolute. The group count and the entity base
    are plain externs here, which come out as bare `lui`/`lw` pairs in ordinary flow and as $gp
    loads in a branch delay slot; the base takes a second name because g_moby_pool_start_l09 above is the
    $gp form. */
 /* The vector the scaled copy starts from: small data, so its address is a $gp offset. */
-/* The colour pair FastTweenColor blends. */
 
 /* The object's blended colour word: a member store, which the scheduler knows cannot alias the
    scalar global g_level_frame_count_l09 (a plain cast store it must keep in front of that load). */
@@ -76,4 +67,3 @@ void dobbo_draw_pulsing_glows(u8 *moby);
    +0x344, transforms it by the matrix at +0x240, blends the colour pair by the float at +0x34C
    and hands the result to gfx_draw_billboard_quad_l00 with the +0x344 float scaled by 0.2. */
 void dobbo_draw_pulsing_glows(u8 *moby);
-

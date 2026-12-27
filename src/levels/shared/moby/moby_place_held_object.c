@@ -62,7 +62,6 @@ extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void moby_switch(u8 *entity, s32 enabled);
 
-
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
 void moby_place_held_object(Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -609,8 +608,6 @@ void cam_apply_target_offset(void) {
 extern void timer_tick_countdown(void);
 
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
-/* Takes an argument (callers pass one, e.g. cam_push_hero_collision) and ignores
-   it -- the unused parameter costs no codegen, still 0/8. */
 /* Does nothing and returns 0. */
 int util_return_zero(void *unusedArg) {
     return 0;

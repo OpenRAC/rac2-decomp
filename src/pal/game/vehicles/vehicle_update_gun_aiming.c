@@ -11,6 +11,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
+typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } P598;
+
 extern void mat_build_rotation_toward_vector(void *dst, void *, void *, int normalized, float scale);
 extern void mat_get_euler_angles(void *source, void *angles);
 extern void mat_transform_via_copy(void *quaternion, void *matrix);
@@ -21,7 +23,6 @@ extern f32 math_square(float value);
    the charge rates 0.10000001f and 0.00083333335f become 0.120000005f and 0.0012f. PAL's frame
    has no unused space below the hit point, so pts holds only the hit point [0] and the origin [1].
    The effect's 0x3C store is written last so the scheduler emits retail's store order. */
-typedef struct __attribute__((packed, aligned(4))) { u64 glow_left; u32 glow_right; } P598;
 extern P598 g_vehicle_gun_aim_params;
 extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
@@ -31,11 +32,12 @@ extern int rand(void),coll_trace_projectile_to_impact_pal(void *,void *,void *,v
 extern void SpawnRandomParticlePairs_pal(void *,void *),part_spawn_flash_puffs_pal(void *,void *,float),part_spawn_spark_burst_2_pal(void *,void *);
 extern void *moby_spawn_directed_pal(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
 extern void CalculateAimedLaunchVelocity_pal(void *,void *,void *,float,float,float,float,void *);
+
 /* Aims and fires the vehicle gun: picks a target in front, turns the barrels toward it, and
    fires bolts or charges a shot depending on the buttons held. */
 void vehicle_update_gun_aiming_pal(Moby *obj)
 {
-    Vec4 pts[2]; /* [0] hit point, [1] origin */
+    Vec4 pts[2]; /* [0] hit point, [1] origin; [0], [1] unused frame space */
     P598 params;
     Vec4 angles, matrix[3], work[8];
     int output;

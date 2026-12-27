@@ -415,6 +415,12 @@ void hover_enemy_draw_effects(Moby *object)
 
 extern void gfx_fill_quad_from_template(void *record);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawFacingGlowQuadP1;
+
 /* Builds the 240-byte record around a position: the looked-up handle, the colour
    of the object, the position the object sits at and the scaled matrix it keeps.
    The first argument is not read. */
@@ -432,17 +438,17 @@ void gfx_draw_facing_glow_quad(char *unused, char *p1, float scale, int col0, in
     local.v136 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     local.v220 = 0.0f;
     local.f216 = fast_arc_tan(g_camera.pos[0] - *(float *)p1,
-                                g_camera.pos[1] - *(float *)(p1 + 4));
+                                g_camera.pos[1] - ((GfxDrawFacingGlowQuadP1 *)p1)->unk_04);
     x = fast_arc_tan(vec_distance_xy(p1, &g_camera.pos),
-                      g_camera.pos[2] - *(float *)(p1 + 8));
+                      g_camera.pos[2] - ((GfxDrawFacingGlowQuadP1 *)p1)->unk_08);
     local.f212 = -x;
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     FastVecSub(&local.e0, &g_camera.pos, p1);
     vec_scale_to_length(&local.e0, &local.e0, 0.5f);
     local.v192 = *(float *)p1 + local.e0;
-    local.v196 = *(float *)(p1 + 4) + local.e1;
-    local.v200 = *(float *)(p1 + 8) + local.e2;
+    local.v196 = ((GfxDrawFacingGlowQuadP1 *)p1)->unk_04 + local.e1;
+    local.v200 = ((GfxDrawFacingGlowQuadP1 *)p1)->unk_08 + local.e2;
     local.v204 = 1.0f;
     FastVecScale(&local.b0, &local.b0, scale);
     FastVecScale(&local.b1, &local.b1, scale);

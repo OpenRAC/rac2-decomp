@@ -55,18 +55,9 @@ extern float fast_subtract_rotations(float, float);
 
 extern CameraSystem g_camera_l24;
 
-
-
-
 extern void Fdb046c5d_FUN_00282F20(float, void *, void *);
 
-
-
-
 extern int vec_shorten_by_dot(void *, void *, void *, float, float);
-
-
-
 
 extern char g_coll_hit_normal[];
 
@@ -515,7 +506,6 @@ void cam_copy_working_data(void)
     *(char **)(g_camera_working_data + 0x70) = g_camera_work_buffer;
 }
 
-/* shared native body of family 34e74db3063e7a24 */
 /* Calls every function waiting in the delayed call list, then empties the list. */
 void script_run_delayed_call_list(void)
 {
@@ -617,7 +607,6 @@ float math_step_spring_damper_stored(char *velocity, float current, float target
     return FastAddRotations(current, *(float *)velocity);
 }
 
-/* sets the referenced object halfword at 0x7e and clears its byte at 0x7d */
 /* Marks the current object as hidden by setting one flag and clearing another. */
 void moby_clear_visible_flags(void) {
  g_camera_l24.current->transition_state=1;

@@ -135,13 +135,13 @@ void charging_weapon_update(Moby *object)
             }
             if (list[i] && *(unsigned char *)((u8 *)list[i] + 32) != 254 && *(unsigned char *)((u8 *)list[i] + 32) != 253) {
                 if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
-                    *(unsigned char *)((u8 *)(list[i]) + 0x95) = 9;
+                    list[i][149] = 9;
                 }
                 if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_SWAMP_MONSTER_I_EYE) {
-                    *(unsigned char *)((u8 *)(list[i]) + 0x95) = 7;
+                    list[i][149] = 7;
                 }
                 if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_DESERT_DUNE_MONSTER) {
-                    *(unsigned char *)((u8 *)(list[i]) + 32) = 7;
+                    list[i][32] = 7;
                 }
             }
             if (active) {

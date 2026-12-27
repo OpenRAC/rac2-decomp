@@ -21,9 +21,6 @@ typedef struct {
     /* 0x16C */ s32 unk_16C;
 } SlotEffectCreateHeroBlock;
 
-/* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
-   fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at g_camera_l23 + 0x140 */
 /* Creates an effect object in one of five free slots, if any is free. It also shakes the
    camera when the hero is close. */
 void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,

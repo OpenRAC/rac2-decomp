@@ -3,6 +3,12 @@
 
 #include "structs/moby_blocks.h"
 
+enum ElevatorL20State {
+    ELEVATOR_L20_WAITS = 1,
+    ELEVATOR_L20_GOES_UP = 2,
+    ELEVATOR_L20_GOES_DOWN = 3
+};
+
 /*
  * Class 4675.
  * Its update: elevator_update_l20.

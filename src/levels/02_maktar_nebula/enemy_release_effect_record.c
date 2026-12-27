@@ -12,7 +12,7 @@
 
 extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void enemy_release_effect_record(Moby *);
-extern void IncrementMaktarTypeCounter(char *, int);
+extern void arena_give_back_attack_turn_l02(char *, int);
 
 /* Rebuilds the actor's shared effect record after the sub-object has gone. */
 void enemy_release_effect_record(Moby *self) {
@@ -23,9 +23,9 @@ void enemy_release_effect_record(Moby *self) {
 
         armed_enemy_release_held_object(self, &pos);
     }
-    if (state->partner_state == 1)
-        IncrementMaktarTypeCounter(self->parent, 0x9CA);
-    state->partner_state = 0;
+    if (state->fight_kind == 1)
+        arena_give_back_attack_turn_l02(self->parent, 0x9CA);
+    state->fight_kind = 0;
     state->partner = 0;
     if (state->joint3_part.attached != 0) {
         state->joint3_part.scale_on = 0;

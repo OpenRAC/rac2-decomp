@@ -64,7 +64,7 @@ typedef struct YeedilBossVars {
     /* 0x17D8 */ s32 unk_17D8;
     /* 0x17DC */ u8 pad_17DC[0x4];
     /* 0x17E0 */ f32 home[4];
-    /* 0x17F0 */ f32 unk_17F0;
+    /* 0x17F0 */ f32 camera_turn_speed;
     /* 0x17F4 */ s32 previous_mode;
     /* 0x17F8 */ s32 choice;
     /* 0x17FC */ struct Moby *prey;

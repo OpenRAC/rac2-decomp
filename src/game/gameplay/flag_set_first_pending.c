@@ -6,7 +6,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-
 /* Returns 1 once after each moby_set_state: the time to set up the new state. */
 s32 moby_enters_state(Moby *moby) {
  u8 flags=moby->state_flags;
@@ -52,7 +51,6 @@ float weapon_rate_aim_target(Moby *object, Moby *target)
     return distance;
 }
 
-/* Calls a callee on (second pointer, first pointer + 16); if the result is not below the first float argument it returns 0, otherwise it evaluates a second callee on (a float at second+8 minus a float at first+24) and returns 1 when that is below the second float argument, else 0. */
 /* Checks that the target is close enough in the flat distance and also close enough in height. */
 int weapon_is_target_in_range(Moby *moby, char *point, float maxRange, float maxHeight)
 {
@@ -64,7 +62,6 @@ int weapon_is_target_in_range(Moby *moby, char *point, float maxRange, float max
         return 1;
     return 0;
 }
-
 
 typedef struct {
     int reserved;
@@ -103,7 +100,6 @@ void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float
     mat_get_euler_angles((float *)work.matrix, self->rot);
 }
 
-
 extern int g_requested_setting_a __attribute__((sda));
 
 /* Stores a value in a global setting. */
@@ -124,7 +120,6 @@ extern int g_requested_game_mode __attribute__((sda));
 int game_mode_is_requested(int value) {
     return g_requested_game_mode == value;
 }
-
 
 extern MoveController *moby_get_controller(void *);
 extern int moby_step_controller(void *, void *, float);
@@ -148,7 +143,6 @@ int moby_turn_toward_target_and_step(Moby *self, float *target, float amount)
     }
     return moby_step_controller(self, target, angle);
 }
-
 
 extern int moby_step_controller(void *, void *, float);
 

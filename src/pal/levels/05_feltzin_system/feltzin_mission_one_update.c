@@ -34,7 +34,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
     Vec4 point;
     Vec4 second_point;
     Vec4 camera_target;
-    FeltzinChallengeVars *vars = actor->pvars;
+    FeltzinChallengeVars *vars = (FeltzinChallengeVars *)actor->pvars;
     char **objects;
     int count;
     int object_count;
@@ -113,7 +113,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_switch(&g_moby_pool_start_l05[*(int *)((char *)vars + 0x2C)], 1);
+            moby_switch(&g_moby_pool_start_l05[*(int *)&vars->next_moby], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             space_set_ship_stopped(1);

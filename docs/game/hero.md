@@ -123,6 +123,20 @@ All jumps share one `case`. What makes them different is what the state sets whe
   kept their numbers.
 - The record grew in the middle. [What moved](../research/shared-with-rac1.md#the-hero).
 
+## Giant Clank's weapons
+
+Giant Clank is the hero on the two moons (levels 22 and 23). He shares the kind of ammo with the space ships
+(`SpaceShipAmmo`, and `g_giant_clank_ammo` is his own one).
+
+- **Circle** shoots while it is held (`giant_clank_update_weapons`). The shooting is a second animation that fades in over
+  his own one, so he can walk and jump at the same time. Both hands shoot in the same frame of that animation, never
+  sooner than 5 frames after the last time (4 on PAL).
+- **Triangle** throws a bomb.
+- `ammo` counts the shots and `second_ammo` the bombs. `pickup_reset_tables` fills both at the start.
+- While `boost_frames` is not 0 the shots are stronger.
+
+The fields in `g_hero` are the ones that start with `giant_clank_`.
+
 ## What is not named yet
 
 - `unk_XX` in `hero.h` is read by the code, but what it means is not known. `pad_XX` is read by nothing here.

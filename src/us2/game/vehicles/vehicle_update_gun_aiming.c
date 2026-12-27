@@ -13,12 +13,13 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
+typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } P598;
+
 /* vehicle_update_gun_aiming_us2, the USA v2.00 copy of vehicle_update_gun_aiming: the same C, where the aim
    vectors are pts[2] (pts[0] the hit point, pts[1] the origin) without v1.01's two
    untouched vectors in front of them, so the frame's locals start at sp+0, and the
    charge callee is v2.00's CalculateAimedLaunchVelocity_us2. A unit of its own (-O2 -G8 -ffast-math).
    The effect's 0x3C store is written last so the scheduler emits retail's store order. */
-typedef struct __attribute__((packed, aligned(4))) { u64 fade_a; u32 fade_b; } P598;
 extern P598 g_vehicle_gun_aim_params;
 extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
@@ -27,16 +28,23 @@ extern Moby *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int
 extern void SpawnRandomParticlePairs(void *,void *),part_spawn_flash_puffs(void *,void *,float),part_spawn_spark_burst_2(void *,void *);
 extern void *moby_spawn_directed(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
 extern void CalculateAimedLaunchVelocity_us2(void *,void *,void *,float,float,float,float,void *);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0xC];
+    /* 0x20 */ f32 unk_20;
+} VehicleUpdateGunAimingOther;
+
 /* Aims and fires the vehicle's twin guns: picks a target in a cone or wanders, charges and shoots a projectile, and plays the sounds (v2.00 copy). */
 void vehicle_update_gun_aiming_us2(Moby *moby)
 {
-    Vec4 pts[2]; /* [0] hit point, [1] origin */
+    Vec4 pts[2]; /* [0] hit point, [1] origin; [0], [1] unused frame space */
     P598 params;
     Vec4 angles, matrix[3], work[8];
     int output;
     TimedGroundActorVars *vars=moby->pvars;
     Manipulator *effect;
-    char *other;
+    VehicleUpdateGunAimingOther *other;
     Moby *target;
     float pulse_a,pulse_b,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(moby,0,&pts[1]);
@@ -47,7 +55,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
             qcopy(pts,target->position);
             other=moby_get_target_info(target);
             if (other) {
-                FastVecScale(&angles,target->rot_rows[2],*(float *)(other + 0x10));
+                FastVecScale(&angles,target->rot_rows[2],other->unk_10);
                 FastVecAdd(pts,&angles,target->position);
             }
             FastVecSub(vars->goal_up,pts,&pts[1]);
@@ -93,7 +101,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
         effect=manipulator_get(vars->second_light);
         other=manipulator_get(vars->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
-        effect->scale.f[0]=pulse_a; *(float *)(other + 0x20)=pulse_b;
+        effect->scale.f[0]=pulse_a; other->unk_20=pulse_b;
         g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,DEG(21));
         g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,DEG(21));
         if (old_phase_a<0.0f && g_vehicle_gun_aim_phase_a>=0.0f) {

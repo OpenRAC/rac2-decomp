@@ -76,10 +76,6 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
     vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 200.0f, 200.0f, 0, 0);
 }
 
-/* Arms the object's two state records through two callbacks and the class setup, then, when
-   the twin record is clear, starts the 0x2A0 animation. */
-
-/* Retires the object and copies two measured state bytes into its state block. */
 /* Once the enemy has no pending counters, picks its next state (6 or 7) with a random
    roll. */
 void joba_enemy_choose_attack_state(u8 *moby_arg) {
@@ -109,8 +105,6 @@ extern void drone_init_state(u8 *a0, s32 a1, s32 a2);
 
 extern u32 g_joba_child_offset_step __attribute__((sda));
 
-/* Places the measured point on the state's three vertices, then walks them: each one gets
-   its angle to the shared origin and the class call its identifier names. */
 /* Puts three child objects in place and turns each one toward the player. */
 void joba_place_child_mobys(u8 *moby_arg) {
     Moby *moby = moby_arg;

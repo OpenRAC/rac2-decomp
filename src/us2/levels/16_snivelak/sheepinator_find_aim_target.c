@@ -17,8 +17,6 @@ extern float g_aim_cone_half_angle __attribute__((sda)),g_aim_target_max_distanc
 extern Moby *g_target_list_l08[];
 extern CollisionHit g_collision_hit_l08;
 
-/* Picks which nearby object the hero's weapon should lock on to, and the angles to aim at it,
-   skipping hidden targets and anything blocked from view. */
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 char *sheepinator_find_aim_target_l16_us2(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;

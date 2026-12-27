@@ -18,11 +18,6 @@ extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* The state block of a particle emitter. */
 
-/* Particle emitter state machine. State 0 fills in the emitter block at self+0x68. State 2 stops
-   the sound slot self still owns, then, while fast_dec_word_timer has not finished the remaining count,
-   spawns particles at self+0x10 whenever the accumulated emission rate exceeds 1, with the rate
-   and color ramped over that count; once the count is done it moves to state 3. State 3 claims a
-   sound slot if self does not own one and keeps spawning at the end rate until triggered. */
 /* Updates the moby of class 2829: a smoke-like particle emitter that builds up, bursts, then trickles. */
 void smoke_emitter_update(Moby *self)
 {

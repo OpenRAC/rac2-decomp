@@ -207,8 +207,6 @@ void console_remote_view_cleanup(char *moby)
     MemcardSave(0, -1);
 }
 
-/* Spawns object class 0xB1B owned by `owner` and fills its 0x10E state record. */
-
 /* Creates an object of moby class 0xB1B at position, fully opaque and owned by owner. Its
    private data gets the two vectors (callers pass a velocity for both), z, y and x at +0x64 to
    +0x6C, 0x10E at +0x70 and the bytes a, b, c and c again from +0x75. Returns the object, or 0

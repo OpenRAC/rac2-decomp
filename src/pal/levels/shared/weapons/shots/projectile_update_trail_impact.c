@@ -15,8 +15,6 @@ extern void DeleteMoby(void *object);
 #include "structs/hit_info.h"
 
 /* The level's resident spawn counters, in small data. */
-/* Small data the run's step needs: the resident mode word (0x001A79F0), the level's
-   release word (0x001A9040) and the level's record table (0x001B285C). */
 /* Small data: the query range, drop and radius are read $gp-relative; the two level weights
    and the toggle word are plain absolute loads (a weight load the scheduler moves into a delay
    slot comes out $gp-relative). */
@@ -24,23 +22,13 @@ extern float g_draw_frame_time_ratio_l09 MACRO_ADDR;
 extern float g_frame_time_scale_l09 MACRO_ADDR;
 extern int g_level_frame_count_l09 MACRO_ADDR;
 
-/* For joints 5 to 7: queries near g_hero_position when close enough, then spawns falling particles
-   (two colours by the toggle word, then a third). While neither level weight is above 0.95
-   and +0x31 is set, joints 3 and 4 also spawn particles along the +0xC0 vector. */
-/* Steps the run: refreshes the object's frame, drops the record it still points at when
-   the resident mode word says 9, and rebuilds the effect. */
 /* The walks below read the group count through $gp; the group table of id lists is absolute
    and the entity base (the level's record table, g_moby_pool_start_l09 above through $gp) is the bare
    `lui`/`lw` pair here, a second name sized over 8 bytes with `sda` in this -G8 unit. */
-/* Counts the class-0xD0F entities of the object's group whose private state has bit 0 of its
-   byte at +0x302 clear and the word a1 at +0x420; -1 when a1 is 0. */
-/* The largest word at +0x420 (0 at least) in the private states, whose byte at +0x302 is 0, of
-   the class-0xD0F entities of the object's group. */
 /* Re-arms the frame's four spawn slots, bumps the object's counter and re-runs the stage. */
 /* projectile_update_trail_impact_pal: a 16-byte vector with a whole-quadword view, and the 0x28-byte impact
    request make_hit_descriptor fills (attacker 0x10, flags 0x14, damage 0x1C, enabled 0x20 and the
    direction copied from its last argument). */
-
 
 extern CollisionHit g_collision_hit_l09 NOT_SDA;
 extern Vec4 g_zero_vector_l09 MACRO_ADDR;

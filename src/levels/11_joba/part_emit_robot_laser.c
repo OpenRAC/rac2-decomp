@@ -43,14 +43,14 @@ void part_emit_robot_laser(Moby *object)
     for (i = 0; i < g_robot_laser_particle_count; i++) {
         qzero_nc(velocity);
         velocity[2] = math_random_float_range(g_robot_laser_param_table[0], g_robot_laser_param_table[1]) * (1.0f / 60.0f);
-        matrix_mul_vec3(velocity, velocity, g_moby_pool_start_l11[0][state->linked_moby].rot_rows[0]);
+        matrix_mul_vec3(velocity, velocity, g_moby_pool_start_l11[0][state->lift_moby].rot_rows[0]);
         angle = math_random_angle();
         radius = math_random_float_range(g_robot_laser_radius_min, g_robot_laser_radius_max[0]);
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0;
-        matrix_mul_vec3(position, position, g_moby_pool_start_l11[0][state->linked_moby].rot_rows[0]);
-        FastVecAdd(position, position, g_moby_pool_start_l11[0][state->linked_moby].position);
+        matrix_mul_vec3(position, position, g_moby_pool_start_l11[0][state->lift_moby].rot_rows[0]);
+        FastVecAdd(position, position, g_moby_pool_start_l11[0][state->lift_moby].position);
         FastVecAdd(position, position, g_robot_laser_offset);
         color = math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1]);
         scale = math_random_float_range(g_robot_laser_scale_min, g_robot_laser_param_table[3]);

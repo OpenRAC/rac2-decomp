@@ -14,6 +14,20 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} UpdateHeroItemMobysP;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 joint;
+    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x1C */ s32 unk_1C;
+} UpdateHeroItemMobysDef;
+
 /* update_hero_item_mobys_pal: places the hero's item mobys (seven slots, up to three attachments each) on their
  * joints and drives the glow effect of slot 3's second attachment. RAC1 counterpart: update_hero_item_mobys
  * (func_L00_0020FC18, src/overlays/shared/hero_animation_slots.c); RAC2 adds the default argument, the third
@@ -49,13 +63,6 @@ extern struct {
     u8 gap[0x390 - 0x2EC];
     float scale1[3];
 } g_hero_joint_eases;
-
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-} UpdateHeroItemMobysP;
 
 /* Puts each item the hero carries on the right body joint every frame, and makes the glow on one of them. */
 void update_hero_item_mobys_pal(void *value)
@@ -93,8 +100,8 @@ void update_hero_item_mobys_pal(void *value)
                 u8 *slot = (char *)&g_hero + i * 80;
                 moby->light = g_hero.moby->light;
                 {
-                    u8 *def = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[*(int *)(slot + 0x1248)]].is_weapon;
-                    joint = *(int *)(def + 0x10);
+                    UpdateHeroItemMobysDef *def = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[*(int *)(slot + 0x1248)]].is_weapon;
+                    joint = def->joint;
                     if (i == 1 && j == 1)
                         joint = 3;
                     if (slot[0x123A]) {
@@ -105,7 +112,7 @@ void update_hero_item_mobys_pal(void *value)
                         moby->flags &= ~MOBY_NO_BOUNDS;
                     } else {
                         qcopy(moby->position, (char *)&g_hero + 0xC80 + joint * 64);
-                        if (!g_hero_item_attach_enabled || !*(int *)(def + 0x1C)) {
+                        if (!g_hero_item_attach_enabled || !def->unk_1C) {
                             if (i == 0)
                                 FilterTransformHistory_pal(moby, (u8 *)(joint * 64 + (int)joint_mtx), 0);
                             first = hero_is_slot_item_wrench(i);

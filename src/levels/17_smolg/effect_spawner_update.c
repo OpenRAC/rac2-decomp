@@ -43,8 +43,6 @@ extern s32 g_hit_burst_piece_table_b __attribute__((sda));
 
 extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 
-/* Counts the record's own timer down once, then hands the sub-object's four packed
-   colour bytes and the measured scale to the level's own setter. */
 /* Every so often creates a small light effect with its own colour and size, then waits and
    does it again (moby class 2477). */
 void effect_spawner_update_l17(s32 moby)
@@ -115,8 +113,6 @@ extern char g_str_returned_null[]; /* "returned null\n" */
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void STUB_printf(void *, ...);
 
-/* Sets the state record up on the first update (the tuning block in field order), then
-   handles damage and keeps a target, falling back to g_hero_moby when the record has none. */
 /* Sets up a Smolgian creature the first time it updates (speeds, turn rates, timers),
    then checks for hits and picks the target it will chase. */
 void grulch_init_state_check_hits(Moby *obj)
@@ -228,13 +224,6 @@ extern LevelPath *g_paths_l17[];
 
 extern s32 hero_set_move_state_l13(s32, s32);
 
-/* target_pad_update's state record. */
-
-/* Pulses the object's colour. While the player block's target is this object it shows
-   the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to cam_start_path,
-   counts the id in its save nibble and passes the linked record to moby_switch.
-   With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
 void target_pad_update(Moby *obj)
 {
@@ -296,8 +285,6 @@ void target_pad_update(Moby *obj)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
         hero_set_move_state_l13(HERO_STATE_FALL, 1);
 }
-
-/* switch_update_l17's state record. */
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block

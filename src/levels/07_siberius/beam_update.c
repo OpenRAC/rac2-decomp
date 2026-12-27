@@ -136,8 +136,6 @@ void boss_enter_second_phase(Moby *moby)
     g_occlusion_mode_l07 = 2;
 }
 
-/* Seeds the two shared field defaults, then fills the 0x450 record once. */
-
 /* Sets up the screen effect of the boss. For one variant it also creates the effect record once and fills it in. */
 void boss_setup_camera(Moby *moby)
 {
@@ -161,7 +159,6 @@ void boss_setup_camera(Moby *moby)
 }
 
 /* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
-/* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
 
 /* Feeds the four 0xA8 ids to the shared geometry pass. */
 
@@ -178,13 +175,20 @@ extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 
 extern u8 g_aim_yaw_init_flag;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} MobySteerAimYawRecord;
+
 /* Steers the object's two angles: the yaw toward the argument, the pitch from the shared
    record, and the two scaled fields of the state record. */
 void moby_steer_aim_yaw(Moby *moby)
 {
     u8 *owner;
     SiberiusShipVars *vars;
-    u8 *record;
+    MobySteerAimYawRecord *record;
     Camera *world_info;
     Moby *target_obj;
     f32 *dir_xy;
@@ -217,8 +221,8 @@ void moby_steer_aim_yaw(Moby *moby)
         aim_angle = FastAddRotations(aim_angle, pi);
     }
     math_approach_target_with_direction_mode(&aim_angle, 0.0f, &vars->aim_turn, turn_accel, turn_accel, max_turn_speed, 0);
-    *(f32 *)(record + 0x1C) = 1.0f;
-    *(f32 *)(record + 0x14) = -vars->aim_turn;
+    record->unk_1C = 1.0f;
+    record->unk_14 = -vars->aim_turn;
 }
 
 extern u32 g_level_frame_count_l07 MACRO_ADDR;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "hud_scale.h"
 #include "structs/ui.h"
 #include "structs/gs_packet.h"
@@ -27,7 +28,7 @@ extern int g_level_frame_count_l11;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_table_l11[];
 /* The class pointer table is addressed through gp. */
-extern int *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
+extern JobaChallenge *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern float g_help_prompt_label_scale __attribute__((sda));
 extern int g_help_prompt_label_x __attribute__((sda));
@@ -77,7 +78,7 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
             gfx_draw_scaled_object_two_axes((char *)label, label_color, confirm_x, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
         }
         for (i = state->unk_1E8 + 1; i < 13; i++) {
-            if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table_2_l11[i][2])]) continue;
+            if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table_2_l11[i]->needs)]) continue;
             if (i >= 11 && !is_challenge_mode()) continue;
             if (i == 8) {
                 WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;

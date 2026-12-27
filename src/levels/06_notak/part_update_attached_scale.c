@@ -4,7 +4,6 @@
 
 extern unsigned char g_cheat_big_head_enemies;
 
-/* The initializer receives all three unchanged integer arguments from this caller. */
 /* Starts or stops an attached effect depending on a global switch, and sets its three size values while it is on. */
 void part_update_attached_scale(unsigned char *object, unsigned int index,
                        Manipulator *node, float value)

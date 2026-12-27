@@ -9,6 +9,13 @@
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern float g_object_anim_sparks_table[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} ObjectMoveAlongAnimSparksParticleData;
+
 /* Moves the object along its animation toward a target point and turns it to face that point. On two key frames it also sprays a burst of sparks. */
 void object_move_along_anim_sparks(Moby *moby, float *targetPos)
 {
@@ -16,7 +23,7 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
     float frame, frameStart, brightness;
     int frameIndex, i, sparkKind;
     unsigned short lifetime;
-    char *particleData;
+    ObjectMoveAlongAnimSparksParticleData *particleData;
     Particle *particle;
 
     if ((unsigned char)(s8)moby->seq != (unsigned char)(s8)moby->next_seq) {
@@ -60,10 +67,10 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
             particleData = particle->data;
             particle->blend = 0x44;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(particleData + 0x1c) = IntToFloat(5);
-            *(int *)(particleData + 4) = 3;
-            particleData[0xa] = 0x20;
-            particleData[0xb] = (*(char *)(&particle->timer));
+            particleData->unk_1C = IntToFloat(5);
+            particleData->unk_04 = 3;
+            ((u8 *)particleData)[0xa] = 0x20;
+            ((u8 *)particleData)[0xb] = (*(char *)(&particle->timer));
         }
     }
 }

@@ -81,21 +81,7 @@ typedef struct {
 
 extern void DrawNativeQuads (Moby *object, float a, float b, int flags, float d, float *local);
 
-
-
-
-
-
-
-
-
-
-
 extern void *part_spawn_bubble(Moby *object, char *local, float amount, float base);
-
-
-
-
 
 extern CollisionHit g_collision_hit;
 
@@ -533,9 +519,6 @@ void part_advance_grow_effect(Moby *self)
 void projectile_cleanup_table(void) {
     moby_sort_entries_by_distance(g_projectile_cleanup_table);
 }
-
-/* The table of hundred objects and the three helpers it uses sit at another
-   address in every program, so they have no address of their own. */
 
 /* Walks the table of objects and lets every entry the owner owns move it. */
 void projectile_move_owner_entries(void *owner)

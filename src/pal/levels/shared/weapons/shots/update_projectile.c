@@ -13,7 +13,6 @@
 /* UpdateProjectile_pal, the PAL copy of UpdateProjectile: the same C, where rename projectile_apply_impact_sparks becomes projectile_impact_spawn_l05_pal; rename part_spawn_shockwave_burst becomes moby_spawn_large_explosion_pal; lit 10 becomes 8. */
 #include "pvars/projectile4482.h"
 
-/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
 extern void projectile_impact_spawn_l05_pal(void *, void *, void *);

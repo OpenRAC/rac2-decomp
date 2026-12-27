@@ -100,8 +100,6 @@ void UpdateNearestTarget(void *owner, void *pos)
     }
 }
 
-/* One resident word, two states, and a 16-byte table entry: hands the entry to
-   moby_pulse_glow with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad (moby class 2440): draws its glow effect once it has its data. */
 void glider_pad_update(Moby *moby)
 {
@@ -166,7 +164,6 @@ s32 mode_get_selector(void)
 }
 
 /* Reads the controller and gives back five movement values, each limited to the range -1 to 1. */
-/* shared native body of family c459a266b43242d6 */
 void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, float *throttle, float *turn_axis)
 {
     float axis;

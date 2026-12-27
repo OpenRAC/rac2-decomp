@@ -12,7 +12,6 @@
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
 
-
 extern float g_beam_length_l16 __attribute__((sda));
 extern float g_beam_width_l16 __attribute__((sda));
 extern float g_beam_glow_size_l16 __attribute__((sda));
@@ -49,7 +48,6 @@ extern float g_beam_base_length_b_l16 __attribute__((sda));
 extern float g_beam_base_length_c_l16 __attribute__((nosda));
 extern float g_beam_camera_position_l16[];
 
-/* Same body as gfx_draw_glowing_beam_l23, with this function's own callees. */
 extern void part_reset_quad_record_b_any_2(WorldQuad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
 void gfx_draw_beam_quads_glows(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {

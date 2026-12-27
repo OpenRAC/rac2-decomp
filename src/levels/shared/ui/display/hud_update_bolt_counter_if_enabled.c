@@ -2,8 +2,6 @@
 #include "structs/ui.h"
 #include "structs/collision.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern UiState *g_ui_l00;
 
 extern void UpdateBoltCounter(int);
@@ -67,24 +65,30 @@ extern RelocBlock *g_reloc_block_first __attribute__((section(".sdata")));
 
 extern RelocBlock *g_reloc_block_second __attribute__((section(".sdata")));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} LevelRelocateHeaderBlocksHeader;
+
 /* Publishes the three blocks a header's offsets select and relocates the second and third. */
 void level_relocate_header_blocks(u8 *header)
 {
     if (*(int *)header != 0)
         (u32)g_collision_hit_l00.mesh = (u32)(header + *(int *)header);
-    if (*(int *)(header + 4) != 0) {
+    if (((LevelRelocateHeaderBlocksHeader *)header)->unk_04 != 0) {
         int i;
 
-        g_reloc_block_first = (RelocBlock *)(header + *(int *)(header + 4));
+        g_reloc_block_first = (RelocBlock *)(header + ((LevelRelocateHeaderBlocksHeader *)header)->unk_04);
         for (i = 0; i < g_reloc_block_first->count; i++)
             g_reloc_block_first->items[i].ptr = (int)g_reloc_block_first + g_reloc_block_first->items[i].ptr;
     } else {
         g_reloc_block_first = 0;
     }
-    if (*(int *)(header + 8) != 0) {
+    if (((LevelRelocateHeaderBlocksHeader *)header)->unk_08 != 0) {
         int i;
 
-        g_reloc_block_second = (RelocBlock *)(header + *(int *)(header + 8));
+        g_reloc_block_second = (RelocBlock *)(header + ((LevelRelocateHeaderBlocksHeader *)header)->unk_08);
         for (i = 0; i < g_reloc_block_second->count; i++)
             g_reloc_block_second->items[i].ptr = (int)g_reloc_block_second + g_reloc_block_second->items[i].ptr;
     } else {

@@ -22,13 +22,20 @@ extern int g_hollow_world_alt;
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} UpdateGrelbinHeroGroundContactsPrivateData;
+
 /* Probes the ground under the hero each frame and records the floor height, slope and surface it stands on. */
 void UpdateGrelbinHeroGroundContacts(void) {
     Vec4 probe_end, probe_start, work_vec, side_probe_start, side_probe_end, side_angles, side_normal;
     s32 probe_result;
     s32 i;
     f32 angle;
-    u8 *private_data;
+    UpdateGrelbinHeroGroundContactsPrivateData *private_data;
     Vec4 *normal;
     Hero *hero;
 
@@ -91,11 +98,11 @@ void UpdateGrelbinHeroGroundContacts(void) {
             g_hero.on_no_walk_moby = 1;
         }
         private_data = moby_get_target_info(g_collision_hit_l19.moby);
-        if (private_data != 0 && (*(u16 *)(private_data + 0x1E) & 8)) {
+        if (private_data != 0 && (private_data->unk_1E & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
         private_data = moby_get_ride(g_collision_hit_l19.moby);
-        if (private_data != 0 && (*(int *)(private_data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
+        if (private_data != 0 && (private_data->unk_3C & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l19.surface > 0) {
         qcopy(g_hero.ground_point, &g_collision_hit_l19.point);

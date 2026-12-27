@@ -33,7 +33,7 @@ s32 shooter_is_enemy_alive(Moby *moby) {
         if (state_id != MOBY_FREE) {
             if (state_id != MOBY_DELETED) {
                 s16 class_id = moby->oclass;
-                if (class_id == MOBY_CLASS_RECEIVER_BOT_2 || class_id == 0xED4 /* moby class 3796 */ || class_id == MOBY_CLASS_RECEIVER_BOT) {
+                if (class_id == MOBY_CLASS_RECEIVER_BOT_2 || class_id == MOBY_CLASS_RECEIVER_BOT_3 || class_id == MOBY_CLASS_RECEIVER_BOT) {
                     result = 1;
                 }
             }

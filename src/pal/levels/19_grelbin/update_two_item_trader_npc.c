@@ -17,7 +17,6 @@
 #include "game/moby.h"
 #include "game/save.h"
 
-
 /* UpdateTwoItemTraderNpc_pal, the PAL copy of UpdateTwoItemTraderNpc: the same C, where the text ids move to 0x132E-0x1334,
    the timers scale to 50 Hz, the two final speeds scale by 1.44, and the price is taken after the movie (states 3
    and 6) instead of at the purchase (states 2 and 5). */
@@ -39,8 +38,6 @@ extern u8 g_game_flag_table[];
 extern u32 g_glow_class_flags;
 extern int g_mystic_prices_l19[];
 extern RequestQueue g_request_queue_l19;
-
-/* The two prices in the level's table, each with a second value used when the flag is set. */
 
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. (PAL: 50 Hz timings, price taken after the movie) */
 void UpdateTwoItemTraderNpc_pal(Moby *moby)

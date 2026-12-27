@@ -5,16 +5,11 @@
 #include "game/gameplay.h"
 #include "globals/player_damage_scale.h"
 
-/* Select one of three measured pointer slots for the requested kind. */
-
 /* The scaling index is a signed halfword at player-stats offset 0x18. */
 extern PlayerStats g_player_stats __attribute__((sda));
 extern PlayerDamageScale g_player_damage_scale;
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
 
 unsigned long math_return_argument_l00(unsigned long value)
 {

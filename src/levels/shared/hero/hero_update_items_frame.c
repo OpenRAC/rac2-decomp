@@ -116,7 +116,6 @@ extern HeroItemEaseEntry g_hero_item_eases[];
 extern HeroItemDefinition g_weapon_table_l00[];
 extern char *tether_create_holder(int);
 
-/* calls three measured no-argument functions in sequence */
 /* Runs the three per-frame hero item updates one after another. */
 void hero_update_items_frame(void) {
  update_hero_item_slot_animation_blends();
@@ -352,7 +351,6 @@ float mat_measure_difference(MatrixRow *matrixA, MatrixRow *matrixB)
     return sum;
 }
 
-/* for one fixed 80-byte slot: stores a value, rewrites a state word, dispatches through a function pointer at entry+100 unless the entry is null or carries a 253/254 sentinel, then releases two stored entry pointers, skipping the second when the slot index is 3 */
 /* Frees one hero item slot: lets the item run its last callback, then removes its game objects. */
 void hero_release_item_slot(int slot, int value)
 {
@@ -399,9 +397,6 @@ void hero_release_item_slot(int slot, int value)
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
  * the return.  It lives in the level's data, so it is named by its address. */
 
-/* Dispatches on the argument through the level's table: the five listed cases write
- * 0x46 at +0x1FC and 3 at +0x24F4 of the resident block, the other twenty-six and every
- * argument out of the range only return. */
 /* For a few special hero modes, sets a short timer and a state value. Other modes do nothing. */
 void hero_start_timed_state_for_mode(int mode)
 {
@@ -536,7 +531,6 @@ typedef struct {
     /* 0x1A4 */ s32 unk_1A4;
 } HeroResetSpeedsAndVectorsBlock;
 
-/* Zeroes a 16-byte global block, calls a setup helper, runs a per-slot reset helper over seven 16-byte units of a global table, then clears three word fields of a block 256 bytes below the table base. */
 /* Clears the hero speed values and a group of saved vectors. */
 void hero_reset_speeds_and_vectors(void)
 {
@@ -559,7 +553,6 @@ void hero_reset_speeds_and_vectors(void)
     pad_clear_port_state();
 }
 
-/* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 /* Flattens a push vector in one of two ways and then sets its strength. */
 void hero_flatten_push_vector(void *vec, int useAlternate, float unusedScale, float scale)
 {
@@ -675,7 +668,6 @@ void hero_clear_speeds(void)
     g_hero.ground_speed = 0.0f;
 }
 
-/* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
 /* Turns the hero matrix by a rotation given as three numbers. */
 void hero_rotate_matrix(f32 x, f32 y, f32 z) {
     Vec4f rotation;
@@ -690,7 +682,6 @@ void hero_rotate_matrix(f32 x, f32 y, f32 z) {
     mat_get_euler_angles(&heroMatrix, &g_hero_position_vectors[1]);
 }
 
-/* Fills a two-float scratch buffer from one region of a fixed global, passes it with three forwarded floats and an out-parameter to another callee, stores the returned float back into the global, then feeds that out value to a final callee. */
 /* Smoothly turns the hero toward a direction in the special movement mode. */
 void hero_steer_heading_special(int index, float first, float second, float third)
 {
@@ -743,7 +734,6 @@ void hero_build_move_impulse(float scale, float deadZone) {
         vec_scale_to_length(impulse, impulse, length - deadZone);
 }
 
-/* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */
 /* Scales a few saved hero vectors by the same amount. */
 void hero_scale_saved_vectors(f32 scale) {
     Vec4f *vectors = &g_hero_state_vectors[17];

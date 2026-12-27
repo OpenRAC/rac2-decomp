@@ -14,6 +14,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x10];
+    /* 0x2C */ s32 ratio;
+} LinkedObjectMoverVars;
+
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_has_hypnomatic[1] __attribute__((sda));
@@ -30,8 +37,8 @@ void linked_object_mover_update_pal(Moby *moby)
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     GrelbinLinkedObjectVars *vars = moby->pvars;
-    Moby *other;
-    u8 *linked_vars;
+    Moby *linked_moby;
+    LinkedObjectMoverVars *linked_vars;
     if (vars->cuboid_index_38 > 0 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_38)) {
         g_death_height_l19 = g_cuboids_l19[vars->cuboid_index_38].position[2];
     } else {
@@ -53,23 +60,23 @@ void linked_object_mover_update_pal(Moby *moby)
         }
         break;
     case 2:
-        other = &g_moby_pool_start_l19[vars->linked_moby];
+        linked_moby = &g_moby_pool_start_l19[vars->linked_moby];
         linked_vars = 0;
-        if (other) linked_vars = other->pvars;
+        if (linked_moby) linked_vars = linked_moby->pvars;
         if (moby_enters_state(moby)) {
             vars->is_flag_changed = 0;
             if (vars->start_moby < 0 || vars->end_moby < 0 || vars->linked_moby < 0) {
                 moby_set_state(moby,1,-1);
                 break;
             }
-            other->command = 1;
-            vars->duration = vars->ratio = *(int *)(linked_vars + 0x2C);
+            linked_moby->command = 1;
+            vars->duration = vars->ratio = linked_vars->ratio;
         }
         qcopy_nc(start,g_moby_pool_start_l19[vars->start_moby].position);
         start[2] += vars->start_height;
         qcopy_nc(end,g_moby_pool_start_l19[vars->end_moby].position);
         end[2] += vars->end_height;
-        *(float *)(linked_vars + 0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
+        linked_vars->unk_18 = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
         FastVecSub(end,end,start);
         {
             float ratio = (float)vars->ratio / (float)vars->duration;

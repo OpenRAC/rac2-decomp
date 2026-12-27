@@ -22,13 +22,6 @@ extern int g_cutscene_letterbox_progress __attribute__((section(".sdata")));
 extern float g_black_fade __attribute__((sda));
 extern int sceGsSyncV(int);
 
-/* Scene teardown: puts the transition word back to 5 unless it is 6 or 7,
-   calls FadeToBlack(12) and waits until the transition is idle with
-   nothing pending, then until snd_Pump returns 0; sets the fade to
-   0.63, clears the control words, releases every scene object (dropping its
-   model's use count and entry) and the object held at g_hero+0x12C0,
-   and clears bit 0 of flags34 on the objects held at g_dialogue_talk_state+4 and
-   g_menu_system+0xFC. */
 /* Ends a scripted scene: waits for loading to finish and frees all of its objects. */
 void cutscene_end_scripted(void)
 {

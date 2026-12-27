@@ -33,7 +33,6 @@ return_value:
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Implementation matching decompiled output */
 long setup_run_three_return_zero_l00_pal(void)
 {
@@ -81,7 +80,6 @@ return_value:
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Candidate function: FUN_002d3390 */
 unsigned long long setup_run_three_return_zero_2_l00_pal(void)
 {

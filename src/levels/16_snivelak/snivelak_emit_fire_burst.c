@@ -5,7 +5,6 @@
 #include "game/particles.h"
 #include "game/moby.h"
 
-
 extern float g_snivelak_fire_speed_min __attribute__((sda));
 extern float g_snivelak_fire_speed_max;
 extern u32 g_snivelak_fire_big_param_a __attribute__((sda));
@@ -19,9 +18,6 @@ extern u32 g_snivelak_fire_mid_end_param;
 extern u32 g_snivelak_fire_small_end_param;
 extern s32 g_level_frame_count_l16;
 
-
-/* The burst of part_spawn_spark_bursts, from the object's two attachment points (moby_transform_joint_to_world)
-   instead of a fixed pair of vectors. */
 /* Emits a small burst of fire particles from the object's two attach points. */
 void snivelak_emit_fire_burst(char *moby) {
     float position[4];

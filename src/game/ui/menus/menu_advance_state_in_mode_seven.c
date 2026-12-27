@@ -2,7 +2,6 @@
 #include "enums/message_mode.h"
 #include "globals/modal_state.h"
 
-
 extern ModalState g_modal_state_l00;
 
 /* Owner-reviewed Qwen backlog: observed operations, not recovered original object boundaries. */
@@ -11,7 +10,6 @@ extern ModalState g_modal_state_l00;
 /* extern declaration for global variable referenced in menu_get_saved_state */
 extern unsigned int g_menu_saved_state;
 
-/* Change resident state word from1 to2 only when the mode word equals7 */
 /* Moves the menu state from 1 to 2, but only while the menu mode is 7. */
 void menu_advance_state_in_mode_seven(void) {
     if (g_modal_state_l00.mode == MESSAGE_WEAPON_SELECT && g_modal_state_l00.phase == 1) {

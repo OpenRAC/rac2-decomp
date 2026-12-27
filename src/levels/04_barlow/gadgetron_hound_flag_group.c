@@ -18,10 +18,6 @@
 extern u8 *g_moby_group_lists_l04[];
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
-/* Projects the object into the screen, and while its position is inside the
-   view asks the level's cursor helper to follow it. */
-
-/* walks the entry's two-byte id list and flags each live object of one class */
 /* Goes through the objects in this object's group and flags every Gadgetron Hound in it so it reacts. */
 void gadgetron_hound_flag_group(Moby *object) {
     Moby *mobyPool;

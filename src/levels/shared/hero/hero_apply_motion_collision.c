@@ -7,8 +7,6 @@
 #include "game/camera.h"
 #include "game/hero.h"
 
-/* Measured resident prefix; this view does not claim the full hero extent. */
-
 /* Integrate hero motion, resolve contacts, and measure the resulting displacement. */
 void HeroApplyMotionCollision(void)
 {

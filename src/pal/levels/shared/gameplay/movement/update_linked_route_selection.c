@@ -47,8 +47,6 @@ extern s32 g_racer_route_bike_mode __attribute__((sda));
 extern s32 g_racer_route_race_index __attribute__((sda));
 extern RaceChallengeEntry g_race_challenge_table[];
 
-/* The EE ABI assigns the float and integer argument banks independently. */
-
 /* Selects linked routes near the object and returns completed routes to the main route. */
 void update_linked_route_selection_pal(Moby *object)
 {

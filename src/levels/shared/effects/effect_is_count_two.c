@@ -67,7 +67,6 @@ void trail_effect_clear_pointer(void)
     g_trail_owner = 0;
 }
 
-/* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
 /* Each frame, if the level allows it, draws this effect: sets up its sound, then runs its three drawing steps. */
 void trail_effect_update_draw(Moby *moby)
 {

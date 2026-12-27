@@ -6,7 +6,7 @@
 extern s32 g_pickup_spawn_budget __attribute__((sda));
 extern s32 g_pickup_counts[3] __attribute__((sda));
 extern s32 g_pickup_slot_table[3][60];
-extern s32 g_pickup_entry_table[4];
+extern SpaceShipAmmo g_giant_clank_ammo;
 extern SpaceShipAmmo *g_space_ship_ammo __attribute__((sda));
 
 /* Clears the counts and rows of spawned pickups and sets the starting limits from the ship. */
@@ -14,7 +14,7 @@ void pickup_reset_tables(Moby *moby) {
     SpaceShipVars *pvars = moby->pvars;
     s32 i, j;
     SpaceShipAmmo *ship_ammo;
-    s32 start_entry_2, start_entry_3;
+    s32 ammo, second_ammo;
 
     g_pickup_spawn_budget = 0;
     for (i = 0; i < 3; i++) {
@@ -26,14 +26,14 @@ void pickup_reset_tables(Moby *moby) {
             slots[j] = 0;
     }
     ship_ammo = g_space_ship_ammo;
-    start_entry_3 = pvars->second_ammo_max;
-    g_pickup_entry_table[3] = start_entry_3;
-    ship_ammo->second_ammo = start_entry_3;
-    start_entry_2 = pvars->ammo_max;
-    g_pickup_entry_table[2] = start_entry_2;
-    ship_ammo->ammo = start_entry_2;
-    g_pickup_entry_table[0] = 0;
+    second_ammo = pvars->second_ammo_max;
+    g_giant_clank_ammo.second_ammo = second_ammo;
+    ship_ammo->second_ammo = second_ammo;
+    ammo = pvars->ammo_max;
+    g_giant_clank_ammo.ammo = ammo;
+    ship_ammo->ammo = ammo;
+    g_giant_clank_ammo.boost_frames = 0;
     ship_ammo->boost_frames = 0;
-    g_pickup_entry_table[1] = 0;
+    g_giant_clank_ammo.second_boost_frames = 0;
     ship_ammo->second_boost_frames = 0;
 }

@@ -19,7 +19,6 @@
 #include "game/collision.h"
 #include "game/render.h"
 
-
 extern void chainblade_free_chain_links(Moby *);
 
 extern void chainblade_free_effect_trail(char *);
@@ -43,7 +42,6 @@ extern void boss_draw_joint_four_glow(char *);
 extern void boss_draw_joint_four_glow_facing_cam(char *);
 
 extern void boss_draw_joint_glow(char *, int);
-
 
 extern void heavy_lancer_update(char *);
 
@@ -94,8 +92,6 @@ void chainblade_set_helper(Moby *self, int helper) {
     *(int *)(self->pvars + 0x310) = helper;
 }
 
-/* Advances the actor's step counter until the float at +0x20 no longer lies below the share
-   (3 - step) / 3 of the count at +0x24, then latches the done flag; once only. */
 /* Moves the boss to its next health phase once its health has dropped far enough, and flags the change. */
 void chainblade_advance_health_phase(Moby *self) {
     ChainbladeVars *state = self->pvars;
@@ -164,9 +160,7 @@ int chainblade_should_take_off(Moby *self) {
     return 1;
 }
 
-
 extern float math_approach_target_with_direction_mode(char *, float, char *, float, float, float, int);
-
 
 /* Steers the Chainblade smoothly towards a goal position, a heading and a tilt. */
 void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float tilt) {
@@ -234,7 +228,7 @@ void chainblade_start_chain_throw(Moby *self, int side) {
             if (slots[0] != 0) {
                 *(unsigned short *)(slots[0] + 0x34) =
                     *(unsigned short *)(slots[0] + 0x34) & 0xFFFE;
-                *(unsigned char *)(slots[0] + 0x31) = one;
+                slots[0][49] = one;
                 moby_copy_joint_transform_to_object(self, slots[0], side, 0);
             }
             slots++;
@@ -268,7 +262,7 @@ void chainblade_end_chain_throw(Moby *self) {
         node = slots[0];
         if (node != 0) {
             *(unsigned short *)(node + 0x34) = *(unsigned short *)(node + 0x34) | 1;
-            *(unsigned char *)(slots[0] + 0x31) = 0;
+            slots[0][49] = 0;
         }
         slots++;
     }
@@ -304,7 +298,6 @@ void chainblade_free_chain_links(Moby *self) {
     FastMemSet(leftBlock, 0, 0x40);
     FastMemSet(leftBlock, 0, 0x40);
 }
-
 
 /* Frees every node of a linked effect trail, one after another. */
 void chainblade_free_effect_trail(char *node) {
@@ -345,12 +338,10 @@ void chainblade_draw_blade_flares(char *self) {
     chainblade_draw_joint_flare(self, 5);
 }
 
-/* Whether the object's variant byte is one of the later ones. */
 /* Tells if the Chainblade's state number is 3 or higher. */
 int chainblade_is_state_active(Moby *self) {
     return self->state >= CHAINBLADE_FLIES_TO_REST;
 }
-
 
 extern void armed_enemy_setup(char *, int);
 
@@ -360,9 +351,6 @@ extern void flamethrower_robot_wake(char *, int);
 
 extern void blade_ball_wake(char *, int);
 
-/* Builds a four-float vector and hands it to the two vector helpers, tints the three colour
-   records of the actor's state from it, then walks the three actors the state points at:
-   each gets the angle to the hero written at 0xF8 and the behaviour its type selects. */
 /* Places the three actors the Chainblade was holding around its body, turns each towards the hero, resets each by its type, then lets go of them. */
 void chainblade_release_held_actors(Moby *self) {
     float anchor[4];
@@ -467,7 +455,6 @@ void turret_update_linked_object(Moby *self) {
     }
 }
 
-
 extern int coll_process_hit(void *, float, int, char *, void *);
 
 typedef struct {
@@ -478,14 +465,6 @@ typedef struct {
     char pad1c[0x14];
 } TurretBeamHitsRecord;
 
-/* Runs only while the state's target pointer (+0x240) is set.  The word at +0x98 of the object
-   table entry the state selects (+0x244) is zeroed for the duration and put back at the end.
-   Four rounds, for the joint pairs (1, 2), (3, 4), (5, 6) and (7, 8): the two joint positions
-   (moby_transform_joint_to_world), coll_project_point_on_segment on them and the target's position, the offset from the
-   actor's position to its result, a vector made of the offset's first two floats turned a
-   quarter turn, scaled by FastVecScale (2.0) and completed with 1.0 and HIT_PUSH_MARK, an effect
-   record started from it (make_hit_descriptor), and two coll_process_hit calls on that record (0.65 and
-   0.95). */
 /* Fires four beam hits from pairs of joints at the target, each leaving a hit effect. */
 void turret_spawn_beam_hits(Moby *self) {
     BrawlerLegsVars *state = self->pvars;

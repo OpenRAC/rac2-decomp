@@ -10,9 +10,6 @@ typedef struct DrawScrollingQuadMeshVars {
     /* 0x74 */ f32 unk_74;
 } DrawScrollingQuadMeshVars;
 
-/* The level's copies of three boot routines: the texture word of a texture id, a vector
- * scaled into the packet, and the packet's submission. */
-
 /* The quad set's draw settings, all reached through $gp: the four selectors and the fixed
  * value of the packet's blend word, the texture id, the colour and the vertex scale. */
 extern s32 g_help_effect_mode_a __attribute__((sda));

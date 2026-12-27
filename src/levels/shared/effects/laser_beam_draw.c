@@ -12,7 +12,6 @@
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
 
-
 extern float D_len __attribute__((sda));
 extern float D_w __attribute__((sda));
 extern float D_glow __attribute__((sda));
@@ -46,7 +45,6 @@ extern float g_beam_base_length_b_l23 __attribute__((sda));
 extern float g_beam_base_length_c __attribute__((nosda));
 extern float g_camera_eye_l23[];
 
-/* Same body as gfx_draw_glowing_beam_l23, with this function's own callees. */
 extern void gfx_init_quad_packet_block_copy_any(WorldQuad *);
 /* Draws a glowing laser beam out of several flat strips, with a scrolling texture and a spinning glow at its end. */
 void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {

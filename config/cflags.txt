@@ -2992,7 +2992,7 @@ src/pal/levels/shared/hero/process_hero_equipped_item_input.c	-O2 -G8 -ffunction
 src/pal/levels/shared/effects/charged_beam_weapon_update.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
 src/pal/levels/shared/gameplay/objects/dark_sheep_update.c	-O2 -G8 -ffunction-sections -frac2-hazard-labels
 src/pal/levels/shared/enemies/enemy_tick_timers.c	-O2 -G8 -ffunction-sections -frac2-keep-block-order
-src/pal/levels/shared/gameplay/objects/swingshot_node_update_2.c	-O2 -G0 -ffunction-sections -g
+src/pal/levels/shared/gameplay/objects/swingshot_update.c	-O2 -G0 -ffunction-sections -g
 src/pal/levels/shared/vehicles/space_ship_tilt_attached_part.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
 src/pal/levels/03_endako/wall_arc_effect_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/pal/levels/11_joba/joba_beams_update.c	-O2 -G8 -ffunction-sections -g -frac2-gcse-unsplit-edges
@@ -3359,7 +3359,7 @@ src/pal/levels/01_oozla/level_get_water_height.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/request_set_setting_b.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/ui/menus/option_list_set_marks_selected.c	-O2 -G0 -ffunction-sections
 src/pal/levels/14_aranos_prison/moby_get_owner_vars_word.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/moby_set_field_40_b.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/display/bar_set_max.c	-O2 -G0 -ffunction-sections
 src/pal/game/movie/mpeg_dec_run_loop.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/display/map_reset_cache_and_reload.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/gameplay/movement/lock_on_target_tracker_update.c	-O2 -G8 -ffunction-sections
@@ -3425,7 +3425,7 @@ src/pal/levels/03_endako/endako_exploding_barrier_update.c	-O2 -G8 -Wa,-G32 -ffu
 src/pal/levels/18_damosel/ship_part_pickup_update.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/render/target_tether_draw_beam.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por -frac2-hazard-labels
 src/pal/levels/shared/weapons/update_homing_missile.c	-O2 -G0 -ffunction-sections -g
-src/pal/levels/02_maktar_nebula/arena_command_group_attacks.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order
+src/pal/levels/02_maktar_nebula/arena_bring_crates.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order
 src/pal/levels/shared/gameplay/objects/bolt_effect_update.c	-O2 -G0 -ffunction-sections
 src/pal/game/particles/part_update_keyframed.c	-O2 -G0 -ffunction-sections -g
 src/pal/levels/shared/vehicles/racer_update_engine_sounds.c	-O2 -G0 -ffunction-sections -g
@@ -3437,7 +3437,7 @@ src/pal/levels/02_maktar_nebula/walker_boss_update_damage.c	-O2 -G0 -ffunction-s
 src/pal/levels/16_snivelak/hero_handle_contact_reaction.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/weapons/shots/projectile_update_trail_impact.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/gameplay/objects/chopper_update.c	-O2 -G0 -ffunction-sections -frac2-keep-block-order -g
-src/pal/levels/11_joba/arena_assign_fighters_to_spawns.c	-O2 -G8 -ffunction-sections
+src/pal/levels/11_joba/arena_bring_crates.c	-O2 -G8 -ffunction-sections
 src/pal/levels/11_joba/chain_creature_follow_path.c	-O2 -G0 -ffunction-sections
 src/pal/game/moby/moby_explode_and_hurt_nearby.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/render/draw_pulsing_glow_sphere.c	-O2 -G0 -ffunction-sections -g
@@ -3692,7 +3692,7 @@ src/us2/game/ui/menus/menu_set_word_40.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/direction_list_construct.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/text/text_measure_font_texture.c	-O2 -G0 -ffunction-sections
 src/us2/levels/16_snivelak/hero_handle_contact_reaction.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/moby/moby_set_field_40_b.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/display/bar_set_max.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/ui/menus/direction_list_construct.c	-O2 -G0 -ffunction-sections
 src/us2/game/render/tex_load_level_pack.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/weapons/shots/one_shot_trigger_update.c	-O2 -G0 -ffunction-sections -mno-split-addresses

@@ -103,14 +103,14 @@ void game_mode_apply_request_pal(void)
                         menu_init_pause_state_pal(g_requested_mode_arg_a);
             case 0:
                     hold = 0;
-                    goto E2;
+                    break;
             case 4:
                     menu_set_mode(g_requested_mode_arg_a, g_requested_mode_arg_b);
-                    goto E2;
+                    break;
             case 1:
                     mpeg_start_movie_from_toc(g_requested_mode_arg_b);
                     hold = 0;
-                    goto E2;
+                    break;
             case 2:
                     if ((unsigned)(g_current_game_mode - 1) >= 2) {
                         float f;
@@ -129,7 +129,7 @@ void game_mode_apply_request_pal(void)
                     } else {
                         cutscene_start_pal(g_requested_mode_arg_a);
                     }
-                    goto E2;
+                    break;
             case 6:
                     if (g_requested_mode_arg_a == 5) {
                         level_leave_for(g_requested_mode_arg_b, 1);
@@ -142,34 +142,34 @@ void game_mode_apply_request_pal(void)
                             scene_reset_state_on_start_pal();
                         g_mode_change_flag = 1;
                     }
-                    goto E2;
+                    break;
             case 5:
                     OpenVendorMenu_pal(g_requested_mode_arg_a);
-                    goto E2;
+                    break;
             case 7:
                     {
                         int fallback = g_scene_switch_moby;
                         moby_hide_all(g_requested_mode_arg_a ? g_requested_mode_arg_a : fallback, g_requested_mode_arg_b);
                     }
-                    goto E2;
+                    break;
             case 8:
                     BeginPreviewTransition_pal();
-                    goto E2;
+                    break;
             case 9:
                     credits_begin_pal();
-                    goto E2;
+                    break;
             default:
                     raise_kernel_trap();
-                E2:
-                    if (hold == 0) {
-                        int state;
-                        if (g_requested_mode_done_flag != 0)
-                            *g_requested_mode_done_flag = 1;
-                        state = g_requested_game_mode;
-                        g_requested_game_mode = GAME_MODE_NONE;
-                        g_current_game_mode = state;
-                        g_requested_mode_done_flag = 0;
-                    }
+                    break;
+            }
+            if (hold == 0) {
+                int state;
+                if (g_requested_mode_done_flag != 0)
+                    *g_requested_mode_done_flag = 1;
+                state = g_requested_game_mode;
+                g_requested_game_mode = GAME_MODE_NONE;
+                g_current_game_mode = state;
+                g_requested_mode_done_flag = 0;
             }
 }
 }

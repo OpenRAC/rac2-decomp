@@ -1,7 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
 
-
 #include "common.h"
 #include "structs/vector.h"
 
@@ -11,7 +10,6 @@
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
 extern void math_cubic_spline_point(void *, void *, void *, void *, void *, float);
 
-/* Same body as curve_build_jittered_points_l11, with this function's own callees. */
 /* Builds a lightning-like curve of points along a smooth path, with small random wobble on the middle points. */
 void curve_build_jittered_points_l18(Vec4 *points, int count, Vec4 *control, float noise) {
     Vec4 first, second, jitter;

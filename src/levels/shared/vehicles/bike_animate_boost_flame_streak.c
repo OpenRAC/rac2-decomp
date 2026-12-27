@@ -40,9 +40,6 @@ extern float g_fov_tangent_l04;
 extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
 
-/* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
-
-
 extern u32 g_current_map_index[] __attribute__((sda));
 
 extern u8 g_game_flag_table[];
@@ -198,7 +195,6 @@ void debris_piece_update_l04(Moby *moby)
     }
 }
 
-/* A04-table-select-76 freshly exact-verified under family reservation */
 /* Gets how many times the player has won the current course (the table depends on the level). */
 u32 race_get_course_win_count(u8 *course_index) {
     u32 level = g_current_map_index[0];
@@ -208,7 +204,6 @@ u32 race_get_course_win_count(u8 *course_index) {
     return count;
 }
 
-/* A04-table-select family, incrementing form: bumps the state-selected byte */
 /* Adds one to the number of wins stored for this course. */
 void race_increment_course_win_count(u8 *course_index)
 {
@@ -218,7 +213,6 @@ void race_increment_course_win_count(u8 *course_index)
     else if (level == LEVEL_JOBA) g_game_flag_table[(u32)course_index + PROGRESS_JOBA_RACES_WON]++;
 }
 
-/* shared native body of family A04-table-select: reads the state-selected byte */
 /* Gets how many times the player finished this course without winning. */
 unsigned int race_get_course_finish_count(unsigned char *course_index)
 {
@@ -230,7 +224,6 @@ unsigned int race_get_course_finish_count(unsigned char *course_index)
     return count;
 }
 
-/* A04-table-select family, incrementing form (second slot pair) */
 /* Adds one to the number of non-winning finishes stored for this course. */
 void race_increment_course_finish_count(u8 *course_index)
 {
@@ -244,7 +237,6 @@ extern u8 *g_particle_pool_alt __attribute__((sda));
 
 extern void part_kill(void *);
 
-/* Sweeps the 0x800 packed 64-byte records, redrawing the four live kinds */
 /* Goes through all the effect records and refreshes the ones of four active kinds. */
 void part_refresh_active_records(void)
 {
@@ -514,9 +506,6 @@ void racer_emit_exhaust_particles(Moby *moby)
     }
 }
 
-/* Releases the callback records this moby still holds: every handle slot that is set
-   names a record of the callback table, and the one that belongs to this moby is
-   handed to the release helper. Each slot is cleared afterwards. */
 /* Stops the sounds this racer has started and clears the handles it kept for them. */
 void racer_release_sound_handles(int moby_address, u8 *vars_arg)
 {

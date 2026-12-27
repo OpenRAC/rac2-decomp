@@ -61,7 +61,6 @@ typedef struct {
 
 extern SoundStateParams g_sound_state_params[];
 
-/* Walks up to 25 records of 10 bytes; for each record whose 16-bit key is non-negative and whose table byte is set, resolves an object through a helper and copies/relocates it with the record's 16-bit length, capping the destination table at 25 entries. */
 /* Copies each listed block of data into the object it belongs to when the level is set up. */
 void level_copy_data_blocks_to_objects(char *table)
 {
@@ -107,13 +106,18 @@ extern char g_sound_slots[];
 
 extern int AllocateSoundVoice(char *a0, int a1, int a2, int a3, int a4);
 
-/* Shared slot table: the first free record of a 112-byte table is filled with the index and the
- * caller's value; returns the record number, or -1 when the index is out of range. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x7E];
+    /* 0x7E */ s16 index;
+    /* 0x80 */ u8 pad_80[0x8];
+    /* 0x88 */ s32 moby;
+} SndStartInSlotRecord;
+
 /* Starts a sound or effect in a free slot and remembers its index, returning the slot or -1. */
 int snd_start_in_slot(int index, int flags, void *moby)
 {
     int slot;
-    char *record;
+    SndStartInSlotRecord *record;
 
     if (g_level_sounds_alt == 0)
         return -1;
@@ -123,20 +127,24 @@ int snd_start_in_slot(int index, int flags, void *moby)
     slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, moby, 0, 1024);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
-        *(int *)(record + 0x88) = moby;
-        *(short *)(record + 0x7E) = index;
+        record->moby = moby;
+        record->index = index;
     }
     return slot;
 }
 
-/* Same slot table as snd_start_in_slot, but with the caller's own record: the helper gets the
- * slot's record, the value goes in at 0x40 and the helper's second value becomes the fifth
- * argument; the record's index word is written at 126 and the value word at 140. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x7E];
+    /* 0x7E */ s16 index;
+    /* 0x80 */ u8 pad_80[0xC];
+    /* 0x8C */ s32 emitter;
+} SndStartFromTableEntryRecord;
+
 /* Starts a sound or effect from a given table entry, filling a free slot and returning it or -1. */
 int snd_start_from_table_entry(int index, int flags, void *emitter, int volume)
 {
     int slot;
-    char *record;
+    SndStartFromTableEntryRecord *record;
 
     if (index >= g_level_sound_count)
         return -1;
@@ -146,22 +154,27 @@ int snd_start_from_table_entry(int index, int flags, void *emitter, int volume)
         slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, 0, emitter + 0x40, volume);
         if (slot >= 0) {
             record = g_sound_slots + slot * 112;
-            *(int *)(record + 0x8C) = emitter;
-            *(short *)(record + 0x7E) = index;
+            record->emitter = emitter;
+            record->index = index;
         }
         return slot;
     }
 }
 
-/* Builds a slot index out of three weight/kind arguments and fills the same 112-byte record as
- * above; the record's value word comes from the fifth argument, the helper's from the sixth. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x7E];
+    /* 0x7E */ s16 index;
+    /* 0x80 */ u8 pad_80[0x8];
+    /* 0x88 */ s32 moby;
+} SndStartFromWeightsRecord;
+
 /* Works out a table entry from three small values, then starts it in a free slot, returning the slot or -1. */
 int snd_start_from_weights(int set_index, int pair_index, int variant, int flags, struct Moby *moby, int volume)
 {
     int index;
     int sum;
     int slot;
-    char *record;
+    SndStartFromWeightsRecord *record;
 
     if (set_index == 0xFFFFFFFF)
         return -1;
@@ -173,8 +186,8 @@ int snd_start_from_weights(int set_index, int pair_index, int variant, int flags
     slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, moby, 0, volume);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
-        *(int *)(record + 0x88) = moby;
-        *(short *)(record + 0x7E) = index;
+        record->moby = moby;
+        record->index = index;
     }
     return slot;
 }
@@ -318,8 +331,6 @@ extern ScenePlaybackState g_scene_playback_state_l00;
 
 extern DiscTable g_disc_table;
 
-/* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
- * two helpers when the entry ahead is greater; returns 1. */
 /* Moves to the next cutscene chunk if it holds data, and starts it playing. */
 int cutscene_start_next_chunk(int index)
 {
@@ -406,8 +417,6 @@ extern void game_update_idle_frame_counters(void);
 
 extern void subtitle_update_state_machine(void);
 
-/* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident
- * word and the boot flag, then the subsystem updates and the resident object's callback. */
 /* Runs one frame of the main update steps, then calls the update function of the level object. */
 void update_puzzle_frame(void)
 {
@@ -437,7 +446,6 @@ void stub_nop_l00(void)
 
 extern int g_menu_dispatch_mode;
 
-/* Dispatch on a mode word: mode 1 goes through the recording wrapper, the other modes replay. */
 /* Picks what to do for the current mode of the menu. */
 void menu_dispatch_by_mode(void)
 {

@@ -17,12 +17,19 @@ extern u8 g_skill_points[] __attribute__((sda));
 extern s32 g_scene_trigger_flag_alt[] __attribute__((sda));
 extern s32 g_hint_index;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x1BC];
+    /* 0x1BC */ u16 unk_1BC;
+    /* 0x1BE */ u8 pad_1BE[0x2];
+    /* 0x1C0 */ u32 unk_1C0;
+} TriggerHintUpdateTimers;
+
 /* Watches the player entering two trigger boxes and, on the second, unlocks a story event with a sound. Also plays a one-time hint when the player enters the main box. */
 void trigger_hint_update_us2(Moby *moby)
 {
     TriggerHintVars *vars = moby->pvars;
     s16 phase;
-    u8 *timers;
+    TriggerHintUpdateTimers *timers;
     u8 *counters;
 
     if (moby->state == 0) {
@@ -52,7 +59,7 @@ void trigger_hint_update_us2(Moby *moby)
     if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
-    if (*(u16 *)(timers + 0x1BC) != 0 && !(g_frame_counter[0] - *(u32 *)(timers + 0x1C0) > 0x69780))
+    if (timers->unk_1BC != 0 && !(g_frame_counter[0] - timers->unk_1C0 > 0x69780))
         return;
     counters = g_game_flag_table;
     if (counters[0x7E] < 2 && vars->delay == 0) {

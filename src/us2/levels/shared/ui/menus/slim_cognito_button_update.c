@@ -35,13 +35,19 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
 } SlimCognitoButtonUpdateCameraBlock;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x160];
+    /* 0x160 */ f32 unk_160;
+    /* 0x164 */ f32 unk_164;
+} SlimCognitoButtonUpdateCameraRecord;
+
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door (USA v2.00). */
 void slim_cognito_button_update_us2(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];
  SlimCognitoVars *vars=moby->pvars;
  Moby *other;
  SlimCognitoButtonUpdateCameraBlock *camera_block;
-    u8 *camera_record;
+    SlimCognitoButtonUpdateCameraRecord *camera_record;
  int scene_index;
  switch(moby->state) {
  case 0:
@@ -72,9 +78,9 @@ void slim_cognito_button_update_us2(Moby *moby) {
    vec_scale_to_length(vec,moby->rot_rows,3.0f);FastVecAdd(vec,vec,moby->position);
    angle=FastAddRotations(moby->rot[2],PI);hero_start_target_state(vec,0,angle);
   }
-  camera_record=g_camera_l03.current->state_buf;camera_block=camera_record+0x1c0;
+  camera_record=g_camera_l03.current->state_buf;camera_block=(u8 *)camera_record+0x1c0;
   camera_block->unk_10|=3;
-  angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
+  angle=fast_arc_tan(camera_record->unk_160,camera_record->unk_164);
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,DEG_PER_SEC_SQ(200),DEG_PER_SEC_SQ(200),DEG_PER_SEC(200));
   camera_block->unk_1C=1.0f;camera_block->unk_14=-vars->camera_turn;

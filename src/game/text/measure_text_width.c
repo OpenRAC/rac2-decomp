@@ -244,7 +244,6 @@ void gfx_init_quad_packet_state(QuadPacket *q, int fontId, int entryIndex, int t
     q->f88 = flags;
 }
 
-/* calls the measured callee with constants 0x47 and 0x513f1 */
 /* Writes one fixed value to a graphics register. */
 void gfx_set_gs_register_constant(void) {
  VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
@@ -316,8 +315,6 @@ ASM_FUNC("asm/game", square_root);
 
 ASM_FUNC("asm/game", subtract_integer_with_clamp);
 
-/* 8-BYTE LOT -- bare getters and setters, identical across all 27 levels. */
-/* Measured target: byte-identical across all 27 levels. */
 /* Returns the absolute value of a number. */
 f32 math_fabs(f32 value) { return __builtin_fabsf(value); }
 
@@ -488,7 +485,6 @@ ASM_FUNC("asm/game", FloatFraction);
 ASM_FUNC("asm/game", SplitFloatFraction);
 
 /* SECOND LOT -- 16 to 32 bytes. */
-/* integer-to-float conversion; byte-identical across all 27 levels. */
 /* Turns a whole number into a float. */
 f32 IntToFloat(s32 value) { return (f32)value; }
 
@@ -523,7 +519,6 @@ void gfx_query_display_buffer(void) {
     sceGsPutDispEnv(g_fs_aa_buffer_table);
 }
 
-/* shared native body of family c1edda5cc3fa91ec */
 /* Adds a small header to the draw list, or restarts the display if there is no list. */
 void gfx_append_draw_list_header(void)
 {

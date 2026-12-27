@@ -17,12 +17,18 @@ extern float g_keyframe_blend_bias_b __attribute__((sda));
 extern float g_keyframe_blend_scale_a __attribute__((sda));
 extern float g_keyframe_blend_scale_b __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+} MobyUpdateKeyframeSpanBlendVars;
+
 /* Blends two numbers on a linked object based on how far its position has moved between two key points. */
 void moby_update_keyframe_span_blend(Moby *self)
 {
     KeyedGroupVars *state = self->pvars;
     Moby *linked = state->linked;
-    char *linkedVars;
+    MobyUpdateKeyframeSpanBlendVars *linkedVars;
     int nextKey;
     int wrapCount;
     u16 position;
@@ -62,6 +68,6 @@ void moby_update_keyframe_span_blend(Moby *self)
     ratioB = math_fabs((g_keyframe_blend_bias_b - 1.0f) - (g_keyframe_blend_bias_b + g_keyframe_blend_bias_b - 2.0f) * ((float)(s16)state->timer - keyStart) / span);
     out0 = blendA * g_keyframe_blend_scale_a;
     out1 = (g_keyframe_blend_bias_b - ratioB) * g_keyframe_blend_scale_b;
-    *(float *)(linkedVars + 0x40) = out0;
-    *(float *)(linkedVars + 0x44) = out1;
+    linkedVars->unk_40 = out0;
+    linkedVars->unk_44 = out1;
 }

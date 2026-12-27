@@ -15,6 +15,7 @@
  * cursor advances turned into address givs by this cc1 (docs/build/compiler-notes.md).
  */
 #include "common.h"
+#include "structs/level_settings.h"
 #include "moby_classes.h"
 #include "structs/path.h"
 #include "structs/point_light.h"
@@ -208,6 +209,12 @@ extern void LightShrubs(void *);
 extern void resolve_lookup_record(void *);
 extern void counter_clear_group(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+} LoadLevelDataEntry;
+
 /* Loads the level gameplay data (ties, shrubs, mobys, paths) into the level heap and returns the next free heap address. */
 char *LoadLevelData(int reload)
 {
@@ -261,7 +268,7 @@ char *LoadLevelData(int reload)
     g_fog_far_intensity_l00 = *(float *)(p + 0xC);
     g_death_height = *(float *)(p + 0x10);
     g_spherical_world_l00 = 0;
-    p += 0x14;
+    p += sizeof(LevelFogSettings);
     if (*(int *)p) {
         g_spherical_world_l00 = 1;
         g_spherical_world_center_l00 = *(float *)(p + 4);
@@ -269,30 +276,30 @@ char *LoadLevelData(int reload)
         g_level_float_param_second = *(float *)(p + 0xC);
         g_level_float_param_third = 1.0f;
     }
-    start_pos = (float *)(p + 0x10);
-    p += 0x20;
-    g_hero_moby_default.unk_040 = *(int *)p;
-    g_hero_moby_default.unk_044 = *(int *)(p + 4);
-    g_hero_moby_default.unk_048 = *(int *)(p + 8);
+    start_pos = ((LevelStartSettings *)p)->ship_position;
+    p += sizeof(LevelStartSettings);
+    g_hero_moby_default.ship_path = ((LevelShipSettings *)p)->path;
+    g_hero_moby_default.ship_camera_start_cuboid = ((LevelShipSettings *)p)->camera_start_cuboid;
+    g_hero_moby_default.ship_camera_end_cuboid = ((LevelShipSettings *)p)->camera_end_cuboid;
     g_level_chunks_l00.count = 0;
-    p += 0x10;
-    if (*(int *)(p + 0xC)) {
+    p += sizeof(LevelShipSettings);
+    if (((LevelChunkPlane *)p)->count) {
         int i;
 
-        g_level_chunks_l00.count = *(int *)(p + 0xC);
+        g_level_chunks_l00.count = ((LevelChunkPlane *)p)->count;
         for (i = 0; i < g_level_chunks_l00.count; i++) {
             LevelChunks *entry = (LevelChunks *)((char *)&g_level_chunks_l00 + (i << 4));
 
-            entry->plane_points[0][0] = *(float *)p;
-            entry->plane_points[0][1] = *(float *)(p + 4);
-            entry->plane_points[0][2] = *(float *)(p + 8);
-            entry->plane_normals[0][0] = *(float *)(p + 0x10);
-            entry->plane_normals[0][1] = *(float *)(p + 0x14);
-            entry->plane_normals[0][2] = *(float *)(p + 0x18);
-            p += 0x20;
+            entry->plane_points[0][0] = ((LevelChunkPlane *)p)->point[0];
+            entry->plane_points[0][1] = ((LevelChunkPlane *)p)->point[1];
+            entry->plane_points[0][2] = ((LevelChunkPlane *)p)->point[2];
+            entry->plane_normals[0][0] = ((LevelChunkPlane *)p)->normal[0];
+            entry->plane_normals[0][1] = ((LevelChunkPlane *)p)->normal[1];
+            entry->plane_normals[0][2] = ((LevelChunkPlane *)p)->normal[2];
+            p += sizeof(LevelChunkPlane);
         }
     } else {
-        p += 0x20;
+        p += sizeof(LevelChunkPlane);
     }
     g_global_sound_count_l00 = *(int *)p;
     UpdateFog();
@@ -339,10 +346,10 @@ char *LoadLevelData(int reload)
                 int left = g_environment_zone_count;
 
                 do {
-                    if (*(int *)(entry + 0x48) < 0)
-                        *(int *)(entry + 0x48) = 11;
-                    if (*(int *)(entry + 0x4C) < 0)
-                        *(int *)(entry + 0x4C) = 11;
+                    if (((LoadLevelDataEntry *)entry)->unk_48 < 0)
+                        ((LoadLevelDataEntry *)entry)->unk_48 = 11;
+                    if (((LoadLevelDataEntry *)entry)->unk_4C < 0)
+                        ((LoadLevelDataEntry *)entry)->unk_4C = 11;
                     entry += 0x80;
                 } while (--left);
             }

@@ -6,12 +6,18 @@
 
 typedef struct { u8 *child; float x, y; } CaptureState;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xAC];
+    /* 0xAC */ s32 unk_AC;
+    /* 0xB0 */ f32 unk_B0;
+} TeleporterBindCapturedObjectData;
+
 /* Bind a captured child and initialize the capture trajectory. */
 void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y)
 {
     CaptureState *state=object->pvars;
     if (child) {
-        u8 *data;
+        TeleporterBindCapturedObjectData *data;
         moby_set_state(object,2,-1);
         vec_copy(child->position, object->position);
         child->position[2]-=2.0f;
@@ -23,7 +29,7 @@ void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y
         ((Moby *)state->child)->flags&=0xFFFE;
         ((Moby *)state->child)->flags&=0xFF7F;
         data=((Moby *)state->child)->pvars;
-        *(int *)(data+0xAC)=2;
-        *(float *)(data+0xB0)=1.0f;
+        data->unk_AC=2;
+        data->unk_B0=1.0f;
     }
 }

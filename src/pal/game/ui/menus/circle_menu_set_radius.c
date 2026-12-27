@@ -5,17 +5,14 @@
 #include "game/text.h"
 #include "structs/menu_vtable.h"
 
-/* Measured target: byte-identical across all 27 levels. */
 void circle_menu_set_radius_pal(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
 
 /* lot6 -- measured bodies with sizes recorded in the catalogue. */
 void circle_menu_set_entry_mode_pal(u8 *menu, s32 a1, s32 mode) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = mode; }
 
-/* writes the value if it is below the maximum; byte-identical across all 27 levels. */
 /* Selects an entry in the circle menu if the number is within the entry count. */
 void circle_menu_set_selection_pal(UiCircleMenu *menu, s32 index) { if (index < menu->count) menu->selected = index; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the circle menu on or off. */
 void circle_menu_set_enabled_pal(UiCircleMenu *menu, s32 enabled) { menu->enabled = enabled; }
 
@@ -35,10 +32,8 @@ void *prompt_bar_construct_pal(UiPromptBar *bar)
 	return bar;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 void prompt_bar_set_texts_enabled_pal(UiPromptBar *bar, s32 enabled) { bar->texts_enabled = enabled; }
 
-/* Measured target: byte-identical across all 27 levels. */
 void prompt_bar_set_extras_enabled_pal(UiPromptBar *bar, s32 enabled) { bar->extras_enabled = enabled; }
 
 /* Moves each shown button sprite to the bar's anchor and, when texts are enabled, places the three texts at their offsets. */
@@ -61,7 +56,6 @@ void prompt_bar_update_pal(UiPromptBar *object) {
         widget_set_position(&object->second_text, object->position[0] + object->third_text_offset[0], object->position[1] + object->third_text_offset[1], 0.0f, 0.0f);
     }
 }
-
 
 /* Draws each shown button sprite and, when texts are enabled, the three texts. */
 void prompt_bar_draw_pal(UiPromptBar *object)

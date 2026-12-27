@@ -76,12 +76,19 @@ void part_spawn_glow_record(VecQuad *source, u8 red, u8 green, u8 blue, s32 hand
     *(f32 *)(pair + 0x4) = scale / IntToFloat(handle);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ f32 unk_0C;
+} PartUpdateFadeRecord;
+
 /* Updates one glow record each frame: frees it once the check on its lifetime data at +0x20 says
    it is done, otherwise moves it, adds the per-frame growth to +0x0C and fades its alpha over
    the last six counts. */
 void part_update_fade_record(u8 *object)
 {
-    u8 *record = object;
+    PartUpdateFadeRecord *record = object;
     u8 *fade = object + 0x20;
 
     if (fast_dec_word_timer(fade) != 0) {
@@ -89,13 +96,13 @@ void part_update_fade_record(u8 *object)
         return;
     }
     {
-        u8 *position = record + 0x10;
+        u8 *position = (u8 *)record + 0x10;
 
         vec_transform_or_copy(position, position);
     }
-    *(f32 *)(record + 0xC) = *(f32 *)(record + 0xC) + *(f32 *)(fade + 4);
+    record->unk_0C = record->unk_0C + *(f32 *)(fade + 4);
     if (*(s32 *)fade < 6) {
-        *(u32 *)(record + 4) = (*(u32 *)(record + 4) & 0xFFFFFF)
+        record->unk_04 = (record->unk_04 & 0xFFFFFF)
             | ((u32)(*(s32 *)fade * 127 / 6) << 24);
     }
 }

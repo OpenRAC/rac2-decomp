@@ -24,23 +24,15 @@ extern CheckpointState g_level_checkpoint_l17;
 
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 
-/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
-
-/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
-   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
-
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
 extern u8 g_moby_kill_counts[];
-/* Per-level object flags, 16 bytes a level. */
 
 /* Paths: a count, then 16-byte points from 0x10. */
 
 extern s32 hero_set_move_state_l13_pal(s32, s32);
-
-/* target_pad_update_pal's state record. */
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
@@ -107,5 +99,3 @@ void target_pad_update_pal(Moby *obj)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
         hero_set_move_state_l13_pal(HERO_STATE_FALL, 1);
 }
-
-/* switch_update_l17's state record. */

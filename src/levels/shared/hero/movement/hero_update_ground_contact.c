@@ -22,13 +22,20 @@ extern int g_hollow_world_alt;
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} HeroUpdateGroundContactData;
+
 /* Finds the ground under the hero, and records its slope, height and what it is made of. It also checks the ground at the sides. */
 void hero_update_ground_contact_l00(void) {
     Vec4 ray_end, ray_start, scratch_vec, side_start, side_end, side_slope, side_normal;
     s32 surface_type;
     s32 i;
     f32 angle;
-    u8 *data;
+    HeroUpdateGroundContactData *data;
     Vec4 *normal;
     Hero *hero;
 
@@ -102,11 +109,11 @@ void hero_update_ground_contact_l00(void) {
             g_hero.on_no_walk_moby = 1;
         }
         data = moby_get_target_info(g_collision_hit_l00.moby);
-        if (data != 0 && (*(u16 *)(data + 0x1E) & 8)) {
+        if (data != 0 && (data->unk_1E & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
         data = moby_get_ride(g_collision_hit_l00.moby);
-        if (data != 0 && (*(int *)(data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
+        if (data != 0 && (data->unk_3C & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l00.surface > 0) {
         qcopy(g_hero.ground_point, &g_collision_hit_l00.point);

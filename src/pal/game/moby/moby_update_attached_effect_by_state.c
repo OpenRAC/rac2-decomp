@@ -8,11 +8,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* ---- Bursts ---- */
-
-
 /* ---- Mobys ---- */
-
 
 /* The part of a moby's own data that its spinning squares need. */
 typedef struct {
@@ -36,9 +32,7 @@ void moby_update_attached_effect_by_state_pal(Moby *moby)
     }
 }
 
-
 /* ---- Camera ---- */
-
 
 /* What cam_set_mode_state is asked for. */
 enum {
@@ -48,13 +42,4 @@ enum {
     CAMERA_MODE_5 = 4
 };
 
-
 /* ---- Widgets ---- */
-
-
-/* ---- Sprites: two more cells, and a shape of the image table ---- */
-
-
-/* ---- Bars ---- */
-
-/* ---- Icons: one more cell ---- */

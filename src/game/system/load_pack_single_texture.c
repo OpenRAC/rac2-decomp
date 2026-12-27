@@ -12,6 +12,12 @@ extern int g_vram_image_address[] __attribute__((sda));
 extern long g_tex_fill_table[] __attribute__((sda));
 extern int sceGsExecLoadImage(void *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s16 unk_0C;
+} LoadPackSingleTextureHdr;
+
 /* Reads the second part of pack index into the load buffer and uploads the
    one texture record there, as RAC1's LoadPifAsPSMT8H does: its 16x16 CLUT
    (at +0x20 of the record, which starts at +0x10) to the VRAM address in
@@ -24,7 +30,7 @@ void LoadPackSingleTexture(int index)
 {
     long packet[12] __attribute__((aligned(16)));
     char *base;
-    char *hdr;
+    LoadPackSingleTextureHdr *hdr;
     int width, log;
     char *clut;
 
@@ -38,11 +44,11 @@ void LoadPackSingleTexture(int index)
     FlushCache(0);
     sceGsExecLoadImage(packet, clut);
     gfx_wait_paths_idle(0, 0);
-    log = log2dim(*(int *)(hdr + 8));
-    width = *(int *)(hdr + 8) >> 6;
+    log = log2dim(hdr->unk_08);
+    width = hdr->unk_08 >> 6;
     if (width < 1)
         width = 1;
-    sceGsSetDefLoadImage(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 0xC));
+    sceGsSetDefLoadImage(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(&hdr->unk_08), hdr->unk_0C);
     FlushCache(0);
     sceGsExecLoadImage(packet, base + 0x430);
     gfx_wait_paths_idle(0, 0);

@@ -43,6 +43,12 @@ extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_upd
 extern void ref_US2_L00_003DEAF8_00(void), helper_set_active_flag(void);
 extern int hud_draw_timer(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+} SpiderBotUpdateGGravityDirection;
+
 /* Updates the Spider Bot: it flies forward until it hits a surface, then rolls, explodes or expires, and aligns itself to the surface (US2 copy of spider_bot_update). */
 void spider_bot_update_us2(Moby *object)
 {
@@ -65,14 +71,14 @@ void spider_bot_update_us2(Moby *object)
         if (GetCollHitMaterial() == 2) {
             FastVecScale(g_gravity_direction, g_coll_hit_normal, 0.0009765625f);
             vec_scale_to_length(g_gravity_direction, g_gravity_direction, -1.0f);
-            *(int *)(g_gravity_direction + 0x14) = 1;
+            ((SpiderBotUpdateGGravityDirection *)g_gravity_direction)->unk_14 = 1;
         } else g_ground_align_override = 0;
         if (GetCollHitMaterial() == 6)
             g_surface_probe_skip = 1;
         else g_surface_probe_skip = 0;
     } else {
         g_ground_align_override = 0;
-        *(int *)(g_gravity_direction + 0x18) = 0;
+        ((SpiderBotUpdateGGravityDirection *)g_gravity_direction)->unk_18 = 0;
     }
     ForceClaimNotice(6, 0, 1);
     /* Each case is its own block: the address-taken locals leave their stack slots when the

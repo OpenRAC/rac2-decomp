@@ -12,10 +12,6 @@ extern void coll_compute_surface_direction_any_2(char *, char *, int);
 extern void creature_compute_motion(char *, char *, void *, VecQuad *, void *, void *, char *);
 extern int g_level_frame_count_l13 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l13;
-/* 0x40 inverse basis, 0x30 rotation and complete 16-byte vectors correspond
- * to the extents read/written by the current helper implementations. The two
- * reserved vector arguments are forwarded but never dereferenced by either
- * helper; they are not read before initialization or cleared artificially. */
 /* Moves a creature toward a target point, keeping it on the ground and away from walls, and returns what it bumped into. */
 int creature_move_along_ground(Moby *object, char *target)
 {

@@ -69,7 +69,6 @@ extern void tail_trail_spawn_marks_b(char *object);
 extern void beam_update_records(char *obj);
 extern void heavy_lancer_update(void);
 
-
 extern void tail_trail_spawn_burst(char *object);
 extern void feltzin_enemy_init_position(Moby *obj);
 extern void feltzin_enemy_fire_burst_shot(Moby *object);
@@ -593,8 +592,6 @@ char *feltzin_helper_create(char *owner, int side)
     return child;
 }
 
-/* Builds the sub-record's three planes and blends them onto the object's transform. */
-
 /* Blends the sub-record into the object's transform once three guards clear. */
 void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
 {
@@ -722,7 +719,6 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     FastVecAdd(obj->position, table->position, obj->position);
 }
 
-/* shared native body of family 5a97ab89858c */
 /* Fills a record with a default square of four corner points and clears the rest of it. */
 void quad_record_init_default(WorldQuad *record)
 {

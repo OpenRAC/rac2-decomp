@@ -48,7 +48,6 @@ extern unsigned short *g_moby_group_lists_l07[];
 extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
 extern int g_moby_group_count_l07[] __attribute__((sda));
 
-/* Sets the +0x244 word of every entity of the object's group state to 1. */
 /* Raises an alert flag on every object in this object's group. */
 void entity_set_group_alert_a(Moby *moby)
 {
@@ -68,8 +67,6 @@ void entity_set_group_alert_a(Moby *moby)
     }
 }
 
-/* Counts the entities of the group whose class is 0xD1D and whose state byte is neither 0xFE nor
-   0xFD into *count; returns the last entity of the group in state 8, or 0. */
 /* Counts the live group members of moby class 3357 and returns the last one that is idle. */
 unsigned char *entity_find_last_idle_member(int group, int *count)
 {
@@ -96,8 +93,6 @@ unsigned char *entity_find_last_idle_member(int group, int *count)
     return (unsigned char *)result;
 }
 
-/* Run the shared pass on both halves of the object, then again on the
-   secondary half with a stack buffer when the state byte reads nine. */
 /* Moves the object along with the platform it stands on. */
 void entity_follow_platform(Moby *moby)
 {
@@ -109,7 +104,6 @@ void entity_follow_platform(Moby *moby)
         moby_transform_point_and_rotation_by_parent(moby, vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
 }
 
-/* Sets the +0x2D0 word of every entity of the object's group state to 1. */
 /* Raises an alert flag on every object in this object's group. */
 void entity_set_group_alert_b(Moby *moby)
 {

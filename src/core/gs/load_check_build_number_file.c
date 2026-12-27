@@ -13,10 +13,6 @@ extern int atoi(void *arg0);
 extern char romver_path[];
 
 /* rac1-decomp src/core/00121D18.c: func_00121D18 */
-/* Read a small text file a byte at a time into a 0x100-byte stack buffer,
- * stopping at a NUL or the buffer limit, then strtol() the tail starting
- * 9 bytes before the end and compare it against a build number. Same
- * open/read/close triplet as scf_read_romver above. */
 /* Reads a small text file from disc and checks if the build number in it is newer than a fixed number. */
 int load_check_build_number_file(void) {
     int fd;

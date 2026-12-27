@@ -8,7 +8,6 @@
 
 extern s32 g_current_map_index;
 
-/* shared native body of family 8c88be3bc489ab9e */
 /* Tells whether a racer is in the right animation window for a certain jump on level 11 and is still below a height limit. */
 int racer_is_in_jump_window(int anim_id, int anim_frame, float limit)
 {

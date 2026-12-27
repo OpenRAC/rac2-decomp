@@ -12,7 +12,7 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
    class list whose identifier matches, and hands it to the class's handler. */
 s32 arena_activate_fighter_of_class_pal(Moby *obj, s32 id, s32 flag) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->crowd_list;
+    s32 index = state->fighter_group;
     u16 *cursor;
     Moby *record;
     Moby *base;

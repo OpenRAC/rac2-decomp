@@ -12,8 +12,6 @@
 /* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
 
-/* The position the tilt is measured from: a four-float vector in the boot's resident data. */
-
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. (PAL: timers scaled to 50 Hz) */
 void bot_update_head_tilt_pal(Moby *object) {
     BotVars *state = object->pvars;

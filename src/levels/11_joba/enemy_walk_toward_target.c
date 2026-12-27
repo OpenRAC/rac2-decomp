@@ -22,7 +22,6 @@ extern void saur_beast_draw_beam_quad_overlay(u8 *a0, f32 *a1);
 
 extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, int);
 
-/* Same body as enemy_walk_toward_target_l04, with this function's own callees. */
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has arrived or has been stuck too long. */
 int enemy_walk_toward_target_l11(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];

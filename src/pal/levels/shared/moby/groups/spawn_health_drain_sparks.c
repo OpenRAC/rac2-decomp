@@ -8,7 +8,16 @@
 #include "globals/health_drain_slots.h"
 
 #include "structs/vector.h"
+
 typedef struct { u32 color[2]; } EffectPalette;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} SpawnHealthDrainSparksProperties;
+
 extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
 extern char *SpawnSpinningSparkParticle_pal(float, float, float, float, char *, int, char *, unsigned int, int);
@@ -59,16 +68,16 @@ void SpawnHealthDrainSparks_pal(char *object)
                                          (char *)position, kind, (char *)direction, 0x5A182, 1);
                 palette = g_effect_palette_table[0];
                 if (particle != 0) {
-                    char *properties = particle->data;
+                    SpawnHealthDrainSparksProperties *properties = particle->data;
 
                     index = rand() % 2;
                     particle->blend = palette.color[index];
                     particle->timer = 29;
                     particle->draw_range = FloatToInt(4.0f) + 64;
-                    *(float *)(properties + 0x1C) = IntToFloat(4);
-                    *(int *)(properties + 4) = 3;
-                    properties[0xA] = math_random_int_range(64, 128);
-                    properties[0xB] = (particle->timer);
+                    properties->unk_1C = IntToFloat(4);
+                    properties->unk_04 = 3;
+                    ((u8 *)properties)[0xA] = math_random_int_range(64, 128);
+                    ((u8 *)properties)[0xB] = (*(char *)(&particle->timer));
                 }
             }
         }

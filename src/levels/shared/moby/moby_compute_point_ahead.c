@@ -228,65 +228,62 @@ void moby_pulse_tint(Moby *moby) {
                     tint_colors[0] = g_pulse_tint_kind_1_7_color_a;
                     tint_colors[1] = g_pulse_tint_kind_1_7_color_b[0];
                     phase_step = g_pulse_tint_kind_1_7_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 8:
                     tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
                     tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
                     phase_step = g_pulse_tint_kind_8_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 2:
                     tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
                     tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
                     phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 3:
                     tint_colors[0] = g_pulse_tint_kind_3_color_a;
                     tint_colors[1] = g_pulse_tint_kind_3_color_b[0];
                     phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 4:
                     tint_colors[0] = g_pulse_tint_kind_4_color_a;
                     tint_colors[1] = g_pulse_tint_kind_4_color_b[0];
                     phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 5:
                     tint_colors[0] = g_pulse_tint_kind_5_color_a;
                     tint_colors[1] = g_pulse_tint_kind_5_color_b[0];
                     phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 6:
                     tint_colors[0] = g_pulse_tint_kind_6_color_a;
                     tint_colors[1] = g_pulse_tint_kind_6_color_b[0];
                     phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
-                    goto join;
+                    break;
         case 0:
         default:
                     tint_colors[0] = g_pulse_tint_default_color_a;
                     tint_colors[1] = g_pulse_tint_default_color_b[0];
                     phase_step = g_pulse_tint_default_speed * DEG_PER_SEC(1);
-            join:
-                    new_phase = FastAddRotations(vars->phase, phase_step);
-                    vars->phase = new_phase;
-                    wave = FastSin(new_phase);
-                    moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
-                    if (vars->stamp != g_pulse_tint_frame_counter) {
-                        for (entry = g_pulse_tint_group_id_lists[moby->group];
-                             moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
-                             ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
-                             entry++) {
-                            other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
-                            if (other == 0)
-                                break;
-                            ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
-                        }
-                        gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
-                    }
-    }
+                break;
+        }
+        new_phase = FastAddRotations(vars->phase, phase_step);
+        vars->phase = new_phase;
+        wave = FastSin(new_phase);
+        moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
+        if (vars->stamp != g_pulse_tint_frame_counter) {
+            for (entry = g_pulse_tint_group_id_lists[moby->group];
+                 moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
+                 ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
+                 entry++) {
+                other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
+                if (other == 0)
+                    break;
+                ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
+            }
+            gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
+        }
 }
 }
-
-/* The level's own copies of the helpers this function calls, at another address in every level
-   that has them. */
 
 /* Two level constants read through $gp: they sit in the resident image at another address in
    every level that has this function. */

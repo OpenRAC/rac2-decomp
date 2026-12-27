@@ -1,6 +1,5 @@
 #include "common.h"
 #include "structs/flight_motion.h"
-#include "units.h"
 #include "enums/level.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
@@ -11,14 +10,14 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "pvars/hrugis_beam.h"
 
 extern void cloud_puff_init_pal(Moby *moby);
 
 #define NOT_SDA __attribute__((section(".data")))
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
-/* Sets the cloud puff up: the builder's record gets state 2, the effect is
-   started, the object's own state and flags are written and its timer is set. */
+
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
 void cloud_puff_init_pal(Moby *moby) {
     u8 *vars = moby->pvars;
@@ -26,8 +25,8 @@ void cloud_puff_init_pal(Moby *moby) {
 
     hero_info->max_health = 2;
     space_enemy_spawn_pal(moby, 1);
-    *(s32 *)(vars + 0x268) = -1;
-    *(f32 *)(vars + 0x180) = 2.0f;
+    ((HrugisBeamVars *)vars)->is_leaving = -1;
+    ((HrugisBeamVars *)vars)->info.health = 2.0f;
     ((u8 *)moby)[0x20] = 1;
     ((u8 *)moby)[0x30] = 0xFF;
     moby->draw_dist = 0x1FF;

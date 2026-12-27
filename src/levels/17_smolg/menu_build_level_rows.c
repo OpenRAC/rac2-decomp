@@ -14,9 +14,16 @@ extern MenuPageItem g_level_menu_rows_l17[];
 extern int * volatile g_map_id_list_l17 __attribute__((sda));
 extern MapOverlay g_map_overlay_state_l17;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u32 unk_30;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ s32 unk_40;
+} MenuBuildLevelRowsMenu2;
+
 /* Fills the menu with one row for each id in the menu entry list (up to 28), ends the rows with
    a zero id and puts the cursor on the currently selected entry. Returns 0. */
-int menu_build_level_rows_l17(char *menu) {
+int menu_build_level_rows_l17(MenuBuildLevelRowsMenu2 *menu) {
     int i, entry;
     int *row_list;
     for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
@@ -27,11 +34,11 @@ int menu_build_level_rows_l17(char *menu) {
     }
     row_list = g_map_id_list_l17;
     g_level_menu_rows_l17[i].text = 0;
-    *(int *)(menu + 0x40) = 0;
-    *(unsigned int *)(menu + 0x30) |= 0x8000;
+    menu->unk_40 = 0;
+    menu->unk_30 |= 0x8000;
     for (i = 0, entry = row_list[0]; entry; entry = g_map_id_list_l17[++i]) {
         if (g_map_overlay_state_l17.level == entry) {
-            *(int *)(menu + 0x40) = i;
+            menu->unk_40 = i;
             break;
         }
     }

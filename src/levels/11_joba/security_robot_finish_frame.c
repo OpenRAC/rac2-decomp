@@ -21,7 +21,7 @@
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, int, unsigned int, int, char *, float, int);
 extern Vec4 g_zero_vector_l11 __attribute__((sda));
 
-extern void arena_add_waiting_fighter(Moby *a0, int a1);
+extern void arena_give_back_attack_turn_l11(Moby *a0, int a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern void gfx_draw_two_layer_glow_sprite(char *a0, char *a1, float a2, int a3, int a4, int a5);
 extern void func_32E480(char *a0, char *a1, float f12, float f13, float f14,
@@ -78,7 +78,7 @@ s32 security_robot_is_holding_item_attacking(Moby *object)
 extern u16 *g_moby_group_lists_l11[];
 extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 extern s32 g_moby_group_count_l11[] __attribute__((sda));
-extern s32 arena_consume_waiting_fighter(u8 *, s32);
+extern s32 arena_take_attack_turn_l11(u8 *, s32);
 /* Runs what the id in its second argument names on the object and returns a value the caller
    keeps; the arguments are read in this order (object, id, two floats, two ints). */
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
@@ -86,7 +86,7 @@ extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 /* The pairing step of a kind-0xD98 object (state block at +0x68: partner +0x350, phase +0x366,
    the halfword at +0x36A). Below state 4 it forgets its partner and its phase. In phase 1 it
    runs weapon_select_aim_target (result to +0x36A) and takes its partner from +0x220; from any other phase
-   it enters phase 1 (and does the same) when arena_consume_waiting_fighter grants a counter of its kind from
+   it enters phase 1 (and does the same) when arena_take_attack_turn_l11 grants a counter of its kind from
    the owner at +0xB8. In phase 2 with a partner it stays paired (+0x36A of both set to 2) while
    the partner is alive (state byte not 0xFE or 0xFD, byte +0x95 above 1), is in the same phase
    and points back at it; otherwise it drops the partner and goes back to phase 0. Without a
@@ -110,26 +110,26 @@ void security_robot_update_pairing(Moby *self)
     if (self->state < 4) {
         state->partner = 0;
     } else {
-        if (state->alert_kind == 1) {
+        if (state->fight_kind == 1) {
             state->shots_left =
                 weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
             state->partner = state->aim.moby;
             return;
-        } else if (arena_consume_waiting_fighter(self->parent, self->oclass)) {
-            state->alert_kind = 1;
+        } else if (arena_take_attack_turn_l11(self->parent, self->oclass)) {
+            state->fight_kind = 1;
             state->shots_left =
                 weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
             state->partner = state->aim.moby;
             return;
         }
-        if (state->alert_kind == 2 && state->partner != 0) {
+        if (state->fight_kind == 2 && state->partner != 0) {
             partner = state->partner;
             partner_state = partner->pvars;
             if (partner->state != MOBY_FREE) {
                 if (partner->state != MOBY_DELETED) {
                     if (partner->behavior != 0) {
                         if (partner->behavior != 1) {
-                            if (partner_state->alert_kind == state->alert_kind) {
+                            if (partner_state->fight_kind == state->fight_kind) {
                                 if (partner_state->partner == self) {
                                     state->shots_left = 2;
                                     partner_state->shots_left = 2;
@@ -141,7 +141,7 @@ void security_robot_update_pairing(Moby *self)
                 }
             }
             state->partner = 0;
-            state->alert_kind = 0;
+            state->fight_kind = 0;
             return;
         }
         best = 0;
@@ -156,7 +156,7 @@ void security_robot_update_pairing(Moby *self)
             if (entry->state != MOBY_FREE) {
                 if (entry->state != MOBY_DELETED) {
                     if (entry != self && entry->state >= 3 && entry->oclass == MOBY_CLASS_SECURITY_ROBOT &&
-                        ((SecurityRobotVars *)entry->pvars)->alert_kind == 0) {
+                        ((SecurityRobotVars *)entry->pvars)->fight_kind == 0) {
                         if (vec_distance_xy(self->position, entry->position) < best_distance) {
                             best = entry;
                             best_distance = vec_distance_xy(self->position, entry->position);
@@ -167,16 +167,16 @@ void security_robot_update_pairing(Moby *self)
         }
         if (best != 0) {
             state->partner = best;
-            state->alert_kind = 2;
+            state->fight_kind = 2;
             state->shots_left = 2;
             best_state = best->pvars;
             best_state->partner = self;
-            best_state->alert_kind = 2;
+            best_state->fight_kind = 2;
             best_state->shots_left = 2;
             return;
         }
     }
-    state->alert_kind = 0;
+    state->fight_kind = 0;
 }
 
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
@@ -240,7 +240,7 @@ void security_robot_init(Moby *object, int mode, int active) {
     int green, blue;
 
     state->reaction.flags = 0;
-    state->alert_kind = 0;
+    state->fight_kind = 0;
     state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, PER_SEC_SQ(20), PER_SEC(6.2f),
@@ -295,9 +295,9 @@ void security_robot_deactivate(char *object_arg)
     object->in_view = 0;
     object->collision = 0;
     state = object->pvars;
-    if (state->alert_kind == 1)
-        arena_add_waiting_fighter(object->parent, 0xD98);
-    state->alert_kind = 0;
+    if (state->fight_kind == 1)
+        arena_give_back_attack_turn_l11(object->parent, 0xD98);
+    state->fight_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
         item_pos = *(VecQuad *)((char *)(long)state->child + 0x10);
@@ -328,9 +328,9 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
     float tiny;
 
     state->info.health = 0;
-    if (state->alert_kind == 1)
-        arena_add_waiting_fighter(object->parent, 0xD98);
-    state->alert_kind = 0;
+    if (state->fight_kind == 1)
+        arena_give_back_attack_turn_l11(object->parent, 0xD98);
+    state->fight_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
         burst_dir = *(VecQuad *)((char *)(long)state->child + 0x10);
@@ -373,7 +373,6 @@ void smasher_robot_finish_frame(Moby *object)
 /* state handler: clears the 0x490 word while the frame byte is out of the 0..3 window, otherwise
    arms the 0x4CA gate through the 0xB8 handle and runs the 100-unit smash into it */
 /*W23B*/
-/* Same body as actor_update_loop_effect, with this function's own callees. */
 void smasher_robot_update_pairing(Moby *object) {
     SmasherRobotVars *state = object->pvars;
 
@@ -382,14 +381,14 @@ void smasher_robot_update_pairing(Moby *object) {
         goto done;
     }
 
-    if (state->alert_kind == 1) {
+    if (state->has_attack_turn == 1) {
         state->hits_left =
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->target_moby = state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter(object->parent, object->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_take_attack_turn_l11(object->parent, object->oclass) == 0)
             goto done;
-        state->alert_kind = 1;
+        state->has_attack_turn = 1;
         state->hits_left =
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->target_moby = state->aim.moby;
@@ -397,7 +396,7 @@ void smasher_robot_update_pairing(Moby *object) {
     return;
 
 done:
-    state->alert_kind = 0;
+    state->has_attack_turn = 0;
 }
 /*W23E*/
 
@@ -409,7 +408,7 @@ void smasher_robot_init(Moby *object, int wait_frames, int can_turn) {
     f32 *health;
     int i;
 
-    state->alert_kind = 0;
+    state->has_attack_turn = 0;
     state->reaction.flags = 0;
     state->info.morph = 1;
     state->info.health = state->info.max_health;
@@ -452,7 +451,7 @@ void smasher_robot_init(Moby *object, int wait_frames, int can_turn) {
     }
 }
 
-extern void arena_add_waiting_fighter(Moby *, int);
+extern void arena_give_back_attack_turn_l11(Moby *, int);
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
@@ -463,9 +462,9 @@ void smasher_robot_deactivate(Moby *object) {
     Moby **slot;
     int i;
 
-    if (state->alert_kind == 1)
-        arena_add_waiting_fighter(object->parent, MOBY_CLASS_SMASHER_ROBOT);
-    state->alert_kind = 0;
+    if (state->has_attack_turn == 1)
+        arena_give_back_attack_turn_l11(object->parent, MOBY_CLASS_SMASHER_ROBOT);
+    state->has_attack_turn = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0.5f, 0, 0x1E, 5, 5, 5, 0x2D, 1, 1, 0, 0, 0, 0.0f);

@@ -6,8 +6,6 @@
 #include "structs/camera.h"
 #include "structs/camera/cam_swingshot_init.h"
 
-extern CameraSystem g_camera_l00;
-
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ f32 unk_04;
@@ -21,6 +19,14 @@ typedef struct {
     /* 0x30 */ u32 unk_30;
 } CamSwingshotInitSettings;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ void *unk_08;
+} CamSwingshotInitTracking;
+
+extern CameraSystem g_camera_l00;
+
 /* Starts the swing shot camera: sets the default offsets and spring settings, copies the start
    transform and aims it at the current swing node or the hero's facing. */
 void cam_swingshot_init_pal(Camera *object)
@@ -28,7 +34,7 @@ void cam_swingshot_init_pal(Camera *object)
     TargetCameraState *vars=object->state_buf;
     TargetCameraFollow *part=&vars->follow;
     TargetCameraState *updated;
-    unsigned char *tracking;
+    CamSwingshotInitTracking *tracking;
     unsigned char *translation;
     Camera *matrix;
     part->look_height=1.5f;
@@ -63,7 +69,7 @@ void cam_swingshot_init_pal(Camera *object)
     }
     updated=object->state_buf;
     tracking=&updated->yaw;
-    *(int *)(tracking+4)=0;
+    tracking->unk_04=0;
     matrix=g_camera_l00.previous;
     translation=object->pos;
     qcopy(translation,matrix->pos);
@@ -77,7 +83,7 @@ void cam_swingshot_init_pal(Camera *object)
         part->dir[1]=FastSin(g_hero.swing_yaw);
         part->dir[2]=0;
         updated->yaw=g_hero.swing_yaw;
-        *(void **)(tracking+8)=(void *)g_hero.swing_target_moby;
+        tracking->unk_08=(void *)g_hero.swing_target_moby;
     } else {
         unsigned char *direction=vars->follow.dir;
         FastVecSub(direction,g_hero.grapple_target->position,translation);
@@ -85,7 +91,7 @@ void cam_swingshot_init_pal(Camera *object)
         part->dir[3]=0;
         vec_scale_to_length(direction,direction,1.0f);
         updated->yaw=fast_arc_tan(part->dir[0],part->dir[1]);
-        *(void **)(tracking+8)=(void *)g_hero.grapple_target;
+        tracking->unk_08=(void *)g_hero.grapple_target;
     }
     g_camera_l00.blend.next_kind=2;
     g_camera_l00.blend.phase=1;

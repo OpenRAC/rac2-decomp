@@ -19,17 +19,13 @@ void option_list_set_position_pal(UiOptionList *menu,f32 posX,f32 posY) {
  ((s32 *)menu->position)[3]=0;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 void option_list_set_selected_pal(UiOptionList *menu, s32 index) { menu->selected = index; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
 void option_list_set_marked_row_pal(UiOptionList *menu, s32 value) { menu->marked_row = value; }
 
-/* Measured target: byte-identical across all 27 levels. */
 s32 option_list_get_selected_pal(UiOptionList *a0) { return a0->selected; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Gives back how many entries a menu has. */
 s32 option_list_get_count_pal(UiOptionList *menu) { return menu->count; }
 
@@ -54,8 +50,6 @@ char *choice_list_construct_pal(UiChoiceList *menu)
     return menu;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 void choice_list_set_second_frame_pal(UiChoiceList *a0, s32 a1) { a0->shows_second_frame = a1; }
 
-/* Measured target: byte-identical across all 27 levels. */
 void choice_list_set_mode_pal(UiChoiceList *a0, s32 a1) { a0->mode = a1; }

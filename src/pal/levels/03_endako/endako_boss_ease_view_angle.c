@@ -7,6 +7,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} EndakoBossEaseViewAngleS0;
+
 extern u8 *cam_alloc_override_slot_pal(s32 a0);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
 extern f32 g_endako_boss_cam_dist __attribute__((sda));
@@ -60,6 +67,6 @@ void endako_boss_ease_view_angle_pal(Moby *moby) {
     f12 = 0.0f;
     math_approach_target_with_direction_mode(&angle_offset, &vars->lean, f12, f13, f14, f15, 0);
 
-    *(f32 *)(s0 + 0x1C) = 1.0f;
-    *(f32 *)(s0 + 0x14) = -vars->lean;
+    ((EndakoBossEaseViewAngleS0 *)s0)->unk_1C = 1.0f;
+    ((EndakoBossEaseViewAngleS0 *)s0)->unk_14 = -vars->lean;
 }

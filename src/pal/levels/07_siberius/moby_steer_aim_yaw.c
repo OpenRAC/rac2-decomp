@@ -39,7 +39,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     if (world_info->id != 0) {
         return;
     }
-    target_obj = g_turret_target_moby_l07;
+    target_obj = (Moby *)g_turret_target_moby_l07;
     if (target_obj == 0) {
         return;
     }

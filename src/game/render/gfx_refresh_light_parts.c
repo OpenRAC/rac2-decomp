@@ -86,10 +86,7 @@ extern int snd_send_cmd4a(void);
 extern int snd_send_cmd4b(void);
 extern void STUB_printf(const char *, ...);
 
-/* Frozen Batch A A02-list-add-88; acknowledged claim 38ceeb041b6ba12996de10c402ca54295587db96246845b83b2ec894986b096f. */
-
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
-
 
 extern int F46b43b72_D_001B8840[];
 
@@ -196,7 +193,6 @@ void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count)
 #define PACK_FLAG_7 (*(unsigned char *)0x001A7A4B)
 #define PACK_FLAG_8 (*(unsigned char *)0x001A7A42)
 
-
 /* Loads the texture pack of a program (the caller passes the level number;
    four boot flags replace it with packs 5 to 8) from the disc table: the
    pack's second part into the load buffer, whose first word is a count and
@@ -302,6 +298,12 @@ extern int g_packet_buffer_index[] __attribute__((sda));
 extern int g_vram_clut_second[] __attribute__((sda));
 extern int g_vram_level_image_address[] __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s16 unk_0C;
+} LoadDiscTableTextureBase;
+
 /* Reads entry index of the disc table into the free one of the two buffers at
    g_packet_buffer_table, uploads its 16x16 CLUT (at +0x20) and 8-bit image (at +0x420, width
    and height at +8 and +0xC) to VRAM at the addresses in g_vram_clut_second and g_vram_level_image_address,
@@ -309,7 +311,7 @@ extern int g_vram_level_image_address[] __attribute__((sda));
 void LoadDiscTableTexture(int index)
 {
     GsLoadImage packet;
-    char *base;
+    LoadDiscTableTextureBase *base;
     char *clut;
     UploadTable *table;
     int width, log;
@@ -318,20 +320,20 @@ void LoadDiscTableTexture(int index)
     VU1_syncChain(CHAIN_END);
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read(1);
-    clut = base + 0x20;
+    clut = (u8 *)base + 0x20;
     table = &g_disc_table;
     load_read_disc_with_pause(base, table->entries[index].off + table->base, table->entries[index].size);
     sceGsSetDefLoadImage(&packet, g_vram_clut_second[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(&packet, clut);
     gfx_wait_paths_idle(0, 0);
-    log = log2dim(*(int *)(base + 8));
-    width = *(int *)(base + 8) >> 6;
+    log = log2dim(base->unk_08);
+    width = base->unk_08 >> 6;
     if (width < 1)
         width = 1;
-    sceGsSetDefLoadImage(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 0xC));
+    sceGsSetDefLoadImage(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(&base->unk_08), base->unk_0C);
     FlushCache(0);
-    sceGsExecLoadImage(&packet, base + 0x420);
+    sceGsExecLoadImage(&packet, (u8 *)base + 0x420);
     gfx_wait_paths_idle(0, 0);
     {
         long image, tex, format, clut_base, word;

@@ -25,7 +25,6 @@ typedef struct {
 } HopSavedState;
 #define HOP_SAVED (*(HopSavedState *)&D_L04_001B9540)
 
-/* Check the hero's surface contact and optionally apply its movement impulse. */
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
 #undef HOP_SAVED
@@ -33,7 +32,6 @@ typedef struct {
 #define NOT_SDA __attribute__((section(".data")))
 
 /* rac1-decomp src/core/00118A40.c: func_00118EC0 */
-
 
 /* the second half of the record, at +0x20 */
 typedef struct {
@@ -44,24 +42,15 @@ typedef struct {
     u16 unk_18;
 } RecordTail;
 
-/* the record the level's other spawner builds: the same flag bytes, a word
-   and a colour, then a sixteen-byte block and the fields that follow it */
-/* the block at +0x30: a sixteen-byte vector and the float inside its last word */
-
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
 
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
 
-/* shared callee, named by its catalogue row (04:0031D3C8) */
-/* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
-   get that pointer's block (from +0xC) to moby_pulse_glow. */
 /* sched1 hoists the last statement of */
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
-/* the level's pointer to the byte the record carries in its second flag byte */
 /* the block at +0x20 of the record of kind 0x1A: what part_update_target_following reads to keep
    the effect on its target or on one of the target's joints */
 typedef struct {
@@ -117,16 +106,11 @@ void *part_spawn_sparkle_pal(void *position, void *spawn_vel, u32 duration, f32 
     return (u32)new_effect;
 }
 
-/* Same body as part_update_stretched_streak, with this function's own callees. */
-/* the header of one 0x1190-byte ripple patch */
 /* clears the three grids of every ripple patch and sets the patch's header fields */
 /* Cull a water grid tile against the near and far clip volumes, then submit it.
  * Adapted from RAC1 cull_and_submit_water_grid_tile (GPL-3.0), itself adapted
  * from Lombyte src/overlays/shared/gameplay/entities/002b8c08.c. */
 /* Build the eight cardinal and diagonal neighbor indices for each water tile. */
-/* Record the neighboring cells of the 16-unit grid. */
-/* Sets the 6-bit tag (bits 24-29) of every word in the state block's sub-array. */
-/* returns the packed header's signed rounded sixteen-byte block count in word units */
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
 /* Initialises particle i of this emitter: a random unit-cube direction, a random
    speed, size and lifetime from the emitter's three ranges, a zero age, the current

@@ -80,8 +80,6 @@ extern char g_trigger_boxes[];
 
 extern void draw_world_quad(char *, float *, int);
 
-/* The emitter table in the boot's resident memory, a ring of 0x70-byte records. */
-
 /* The level's own emitter counter, in the level's data. */
 extern int g_snd_emitter_cooldown __attribute__((sda));
 
@@ -107,7 +105,6 @@ typedef struct MobyFlipElementPart {
     int f20;
 } MobyFlipElementPart;
 
-
 typedef struct G {
     char pad[192];
     Moby *arr[22];
@@ -120,8 +117,6 @@ typedef struct Outer {
 } Outer;
 
 extern CameraSystem g_camera_l02;
-
-
 
 /* Walks an inline array of element pointers; for each element whose sub-object flag at +4 is zero it rewrites a 270-degree angle to -90, scales it by pi/180, compares a helper result against 0.001 and routes it through one of two pi/2 helpers, toggles the flag, then calls a two-pointer helper with element+192 and element+240. */
 /* Flips each element in the list to the opposite turn direction and turns it a quarter turn. Then it plays a sound for the first element. */
@@ -186,9 +181,6 @@ void part_spawn_spinning_pairs_l02(float *pos, int count) {
     }
 }
 
-/* Reads three angles through a helper, bends the object's own angle at +0xF8 into the same
-   range, converts all four and hands them to the four-argument report, then applies the
-   same bend to the local angles. */
 /* Reads the object's angles and shows them on the debug display. */
 void moby_show_angles_debug(Moby *moby)
 {
@@ -296,8 +288,6 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
     } while ((short)*list++ >= 0);
 }
 
-/* The zero vector the boot keeps for the shared helper. */
-
 /* Works out how far to turn left or right and up or down to face the player. The turn amounts are limited to a small range. */
 void turret_aim_at_hero_l02(Moby *moby) {
     Moby *self = moby;
@@ -337,8 +327,6 @@ typedef struct NearBlock {
     unsigned short f378;
 } NearBlock;
 
-/* Finds the entity of the object's group nearest to the player (within 1000.0), then adds
-   0x19 to the +0x378 timer of every other entity of the group. */
 /* Finds the object of the group that is nearest to the player. All the other objects of the group get a longer wait timer. */
 void moby_delay_group_except_nearest(Moby *owner)
 {
@@ -388,7 +376,6 @@ void moby_delay_group_except_nearest(Moby *owner)
     }
 }
 
-
 extern s32 g_moby_group_count_l02 __attribute__((sda));
 
 typedef struct GroupEntityObj {
@@ -396,8 +383,6 @@ typedef struct GroupEntityObj {
     short f378;
 } GroupEntityObj;
 
-/* Gives every entity of the object's group a random timer between 0x1E and 0x5A at +0x378
-   of its private block. */
 /* Gives every object in the group a random wait timer. */
 void moby_randomize_group_timers(Moby *owner)
 {
@@ -536,8 +521,6 @@ void enemy_init(Moby *obj) {
     if (vars->on_planet) gravity_get_up_direction(obj->position, vars->up, 0);
 }
 
-/* Runs the kind's entry hook: the first when the level flag is set, the second when the third
-   argument is clear, the third with the object's own angle otherwise. */
 /* Runs one of three movement helpers on the object, depending on the level flag and the mode. */
 int moby_run_entry_hook_by_mode(Moby *moby, char *target, int mode) {
     ChickenbotVars *vars = moby->pvars;
@@ -552,8 +535,6 @@ int moby_run_entry_hook_by_mode(Moby *moby, char *target, int mode) {
     return result;
 }
 
-/* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the
-   two placement helpers on the sub-object at +0x260. */
 /* Resets the object's turn values and counts up a frame counter. Then it moves the object with two helpers. */
 void moby_reset_turn_place(Moby *moby) {
     char *vars = moby->pvars;
@@ -845,10 +826,17 @@ int moby_get_busy_flag(Moby *moby) {
     return *(int *)(moby->pvars + 0xBC);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s16 unk_30;
+    /* 0x32 */ u8 pad_32[0x8A];
+    /* 0xBC */ s32 unk_BC;
+} MobySetVars;
+
 /* Sets the object's busy flag. */
 void moby_set_busy_flag(Moby *moby) {
     s32 vars = (s32)(s32)moby->pvars;
-    *(s32 *)((char *)vars + 0xBC) = 1;
+    ((MobySetVars *)vars)->unk_BC = 1;
 }
 
 /* Clears the object's busy flag. */
@@ -932,7 +920,6 @@ void moby_copy_vars_byte_40_to_25(Moby *moby) {
 /* Boundary suspect: the retail body at this row is an epilogue (`addiu $sp,$sp,0x50; nop;
    jr $ra; nop`), so the catalogue row starts inside the function before it. Not a function. */
 
-/* Forwards the first argument with a null second and a third of three. */
 /* Its callback callers also supply two integer slots that this body ignores. */
 void moby_set_anim_type_three(Moby *moby, int unused_a1, int unused_a2) {
     SetDeathBits(moby, 0, 3);
@@ -985,7 +972,6 @@ void gfx_draw_aimed_effect_packet(float *pos, int color_low, int alpha, char *re
     draw_world_quad(&pkt, m, 0);
 }
 
-/* Below 6000 in the low half-word, while the high one reads three. */
 /* Calls a helper when the player's two values hit a certain setting. */
 void snd_resume_stream_if_ready(void) {
     if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 0x1770)
@@ -1035,7 +1021,7 @@ int moby_get_vars_counter(Moby *moby) {
 /* Sets the object's counter value to 1. */
 void moby_set_vars_counter_to_1(Moby *moby) {
     s32 vars = (s32)(s32)moby->pvars;
-    *(s16 *)((char *)vars + 0x30) = 1;
+    ((MobySetVars *)vars)->unk_30 = 1;
 }
 
 /* Clears the object's counter value. */

@@ -96,10 +96,6 @@ extern void group_wake_members(Moby *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern CameraSystem g_camera_l16;
 
-/* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of g_camera_eye_l16, runs
-   moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object reports, and
-   runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
 void small_enemy_part_update(Moby *moby)
 {
@@ -150,8 +146,6 @@ extern u16 *g_moby_group_lists_l16[];
 extern Moby *g_moby_pool_start_l16[] __attribute__((sda));
 extern s32 g_moby_group_count_l16[] __attribute__((sda));
 
-/* Sets a flag word in the state record (+0x68) of every entity of the object's group, stopping
-   at the first id with no entity: +0x244 for class 0xF35, +0x24C for class 0xEA3. */
 /* Tells the other objects in the same group that one of them has been woken. */
 void group_wake_members(Moby *moby)
 {
@@ -174,8 +168,6 @@ void group_wake_members(Moby *moby)
     }
 }
 
-/* Copies the measured 32-bit field pair of the handle reached at 0x68 onto the second
-   pair after the helper has prepared the object's second half. */
 /* Copies the position pair of the object once its second half is ready. */
 void snivelak_copy_position_pair_after_setup(Moby *moby)
 {
@@ -268,8 +260,6 @@ void moby_bob_along_sine_wave(Moby *moby)
     snivelak_emit_fire_burst(moby2);
 }
 
-/* Routes one transition request to the handle itself or to its first child, depending on
-   the state word and on which of the two animation slots is current. */
 /* Plays an animation on the object, or on its child when the object is in the other mode. */
 void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float frame)
 {
@@ -322,8 +312,6 @@ void RequestVoiceLine(Moby *moby, s32 idx)
     }
 }
 
-/* Walks a rotating candidate index over the measured byte table until a free slot
-   is found, arms it, and clears the whole window when none is. */
 /* Picks a voice line in a range that was not played yet, and resets the range when all were played. */
 void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 {
@@ -410,11 +398,6 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
 
 extern int coll_sweep_from_object(void *, void *, float, s32, float, float, s32, s32, s32);
 
-/* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
-   runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
-   +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_eye_l16,
-   spawns six particles and frees itself. */
 /* Moves a flying debris piece and makes it explode with particles when it hits something. */
 void debris_piece_update_l16(Moby *moby)
 {
@@ -474,8 +457,6 @@ void debris_piece_update_l16(Moby *moby)
     }
 }
 
-/* Prepares a 16-byte record from the handle and reports one when the queried value
-   does not exceed zero. */
 /* Returns 1 when the object is behind the surface in front of it. */
 s32 coll_is_behind_surface(Moby *moby)
 {

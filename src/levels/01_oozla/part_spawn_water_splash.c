@@ -14,7 +14,6 @@ extern int g_level_frame_count_l01;
 extern float level_get_water_height(void);
 extern float g_water_height_l01[];
 
-/* Same body as part_spawn_water_splash_effects, with this function's own callees. */
 /* Makes a small water splash with bubbles and drops. It will not repeat for a few frames. */
 void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
 {

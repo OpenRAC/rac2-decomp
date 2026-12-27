@@ -17,9 +17,6 @@ extern CameraSystem g_camera_l07;
 extern u8 *g_boss_move_object_slots[] __attribute__((sda));
 extern u8 g_boss_hit_counters[];
 
-/* Clears flags 0x41 and 0x80 and sets 0x1000 on the object and its two children, enters state 3
-   with or without a target (with one, the tier clamped to 0..1 picks the quadword copied to
-   +0x3E0), then sets +0x430 and +0x20 from the tier's share of the duration at +0x24. */
 /* Starts the boss's moving state: clears flags on it and its two helpers, remembers the target, and sets the timers for the given tier. */
 void boss_start_move_tier(Moby *obj, void *target, s32 tier)
 {

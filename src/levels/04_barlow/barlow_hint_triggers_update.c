@@ -48,6 +48,13 @@ static __inline__ unsigned int BarlowHintPlayed(UsageStat *hint, int level) { re
 
 typedef struct { char pad[0x14]; unsigned char active; } BarlowVendor;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x54];
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ u8 pad_58[0x4];
+    /* 0x5C */ s32 unk_5C;
+} BarlowHintTriggersUpdateVehicle;
+
 /* Watches the player's progress on this level and shows the right hint messages, and also checks on the vendor. */
 void barlow_hint_triggers_update(Moby *moby)
 {
@@ -94,8 +101,8 @@ void barlow_hint_triggers_update(Moby *moby)
             if(frame-last_frame>1080 || !last_frame) subtitle_request_voice_line(0x9DC,0x33);
             else if(last_frame<frame) g_subtitle_history[51].last_time=frame;
             if(g_hero.items[0].item_id==ITEM_THERMANATOR && g_hero.items[0].moby) {
-                char *vehicle=g_hero.items[0].moby->pvars;
-                if(*(int *)(vehicle + 0x54) && !*(int *)(vehicle + 0x5C)) g_subtitle_history[51].count=65535;
+                BarlowHintTriggersUpdateVehicle *vehicle=g_hero.items[0].moby->pvars;
+                if(vehicle->unk_54 && !vehicle->unk_5C) g_subtitle_history[51].count=65535;
             }
         }
         if(pvars->linked_moby!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {

@@ -5,7 +5,6 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* The third argument to moby_transform_joint_point is a full 64-byte affine matrix. */
 /* Keeps the two parts attached to the object in place: copies position and rotation to the first and places the second using the object transform. */
 void ship_attach_parts(Moby *moby)
 {

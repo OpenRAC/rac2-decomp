@@ -16,8 +16,6 @@ extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
-/* Same body as hero_process_input_command, with this function's own callees. */
-
 /* Moves the hero out of any walls or objects it overlaps, trying up to eight times. Returns -1 if the hero had to move too far. */
 int hero_push_out_of_collisions(int mode)
 {

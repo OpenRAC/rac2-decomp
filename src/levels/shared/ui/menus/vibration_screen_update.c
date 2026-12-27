@@ -14,17 +14,23 @@ void* list_page_construct_l00(void* param_1);
 
 extern unsigned long long option_list_construct(unsigned long long);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2A8];
+    /* 0x2A8 */ s32 unk_2A8;
+    /* 0x2AC */ f32 *position;
+} VibrationScreenUpdatePage;
+
 /* Updates and positions the page's prompt bar; cross on row 0 toggles an option byte. Returns 1
    when cross is pressed. */
-int vibration_screen_update_l00(char *page, int buttons)
+int vibration_screen_update_l00(VibrationScreenUpdatePage *page, int buttons)
 {
     float *position;
 
-    prompt_bar_update(page + 8);
-    position = *(float **)(page + 0x2AC);
-    prompt_bar_set_position_l00(position[0], position[1], page + 8);
+    prompt_bar_update((u8 *)page + 8);
+    position = page->position;
+    prompt_bar_set_position_l00(position[0], position[1], (u8 *)page + 8);
 
-    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
+    if ((buttons & 0x40) && page->unk_2A8 == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -40,6 +46,12 @@ char *single_toggle_d_construct_l00(UiToggleScreen *object)
     return object;
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2A8];
+    /* 0x2A8 */ s32 unk_2A8;
+    /* 0x2AC */ f32 *position;
+} SingleTogglePage;
+
 /* Updates and positions the page's prompt bar; cross on row 0 toggles an option byte. Returns 1
    when cross is pressed. */
 int single_toggle_d_update_l00(char *page, int buttons)
@@ -47,10 +59,10 @@ int single_toggle_d_update_l00(char *page, int buttons)
     float *position;
 
     prompt_bar_update(page + 8);
-    position = *(float **)(page + 0x2AC);
+    position = ((SingleTogglePage *)page)->position;
     prompt_bar_set_position_l00(position[0], position[1], page + 8);
 
-    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
+    if ((buttons & 0x40) && ((SingleTogglePage *)page)->unk_2A8 == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -73,10 +85,10 @@ int single_toggle_e_update_l00(char *page, int buttons)
     float *position;
 
     prompt_bar_update(page + 8);
-    position = *(float **)(page + 0x2AC);
+    position = ((SingleTogglePage *)page)->position;
     prompt_bar_set_position_l00(position[0], position[1], page + 8);
 
-    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
+    if ((buttons & 0x40) && ((SingleTogglePage *)page)->unk_2A8 == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -123,9 +135,6 @@ void list_menu_noop_hook_l00(void)
 }
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
 
 unsigned long item_list_construct_l00(unsigned long value)
 {
@@ -207,23 +216,26 @@ void option_list_set_marks_selected_l00(Moby *owner, struct Moby *value)
 }
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
 
 unsigned long direction_list_construct_l00(unsigned long value)
 {
   return value;
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x157C];
+    /* 0x157C */ s32 unk_157C;
+    /* 0x1580 */ s32 unk_1580;
+} HudSetObject;
+
 /* Stores a value in one of the object's fields. */
-void hud_set_has_fixed_weapon(char *object, int value) {
-    *(int *)(object + 0x157C) = value;
+void hud_set_has_fixed_weapon(HudSetObject *object, int value) {
+    object->unk_157C = value;
 }
 
 /* Stores a value in the next field after the one set by the previous function. */
-void hud_set_fixed_weapon(char *object, int value) {
-    *(int *)(object + 0x1580) = value;
+void hud_set_fixed_weapon(HudSetObject *object, int value) {
+    object->unk_1580 = value;
 }
 
 /* Does nothing. */
@@ -248,9 +260,6 @@ void hud_draw_help_box_l00(char *p)
 }
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
 
 unsigned long menu_return_object_unchanged_l00(unsigned long value)
 {

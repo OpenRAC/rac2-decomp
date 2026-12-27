@@ -7,8 +7,6 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-/* The integer and floating argument banks retain their respective orders. */
-
 /* Draws the Leviathan's charge-up flash in front of it and shoots sparks outward while the flash grows. */
 void leviathan_draw_charge_flash(Moby *moby)
 {

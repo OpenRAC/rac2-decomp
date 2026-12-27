@@ -31,8 +31,8 @@ void arena_update_loss_history_pal(Moby *object)
     u8 *counts;
     u8 *energies;
     u8 *motions;
-    if (state->crowd_list == 255) return;
-    groupList = (short *)g_moby_group_lists_l11[state->crowd_list];
+    if (state->fighter_group == 255) return;
+    groupList = (short *)g_moby_group_lists_l11[state->fighter_group];
     if (groupList == 0) return;
     list = groupList;
     if (object->state == 9 && object->command == 0) return;

@@ -14,7 +14,6 @@ extern int g_lane_slot_list[5] __attribute__((sda));
 extern int g_space_ship_lane_count[] MACRO_ADDR;
 extern char *g_ship_path_table[];
 
-
 /* Reading the slot through an accessor matters: its inlined block stays at
  * the top of the rotated while loop, so cse1 does not merge the loop's table
  * base with the pre-test's and retail's separate loop copy is kept. */
@@ -22,10 +21,6 @@ static inline int SlotAt(int i) {
     return g_lane_slot_list[i];
 }
 
-/* Advances the current slot round-robin to the next one not yet spent (-1),
- * giving up after a full turn. Two point pairs are built from the first and
- * last points of the slot's record, and the slot is marked spent once
- * WalkPathIsClear accepts both pairs. */
 /* Picks the next flight lane that has not been checked yet and tests whether it is clear to fly along. */
 void space_ship_pick_next_lane_to_check(Moby *moby) {
     float left_start[4], right_start[4], left_end[4], right_end[4], right_offset[4], left_offset[4], direction[4], start_up[4], end_up[4], offset[4];

@@ -7,7 +7,7 @@
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 g_chosen_head_item[] __attribute__((sda));
-extern char g_pickup_entry_table[];
+extern SpaceShipAmmo g_giant_clank_ammo;
 
 /* Install this level's player parameters and start the shared subsystems. */
 void level_init_player_params(void)
@@ -26,5 +26,5 @@ void level_init_player_params(void)
     hero_clear_queued_anim();
     hero_set_move_state_l22(HERO_STATE_IDLE, 1);
     trail_reset_slots();
-    g_hero.giant_clank_weapon = g_pickup_entry_table;
+    g_hero.giant_clank_ammo = &g_giant_clank_ammo;
 }

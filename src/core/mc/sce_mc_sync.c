@@ -156,13 +156,6 @@ typedef struct {
 } SceMcDeleteRequest;
 
 /* rac1-decomp src/core/001236F0.c: func_00124410 */
-/* sceMcDelete(port, slot, fname): rejects a null/empty fname (SignalSema,
-   return -210), else strncpy's it into the shared sifParamFname
-   descriptor's name field (g_mc_get_dir_request+0x14), fills in port/slot/flags
-   and force-terminates at the max length, then runs RPC 0xF (delete)
-   through cd_base. Nonzero (queued) result SignalSemas and returns the
-   handle; 0 records the command and returns 0 -- the same idiom as
-   sceMcRead/sceMcRead. */
 /* Deletes a file on a memory card. */
 int sceMcDelete(int port, int slot, char *fname) {
     char *client = g_mc_rpc_client;
@@ -195,7 +188,6 @@ int sceMcDelete(int port, int slot, char *fname) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124528 */
-/* RPC 0x11, the same shape with two request words. */
 /* Sends a memory card command that takes a port and a slot (probably the unformat command). */
 int sceMcUnformat(int port, int slot) {
     char *client = g_mc_rpc_client;
@@ -229,11 +221,6 @@ int dbc_get_server_version(void) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124650 */
-/* Bind the two IOP servers 0x80000900 and 0x8000091B (retrying with a
-   busy wait; exit(-1) if binding fails), check the server version
-   (dbc_get_server_version: major 2), clear the 16-word table dbc_port_link_states and read
-   the configuration into dbc_work_area. Returns 1, or 0 on a version
-   mismatch. */
 /* Connects to the controller servers, checks their version and sets up the shared tables. */
 int sceDbcInit(void) {
     int i;

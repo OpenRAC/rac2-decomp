@@ -35,6 +35,12 @@ extern void STUB_printf(const char *, ...);
 extern void part_spawn_small_burst(void *, float);
 extern void TransferStateToNearestEligibleObject(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} TrooperLegsVars;
+
 /* Update for the Megacorp Trooper Legs (moby class 3343). It picks what the trooper does next: walk, aim, shoot or die. */
 void trooper_legs_update(Moby *moby)
 {
@@ -209,9 +215,9 @@ void trooper_legs_update(Moby *moby)
         break;
     case TROOPER_TURNS_TO_PATH:
         if (pvars->path != -1) {
-            char *path_point = (char *)((u8 *)g_paths_l09[pvars->path] + (pvars->move.path_point) * 16);
-            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(path_point + 0x10) - moby->position[0],
-                                              *(float *)(path_point + 0x14) - moby->position[1]));
+            TrooperLegsVars *path_point = (char *)((u8 *)g_paths_l09[pvars->path] + (pvars->move.path_point) * 16);
+            moby_step_at_own_position_factor(moby, fast_arc_tan(path_point->unk_10 - moby->position[0],
+                                              path_point->unk_14 - moby->position[1]));
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (pvars->path != -1)

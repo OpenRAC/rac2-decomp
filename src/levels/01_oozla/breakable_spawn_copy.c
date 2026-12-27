@@ -6,7 +6,6 @@
 #include "vector_math.h"
 #include "structs/moby.h"
 
-/* Install the full position and owner identity before activating the new object. */
 /* Creates a copy of the breakable object at the given position, using the colour and owner of the original. */
 Moby *breakable_spawn_copy(Moby *owner, const VecQuad *position)
 {

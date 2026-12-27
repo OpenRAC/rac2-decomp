@@ -15,7 +15,6 @@ extern u16 *g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 
-
 /* Builds the actor's target point: the path's middle point plus an offset of `len` (the distance
    from that middle point to the path's first point) at a random angle (math_random_angle), adjusted by
    path_clamp_move_to_area.  For path step 0 it then walks the group's id list, and when the way from
@@ -24,7 +23,6 @@ extern int g_moby_group_count_l02 __attribute__((sda));
    Spelling: the walk is the matched id-list walk (a `for` loop with the redundant `p != 0 &&`
    in its test, which keeps jump.c from duplicating the test), and `p` is looked up from the raw
    group word before `g` takes it; that order gives retail's registers for the entry block. */
-/* The update caller also supplies an output pointer; this body derives it from self. */
 /* Picks a new spot for the enemy to walk to, near the middle of its path, and avoids spots where it would run into something. */
 void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     PathFollowerAiVars *state = self->pvars;

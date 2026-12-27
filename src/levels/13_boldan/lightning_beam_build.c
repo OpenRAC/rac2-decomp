@@ -15,6 +15,12 @@ extern char *g_cuboids_l13 __attribute__((sda));
 extern CameraSystem g_camera_l13;
 /* The two spark colours as read by the second loop's unused pick. */
 extern const int D_L13_001B16C0_1[], D_L13_001B16C4_1[];
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ f32 unk_78;
+} LightningBeamBuildFrame;
+
 /* Builds a new random lightning beam for the object, with its path points, branches and sparks. */
 void lightning_beam_build(Moby *moby) {
     LightningBeamVars *beam = moby->pvars;
@@ -101,9 +107,9 @@ void lightning_beam_build(Moby *moby) {
     if (vec_distance_xy(moby->position, g_camera_l13.pos) >= 4.0f) {
         int color;
         int l;
-        char *frame=(char *)((beam->idx<<7)+(int)g_cuboids_l13);
-        beam->rotation[2]=*(float *)(frame+0x78);
-        beam->rotation[1]=*(float *)(frame+0x74);
+        LightningBeamBuildFrame *frame=(char *)((beam->idx<<7)+(int)g_cuboids_l13);
+        beam->rotation[2]=frame->unk_78;
+        beam->rotation[1]=frame->unk_74;
         beam->rotation[1]+=math_random_signed_float_range(0.0f,30.0f)*DEG(1);
         beam->rotation[0]=math_random_angle();
         euler_to_matrix(matrix,beam->rotation);

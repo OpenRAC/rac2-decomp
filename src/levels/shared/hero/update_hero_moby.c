@@ -9,9 +9,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* Its first two callees differ by level (ref_ names); hero_is_in_water is C in
-   hero_check_targeting_triggers.c with the same 27 places. */
-
 /* Copies the hero position and facing onto the hero object each frame. When it is on the ground it updates the two foot contact points. */
 void update_hero_moby(void)
 {

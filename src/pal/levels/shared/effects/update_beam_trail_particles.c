@@ -8,14 +8,6 @@
 #include "enums/level.h"
 #include "structs/moby.h"
 
-extern int g_current_map_index;
-extern Moby *g_moby_pool_start_l05;
-extern int g_level_effect_enabled __attribute__((sda));
-/* The resident level index is also read through its GP address view. */
-extern int current_level_gp SDATA(D_001A79F0);
-extern Vec4 g_zero_vector_l05 __attribute__((sda));
-extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
-
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ f32 unk_04;
@@ -31,6 +23,20 @@ typedef struct {
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 unk_10;
 } BeamTrailParticlesVars2;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} UpdateBeamTrailParticlesParticle;
+
+extern int g_current_map_index;
+extern Moby *g_moby_pool_start_l05;
+extern int g_level_effect_enabled __attribute__((sda));
+/* The resident level index is also read through its GP address view. */
+extern int current_level_gp SDATA(D_001A79F0);
+extern Vec4 g_zero_vector_l05 __attribute__((sda));
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
 
 /* Updates the trail particles around the beam object and draws them as sprites (PAL: both effect lifetimes scaled for 50 Hz). */
 void UpdateBeamTrailParticles_pal(Moby *object)
@@ -62,8 +68,8 @@ void UpdateBeamTrailParticles_pal(Moby *object)
                 if (*life <= 0.0f) {
                     qcopy(particle, axis);
                     *(float *)(particle) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(particle + 4) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(particle + 8) += math_random_float_range(-0.2f, 0.2f);
+                    ((UpdateBeamTrailParticlesParticle *)particle)->unk_04 += math_random_float_range(-0.2f, 0.2f);
+                    ((UpdateBeamTrailParticlesParticle *)particle)->unk_08 += math_random_float_range(-0.2f, 0.2f);
                     vec_scale_to_length(particle, particle, math_random_float_range(24.0f, 30.0f));
                     FastVecAdd(particle, particle, object->position);
                     *life = math_random_float_range(11.0f, 14.0f);

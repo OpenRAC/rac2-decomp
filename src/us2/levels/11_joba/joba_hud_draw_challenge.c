@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "globals/view_params.h"
@@ -32,7 +33,7 @@ extern char g_str_wave_name_format[];
 extern s32 g_arena_wave_kill_targets_a[] SDATA(D_L11_001B14B8);
 extern s32 g_arena_wave_kill_targets_b[] SDATA(D_L11_001B14D0);
 extern s32 g_arena_wave_kill_targets_c[] SDATA(D_L11_001B14D8);
-extern s16 *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
+extern JobaChallenge *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
 extern s32 g_challenge_hud_text_color __attribute__((sda));
 
 extern s32 g_challenge_hud_f_window_flags __attribute__((sda));
@@ -323,7 +324,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         if (((JobaHudDrawChallengeVars *)data)->unk_1F0 == 0xA) {
             sprintf_n(buf, g_str_wave_number_format, ((JobaHudDrawChallengeVars *)data)->unk_1F2 + 1);
         } else {
-            sprintf_n(buf, g_str_wave_name_format, ((JobaHudDrawChallengeVars *)data)->unk_1F2 + 1, *g_arena_challenge_table_2_l11[((JobaHudDrawChallengeVars *)data)->unk_1F0]);
+            sprintf_n(buf, g_str_wave_name_format, ((JobaHudDrawChallengeVars *)data)->unk_1F2 + 1, g_arena_challenge_table_2_l11[((JobaHudDrawChallengeVars *)data)->unk_1F0]->wave_count);
         }
         DRAWBUF(text_draw_window_large, &wave_window);
         DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(TEXT_ROUND)));

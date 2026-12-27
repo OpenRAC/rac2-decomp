@@ -11,15 +11,9 @@
 #include "game/render.h"
 #include "game/weapons.h"
 
-/* The parts of a moby that TranslateObjectAndView reads. */
-
-/* The hero fields TranslateObjectAndView reads; ground is the moby the hero stands on. */
-
 /* The level's camera at g_camera_l00 (its address differs per level); only its
    position at +0x140 is read here. */
 
-/* shared native body of family 5a97ab89858c */
-/* shared native body of family 9a8a2404 */
 extern unsigned char *level_get_slot_body(int id, int index);
 
 extern int *level_get_slot_header(int id, int index);

@@ -53,11 +53,8 @@ extern int armed_enemy_has_partner_in_group(char *);
 
 extern void moby_set_controller_speed_limits(float, float, float, float);
 
-/* Stores the quadword the caller passes into the record at +0xF0. */
 /* path_enemy_start_fall is a near miss: nonmatching/levels/func_L02_003CADA8.c */
-/* Stores the quadword the caller passes into the record at +0xB0. */
 /* platform_start_fall is a near miss: nonmatching/levels/func_L02_003D01F0.c */
-/* Callers also supply a candidate pointer; this predicate only inspects arg0. */
 /* Tells whether the enemy is holding its extra object and is in one of its attack states. */
 int armed_enemy_is_holding_in_attack(Moby *self, void *candidate) {
     int result = 0;
@@ -141,9 +138,6 @@ extern Record40 *g_tfrag_render_data_l02 __attribute__((sda));
 
 extern int g_sky_wide_record_count __attribute__((sda));
 
-/* Walks the two record tables and shifts each record's x by one period (2000, and 2048000 for the
-   second table, whose limit is scaled by 1024): down while x > 0 for the records on the flagged side
-   of the limit (z below it when flag is set), up while x < 0 for the others. */
 /* Shifts the sky and track records sideways by one full period so they wrap around, depending on which side of the limit they are on. */
 void sky_shift_records_by_period(int flag, float limit) {
     SkyEntry *record;
@@ -177,7 +171,6 @@ void sky_shift_records_by_period(int flag, float limit) {
 
 /* Multiplies two 3x3 rotation matrices and keeps the fourth column of the result unchanged. */
 ASM_FUNC("asm/levels", mat_multiply_rotation);
-
 
 extern ScenePlaybackState g_scene_playback_state_l02;
 
@@ -516,7 +509,7 @@ void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
 void armed_enemy_setup(Moby *self, int delay) {
     ArmedEnemyVars *state = self->pvars;
 
-    state->partner_state = 0;
+    state->fight_kind = 0;
     state->info.health = (float)state->info.max_health;
     moby_set_controller_speed_limits(PER_SEC_SQ(20), PER_SEC(6.2f), DEG(0.2f),
                 PER_SEC(DEG(1440)));
@@ -579,7 +572,6 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
         enemy_release_effect_record(self);
 }
 
-/* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random spot a few steps away from the target point for the enemy to walk to. */
 void armed_enemy_pick_point_near_target(Moby *self, float *target_point) {
     ArmedEnemyVars *state;

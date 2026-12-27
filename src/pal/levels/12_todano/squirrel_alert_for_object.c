@@ -8,6 +8,14 @@
 
 #include "moby_classes.h"
 #include "structs/moby.h"
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x138];
+    /* 0x138 */ s32 path_index;
+    /* 0x13C */ u8 pad_13C[0x238];
+    /* 0x374 */ u8 *unk_374;
+} SquirrelAlertForObjectVars;
+
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 extern u16 *g_moby_group_lists_l12[];
@@ -29,8 +37,8 @@ u8 *squirrel_alert_for_object_pal(s32 index, Moby *obj)
         Moby *rec = &g_moby_pool_start_l12[*entry & 0x7FFF];
 
         if (rec->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-            u8 *vars = rec->pvars;
-            LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
+            SquirrelAlertForObjectVars *vars = rec->pvars;
+            LevelPath *zone = g_paths_l12[vars->path_index];
 
             if (point_in_path_xy(obj->position, zone->points, zone->count) != 0) {
                 if (rec->state == 9) {
@@ -46,7 +54,7 @@ u8 *squirrel_alert_for_object_pal(s32 index, Moby *obj)
                         anim_start_blended_pal(rec, 7, 0, 0x11);
                     }
                 }
-                *(u8 **)(vars + 0x374) = obj;
+                vars->unk_374 = obj;
                 found = rec;
                 break;
             }

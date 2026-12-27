@@ -23,6 +23,13 @@ extern TaboraVec g_slot_pane_matrices[][4];
 extern CameraSystem g_camera_l08;
 extern char g_particle_texture_table_l08[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ u32 unk_18;
+} DrawRibbonStripsVisual;
+
 /* Draws a pair of ribbon strips between the supplied endpoints, with occasional
    particles at the requested segment. The two strips have independent textures.
    The named constants and argument copies are read inside the loop: gcse folds them, and
@@ -35,7 +42,8 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     float width, segments, scroll, randomRadius, randomAngle, taper;
     u32 color0, color1, saved0, saved1;
     int i, corner, corner2;
-    char *settings, *settings2, *visual, *base;
+    DrawRibbonStripsVisual *visual;
+    char *settings, *settings2, *base;
     Particle *spark;
     char **owner;
     int entry = slot, row = slot;
@@ -151,8 +159,8 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
                 visual = spark->data;
                 settings = *(char **)(base + 0xD4);
                 spark->texture = settings[0];
-                *(float *)(visual + 0x10) = 1 / IntToFloat(spark->timer);
-                *(u32 *)(visual + 0x18) = 0x7F207F;
+                visual->unk_10 = 1 / IntToFloat(spark->timer);
+                visual->unk_18 = 0x7F207F;
                 spark->size = 150000;
                 corner2 = rand() & mask;
                 spark = part_spawn_short_lived(quad.corners[corner2], particle, flashCount, *owner);
@@ -160,8 +168,8 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
                     visual = spark->data;
                     settings2 = *(char **)(base + 0xD4);
                     spark->texture = settings2[0];
-                    *(float *)(visual + 0x10) = 1 / IntToFloat(spark->timer);
-                    *(u32 *)(visual + 0x18) = 0xFFFFFF;
+                    visual->unk_10 = 1 / IntToFloat(spark->timer);
+                    visual->unk_18 = 0xFFFFFF;
                     spark->size = 30000;
                 }
             }

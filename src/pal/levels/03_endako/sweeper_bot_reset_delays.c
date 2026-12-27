@@ -6,6 +6,10 @@
 #include "vector_math.h"
 #include "globals/path_entry_entry.h"
 
+typedef struct {
+    u16 raw;
+} StreamEntry;
+
 /* sweeper_bot_reset_delays_pal, the PAL copy of sweeper_bot_reset_delays: the same C, where scale func_31BA30(0x28, 0x32); lit 0x6 becomes 0x5; rename func_31BA30 becomes math_random_int_range. */
 
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
@@ -17,9 +21,6 @@ extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern u8 *g_moby_group_lists_l03[];
 
 /* One word of a stream: bits 0..14 name a record, bit 15 ends the walk. */
-typedef struct {
-    u16 raw;
-} StreamEntry;
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
@@ -28,17 +29,9 @@ typedef struct {
  * boot steps with 13 (hero_equip_item returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
  * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
-/* ticks the entity's sub-states, feeds the 0x95 counter to the engine and
- * re-arms its 200-second timer */
-/* draws a value distinct from the state's current one and stores the table word it names */
 /* steps the entity's two blend channels and its rate */
 void endako_boss_blend_parts(u8 *entity);
 
-/* hands every record of the stream at slot 0xAC to func_3A2F48 */
-/* appends one word to the level state's 30-entry table */
-
-/* Picks the free voice slot the entity asks for, unless the engine is busy
-   or already holds that slot. */
 /* endako_boss_remove_target has a near miss in drafts/L03_003F09C0-w29-nearmiss.c: the
  * body is byte-identical except that the two `addu` come out (index, base)
  * instead of the retail's (base, index). */
@@ -50,7 +43,7 @@ void sweeper_bot_reset_delays_pal(Moby *entity) {
     StreamEntry *p;
     Moby *record;
 
-    if (entity->group == MOBY_NO_GROUP) return;
+    if (entity->group == 0xFF) return;
     entry = (StreamEntry *)g_moby_group_lists_l03[entity->group];
     if (entry == 0) return;
     p = entry;
@@ -68,7 +61,4 @@ void sweeper_bot_reset_delays_pal(Moby *entity) {
     } while (1);
 }
 
-/* asks the current entry to resolve; 1 when it consumed the query */
-/* Projects the state position onto its path, clamps lateral displacement,
- * advances the path blend nearby, and maintains its movement sound. */
 /* re-arms the moby's two channel counters and its 200-second timer */

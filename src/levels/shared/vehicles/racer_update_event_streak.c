@@ -29,15 +29,22 @@ extern s32 g_racer_streak_event_seen __attribute__((sda));
 extern s32 g_racer_streak_reached __attribute__((sda));
 extern s32 g_racer_streak_count __attribute__((sda));
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x724];
+    /* 0x724 */ s32 event_flag;
+    /* 0x728 */ u8 pad_728[0x1C];
+    /* 0x744 */ s32 unk_744;
+} RacerUpdateEventStreakVars;
+
 /* Counts how often a player event happens in a row. Three times in a row sets a flag, and a long gap resets the count. */
 void racer_update_event_streak(void) {
-    s8 *vars;
+    RacerUpdateEventStreakVars *vars;
     s32 new_count;
     s32 event_flag;
 
     vars = ((Moby *)g_racer_streak_moby)->pvars;
-    if (*(s32 *)(vars + 0x744) < 5) {
-        event_flag = *(s32 *)(vars + 0x724);
+    if (vars->unk_744 < 5) {
+        event_flag = vars->event_flag;
         g_racer_streak_event_seen = 1;
         if (event_flag != 0) {
             new_count = g_racer_streak_count + 1;
@@ -49,6 +56,6 @@ void racer_update_event_streak(void) {
     } else if (g_racer_streak_count < 4) {
         g_racer_streak_count = 0;
     }
-    *(s32 *)(vars + 0x724) = 0;
-    *(s32 *)(vars + 0x744) = 0;
+    vars->event_flag = 0;
+    vars->unk_744 = 0;
 }

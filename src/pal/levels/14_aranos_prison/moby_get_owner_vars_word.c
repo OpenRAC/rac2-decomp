@@ -14,6 +14,8 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/help_prompt.h"
+
 extern void gfx_draw_scrolling_surface_quad(void *);
 /* The same entity-base pointer is read both absolutely and through $gp. */
 
@@ -21,33 +23,21 @@ extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, floa
 
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
-/* True once the gadget in slot 10 has been upgraded. */
 
-/* Shows help message MSG unless its history entry IDX says it was shown in the last 18 seconds. */
-
-/* The first time only records history entry IDX as seen in this level; later times show MSG. */
-
-/* Drives the prison's help prompts: links the target moby, plays the hints at the trigger zones
-   and records which help messages were already shown. */
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 unsigned int moby_get_owner_vars_word_pal(Moby *moby)
 {
-    unsigned int vars;
+    unsigned int pvars;
     unsigned int value;
 
-    vars = (unsigned int)moby->pvars;
-    value = *(unsigned int *)(vars + 0x18);
+    pvars = (unsigned int)moby->pvars;
+    value = ((HelpPromptVars *)pvars)->count;
     return value;
 }
 
-/* Normalises and combines two temporary vectors from a state block, dispatches on the combined result and conditionally scales the output vector. */
-/* Looks up the graph nodes of first and second and, when they differ, sets (or with clear,
-   clears) bit 7 of the link between them in both nodes' four link bytes. The links of node 0
-   serve as the base for both scans, and both scans read the two ids from their stack slots. */
 /* The level's own jump table (the label of the data blob at 0x002AA360). */
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
 
-/* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 /* The 0x100-byte entity record (PrisonEntity, declared further down), with only the
    fields this function uses. */
 extern u8 g_saved_mission_flags[];
@@ -61,9 +51,7 @@ void snd_queue_level_jingle(char *a0);
 /* The same global as g_moby_pool_start_l14, under a second name: this access is
    $gp-relative, that one absolute. */
 /* Walks the 0x7FFF-masked id list at table[index] and flags class 0x112B entries. */
-/* Fills the owner's screen slot with the width the display state reports. */
 /* Per-object state of the sliding gate (sliding_gate_update_l14). */
-/* A 0x100-byte entity record. */
 /* Gate logic: opens when the player nears, is hit open by linked objects, and
    hands off to the next object when it slides clear. */
 float math_wrap_angle_full_turn(float x);

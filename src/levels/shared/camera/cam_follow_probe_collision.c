@@ -23,12 +23,19 @@ typedef struct {
     /* 0x234 */ f32 unk_234;
 } CamFollowProbeCollisionHeroState;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ s16 unk_38;
+    /* 0x3A */ u8 pad_3A[0xE];
+    /* 0x48 */ void *target;
+} CamFollowProbeCollisionController;
+
 /* Probes up to three positions from the owner block's blend point, records which probe
    succeeded, classifies the view direction into the +0x38 flag and hands the result on. */
 void *cam_follow_probe_collision(char *object)
 {
     char *camera_state = *(char **)(object + 0x70);
-    char *controller = camera_state + 0x1F0;
+    CamFollowProbeCollisionController *controller = camera_state + 0x1F0;
     void *transform = camera_state + 0x60;
     char *movement = camera_state + 0x160;
     VecQuad probe_point, direction;
@@ -43,9 +50,9 @@ void *cam_follow_probe_collision(char *object)
     char *camera_object = (char *)g_camera_l00.follow.pos;
 
     FastVecAdd(&probe_point, camera_state + 0xB0, movement);
-    *(short *)(controller + 0x38) = 2;
+    controller->unk_38 = 2;
     hero_state = g_camera_l00.current->state_buf;
-    target = *(void **)(controller + 0x48);
+    target = controller->target;
     threshold = g_cam_collision_base_radius + hero_state->unk_234 * hero_state->unk_22C *
               (hero_state->unk_230 - 1.0f);
     while (i < 3) {
@@ -55,23 +62,23 @@ void *cam_follow_probe_collision(char *object)
             break;
         else
             found_second = 1;
-        if (*(short *)(controller + 0x38) != 0) {
+        if (controller->unk_38 != 0) {
             FastVecSub(&direction, g_coll_hit_position_l00, &probe_point);
             vec_scale_to_length(&direction, &direction, 1.0f);
             dot = FastVecDot(camera_object + 0x30, &direction);
             if (dot > 0.75f)
-                *(short *)(controller + 0x38) = 1;
+                controller->unk_38 = 1;
             else if (dot < -0.75f)
-                *(short *)(controller + 0x38) = -1;
+                controller->unk_38 = -1;
             else
-                *(short *)(controller + 0x38) = 0;
+                controller->unk_38 = 0;
         }
         qcopy(&probe_point, g_collision_hit_l00.pushed.i);
         i++;
     }
     result = cam_follow_constrain_distance(object, &probe_point, found_first, found_second);
-    FastVecAdd(controller + 0x20, (char *)transform + 0x50, movement);
-    if (*(short *)(controller + 0x38) == 2)
-        *(short *)(controller + 0x38) = 0;
+    FastVecAdd((u8 *)controller + 0x20, (char *)transform + 0x50, movement);
+    if (controller->unk_38 == 2)
+        controller->unk_38 = 0;
     return result;
 }

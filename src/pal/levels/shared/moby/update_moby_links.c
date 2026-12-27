@@ -13,16 +13,16 @@
 #include "game/moby.h"
 #include "pvars/linked_moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4A];
+    /* 0x4A */ s16 unk_4A;
+    /* 0x4C */ u8 pad_4C[0x30];
+    /* 0x7C */ s32 g_moby_link_frame;
+} MobyLinksVars;
+
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
 
-/* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
-/* Resets the two slot cursors, then releases the 256-entry slot table. */
-/* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
-/* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
-   (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
-   stub_empty_variadic. */
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
 extern short g_moby_link_index_list[];
 /* Base of the moby array. */
@@ -50,12 +50,12 @@ void UpdateMobyLinks_pal(void)
     for (i = 1; i <= g_moby_link_index_list[0]; i++) {
         moby = &g_moby_link_moby_array[g_moby_link_index_list[i]];
         {
-            char *first = moby->pvars;
+            MobyLinksVars *first = moby->pvars;
 
-            if (*(int *)(first + 0x7C) == g_moby_link_frame)
+            if (first->g_moby_link_frame == g_moby_link_frame)
                 return;
-            *(int *)(first + 0x7C) = g_moby_link_frame;
-            *(short *)(first + 0x4A) = i - 1;
+            first->g_moby_link_frame = g_moby_link_frame;
+            first->unk_4A = i - 1;
         }
         if (i >= 11)
             raise_kernel_trap();
@@ -80,7 +80,7 @@ void UpdateMobyLinks_pal(void)
             g_moby_link_table[row][n] = 0;
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
-            hit = (char *)g_moby_link_line_hit.moby;
+            hit = g_moby_link_line_hit.moby;
             if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & MOBY_IS_TARGET))
                 continue;

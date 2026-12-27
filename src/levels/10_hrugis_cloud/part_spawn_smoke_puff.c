@@ -9,13 +9,20 @@
 extern CameraSystem g_camera_l10;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} PartSpawnSmokePuffData;
+
 /* Throws out one dark puff of smoke from the object, flying away at a random angle. A
    nonzero joint makes it a slower, flatter puff. */
 void part_spawn_smoke_puff(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     Particle *particle;
-    unsigned char *data;
+    PartSpawnSmokePuffData *data;
     int one = 1;
 
     vec_copy(initial, object->position);
@@ -39,9 +46,9 @@ void part_spawn_smoke_puff(Moby *object, int joint, float radius) {
         particle->timer = math_random_int_range(40, 70);
         particle->draw_range = FloatToInt(4.0f) + 0x60;
         data = particle->data;
-        *(float *)(data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
-        *(int *)(data + 4) = 3;
-        data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)(&particle->timer));
+        data->unk_1C = IntToFloat(math_random_int_range(1, 10));
+        data->unk_04 = 3;
+        ((u8 *)data)[0xA] = 0x7F;
+        ((u8 *)data)[0xB] = (*(unsigned char *)(&particle->timer));
     }
 }

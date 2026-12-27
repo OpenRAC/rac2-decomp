@@ -7,6 +7,13 @@
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern MenuSystem g_menu_system_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} PadUpdateInputCallbackWithRequestEntry;
+
 /* Menu input callback: reports the pending value or 1 for confirm/cancel; otherwise forwards the input flags to a level module handler and, when the 0x40 button is pressed, starts the action of the selected tab menu entry. */
 int pad_update_input_callback_with_request_us2(void)
 {
@@ -32,11 +39,11 @@ return_value:
     else {
         ui_update_tab_screen_l00(flags);
         if (((int)state->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            char *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C160);
+            PadUpdateInputCallbackWithRequestEntry *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C160);
             struct { short unused; unsigned short id; int value; } request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }

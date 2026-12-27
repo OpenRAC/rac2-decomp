@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "structs/level_chunks.h"
@@ -6,6 +7,8 @@
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/camera_point_actor.h"
+#include "pvars/armed_enemy.h"
+#include "pvars/combat_actor.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -68,13 +71,6 @@ extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
 extern void mat_multiply_rotation(char *, char *, float *);
 
-/* Runs sway_update_piece_mask first when bit 0 of g_level_frame_count_l02 is set. The angle at +0x88 is stepped
-   (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
-   +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
-   between zero and the angle, the timer gets a random 30..90 and the target a random size with the
-   opposite sign. The angle is then the third word of a vector euler_rotation_basis turns into a matrix,
-   which multiplies the 64-byte records of g_sway_piece_table that the entries of the list at +0x40 name,
-   for each bit set in the mask at +0x84. */
 /* Makes a group of pieces sway back and forth by a small random angle each time a timer runs out. */
 void sway_update_pieces(Moby *actor) {
     CameraPointActorVars *state = actor->pvars;
@@ -226,7 +222,7 @@ extern s32 arena_register_spawned_enemy(Moby *, Moby *);
    test and the increment in the body makes this cc1 annul the loop-bottom slot (`bgezl`). */
 s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = state->crowd_list;
+    u32 index = state->fighter_group;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
@@ -258,7 +254,7 @@ extern void ReinitializeActorAndChild(char *, s32);
    function, counts it in the state and returns it. */
 char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = state->crowd_list;
+    u32 index = state->fighter_group;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
@@ -276,7 +272,7 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
             entity->parent = actor;
             switch (classId) {
             case MOBY_CLASS_CHAINBLADE:
-                chainblade_reset_to_start(entity, state->challenge == 0xC);
+                chainblade_reset_to_start(entity, state->challenge == MAKTAR_CHALLENGE_DODGE_CHAINBLADE);
                 state->placed[4] += 1;
                 return entity;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
@@ -294,7 +290,7 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
    was attached, 0 otherwise. */
 s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    char **slotList = (char **)state->slots;
+    char **slotList = (char **)state->squads;
     char **slotPtr = slotList + state->spawn_slot;
     char *slotEntry = *slotPtr;
 
@@ -347,7 +343,7 @@ void arena_activate_spawn_slots(Moby *actor) {
    slot's object is in state 2 with no children left. */
 void arena_clear_spawn_slots(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    char **slotPtr = (char **)state->slots;
+    char **slotPtr = (char **)state->squads;
     s32 i;
     s32 j;
     s32 all_done = 1;
@@ -381,7 +377,7 @@ extern void blade_ball_explode(char *);
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = state->crowd_list;
+    u32 index = state->fighter_group;
     u32 listAddr;
     short *idCursor;
     Moby *entity;
@@ -420,13 +416,13 @@ void arena_reset_group_enemies(Moby *actor) {
 }
 
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
-extern void IncrementMaktarTypeCounter(Moby *, s32);
+extern void arena_give_back_attack_turn_l02(Moby *, s32);
 
 /* The test of the entity walks below: the group word at +0x40 is read again for every condition,
    as the handlers may change it. */
 
 /* Clears the flag (+0x2F6 of a 0x9CA entity's block, +0x4EA of a 0xB22 one) of every entity of
-   the group that has it set and passes the entity's kind to IncrementMaktarTypeCounter; then, twice, picks
+   the group that has it set and passes the entity's kind to arena_give_back_attack_turn_l02; then, twice, picks
    among the group's entities of those two kinds that are not 0xFE/0xFD, have a state byte (+0x20)
    of 4 or more and the flag not set, the one nearest to g_hero_position, sets its flag and takes one
    off its kind's count (+0x50, +0x54). */
@@ -441,7 +437,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
     u16 kind;
     s16 flag;
 
-    for (idCursor = (u16 *)g_moby_group_lists_l02[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->crowd_list])); idCursor++) {
+    for (idCursor = (u16 *)g_moby_group_lists_l02[state->fighter_group]; ((state->fighter_group & 0xFF) != 0xFF && state->fighter_group <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->fighter_group])); idCursor++) {
         entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
@@ -449,18 +445,18 @@ void arena_pick_nearest_attackers(Moby *actor) {
         case MOBY_CLASS_MEGACORP_GLADIATOR: {
                 char *q = entity->pvars;
 
-                if (*(s16 *)(q + 0x2F6) == 1) {
-                    *(s16 *)(q + 0x2F6) = 0;
-                    IncrementMaktarTypeCounter(actor, entity->oclass);
+                if (((ArmedEnemyVars *)q)->fight_kind == 1) {
+                    ((ArmedEnemyVars *)q)->fight_kind = 0;
+                    arena_give_back_attack_turn_l02(actor, entity->oclass);
                 }
                 break;
             }
         case MOBY_CLASS_MSR_CHAINSAW_MODEL: {
                 char *q = entity->pvars;
 
-                if (*(s16 *)(q + 0x4EA) == 1) {
-                    *(s16 *)(q + 0x4EA) = 0;
-                    IncrementMaktarTypeCounter(actor, entity->oclass);
+                if (((CombatActorVars *)q)->has_attack_turn == 1) {
+                    ((CombatActorVars *)q)->has_attack_turn = 0;
+                    arena_give_back_attack_turn_l02(actor, entity->oclass);
                 }
                 break;
             }
@@ -469,7 +465,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
     for (i = 0; i < 2; i++) {
         best = 0;
         bestDistance = 10000.0f;
-        for (idCursor = (u16 *)g_moby_group_lists_l02[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->crowd_list])); idCursor++) {
+        for (idCursor = (u16 *)g_moby_group_lists_l02[state->fighter_group]; ((state->fighter_group & 0xFF) != 0xFF && state->fighter_group <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->fighter_group])); idCursor++) {
             entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
@@ -477,10 +473,10 @@ void arena_pick_nearest_attackers(Moby *actor) {
             kind = (u16)entity->oclass;
             switch (entity->oclass) {
             case MOBY_CLASS_MEGACORP_GLADIATOR:
-                flag = *(s16 *)(entity->pvars + 0x2F6);
+                flag = ((ArmedEnemyVars *)entity->pvars)->fight_kind;
                 break;
             case MOBY_CLASS_MSR_CHAINSAW_MODEL:
-                flag = *(s16 *)(entity->pvars + 0x4EA);
+                flag = ((CombatActorVars *)entity->pvars)->has_attack_turn;
                 break;
             }
             if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
@@ -501,12 +497,12 @@ void arena_pick_nearest_attackers(Moby *actor) {
         if (best != 0) {
             switch (best->oclass) {
             case MOBY_CLASS_MEGACORP_GLADIATOR:
-                *(s16 *)(best->pvars + 0x2F6) = 1;
-                state->enemies_alive -= 1;
+                ((ArmedEnemyVars *)best->pvars)->fight_kind = 1;
+                state->attack_turns[0] -= 1;
                 break;
             case MOBY_CLASS_MSR_CHAINSAW_MODEL:
-                *(s16 *)(best->pvars + 0x4EA) = 1;
-                state->enemies_alive_2 -= 1;
+                ((CombatActorVars *)best->pvars)->has_attack_turn = 1;
+                state->attack_turns[1] -= 1;
                 break;
             }
         }
@@ -544,33 +540,33 @@ s32 arena_get_wave(Moby *actor) {
     return state->wave_index;
 }
 
-/* Takes one off the stored count for this enemy class (+0x50 to +0x5C of the arena's pvars).
+/* Takes an attack turn of this kind of enemy, so that only a few attack at the same time.
    Returns 1 if there was one left; chainblades and brawlers have no count and always give 0. */
-s32 arena_take_enemy_quota(Moby *actor, s32 classId) {
+s32 arena_take_attack_turn_l02(Moby *actor, s32 classId) {
     MaktarNebulaArenaVars *state = actor->pvars;
 
     switch (classId) {
     case MOBY_CLASS_MEGACORP_GLADIATOR:
-        if (state->enemies_alive > 0) {
-            state->enemies_alive -= 1;
+        if (state->attack_turns[0] > 0) {
+            state->attack_turns[0] -= 1;
             return 1;
         }
         break;
     case MOBY_CLASS_MSR_CHAINSAW_MODEL:
-        if (state->enemies_alive_2 > 0) {
-            state->enemies_alive_2 -= 1;
+        if (state->attack_turns[1] > 0) {
+            state->attack_turns[1] -= 1;
             return 1;
         }
         break;
     case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
-        if (state->killed_count > 0) {
-            state->killed_count -= 1;
+        if (state->attack_turns[2] > 0) {
+            state->attack_turns[2] -= 1;
             return 1;
         }
         break;
     case MOBY_CLASS_PX6_BLADEBALL:
-        if (state->killed_count_2 > 0) {
-            state->killed_count_2 -= 1;
+        if (state->attack_turns[3] > 0) {
+            state->attack_turns[3] -= 1;
             return 1;
         }
         break;
@@ -583,45 +579,27 @@ s32 arena_take_enemy_quota(Moby *actor, s32 classId) {
     return 0;
 }
 
-/* Adds one back to the stored enemy count for this enemy type. */
-void IncrementMaktarTypeCounter(Moby *actor, s32 classId) {
-    MaktarNebulaArenaVars *counts = actor->pvars;
-    s32 result = MOBY_CLASS_B2_BRAWLER_LEGS;
-    if (classId == result)
-        return;
-    if (classId >= 0xA45)
-        goto high;
-    result = MOBY_CLASS_MEGACORP_GLADIATOR;
-    if (classId == result)
-        goto inc50;
-    return;
-high:
-    result = MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER;
-    if (classId == result)
-        goto inc58;
-    if (classId >= 0xC3C)
-        goto highest;
-    result = MOBY_CLASS_MSR_CHAINSAW_MODEL;
-    if (classId == result)
-        goto inc54;
-    return;
-highest:
-    result = MOBY_CLASS_PX6_BLADEBALL;
-    if (classId == result)
-        goto inc5c;
-    return;
-inc50:
-    ++counts->enemies_alive;
-    return;
-inc54:
-    ++counts->enemies_alive_2;
-    return;
-inc58:
-    ++counts->killed_count;
-    return;
-inc5c:
-    ++counts->killed_count_2;
-    return;
+/* Gives an attack turn of this kind of enemy back to the arena. */
+void arena_give_back_attack_turn_l02(Moby *actor, s32 classId) {
+    MaktarNebulaArenaVars *state = actor->pvars;
+
+    switch (classId) {
+    case MOBY_CLASS_MEGACORP_GLADIATOR:
+        state->attack_turns[0]++;
+        break;
+    case MOBY_CLASS_MSR_CHAINSAW_MODEL:
+        state->attack_turns[1]++;
+        break;
+    case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
+        state->attack_turns[2]++;
+        break;
+    case MOBY_CLASS_PX6_BLADEBALL:
+        state->attack_turns[3]++;
+        break;
+    case MOBY_CLASS_CHAINBLADE:
+    case MOBY_CLASS_B2_BRAWLER_LEGS:
+        break;
+    }
 }
 
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
@@ -719,10 +697,6 @@ void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
 
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
 
-/* Walks the entities of the group the object names (the group word is re-read for every
-   test: the handlers may change it).  Each live, unflagged one that passes the screen
-   against the two bounds is handed to the handler of its type.  Afterwards the follow-up is
-   called unless the resident record passes the screen. */
 /* Updates each enemy of the arena group that is near enough to the hero. */
 void arena_update_group_enemies(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -790,9 +764,9 @@ void arena_cancel_challenge_menu(Moby *actor) {
         state->camera = 0;
     }
     if (g_level_chunks_l02.current != 0)
-        level_load_chunk(0, state->request_key);
+        level_load_chunk(0, state->outside_music);
     vec_clear_128(heroPos);
-    if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
+    if (g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] != 0) {
         heroPos[2] = -1.59f;
         hero_reset_position_and_direction(g_cylinders_l02[state->entry_cuboid].position, heroPos, 0, 1);
     } else {
@@ -803,7 +777,7 @@ void arena_cancel_challenge_menu(Moby *actor) {
     arena_reset_group_enemies(actor);
     arena_match_active_count_a(actor, 0);
     arena_match_active_count_b(actor, 0);
-    script_queue_keyed_request(state->request_key, state->request);
+    script_queue_keyed_request(state->outside_music, state->outside_music_value);
     g_arena_challenge_index_l02 = -1;
 }
 
@@ -819,35 +793,39 @@ s32 arena_is_entity_far_from_hero(Moby *entity) {
     return result;
 }
 
-/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0xC8 and
-   0xC4); an empty group, or a group word of 0xFF, ends the function. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC4];
+    /* 0xC4 */ s32 unk_C4;
+    /* 0xC8 */ s32 unk_C8;
+} ArenaRunScenerySetupVars;
+
 /* Runs the setup function on every entity of the arena's two scenery groups. */
 void arena_run_scenery_setup(Moby *actor) {
-    char *state = actor->pvars;
+    ArenaRunScenerySetupVars *state = actor->pvars;
     u16 *idCursor;
     u16 *listStart;
     Moby *entity;
 
-    if (*(s32 *)((u8 *)state + 0xC8) == 0xFF)
+    if (state->unk_C8 == 0xFF)
         return;
-    listStart = (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC8)];
+    listStart = (u16 *)g_moby_group_lists_l02[state->unk_C8];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (*(s32 *)((u8 *)state + 0xC8) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC8) <= g_moby_group_count_l02[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC8)]);
+    for (idCursor = listStart; (state->unk_C8 & 0xFF) != 0xFF && state->unk_C8 <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->unk_C8]);
          idCursor++) {
         entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         moby_finish_release_child(entity);
     }
-    if (*(s32 *)((u8 *)state + 0xC4) == 0xFF)
+    if (state->unk_C4 == 0xFF)
         return;
-    listStart = (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC4)];
+    listStart = (u16 *)g_moby_group_lists_l02[state->unk_C4];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l02[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC4)]);
+    for (idCursor = listStart; (state->unk_C4 & 0xFF) != 0xFF && state->unk_C4 <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->unk_C4]);
          idCursor++) {
         entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
@@ -894,8 +872,6 @@ extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void fade_reduce_by_10000(char *);
 
-/* Walks the list of objects at g_moby_list_head_l02 (linked through +0x28) and hands each one to the
-   handler of its kind, the half-word at +0xAA. */
 /* Gives each object in the world a start-of-challenge call, depending on what kind of object it is. */
 void arena_notify_mobys_challenge_start(void) {
     Moby *moby;
@@ -950,8 +926,6 @@ void arena_notify_mobys_challenge_start(void) {
     }
 }
 
-/* True when the field at +0xAA is 0xB59, the global at D_0017A80 is 1 and bit 3 of the
-   byte at +0x20 is clear. */
 /* Returns 1 when this object is the arena controller and it is running a challenge (state 8). */
 s32 arena_is_challenge_running(Moby *moby) {
     s32 result = 0;

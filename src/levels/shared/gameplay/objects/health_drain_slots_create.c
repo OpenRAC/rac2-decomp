@@ -60,6 +60,13 @@ extern float g_vaporizer_chain_phase_step __attribute__((sda));
 
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ f32 unk_28;
+} VaporizerUpdateJointChainRec;
+
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
 int vaporizer_update_joint_chain(Moby *moby)
 {
@@ -80,7 +87,7 @@ int vaporizer_update_joint_chain(Moby *moby)
     if (count > 0) {
         rec = base;
         do {
-            *(float *)(rec + 0x20) = FastAddRotations(*(float *)(rec + 0x20), *(float *)(rec + 0x28));
+            ((VaporizerUpdateJointChainRec *)rec)->unk_20 = FastAddRotations(((VaporizerUpdateJointChainRec *)rec)->unk_20, ((VaporizerUpdateJointChainRec *)rec)->unk_28);
             vaporizer_set_chain_joint_offset(base, i);
             rec += 0x30;
             i++;

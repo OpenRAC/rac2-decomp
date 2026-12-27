@@ -1,16 +1,12 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "game/movie.h"
 #include "game/system.h"
 #include "game/ui.h"
-extern char *g_movie_player_state[] __attribute__((sda));
+extern MovieState *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_read_buffer __attribute__((sda));
 extern int g_movie_buffer_base __attribute__((sda));
 extern void STUB_printf(void *, ...);
-struct AudioDecoderState {
-    char pad0[0xD90F8];
-    int dmac_handler_id;
-    int intc_handler_id;
-};
 struct AudioDecoderThreadArgs {
     char pad0[4];
     void (*entry)();
@@ -44,17 +40,17 @@ int mpeg_start_player(int stream_source, int source_mode, int callback_context) 
     D_STAT = 4;
     readBufCreate(g_movie_read_buffer);
     sceMpegInit();
-    mpeg_dec_init((g_movie_player_state[0]) + 0xD9048, g_movie_buffer_base + 0x1D05C0, 0xEB768,
-                  (g_movie_player_state[0]) + 0x52040, g_movie_buffer_base + 0x1C7180, 0x100,
-                  (g_movie_player_state[0]) + 0xD6040, 0x200);
-    mpeg_audio_init((g_movie_player_state[0]) + 0xD9100, (g_movie_player_state[0]) + 0x50040, 0x2000,
+    mpeg_dec_init(&g_movie_player_state[0]->video, g_movie_buffer_base + 0x1D05C0, 0xEB768,
+                  g_movie_player_state[0]->video_data, g_movie_buffer_base + 0x1C7180, 0x100,
+                  g_movie_player_state[0]->stamps, 0x200);
+    mpeg_audio_init(&g_movie_player_state[0]->audio, g_movie_player_state[0]->audio_data, 0x2000,
                   g_movie_buffer_base + 0x1D01C0);
-    mpeg_add_stream_callback((g_movie_player_state[0]) + 0xD9048, 0, 0, mpeg_feed_decoder_callback, g_movie_player_state[0]);
-    mpeg_add_stream_callback((g_movie_player_state[0]) + 0xD9048, 3, callback_context, mpeg_copy_packet_to_audio_buffer, g_movie_player_state[0]);
-    mpeg_vobuf_init((g_movie_player_state[0]) + 0xD9168,
+    mpeg_add_stream_callback(&g_movie_player_state[0]->video, 0, 0, mpeg_feed_decoder_callback, g_movie_player_state[0]);
+    mpeg_add_stream_callback(&g_movie_player_state[0]->video, 3, callback_context, mpeg_copy_packet_to_audio_buffer, g_movie_player_state[0]);
+    mpeg_vobuf_init(&g_movie_player_state[0]->output,
                   (g_movie_buffer_base & 0x0FFFFFFF) | 0x20000000,
                   g_movie_buffer_base + 0x1A0000, 2);
-    decoder_thread.stack = (g_movie_player_state[0]) + 0xD2040;
+    decoder_thread.stack = g_movie_player_state[0]->stack;
     decoder_thread.entry = mpeg_dec_start;
     decoder_thread.stack_size = 0x4000;
     decoder_thread.priority = 1;
@@ -62,15 +58,15 @@ int mpeg_start_player(int stream_source, int source_mode, int callback_context) 
     decoder_thread.gs_tag = 0;
     thread_id = CreateThread(&decoder_thread);
     g_movie_thread_id = thread_id;
-    StartThread(thread_id, (g_movie_player_state[0]) + 0xD9048);
-    if (mpeg_set_read_buffer_range((g_movie_player_state[0]) + 0xD9040, stream_source, source_mode) == 0) {
+    StartThread(thread_id, &g_movie_player_state[0]->video);
+    if (mpeg_set_read_buffer_range(&g_movie_player_state[0]->file, stream_source, source_mode) == 0) {
         opened = 0;
         STUB_printf(g_str_movie_open_failed);
     } else {
         opened = 1;
     }
     sceGsSyncVCallback(vblankHandler);
-    ((struct AudioDecoderState *)g_movie_player_state[0])->dmac_handler_id = AddDmacHandler(2, mpeg_release_video_frame, 0);
+    g_movie_player_state[0]->dmac_handler_id = AddDmacHandler(2, mpeg_release_video_frame, 0);
     kernel_process_queue_entry_d(2);
     return opened;
 }

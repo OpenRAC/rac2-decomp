@@ -146,7 +146,9 @@ typedef struct ZoneCameraInfo {
     /* 0x20 */ u8 pad_20[0xC];
     /* 0x2C */ s16 kind; /* 2: also for a hero on a zipline, 4: also for a hero on a rail */
     /* 0x2E */ s16 anywhere; /* > 0: such a hero does not have to be in a volume */
-    /* 0x30 */ u8 pad_30[0x1C];
+    /* 0x30 */ u8 pad_30[0x18];
+    /* 0x48 */ s16 unk_48; /* 1 here with a value in the next: the camera is not used */
+    /* 0x4A */ s16 unk_4A;
     /* 0x4C */ s32 second_cuboid;
 } ZoneCameraInfo;
 
@@ -419,6 +421,9 @@ typedef struct PoseCameraState {
 typedef struct OrbitCameraOrigin {
     /* 0x00 */ f32 pos[4];
     /* 0x10 */ f32 rot[4]; /* Euler angles; the goal yaw is measured from rot[2] */
+    /* 0x20 */ u8 pad_20[0x20];
+    /* 0x40 */ s32 unk_40; /* only cleared, as the next one */
+    /* 0x44 */ s32 unk_44;
 } OrbitCameraOrigin;
 
 /* Camera id 6, and the other cameras that use the orbit functions. */
@@ -438,8 +443,6 @@ typedef struct OrbitCameraState {
     /* 0xA8 */ f32 origin_max_speed;
     /* 0xAC */ f32 roll;
     /* 0xB0 */ OrbitCameraOrigin origin;
-    /* 0xD0 */ u8 pad_D0[0x20];
-    /* 0xF0 */ s32 unk_F0; /* only cleared */
 } OrbitCameraState;
 
 typedef struct TargetCameraFollow {

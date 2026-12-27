@@ -27,8 +27,6 @@ extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void moby_update_ground_check(struct Moby *moby);
 
-/* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
-
 /* State block of the main actor (offsets as the retail code reads them). */
 
 /* State block of the point-ring effect: up to eight 16-byte points, then its tuning values. */
@@ -57,9 +55,9 @@ extern void joba_effect_spawn_quad();
 
 extern void MobyAnimAdvance(void *a0);
 
-extern void arena_add_waiting_fighter(char *p, int id);
+extern void arena_give_back_attack_turn_l11(char *p, int id);
 
-extern int arena_consume_waiting_fighter(char *p, int id);
+extern int arena_take_attack_turn_l11(char *p, int id);
 
 /* Lower and upper bound of a random value. */
 extern char g_carrier_particle_a[] SDATA(g_carrier_particle_a);
@@ -96,7 +94,6 @@ void drone_update_timer(Moby *moby)
 
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-/* Same body as blade_ball_update_targeting, with this function's own callees. */
 /* Checks whether the actor still has a target to lock on to, and sends it back to patrolling when it loses it. */
 void drone_update_lock_on(Moby *moby) {
     JobaDroneVars *vars = moby->pvars;
@@ -109,7 +106,7 @@ void drone_update_lock_on(Moby *moby) {
             vars->sees_target = weapon_select_aim_target(moby, vars->area, 100.0f, 100.0f, 0, 0);
             vars->target = vars->aim.moby;
         } else {
-            if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != MOBY_CLASS_RATCHET) {
+            if (moby->in_view != 0 && arena_take_attack_turn_l11(moby->parent, moby->oclass) != 0) {
                 vars->has_aimed = 1;
                 vars->sees_target = weapon_select_aim_target(moby, vars->area, 100.0f, 100.0f, 0, 0);
                 vars->target = vars->aim.moby;
@@ -183,7 +180,7 @@ void drone_reset_to_idle(Moby *moby)
     vars->slot = -1;
     if (vars->has_aimed == 1) {
         vars->has_aimed = 0;
-        arena_add_waiting_fighter(moby->parent, moby->oclass);
+        arena_give_back_attack_turn_l11(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0.3f, 0, 10, 30, 0, 10, 45, 1, 0, 0, 0, 0, 0.0f);
@@ -213,7 +210,7 @@ void fighter_update_contacts(Moby *obj)
         state->reaction.radius = 0.5f;
         state->reaction.height = 0.5f;
         state->move.max_step_up = 0.5f;
-        state->is_awake = 0;
+        state->has_attack_turn = 0;
         state->reaction.state = JOBA_FIGHTER_IS_HIT;
         state->reaction.behavior = JOBA_FIGHTER_WAS_HIT;
         state->reaction.bounce = 0.4f;
@@ -263,7 +260,6 @@ void fighter_count_frame_check_contact(Moby *moby)
     coll_sweep_from_object(moby, moby->position, 1.6f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
 }
 
-/* Same body as actor_update_loop_effect, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
 void fighter_update_lock_on(Moby *moby) {
     JobaFighterVars *state = moby->pvars;
@@ -273,14 +269,14 @@ void fighter_update_lock_on(Moby *moby) {
         goto done;
     }
 
-    if (state->is_awake == 1) {
+    if (state->has_attack_turn == 1) {
         state->unk_254 =
             weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter(moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_take_attack_turn_l11(moby->parent, moby->oclass) == 0)
             goto done;
-        state->is_awake = 1;
+        state->has_attack_turn = 1;
         state->unk_254 =
             weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
@@ -288,7 +284,7 @@ void fighter_update_lock_on(Moby *moby) {
     return;
 
 done:
-    state->is_awake = 0;
+    state->has_attack_turn = 0;
 }
 
 /* Retires the state's counter and drops the object to its idle flag block. */
@@ -296,10 +292,10 @@ void fighter_reset_to_idle(Moby *moby)
 {
     JobaFighterVars *vars = moby->pvars;
 
-    if (vars->is_awake == 1) {
-        arena_add_waiting_fighter(moby->parent, MOBY_CLASS_JOBA_COMBAT_ACTOR);
+    if (vars->has_attack_turn == 1) {
+        arena_give_back_attack_turn_l11(moby->parent, MOBY_CLASS_JOBA_COMBAT_ACTOR);
     }
-    vars->is_awake = 0;
+    vars->has_attack_turn = 0;
     vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
@@ -309,7 +305,6 @@ void fighter_reset_to_idle(Moby *moby)
     moby->in_view = 0;
 }
 
-/* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
 void fighter_pick_goal_near_target(Moby *moby, float *target_pos) {
     JobaFighterVars *state;
@@ -529,7 +524,6 @@ void joba_effect_update_particles(char *moby)
         joba_effect_spawn_quad(moby);
 }
 
-/* shared native body of family a04928c6 */
 /* Fills a draw packet with a plain square that is four units wide. */
 void gfx_init_square_packet(WorldQuad *packet)
 {

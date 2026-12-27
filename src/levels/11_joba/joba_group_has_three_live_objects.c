@@ -25,9 +25,6 @@ extern s32 g_timed_effect_chance __attribute__((sda));
 extern float g_timed_effect_gravity __attribute__((sda));
 extern float g_timed_effect_radius __attribute__((sda));
 
-/* turret entry of the 0x4A0 rig: arms the sub-object, seeds its parameter block and the
-   0.4/0.6/0.8 constant set, then runs the per-frame aim and fire path */
-
 /* The id-list walk of the 0x7FFF family (worker 02's matched skeleton): the entry's
    two-byte ids are addresses divided by 256 into the resident object bank, and bit 15
    of the last id ends the walk.  Returns 1 only from the third live 0xD98 object. */
@@ -55,7 +52,7 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     for (;;) {
         member = (unsigned char *)&moby_table->bsphere[((*id_ptr & 0x7FFF)) * 64];
         if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->oclass == MOBY_CLASS_SECURITY_ROBOT
-            && member->behavior == 6 && ((SecurityRobotVars *)member->pvars)->alert_kind == 1) {
+            && member->behavior == 6 && ((SecurityRobotVars *)member->pvars)->fight_kind == 1) {
             count++;
             if (count >= 3)
                 return 1;
@@ -84,8 +81,6 @@ void joba_submit_scene_effect_params(Moby *moby)
                 g_scene_effect_param_a, g_scene_effect_param_b,
                 vars->unk_4B8);
 }
-
-/* The record behind an object's +0x68 pointer for the kind handled by the two functions below. */
 
 /* Spawns the effect at a random point around the object's anchor when its timer runs out. */
 void part_spawn_timed_effect_near_anchor(Moby *object)

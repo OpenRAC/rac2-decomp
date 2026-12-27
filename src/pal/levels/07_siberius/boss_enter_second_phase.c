@@ -9,10 +9,6 @@
 
 extern f32 g_bomb_scale __attribute__((sda));
 
-/* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
-   spin and the two sampled vectors. */
-/* The object up to its flag word, its state pointer and its counter. */
-
 /* The state record up to its two group words. */
 
 extern f32 g_hero_reset_offset_z;
@@ -65,9 +61,6 @@ void boss_enter_second_phase_pal(Moby *moby)
     }
     g_occlusion_mode_l07 = 2;
 }
-
-/* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
-/* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
 
 /* Feeds the four 0xA8 ids to the shared geometry pass. */
 

@@ -200,6 +200,12 @@ void part_update_fading_falling(Particle *particle)
 
 #define SECOND_LIFE 20
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} PartUpdateColorChangingDriftAddress;
+
 /* Updates a particle that goes from orange to gray while its size and speed change. At the end of its life it gets a
    short second one, in which it fades out. */
 void part_update_color_changing(Particle *particle)
@@ -216,8 +222,8 @@ void part_update_color_changing(Particle *particle)
     direction[1] = data->velocity[1];
     direction[2] = data->velocity[2];
     drift[0] = *(float *)drift_address;
-    drift[1] = *(float *)(drift_address + 4);
-    drift[2] = *(float *)(drift_address + 8);
+    drift[1] = ((PartUpdateColorChangingDriftAddress *)drift_address)->unk_04;
+    drift[2] = ((PartUpdateColorChangingDriftAddress *)drift_address)->unk_08;
     drift[3] = 0;
     color = data->gray_alpha & 15;
     alpha = (data->gray_alpha >> 4) | 0x70;
@@ -392,16 +398,12 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
 
 /* ---- Pause menu: its data ---- */
 
-
 /* The pause menu state again: each name comes from its address in another level (assumed). */
 extern MenuSystem g_menu_system_l15;
 extern MenuSystem g_menu_system_l03;
 extern u8 g_save_packet_scratch_l03[]; /* its unk_200 */
 extern MenuSystem g_menu_system_l08;
 extern MenuSystem g_menu_system_l00;
-
-
-/* ---- Pause menu: lists, slots and small helpers ---- */
 
 /* A list of places that can be empty, with one of them chosen. */
 typedef struct {

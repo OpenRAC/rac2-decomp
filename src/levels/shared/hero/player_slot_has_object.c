@@ -64,10 +64,6 @@ extern int g_player_slot_voice_other __attribute__((sda));   /* the level-22 wor
 extern int g_charged_shot_active;
 extern int g_charged_shot_screen_effect;
 
-/* Drops the resident slot the argument's record selects: the slot word is released and stamped
- * -1, and the object the slot holds is torn down when its id is 0x5F3 and it has not started
- * (the two resident words it owns are cleared first, and its stored index is released when it is
- * not -1). An object with any other id only clears the slot. */
 /* Removes the object held in a player's slot and cleans up what it was using. */
 void player_slot_clear_object(u32 owner)
 {
@@ -201,13 +197,6 @@ extern u8 *g_toggle_link_table_b;
 
 extern u8 *g_toggle_link_table_a;
 
-/* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
-   point gravity_get_up_direction derives from g_camera_position_l22 (FastVecDot measures it), and off when it
-   moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_game_mode_l22 == 4. Only a change does
-   anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
-   +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
-   bits (a list index below zero means no list). */
 /* Switches linked objects on when the player comes near and off again when the player moves away. */
 void moby_toggle_linked_by_distance(Moby *moby) {
     BarrierPiecesVars *pvars = moby->pvars;

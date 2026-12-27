@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id.h"
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
@@ -73,7 +74,7 @@ void arena_draw_info_panel(Moby *actor) {
     boxHeight = scaled_coord(g_arena_info_large_box_height, scale, half, one);
     FontSetWindow(rect, boxX, boxY, g_arena_info_window_left, g_arena_info_window_right, g_arena_info_large_window_height, boxHeight,
                   g_arena_info_text_color, 3);
-    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->selected_challenge == MAKTAR_CHALLENGE_ELECTROLYZER && g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] < 2) {
         text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_AN_ELECTROLYZER);
         text_draw_window_large(rect, g_arena_info_large_window_id, text, strlen(text));
     } else {

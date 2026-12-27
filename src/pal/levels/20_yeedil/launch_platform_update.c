@@ -38,10 +38,6 @@ extern float g_launch_platform_spawn_offset[4] __attribute__((sda));
 extern float g_launch_platform_direction[4] __attribute__((sda));
 extern Vec4 g_zero_vector_l20 MACRO_ADDR;
 
-
-
-/* The sound slots: 0x70 bytes apart, the owner at +0x88 and the active byte at +0x74. */
-
 /* Runs the launch platform (moby class 4588). It shakes and bounces while the hero is on it, then fires out its cargo and blows up. (PAL: 50 Hz timings) */
 void launch_platform_update_pal(Moby *self) {
     LaunchPlatformVars *s = self->pvars;

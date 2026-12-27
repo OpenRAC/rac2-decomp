@@ -23,7 +23,6 @@ extern ScenePlaybackState g_scene_playback_state_l24;
 
 extern u8 g_data_bank_object[];
 
-/* One-shot init: raises an int flag, forces a state word outside {6,7} to 5, runs three calls, then clears a 16-bit global. */
 /* Resets the scene state when a scene starts. */
 void scene_reset_state_on_start(void)
 {

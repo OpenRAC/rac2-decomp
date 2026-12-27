@@ -26,9 +26,9 @@ extern int mpeg_dec_callback_save_state(void);
 extern int mpeg_dec_init(char *dec, unsigned char *data, int size, void *input, void *tags, int count, void *stamps,
     int stamp_count);
 extern int mpeg_dec_print_message(void *unusedArg, int *object);
-extern int mpeg_dec_run_loop(void *decoder);
-extern s32 mpeg_dec_send_packet(u8 *decoder);
-extern void mpeg_dec_set_state_running(u8 *decoder);
+extern int mpeg_dec_run_loop(struct VideoDec *dec);
+extern s32 mpeg_dec_send_packet(struct VideoDec *dec);
+extern void func_003518C8(struct VideoDec *dec);
 extern char *mpeg_get_ring_buffer_position(struct VoBuf *buf);
 extern int mpeg_is_decoder_drained(void *decoder);
 extern int mpeg_play_movie_by_id(unsigned int id);
@@ -55,7 +55,7 @@ extern void scene_trigger_update(void *self);
 extern void scene_update_backdrop_quads(void);
 extern void ship_draw_engine_flames(void *object);
 extern int transition_update_scene(void);
-extern s32 videoDecGetState(u8 *a0);
+extern s32 videoDecGetState(struct VideoDec *dec);
 extern void voBufDecCount(struct VoBuf *buf);
 
 #endif /* GAME_MOVIE_H */

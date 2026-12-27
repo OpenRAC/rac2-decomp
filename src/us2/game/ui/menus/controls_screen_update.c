@@ -3,13 +3,6 @@
 
 /* controls_screen_update_us2, the USA v2.00 copy of controls_screen_update: the same C, where template sibling controls_screen_update_l00_us2; rename-macro prompt_bar_update becomes prompt_bar_update_us2; rename g_vibration_option becomes D_US2_001A7BBA; rename g_quick_select_pauses becomes D_US2_001A7BBB. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* makes two float-binding calls, then toggles one of two global flag bytes selected by an object field and returns bit 6 of the flag word */
-/* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* resets a sub-object, applies a two-float transform, and when bit 6 of flags is set and an int field is zero calls a mode setter and toggles a global byte */
-/* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 extern void prompt_bar_update(char *p);
 extern void prompt_bar_set_position(char *p, float a, float b);
 extern unsigned char g_option_toggles[] __attribute__((sda));

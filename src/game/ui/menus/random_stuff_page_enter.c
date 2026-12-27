@@ -82,6 +82,13 @@ int endorsements_page_update(void)
     return result;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} HelpPageUpdateData;
+
 /* Handles menu input: confirm or back leave, otherwise it passes the buttons on and sends the chosen entry's key and value to the menu. */
 int help_page_update(void)
 {
@@ -97,14 +104,21 @@ int help_page_update(void)
     } else {
         ui_update_tab_screen(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
-            char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
-            message.key = *(unsigned short *)(data + 8);
-            message.value = *(int *)(data + 0xC);
+            HelpPageUpdateData *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
+            message.key = data->unk_08;
+            message.value = data->unk_0C;
             menu_start_action(&message);
         }
     }
     return result;
 }
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} SpecialPageUpdateData;
 
 /* Like the menu input above, but plays a refusal sound when the chosen entry has no value. */
 int special_page_update(void)
@@ -121,9 +135,9 @@ int special_page_update(void)
     else {
         ui_update_tab_screen_2(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
-            char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
-            message.key = *(unsigned short *)(data + 8);
-            message.value = *(int *)(data + 0xC);
+            SpecialPageUpdateData *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
+            message.key = data->unk_08;
+            message.value = data->unk_0C;
             if (message.value == 0)
                 snd_play_from_global_bank(5, 0, 0);
             menu_start_action(&message);

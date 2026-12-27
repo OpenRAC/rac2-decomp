@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/item_id.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
@@ -15,7 +16,7 @@ extern int g_player_bolts;
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 
-/* With challenge == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
+/* With challenge == MAKTAR_CHALLENGE_ELECTROLYZER and no count yet for arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from challenge (6, 0xB or a random one), adds the
    two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
@@ -26,7 +27,7 @@ void scene_start_count_views_pal(Moby *moby, int sceneKind) {
     int savedWord;
     int score;
 
-    if (sceneKind == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
+    if (sceneKind == MAKTAR_CHALLENGE_ELECTROLYZER && g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] == 0) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
         give_item(ITEM_ELECTROLYZER);
@@ -44,8 +45,8 @@ void scene_start_count_views_pal(Moby *moby, int sceneKind) {
             arena_start_announcer_message(moby, math_random_int_below(5) + 2);
             break;
         }
-        g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(sceneKind);
-        score = moby_compute_scaled_entry_value(sceneKind);
+        g_challenge_score_words[1] = g_challenge_score_words[1] + arena_get_prize_experience(sceneKind);
+        score = arena_get_prize(sceneKind);
         *(int *)&state->score = score;
         g_player_bolts = g_player_bolts + score;
         ui_show_meter_l00(0x12C);

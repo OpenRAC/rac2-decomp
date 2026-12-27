@@ -5,18 +5,6 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-
-/* releases the handle of the slot chosen by the key, then the object the slot holds */
-/* returns one of the two pinned words, chosen by the measured key */
-/* releases both measured handles and clears them */
-/* releases the measured handles and seeds the frame */
-/* refreshes the two counters around the measured callback */
-
-/* publishes the boot stamp once, seeding the shared state first */
-/* the three words at 0x1B17B0 are copied to the stack; the entries picked by the timing tests are chosen by a helper */
-
-/* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* level words written as bare symbols through $at: each sized past the $gp limit */
 
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
@@ -53,5 +41,3 @@ void boss_part_init_health_pal(Moby *moby) {
     }
     boss_part_handle_hit(moby);
 }
-
-/* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */

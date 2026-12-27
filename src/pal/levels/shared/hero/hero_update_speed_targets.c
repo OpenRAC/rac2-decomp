@@ -7,24 +7,12 @@
 #include "vector_math.h"
 /* hero_update_speed_targets_l22_pal, the PAL copy of hero_update_speed_targets_l22: the same C, where lit 0.024f becomes 0.0288f. */
 
-
-/* Loads the level's tuning constants and starts the two subsystems. */
-
-
 /* Every access names the resident block through a struct cast, so the address's
    %hi stays in one saved register and each frame of the body re-materialises
    its own %lo base. */
 
-/* Per-frame update of the hero's effect slot (0x1870): spends the counted charges
-   on the two level-specific actions, fades the effect out (releasing it at zero)
-   or in, and creates it when it is allowed and absent. */
-
-
 /* Sets the hero's speed targets for its current mode and state, then eases the current speeds toward them (PAL: 50 Hz rates). */
 extern void hero_update_speed_targets_l22_pal(void);
-
-/* the three routines the tuning table points at; their places differ per level */
-
 
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
@@ -89,7 +77,3 @@ void hero_update_speed_targets_l22_pal(void) {
         math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, g->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }
-
-
-/* plays one of three resident messages, picked by the type byte; the second argument
-   is 1 or 2 depending on the caller's flag */

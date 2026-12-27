@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "game/render.h"
 #include "game/movie.h"
 /* vblankHandler_us2, the USA v2.00 copy of vblankHandler: the same C, where rename BuildFrameDmaChain becomes BuildFrameDmaChain_us2; rename dma_reset_channel_state becomes dma_reset_channel_state. */
 
-extern char *g_movie_player_state[] __attribute__((sda));
+extern MovieState *g_movie_player_state[] __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
 extern int g_movie_buffer_base[] __attribute__((sda));
 /* The observed packet-builder interface includes its mode argument. */
@@ -29,7 +30,7 @@ int vblankHandler_us2(void) {
         g_mpeg_vblank_count[0] = g_mpeg_vblank_count[0] + 1;
         g_paths_idle_result[0] = gfx_wait_paths_idle(1, 0);
         if (g_paths_idle_result[0] == 0) {
-            buf = (int *)mpeg_get_ring_buffer_position((volatile int *)(g_movie_player_state[0] + 0xD9168));
+            buf = (int *)mpeg_get_ring_buffer_position((volatile int *)(&g_movie_player_state[0]->output));
             if (buf == 0) {
                 CpuSync();
                 CpuEnableInt();

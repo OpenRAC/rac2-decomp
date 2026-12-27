@@ -11,6 +11,13 @@ extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __a
 extern float g_effect_upper_bound __attribute__((nosda)), g_effect_param_min __attribute__((nosda)), g_effect_param_max __attribute__((nosda));
 extern float g_effect_velocity_min __attribute__((sda)), g_effect_velocity_max __attribute__((nosda)), g_effect_spread_min __attribute__((nosda)), g_effect_spread_max __attribute__((nosda));
 extern unsigned int g_effect_color_start __attribute__((sda)), g_effect_color_end __attribute__((nosda)), g_effect_flags __attribute__((sda)), g_effect_start_value __attribute__((nosda)), g_effect_end_value __attribute__((nosda));
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x3C];
+    /* 0x7C */ f32 unk_7C;
+} LinkedEffectSpawnParticlesEntry;
+
 /* Spawns drifting particles around each of up to 16 linked effect entries. Fewer particles appear when the spot is far away. */
 void linked_effect_spawn_particles(Moby *moby)
 {
@@ -21,10 +28,10 @@ void linked_effect_spawn_particles(Moby *moby)
         int index = ids->id[i];
         char *base = g_cuboids_l03;
         if (index != -1) {
-            char *entry = (char *)(index * 128 + (unsigned int)base);
-            float count = g_effect_count_scale * *(float *)(entry + 0x7C);
-            qcopy(point, entry + 0x30);
-            point[3] = *(float *)(entry + 0x3C);
+            LinkedEffectSpawnParticlesEntry *entry = (char *)(index * 128 + (unsigned int)base);
+            float count = g_effect_count_scale * entry->unk_7C;
+            qcopy(point, (u8 *)entry + 0x30);
+            point[3] = entry->unk_3C;
             if (fast_bsphere_check(point, 64) == -1) count *= 0.5f;
             while (count > 0) {
                 if (count >= 1 || math_random_float_range(0, 1) < count) {

@@ -14,13 +14,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern Moby *g_moby_pool_start_l04 __attribute__((sda));
-extern Cuboid *g_cuboids_l04[] __attribute__((sda));
-extern CameraSystem g_camera_l04;
-extern u8 g_saved_mission_flags[];
-extern int g_current_map_index __attribute__((sda));
-extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-
 typedef struct {
     /* 0x000 */ u8 pad_000[0x250];
     /* 0x250 */ s32 unk_250;
@@ -29,6 +22,25 @@ typedef struct {
     /* 0x260 */ s32 unk_260;
     /* 0x264 */ s32 unk_264;
 } LinkedSequenceControllerVars;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x270];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+} LinkedSequenceControllerVars2;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x270];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+} LinkedSequenceControllerVars2_;
+
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
+extern Cuboid *g_cuboids_l04[] __attribute__((sda));
+extern CameraSystem g_camera_l04;
+extern u8 g_saved_mission_flags[];
+extern int g_current_map_index __attribute__((sda));
+extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 
 /* Controls obj_a sequence of linked objects: waits for them to finish, plays obj_a camera move, then puts the player at obj_a saved spot (PAL build). */
 void linked_sequence_controller_update_pal(Moby *moby)
@@ -148,12 +160,12 @@ void linked_sequence_controller_update_pal(Moby *moby)
             }
             part_a->collision = part_a->pclass->collision;
             {
-                char *part_b_vars = part_b->pvars;
-                *(int *)(part_b_vars + 0x270) = *(int *)(part_b_vars + 0x274);
+                LinkedSequenceControllerVars2 *part_b_vars = part_b->pvars;
+                part_b_vars->unk_270 = part_b_vars->unk_274;
             }
             {
-                char *part_a_vars = part_a->pvars;
-                *(int *)(part_a_vars + 0x270) = *(int *)(part_a_vars + 0x274);
+                LinkedSequenceControllerVars2_ *part_a_vars = part_a->pvars;
+                part_a_vars->unk_270 = part_a_vars->unk_274;
             }
             moby->state = 5;
         }

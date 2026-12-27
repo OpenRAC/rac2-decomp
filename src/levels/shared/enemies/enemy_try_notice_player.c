@@ -30,7 +30,7 @@ int enemy_try_notice_player(Moby *moby) {
             return 1;
         }
         return 0;
-    case 0xED4 /* moby class 3796 */:
+    case MOBY_CLASS_RECEIVER_BOT_3:
         range = g_shot_range_default;
     case MOBY_CLASS_RECEIVER_BOT:
         if (vec_distance_xy(moby->position, state->aim.position) < range && !state->take_over_timer && !g_target_lock_disabled_l18 && g_hero.state.current != HERO_STATE_STAND_STILL) {

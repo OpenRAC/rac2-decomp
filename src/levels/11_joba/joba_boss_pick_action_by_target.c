@@ -5,7 +5,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-typedef struct { char pad[0x2A0]; short counters[17]; } JobaCounters46020;
 extern float g_boss_action_hero_threshold __attribute__((sda));
 extern int arena_queue_voice_line(char *, int);
 
@@ -22,16 +21,16 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                 JobaArenaVars *targetState = target->pvars;
                 if ((float)g_hero.health.hp <= 0.0f) {
                     action = math_random_int_below(3) + 0xC;
-                    if (((JobaCounters46020 *)state)->counters[action] != 0) {
+                    if (state->said_lines[action] != 0) {
                         action = -1;
                     }
                 }
-                if (state->unk_2BE == 0) {
+                if (state->said_lines[15] == 0) {
                     if ((float)g_hero.health.hp < g_boss_action_hero_threshold) {
                         action = 0xF;
                     }
                 }
-                if (state->unk_2C0 == 0) {
+                if (state->said_lines[16] == 0) {
                     if (targetState->info.health <= 0.0f) {
                         if (state->enemies_left == 0) {
                             action = 0x10;
@@ -43,16 +42,16 @@ void joba_boss_pick_action_by_target(Moby *moby) {
             JobaArenaVars *targetState = target->pvars;
             if ((float)g_hero.health.hp <= 0.0f) {
                 action = math_random_int_below(2) + 6;
-                if (((JobaCounters46020 *)state)->counters[action] != 0) {
+                if (state->said_lines[action] != 0) {
                     action = -1;
                 }
             }
-            if (state->unk_2B0 == 0) {
+            if (state->said_lines[8] == 0) {
                 if ((float)g_hero.health.hp < g_boss_action_hero_threshold) {
                     action = 8;
                 }
             }
-            if (state->unk_2B2 == 0) {
+            if (state->said_lines[9] == 0) {
                 if (targetState->info.health <= 0.0f) {
                     action = 9;
                 }

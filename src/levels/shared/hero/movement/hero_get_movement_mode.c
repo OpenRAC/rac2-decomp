@@ -9,7 +9,6 @@ extern s32 g_spherical_world_l00 __attribute__((sda));
 extern u8 g_has_sheepinator[4] __attribute__((sda));
 extern s32 g_hollow_world_l00 __attribute__((sda));
 
-/* Measured partial layouts; original type and game roles are unknown. */
 /* resident mode predicate: returns 0, 1 or 2 from the resident state words */
 s32 hero_get_movement_mode(void) {
     s32 result = g_hero.magnet_mode;

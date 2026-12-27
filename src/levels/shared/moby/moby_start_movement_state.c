@@ -365,6 +365,13 @@ void record_animate_owned(Moby *moby)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} EmitScaledParticleBurstParticleData;
+
 /* Spawns a burst of particles around the object: debris, smoke and sparks. */
 void EmitScaledParticleBurst(Moby *moby)
 {
@@ -374,7 +381,7 @@ void EmitScaledParticleBurst(Moby *moby)
     ExplosionVars *pvars = moby->pvars;
     int i, j, k, sign;
     float hero_yaw;
-    char *particle_data;
+    EmitScaledParticleBurstParticleData *particle_data;
     Particle *particle;
 
     for (i = 0; i < pvars->moon_rocks; i++) {
@@ -431,10 +438,10 @@ void EmitScaledParticleBurst(Moby *moby)
             else
                 particle->timer = math_random_int_range(90, 120);
             particle->draw_range = FloatToInt(4.0f) + 64;
-            *(int *)(particle_data + 4) = 3;
-            *(float *)(particle_data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
-            particle_data[0xA] = math_random_int_range(64, 128);
-            particle_data[0xB] = (particle->timer);
+            particle_data->unk_04 = 3;
+            particle_data->unk_1C = IntToFloat(math_random_int_range(1, 10));
+            ((u8 *)particle_data)[0xA] = math_random_int_range(64, 128);
+            ((u8 *)particle_data)[0xB] = (particle->timer);
             if (math_random_int_below(4) != 0)
                 particle->texture = g_particle_texture_table_l05[34][0];
             else

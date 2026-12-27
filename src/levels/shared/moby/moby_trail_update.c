@@ -8,7 +8,6 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-
 typedef struct { float f[4]; } HistoryVector __attribute__((aligned(16)));
 typedef struct { VecQuad rows[3]; } HistoryBasis;
 typedef struct {
@@ -40,8 +39,6 @@ typedef struct {
 extern void moby_trail_end(void *);
 extern void refresh_moby_spatial_bounds(void *);
 
-/* 322AC0 independently bounds followersUsed to four; each persistent history
- * record has stride 0x150 and each ring contains eight complete 16-byte samples. */
 /* Records the source object's position each frame and makes the follower objects trail behind it with a delay, fading them out when asked. */
 void moby_trail_update(TransformHistory *history, int fade)
 {

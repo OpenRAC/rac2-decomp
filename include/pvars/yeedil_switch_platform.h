@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+enum YeedilSwitchPlatformState {
+    YEEDIL_SWITCH_PLATFORM_WAITS_FOR_MISSION = 1,
+    YEEDIL_SWITCH_PLATFORM_SLIDES_OUT = 2,
+    YEEDIL_SWITCH_PLATFORM_WAITS_FOR_SWITCH = 3,
+    YEEDIL_SWITCH_PLATFORM_SLIDES_BACK = 4
+};
+
 /*
  * Class 4591.
  * Its update: switch_platform_update.

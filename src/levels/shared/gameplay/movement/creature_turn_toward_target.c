@@ -15,6 +15,13 @@
 extern float math_approach_target_with_direction_mode(void *out, float f12, char *in, float f13, float f14, float f15, int a2);
 
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 turn_velocity;
+    /* 0x0C */ u8 pad_0C[0x34];
+    /* 0x40 */ s32 unk_40;
+} CreatureTurnTowardTargetScratch;
+
 /* Copies the caller's 16-byte block into a stack scratch area, runs the starter on it, then
    fills the scratch area's upper half from the state block's 0xB4 float and the pair helper
    before folding the starter's result against the state's own reading of that float: the
@@ -28,10 +35,10 @@ float creature_turn_toward_target(Moby *moby, MoveController *state, char *targe
 
     vec_copy(scratch, target_position);
     heading_error = vec_get_heading_angle(moby, scratch, a3);
-    *(int *)(scratch + 0x40) = 0;
+    ((CreatureTurnTowardTargetScratch *)scratch)->unk_40 = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, heading_error, &state->turn_velocity, DEG(0.2f), DEG(0.2f), 0.29786956f, 0);
     *(VecQuad *)scratch = 0;
-    *(float *)(scratch + 8) = state->turn_velocity;
+    ((CreatureTurnTowardTargetScratch *)scratch)->turn_velocity = state->turn_velocity;
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
     /* This is the angle still left to turn (heading error minus this step), not the amount

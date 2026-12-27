@@ -5,9 +5,6 @@
 #include "game/text.h"
 #include "structs/usage_stat.h"
 
-/* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
-/* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
-
 /* The retail callee hands a value back in v0; the declaration says so because v0
    then stays the call's return register and is not handed to the tail's reloads. */
 
@@ -52,5 +49,3 @@ int mission_screen_place_parts_us2(UiMissionScreen *screen)
     g_progress_statistics[38].level_mask = (g_progress_statistics[38].level_mask | (1 << g_current_map_index)) | 0x80000000;
     return 0;
 }
-
-/* early-returns when a 32-bit field is zero, otherwise calls one helper four times and another three times with fixed byte offsets off the argument pointer. */

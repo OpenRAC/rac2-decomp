@@ -54,7 +54,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     flags = 0;
     stateByte = (u8)(s8)self->state;
     if (stateByte == 1 || stateByte == 0xFE || stateByte == 0xFD) return;
-    if (!state->partner_state) {
+    if (!state->fight_kind) {
         state->partner = 0;
         if ((u8)(s8)self->behavior != ARMED_ENEMY_WANDERS && (u8)(s8)self->behavior != ARMED_ENEMY_IS_HIT && (u8)(s8)self->behavior != 1) armed_enemy_return_to_idle_pal(self);
     }
@@ -93,7 +93,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
             }
             self->state_time = math_random_int_below(PAL_FRAMES(100));
         }
-        if (state->partner_state) moby_start_anim_fast_pal(self);
+        if (state->fight_kind) moby_start_anim_fast_pal(self);
         point = state->goal;
         if (!self->command) {
             if (vec_distance_xy(self->position, point) < 0.5f) { self->command = 1; break; }

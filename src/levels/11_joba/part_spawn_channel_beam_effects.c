@@ -5,10 +5,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-
 /* Level tuning words are read through $gp (-G8). The loop recomputes each index instead of
    stepping a pointer: this unit is built without strength reduction (config/cflags.txt). */
-
 
 extern void gfx_set_gs_register_constant(char *);
 extern void gfx_draw_billboard_quad_with_uv(void *, s32, s32, float, float, float);
@@ -19,8 +17,6 @@ extern float g_channel_beam_angle_min __attribute__((sda));
 extern s32 g_channel_beam_count_scale __attribute__((sda));
 extern float g_channel_beam_quad_color __attribute__((sda));
 
-/* The part of the state at +0x68 that this function reads: two four-float tables and the
-   index of a 256-byte record of the entity pool. */
 /* For each of the four channels: a vector (0, 0, level * scale) turned by the matrix at +0xC0 of
    the entity record and moved to its position (+0x10), then handed to gfx_draw_billboard_quad_with_uv with a count
    that ramps up over the first tenth of the level and down after it. */
@@ -39,8 +35,8 @@ void part_spawn_channel_beam_effects(Moby *moby)
         *(VecQuad *)offset = 0;
         offset[2] = state->beam_levels[i] * state->beam_sizes[i];
         vec_copy(point, offset);
-        matrix_mul_vec3(point, point, g_moby_pool_start_l11[0][state->linked_moby].rot_rows[0]);
-        FastVecAdd(point, point, g_moby_pool_start_l11[0][state->linked_moby].position);
+        matrix_mul_vec3(point, point, g_moby_pool_start_l11[0][state->lift_moby].rot_rows[0]);
+        FastVecAdd(point, point, g_moby_pool_start_l11[0][state->lift_moby].position);
         angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->beam_levels[i]);
         level_value = state->beam_levels[i];
         if (level_value < 0.1f)

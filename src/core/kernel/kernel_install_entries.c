@@ -14,18 +14,12 @@ extern void osd_kernel_copy(int, void *, int);
 
 extern int osd_get_syscall_entry(int);
 
-
 typedef struct {
     int num;
     int fn;
 } SysEnt;
 
 /* rac1-decomp src/core/0011DBE8.c: func_0011DCB8 */
-/* When boot_test_hw_bit_field says so, installs the kernel entries of the
-   {num, fn} table at exec_ps2_syscall_patch_pairs (the third through osd_get_syscall_entry) and
-   copies 0x7A8 bytes of exec_ps2_patch_data to 0x80074000. Indexing the table in
-   the loop keeps its base live, so the argument loads keep source
-   order. */
 /* Installs the system call entries and copies a block of start-up code into place when the hardware allows it. */
 void kernel_install_entries(void) {
     SysEnt *t;

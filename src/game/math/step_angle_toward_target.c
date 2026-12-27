@@ -44,7 +44,6 @@ extern void euler_to_matrix_ee(char *dst, char *src);
 
 extern float IntToFloat(int index);
 
-
 extern void get_moby_color(int first, char *a, char *b, char *c);
 
 extern int g_moby_pool_start_l02 __attribute__((sda));
@@ -55,19 +54,9 @@ typedef __attribute__((mode(TI))) int V4_F904cc63b;
 
 extern char *F904cc63b_FUN_002AD0B0(char *p);
 
-
-
-
-
-
 /* Family 0e7bb6a8908d30dc -- 244 bytes, 28 placements (1 boot + 27 levels). */
 
 extern char *F0e7bb6a8_FUN_002AD0B0(char *a);
-
-
-
-
-
 
 extern void F0e7bb6a8_FUN_002AB6D8(char *a, char *b);
 
@@ -79,14 +68,11 @@ extern float FastSin(float);
 
 extern float fast_vec_dist(char *a, char *b);
 
-
 extern float FastDiffRots(float x, float y);
 
 extern float vec_distance_xy(char *a, char *b);
 
 extern int Fb5729173_FUN_002ABB78(char *a);
-
-
 
 /* Turns the angle at *angle toward target by at most max_step radians in one call. direction is
    passed to math_shortest_angle_delta to choose which way round to go. */
@@ -159,8 +145,6 @@ void swap_color_channel_words(int *first, int *second, int *third, int mask) {
     if (mask & 2) { x = *third; y = *second; *second = x; *third = y; }
     if (mask & 4) { x = *first; y = *third; *third = x; *first = y; }
 }
-
-/* Scales four float arguments by 255, converts each through the same routine, masks each result to a byte and packs the four bytes into one word, low byte first. */
 
 /* Shuffles the red, green and blue parts of a packed color according to a mask and keeps the alpha part. */
 int gfx_swap_packed_color_channels(unsigned int color, int mask)
@@ -387,8 +371,6 @@ void gfx_start_color_fade(void *owner, char *fade)
         state->normal[2] = (unsigned char)blue;
     }
 }
-
-
 
 /* Advances a light color flash by one frame and sets the owner's color: first from the base
    color toward the target color, then back again. A target channel of 0 keeps that channel at

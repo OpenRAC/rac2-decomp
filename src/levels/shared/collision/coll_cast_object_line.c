@@ -7,7 +7,6 @@
 #include "game/moby.h"
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-/* Known 36-byte query fields; alignment supplies the measured 48-byte slot. */
 
 /* Casts a collision line from start to end for an object, aimed along the way the object faces, and returns what it hit. */
 int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,

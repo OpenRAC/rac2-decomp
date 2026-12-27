@@ -8,8 +8,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-/* The resident word the hero's key is read from. */
-
 /* the two resident slots keyed_object_create fills */
 extern int g_charged_shot_moby_other __attribute__((sda));
 
@@ -19,7 +17,6 @@ extern int g_charged_shot_moby_player __attribute__((sda));
 extern s32 g_hero_flag_a;
 
 extern u8 *keyed_object_create(u8 *arg0, VecQuad *arg1);
-
 
 /* the two handles the new object's sound slots get, one per key */
 extern s32 g_charge_voice_player __attribute__((sda));
@@ -33,7 +30,6 @@ extern u8 *g_charged_shot_target_moby;
 extern float g_keyed_object_dot_limit __attribute__((sda));
 
 extern float g_keyed_object_dist_limit __attribute__((sda));
-
 
 /* makes sure the word chosen by the key holds an object (creating and aiming it when it does
    not), then moves it to the given position */

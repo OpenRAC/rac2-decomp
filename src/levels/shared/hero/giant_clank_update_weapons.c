@@ -12,7 +12,6 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/hero.h"
-#include "structs/hero/hero_update_effect_slot.h"
 extern Hero g_hero;
 
 /* Loads the level's tuning constants and starts the two subsystems. */
@@ -21,113 +20,88 @@ extern Hero g_hero;
 extern void keyed_object_place_any(void *, void *, int);
 extern void homing_projectile_spawn_any(void *, void *, int, int, int);
 
-
-
-typedef struct {
-    char pad0[0x1E0];
-    short unk1E0;
-    char pad1E2[0x1870 - 0x1E2];
-    Effect *effect; /* 0x1870 */
-    char pad1874[0x187C - 0x1874];
-    int active;              /* 0x187C */
-    int fading;              /* 0x1880 */
-    int timer;               /* 0x1884 */
-    Counts *counts; /* 0x1888 */
-    char pad188C[0x2290 - 0x188C];
-    void *unk2290;
-    int unk2294;
-} OwnHero;
-
-/* Every access names the resident block through a struct cast, so the address's
-   %hi stays in one saved register and each frame of the body re-materialises
-   its own %lo base. */
-#define HERO ((OwnHero *)(u8 *)&g_hero)
-
-/* Per-frame update of the hero's effect slot (0x1870): spends the counted charges
-   on the two level-specific actions, fades the effect out (releasing it at zero)
-   or in, and creates it when it is allowed and absent. */
-void hero_update_effect_slot(void) {
+/* The two weapons of Giant Clank. Triangle throws a bomb, and Circle shoots from both hands while it is held: the
+   shooting is a second animation that fades in and out over his own. */
+void giant_clank_update_weapons(void) {
     float v[4];
     int available;
     int i;
 
-    if (HERO->unk1E0)
+    if (g_hero.move_lock_timer)
         return;
-    if (HERO->unk2294 == 1 && PadPressedWithin(PAD_TRIANGLE, 7, 0) && !player_slot_has_object(HERO->unk2290) &&
-        HERO->counts->unkC) {
+    if (g_hero.state.current == 1 && PadPressedWithin(PAD_TRIANGLE, 7, 0) && !player_slot_has_object(g_hero.moby) &&
+        g_hero.giant_clank_ammo->second_ammo) {
         hero_build_relative_point(v, 1, 2.0f, -2.1f, 8.7f);
-        keyed_object_place_any(HERO->unk2290, v, 1);
-        HERO->counts->unkC--;
+        keyed_object_place_any(g_hero.moby, v, 1);
+        g_hero.giant_clank_ammo->second_ammo--;
     }
     available = 1;
-    if (!HERO->counts->unk8 || player_slot_has_object(HERO->unk2290))
+    if (!g_hero.giant_clank_ammo->ammo || player_slot_has_object(g_hero.moby))
         available = 0;
-    if ((unsigned)(HERO->unk2294 - 0x5D) <= 1)
+    if ((unsigned)(g_hero.state.current - HERO_STATE_GIANT_CLANK_PUNCH) <= 1)
         available = 0;
-    if (HERO->active) {
-        if (!HERO->counts->unk8) {
-            if (HERO->effect) {
-                if (HERO->effect->flags & 2)
-                    HERO->fading = 1;
-                if (HERO->fading) {
-                    if (HERO->effect->fade == 0) {
-                        release_moby_animation_slot(HERO->unk2290, &HERO->effect);
-                        HERO->active = 0;
+    if (g_hero.giant_clank_shoots) {
+        if (!g_hero.giant_clank_ammo->ammo) {
+            if (g_hero.giant_clank_shoot_anim) {
+                if (g_hero.giant_clank_shoot_anim->events & MOBY_ANIM_LOOPED)
+                    g_hero.giant_clank_shoot_ends = 1;
+                if (g_hero.giant_clank_shoot_ends) {
+                    if (g_hero.giant_clank_shoot_anim->weight == 0) {
+                        release_moby_animation_slot(g_hero.moby, &g_hero.giant_clank_shoot_anim);
+                        g_hero.giant_clank_shoots = 0;
                         return;
                     }
-                    ApproachValue(&HERO->effect->fade, 0, 0.07f);
+                    ApproachValue(&g_hero.giant_clank_shoot_anim->weight, 0, 0.07f);
                 }
             } else
-                HERO->active = 0;
+                g_hero.giant_clank_shoots = 0;
         }
     }
-    if (HERO->active) {
+    if (g_hero.giant_clank_shoots) {
         if (!(g_pad_state.held & PAD_CIRCLE) || !available) {
-            if (HERO->effect) {
-                if (HERO->effect->flags & 2)
-                    HERO->fading = 1;
-                if (HERO->fading) {
-                    if (HERO->effect->fade == 0) {
-                        release_moby_animation_slot(HERO->unk2290, &HERO->effect);
-                        HERO->active = 0;
+            if (g_hero.giant_clank_shoot_anim) {
+                if (g_hero.giant_clank_shoot_anim->events & MOBY_ANIM_LOOPED)
+                    g_hero.giant_clank_shoot_ends = 1;
+                if (g_hero.giant_clank_shoot_ends) {
+                    if (g_hero.giant_clank_shoot_anim->weight == 0) {
+                        release_moby_animation_slot(g_hero.moby, &g_hero.giant_clank_shoot_anim);
+                        g_hero.giant_clank_shoots = 0;
                         return;
                     }
-                    ApproachValue(&HERO->effect->fade, 0, 0.07f);
+                    ApproachValue(&g_hero.giant_clank_shoot_anim->weight, 0, 0.07f);
                 }
             } else
-                HERO->active = 0;
-        } else if (HERO->counts->unk8)
-            HERO->fading = 0;
+                g_hero.giant_clank_shoots = 0;
+        } else if (g_hero.giant_clank_ammo->ammo)
+            g_hero.giant_clank_shoot_ends = 0;
     }
-    if (!HERO->active && available && PadPressedWithin(PAD_CIRCLE, 8, 0)) {
-        Effect *p = allocate_moby_animation_slot(HERO->unk2290, 2);
-        HERO->fading = 0;
-        HERO->effect = p;
+    if (!g_hero.giant_clank_shoots && available && PadPressedWithin(PAD_CIRCLE, 8, 0)) {
+        MobyAnimSlot *p = allocate_moby_animation_slot(g_hero.moby, 2);
+        g_hero.giant_clank_shoot_ends = 0;
+        g_hero.giant_clank_shoot_anim = p;
         if (p) {
-            HERO->active = 1;
-            initialize_moby_animation_blend(HERO->unk2290, p, 13, 0, 9, 1);
+            g_hero.giant_clank_shoots = 1;
+            initialize_moby_animation_blend(g_hero.moby, p, 13, 0, 9, 1);
         }
     }
-    if (!HERO->active || !HERO->effect || HERO->fading)
+    if (!g_hero.giant_clank_shoots || !g_hero.giant_clank_shoot_anim || g_hero.giant_clank_shoot_ends)
         return;
-    ApproachValue(&HERO->effect->fade, 1, 0.13f);
-    HERO->effect->unk28 = 2;
-    AdvanceAndDecodeAnimationFrames(HERO->unk2290, HERO->effect);
-    fast_dec_word_timer(&HERO->timer);
-    if (HERO->effect->state == 4 && !HERO->timer) {
-        HERO->timer = 5;
+    ApproachValue(&g_hero.giant_clank_shoot_anim->weight, 1, 0.13f);
+    g_hero.giant_clank_shoot_anim->speed = 2;
+    AdvanceAndDecodeAnimationFrames(g_hero.moby, g_hero.giant_clank_shoot_anim);
+    fast_dec_word_timer(&g_hero.giant_clank_shoot_timer);
+    if (g_hero.giant_clank_shoot_anim->next_frame == 4 && !g_hero.giant_clank_shoot_timer) {
+        g_hero.giant_clank_shoot_timer = 5;
         for (i = 0; i < 2; i++) {
-            moby_transform_joint_to_world(HERO->unk2290, i + 3, v);
-            vec_add_transformed_point(HERO->unk2290, v, 1.4f, 0, 0);
-            if (HERO->counts->unk8) {
-                homing_projectile_spawn_any(HERO->unk2290, v, 0, 0, HERO->counts->unk0 != 0);
-                HERO->counts->unk8--;
+            moby_transform_joint_to_world(g_hero.moby, i + 3, v);
+            vec_add_transformed_point(g_hero.moby, v, 1.4f, 0, 0);
+            if (g_hero.giant_clank_ammo->ammo) {
+                homing_projectile_spawn_any(g_hero.moby, v, 0, 0, g_hero.giant_clank_ammo->boost_frames != 0);
+                g_hero.giant_clank_ammo->ammo--;
             }
         }
     }
 }
-
-#undef HERO
 
 /* the three routines the tuning table points at; their places differ per level */
 extern void weapon_wheel_init(void);
@@ -136,13 +110,9 @@ extern void UpdateRadialMenuSelection(void);
 
 extern int DrawRadialSelectorPanel(void);
 
-/* Restarts the run: resets the racer's state block, plays the two subsystem
-   start-ups, then arms the racer for the mode the caller asked for.
-   The state block is reached through three block-scoped copies of its address,
-   so each frame of the body re-materialises the base instead of keeping it
-   live across the calls; the three table entries are the routines the tuning
-   table points at, whose places differ from level to level. */
-void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
+/* Gives the hero another form (enum HeroForm) and the moby that goes with it, and starts it in the state entryId.
+   Each part takes the address of g_hero again: that gives the game's code. */
+void hero_start_in_form(int mode, int entryId, void *mobyArg) {
     Hero *hero = &g_hero;
 
     cancel_hero_item_animation();

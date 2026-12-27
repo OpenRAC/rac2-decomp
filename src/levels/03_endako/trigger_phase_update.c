@@ -18,7 +18,6 @@ extern u8 g_moby_kill_counts[], g_saved_mission_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int actor_is_in_states_two_to_four(void *);
 
-/* Runs the two trigger phases and records completion in the level tables. */
 /* Per-frame update of moby class 2482. */
 void trigger_phase_update(Moby *obj)
 {

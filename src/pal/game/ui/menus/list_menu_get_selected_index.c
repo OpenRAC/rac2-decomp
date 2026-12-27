@@ -13,6 +13,3 @@ int list_menu_get_selected_index_pal(int owner)
 {
     return option_list_get_selected_pal(&((UiListPage *)owner)->list);
 }
-
-
-/* Calls twelve sub-object handlers in sequence, each with the object base plus a fixed byte offset (8, 684, 744, 816, 888, 960, 1040, 1112, 1184, 1256, 1328, 1400), then returns the object pointer. */

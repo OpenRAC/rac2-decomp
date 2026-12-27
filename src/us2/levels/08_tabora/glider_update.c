@@ -24,12 +24,6 @@
 #include "structs/moby.h"
 #include "game/particles.h"
 
-/* the 16-byte block at Ent+0x10 the driver works on */
-
-/* the entry's sound handle and both of the moby's own handles are released */
-/* the countdown runs while the entry is flagged, then the timer field saturates */
-/* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
-
 /* 128-bit copies reach lq/sq only through TImode. */
 
 extern u8 g_has_levitator[] __attribute__((sda));

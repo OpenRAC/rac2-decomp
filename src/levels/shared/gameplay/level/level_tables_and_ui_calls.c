@@ -248,8 +248,6 @@ extern int popup_update_position(int, int);
 
 extern int controls_screen_update_l00(int, int);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 /* RAC2 family 0820eb1123250c0b - 192 bytes, 2 placements.
  * Slot0820eb11 allocator: find the first free of six 64-byte slots, fill it in and
  * link it at the head of the context's list.
@@ -883,13 +881,6 @@ void ui_draw_hud_l00(void)
         hud_draw(&ui->hud);
 }
 
-/* The wrappers below dispatch to a handler the object table names: the object's base word lives
- * in a shared global, the handler for it at a fixed byte offset from that base. Same family as
- * the one in src/game/ui/menus/menu_clear_level_choice.c, which reads g_ui instead. */
-
-/* The value-returning half of the same family: the handler is called with the object base,
- * the fixed byte offset added and the caller's argument, and its result is returned. */
-
 /* Reads the object base from a shared global and, when it is non-zero, calls the handler at a
  * fixed byte offset in it. */
 void ui_draw_choice_list_l00(void)
@@ -1425,7 +1416,6 @@ int ui_update_popup_l00(int argument)
     return 0;
 }
 
-/* shared native body of family e7046bc951256c7e */
 /* Counts the entries in a list of 256-byte records that are active up to the current limit, and stores the count. */
 void level_count_active_records(void)
 {
@@ -1454,7 +1444,6 @@ void offset_moby_class_point_pairs(MobyClass *object, int dx, int dy) {
     }
 }
 
-/* shared native body of family 0820eb1123250c0b */
 /* Takes the first free slot out of six, fills it in for the given index and links it into the list. */
 AllocateMobyAnimationSlot *allocate_moby_animation_slot(AllocateMobyAnimationContext *ctx, int index)
 {

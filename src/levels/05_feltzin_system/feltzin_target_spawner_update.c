@@ -86,7 +86,6 @@ void feltzin_target_spawner_init(Moby *moby) {
     enemy_ship_set_marker_value(moby, 0xFFFF);
 }
 
-/* shared native body of family 5a97ab89858c */
 /* Fills a block with default values: corner coordinates of -1 and 1, zeroed fields. */
 void corner_block_init_default(WorldQuad *p)
 {

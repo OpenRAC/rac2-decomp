@@ -11,6 +11,14 @@
 #include "structs/vector.h"
 #include "structs/gameplay/barrier_pieces_update.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x16];
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 pad_17[0x6];
+    /* 0x1D */ u8 unk_1D;
+    /* 0x1E */ u8 unk_1E;
+} BarrierPiecesUpdateInst;
+
 extern int g_barrier_tie_group_count; /* 1a9018: list count */
 extern u16 **g_barrier_tie_group_table; /* 1a9014 */
 extern int g_barrier_shrub_group_count; /* 1a9020 */
@@ -28,14 +36,6 @@ extern int g_current_map_index;
 extern void sway_start_pal(void *),sway_update_decaying_pal(void *),moby_toggle_linked_by_distance(void *);
 extern void part_spray_height(void *), part_emit_column_pal(void *,int);
 extern void return_zero_any(void *,int);
-
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x16];
-    /* 0x16 */ u8 unk_16;
-    /* 0x17 */ u8 pad_17[0x6];
-    /* 0x1D */ u8 unk_1D;
-    /* 0x1E */ u8 unk_1E;
-} BarrierPiecesUpdateInst;
 
 /* Per-frame update for moby class 3389: finds the nearby group of level pieces, spawns layered copies of it, swaps pieces for solid objects when they are hit, and cleans up at the end. */
 void barrier_pieces_update_pal(Moby *obj) {
@@ -225,7 +225,7 @@ void barrier_pieces_update_pal(Moby *obj) {
                             DeleteMoby(((ControllerPrefix *)ctl)->converted[i]);
                             rec=ctl;
                             do {
-                                if(!*(u8 *)((u8 *)rec + 0x11c) && ((ControllerPrefix *)ctl)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
+                                if(!rec[284] && ((ControllerPrefix *)ctl)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 rec+=0x50;
                             } while((int)rec<(int)((u8 *)ctl+0x1c20));
                             ((ControllerPrefix *)ctl)->converted[i]=created;
@@ -235,8 +235,8 @@ void barrier_pieces_update_pal(Moby *obj) {
                         end=(u8 *)ctl+0x1c20;
                         active=1;
                         for(scan=ctl;(int)scan<(int)end;scan+=0x50) {
-                            if(*(u8 *)((u8 *)scan + 0x11c)==active && *(s16 *)((u8 *)scan + 0x118)==index) {
-                                *(u8 *)((u8 *)scan + 0x11c)=0;
+                            if(scan[284]==active && *(s16 *)((u8 *)scan + 0x118)==index) {
+                                scan[284]=0;
                                 *(s16 *)((u8 *)scan + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 break;
                             }

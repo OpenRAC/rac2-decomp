@@ -18,8 +18,6 @@ extern CameraSystem g_camera_l02;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));
 extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 
-/* The part_spawn_spark_strips spark with its colours from two level words (the second one's
-   edge masked to RGB) and the owner's scale at +0x60. */
 /* Draws a short bright spark streak starting at a point, with a wider glow behind it. */
 void gfx_draw_spark_streak(Moby *object, Vec4 *start)
 {

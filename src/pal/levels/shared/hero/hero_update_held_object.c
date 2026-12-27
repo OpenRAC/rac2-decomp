@@ -7,12 +7,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
-extern void anim_start_blended_pal(u8 *, s32, s32, s32);
+
 typedef struct {
     float matrix[4][4];
     float euler[4];
     float rotation[4][4];
 } Scratch;
+
+extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 /* Keeps the hero's held object: creates it at the hero's position the first time,
    then poses it on the hand joint and picks its animation from the hero's state. */
 void hero_update_held_object_pal(void) {
@@ -20,7 +22,7 @@ void hero_update_held_object_pal(void) {
     Moby *obj;
     u8 *p;
     if (g_hero.clank_pack_moby == 0) {
-        obj = CreateMoby(0x47A);
+        obj = CreateMoby(0x47A /* moby class 1146 */);
         g_hero.clank_pack_moby = obj;
         if (obj == 0) {
             return;

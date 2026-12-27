@@ -31,7 +31,6 @@ typedef struct {
 
 extern void part_start_random_scale_effect(void *, s32, s32);
 
-/* the object's first record is set up against the table entry, then its marker byte is set */
 /* Checks if a shot has hit something. On a hit it damages the target, plays a sound and
    spark, then moves the shot to its next state. */
 void shot_update_hit_check(Moby *moby, void *origin) {

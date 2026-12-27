@@ -12,7 +12,6 @@
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
-/* Same body as gold_bolt_cam_update, with this function's own callees. */
 void cam_blend_moby_update(Moby *object)
 {
     int *state = object->pvars;

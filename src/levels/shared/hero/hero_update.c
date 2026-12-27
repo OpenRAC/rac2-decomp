@@ -104,7 +104,7 @@ void hero_update(void) {
             if (hero->attack_record_frames < 10000) ++hero->attack_record_frames;
             UpdateHeroGlowAndExtraManipulators();
             companion_update_carry_anim();
-            hero_update_effect_slot();
+            giant_clank_update_weapons();
             if ((((Moby *)(*(char * *)&hero->moby))->flags ^ 1) & 1) {
                 moby_transform_joint_to_world(hero->moby, 6, vec);
                 qcopy(pos + 0x1F90, vec);

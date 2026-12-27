@@ -31,6 +31,19 @@ typedef struct {
     /* 0x10 */ s32 unk_10;
 } BeamTrailParticlesVars2;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} UpdateBeamTrailParticlesParticle;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} UpdateBeamTrailParticlesDetail;
+
 /* Spawns and moves the glowing particles that trail behind the object, on some levels only. */
 void UpdateBeamTrailParticles(Moby *object)
 {
@@ -40,7 +53,7 @@ void UpdateBeamTrailParticles(Moby *object)
     char *axis;
     float random_value, sprite_size;
     Particle *effect;
-    char *detail;
+    UpdateBeamTrailParticlesDetail *detail;
     int kind;
 
     if (g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_WUPASH_NEBULA) {
@@ -61,8 +74,8 @@ void UpdateBeamTrailParticles(Moby *object)
                 if (*life <= 0.0f) {
                     qcopy(particle, axis);
                     *(float *)(particle) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(particle + 4) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(particle + 8) += math_random_float_range(-0.2f, 0.2f);
+                    ((UpdateBeamTrailParticlesParticle *)particle)->unk_04 += math_random_float_range(-0.2f, 0.2f);
+                    ((UpdateBeamTrailParticlesParticle *)particle)->unk_08 += math_random_float_range(-0.2f, 0.2f);
                     vec_scale_to_length(particle, particle, math_random_float_range(24.0f, 30.0f));
                     FastVecAdd(particle, particle, object->position);
                     *life = math_random_float_range(11.0f, 14.0f);
@@ -113,10 +126,10 @@ void UpdateBeamTrailParticles(Moby *object)
                 detail = effect->data;
                 effect->timer = math_random_int_range(40, 70);
                 effect->draw_range = FloatToInt(4.0f) + 0x40;
-                *(float *)(detail + 0x1C) = 20.0f;
-                *(int *)(detail + 4) = 3;
-                detail[10] = 0x7F;
-                detail[11] = effect->timer;
+                detail->unk_1C = 20.0f;
+                detail->unk_04 = 3;
+                ((u8 *)detail)[10] = 0x7F;
+                ((u8 *)detail)[11] = effect->timer;
             }
             state += 16;
             life++;

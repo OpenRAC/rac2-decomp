@@ -88,8 +88,6 @@ static inline int rider_kind(char *moby)
     return (*(int *)((char *)(moby_vars(moby)) + 0x540));
 }
 
-/* The guarded animation transition is repeated throughout both state machines. */
-
 /* Updates a Joba Tribesman. It follows its paths, turns to face the hero, picks fight or idle
    animations, reacts to its linked mount and group, and removes itself when its health object
    says it is done (PAL: 50 Hz timings). */

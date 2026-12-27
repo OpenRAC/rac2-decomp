@@ -79,7 +79,6 @@ extern int g_screen_offset_y __attribute__((sda));
 
 extern void gravity_get_up_direction(char *, char *, int);
 
-
 extern void gravity_offset_position(void *, float *, float *, float);
 
 extern void mat_align_to_dir(void *, void *, void *);
@@ -99,8 +98,6 @@ extern unsigned char g_game_flag_table[];
 
 #ifndef RAC2_T_LIST_F66766F2B
 #endif
-
-/* Measured partial layouts; original type and game roles are unknown. */
 
 ASM_FUNC("asm/levels", compute_moby_joint_matrices_spr);
 
@@ -216,8 +213,6 @@ int moby_is_missing_or_class_502(Moby *moby) {
     return 1;
 }
 
-/* One fixed ordinary scalar query. Signed halfword width, offset and
-   equality constant are measured; no original class or field-name claim. */
 /* Tells if an object is an Ammo pickup. */
 int moby_is_ammo(Moby *moby) {
     return *(const signed short *)&moby->oclass == MOBY_CLASS_AMMO;
@@ -277,7 +272,7 @@ void moby_trail_add_copy(MobyTrailCopyList *list, int color, int slot, float wei
     newItem->flags = 2058;
     newItem->update_dist = 0;
     newItem->collision = 0;
-    if (itemKind == MOBY_CLASS_RATCHET)
+    if (itemKind == 0)
         newItem->lod_dist = 0;
     newItem->alpha = color;
 

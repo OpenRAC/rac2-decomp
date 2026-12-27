@@ -12,6 +12,13 @@ extern u32 g_tube_pulse_colors[] __attribute__((sda));
 extern u8   g_tube_quad_packet_flag __attribute__((sda));
 extern f32  g_tube_quad_data[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 fade;
+    /* 0x1C */ u8 pad_1C[0x14];
+    /* 0x30 */ f32 unk_30;
+} TubeStartDrawEffectVars;
+
 /* Builds the actor's effect object: the track the level keeps, the two vectors
    the aim is folded into, and the level's own tables. */
 void tube_start_draw_effect(Moby *moby)
@@ -28,8 +35,8 @@ void tube_start_draw_effect(Moby *moby)
     *(f32 *)(packet + 0x18C) = 1.0f;
     *(f32 *)(packet + 0x198) = 0.19634954f;
     euler_rotation_basis(packet + 0x120, packet + 0x190);
-    color = PulseColor(g_tube_pulse_colors[0], g_tube_pulse_colors[1], *(f32 *)(vars + 0x30));
-    fade = *(f32 *)(vars + 0x18);
+    color = PulseColor(g_tube_pulse_colors[0], g_tube_pulse_colors[1], ((TubeStartDrawEffectVars *)vars)->unk_30);
+    fade = ((TubeStartDrawEffectVars *)vars)->fade;
     if (fade < 1.0f)
         color = FastTweenColor(color & 0xFFFFFF, color, fade);
     FillQuadPacket(packet, 5, color, &g_tube_quad_packet_flag, g_tube_quad_data, 1);

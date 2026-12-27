@@ -241,7 +241,7 @@ extern void hero_probe_ground(void);
 extern void hero_probe_ground_and_ledge(void);
 extern void hero_queue_delayed_event(int event_id, int delay, int event_arg);
 extern void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, f32 *out_b, f32 *out_c);
-extern void hero_restart_in_mode(int mode, int entryId, void *mobyArg);
+extern void func_L22_002B70F8(int mode, int entryId, void *mobyArg);
 extern float hero_score_target_by_aim_axis(struct Moby *object, void *axis, float range, float hlimit, float vlimit,
     int *blocked, void *matrix);
 extern void hero_set_anim_mode(int value);
@@ -260,7 +260,7 @@ extern void hero_update_blend_channels_l01(void);
 extern void hero_update_button_hold_timers(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_update_effect_delay_timer(void);
-extern void hero_update_effect_slot(void);
+extern void func_L22_002AA678(void);
 extern void hero_update_frame_input(void);
 extern void hero_update_frame_l00(void);
 extern void hero_update_hit_streak_effect(void);

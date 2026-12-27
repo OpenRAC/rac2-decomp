@@ -110,7 +110,7 @@ void brawler_legs_update_pal(Moby *self)
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
-    damageKind = MOBY_CLASS_RATCHET;
+    damageKind = 0;
     if (g_hero.damage_source_moby) {
         damageKind = g_hero.damage_source_moby->oclass;
     }

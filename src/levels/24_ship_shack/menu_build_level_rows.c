@@ -13,8 +13,15 @@ extern MenuPageItem g_menu_init_entries_l24[];
 extern int * volatile g_owner_entry_list __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_menu_state_l24;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u32 unk_30;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ s32 unk_40;
+} MenuBuildLevelRowsMenu2_;
+
 /* Fills the menu rows from the level list and selects the entry that matches the current owner. */
-int menu_build_level_rows_l24(char *menu) {
+int menu_build_level_rows_l24(MenuBuildLevelRowsMenu2_ *menu) {
     int i, current_entry;
     int *owner_list;
     for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
@@ -25,11 +32,11 @@ int menu_build_level_rows_l24(char *menu) {
     }
     owner_list = g_owner_entry_list;
     g_menu_init_entries_l24[i].text = 0;
-    *(int *)(menu + 0x40) = 0;
-    *(unsigned int *)(menu + 0x30) |= 0x8000;
+    menu->unk_40 = 0;
+    menu->unk_30 |= 0x8000;
     for (i = 0, current_entry = owner_list[0]; current_entry; current_entry = g_owner_entry_list[++i]) {
         if (g_menu_state_l24.selected == current_entry) {
-            *(int *)(menu + 0x40) = i;
+            menu->unk_40 = i;
             break;
         }
     }

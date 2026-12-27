@@ -21,11 +21,6 @@ extern f32 g_path_puzzle_glow_ease_rate_a __attribute__((sda));
 
 extern f32 g_path_puzzle_glow_ease_rate_b NOT_SDA;
 
-/* The shared lookup the record's state selects: its target sits at another
-   address in every program, so it is named by its own place. */
-
-/* Eases the record's own rate by the shared factor and hands the state the
-   shared lookup asks for. */
 /* Updates the glow colour of the puzzle ball. */
 void path_puzzle_update_glow_color(Moby *moby) {
     TimedPathPuzzleVars *vars = moby->pvars;

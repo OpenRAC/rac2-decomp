@@ -27,13 +27,7 @@ extern CameraSystem g_camera;
 
 extern void F8411efa9_FUN_00328CA8(char *pkt);
 
-
-
-
-
-
 extern void F8411efa9_FUN_00328D30(char *pkt, float angle);
-
 
 extern HealthDrainSlots g_health_l00_drain_slots[];
 
@@ -115,6 +109,12 @@ void part_claim_spark_record(Moby *self)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 *unk_24;
+} PartUpdateOrbitingSparksSparkPos;
+
 /* Moves the owner's spark records around it and frees each one after it has turned a full circle. */
 void part_update_orbiting_sparks(Moby *owner)
 {
@@ -125,12 +125,12 @@ void part_update_orbiting_sparks(Moby *owner)
     char *spark_base = (char *)table_addr;
     ThrownBurstVars *vars = owner->pvars;
     do {
-        if (*(char **)(spark_pos + 0x24) == owner) {
+        if (((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_24 == owner) {
             matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
             vec_scale_to_length((float *)spark_aux, (float *)spark_pos, 1.0f);
             FastVecAdd(spark_pos, spark_pos, owner->position);
-            *(float *)(spark_pos + 0x20) += 0.6283186f;
-            if (*(float *)(spark_pos + 0x20) >= 2 * PI) {
+            ((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_20 += 0.6283186f;
+            if (((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_20 >= 2 * PI) {
                 *(int *)(spark_pos + 0x24) = 0;
                 --vars->player;
             }
@@ -181,8 +181,14 @@ void gfx_scale_draw_packet_corners(char *packet, float scale)
     FastVecScale(packet + 48, packet + 48, scale);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawFacingSpriteDirection;
+
 /* Draws a sprite at a position, facing the camera, with a given color, brightness, size and tilt. */
-void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, void *blend_mode, char *direction, float size, float roll)
+void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, void *blend_mode, GfxDrawFacingSpriteDirection *direction, float size, float roll)
 {
     WorldQuad packet;
     float matrix[16];
@@ -203,8 +209,8 @@ void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, 
     packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
-    rotation[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
+    rotation[2] = fast_arc_tan(*(float *)direction, direction->unk_04);
+    rotation[1] = -fast_arc_tan(vec_length_xy(direction), direction->unk_08);
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
@@ -293,7 +299,6 @@ void part_draw_object_particle(EffectRecord *self)
     draw_world_quad(&packet, matrix, 0);
 }
 
-/* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
 /* Throws out 48 sparks from the object in random directions. */
 void part_emit_spark_burst(Moby *self)
 {
@@ -446,8 +451,14 @@ void gfx_scale_draw_packet_corners_copy(char *packet, float scale)
     FastVecScale(packet + 48, packet + 48, scale);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawFacingSpritePos;
+
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B5200 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
-void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_id, int blend_mode,
+void gfx_draw_facing_sprite_copy(GfxDrawFacingSpritePos *pos, int color, int alpha, char *texture_id, int blend_mode,
                    float size, float roll, float camera_shift)
 {
     WorldQuad packet;
@@ -470,9 +481,9 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
 
     rotation[3] = 0.0f;
     rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)pos,
-                            g_camera.pos[1] - *(float *)(pos + 4));
+                            g_camera.pos[1] - pos->unk_04);
     rotation[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
-                             g_camera.pos[2] - *(float *)(pos + 8));
+                             g_camera.pos[2] - pos->unk_08);
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
@@ -480,8 +491,8 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[13] = pos->unk_04 + offset[1];
+    matrix[14] = pos->unk_08 + offset[2];
     matrix[15] = 1.0f;
 
     gfx_scale_draw_packet_corners_copy(&packet, size);
@@ -489,7 +500,7 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
 }
 
 /* Draws a sprite at a position, nudged toward the camera, with a given color, brightness, size and tilt. */
-void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *texture_id, int blend_mode,
+void gfx_draw_facing_sprite_near_cam(GfxDrawFacingSpritePos *pos, int color, int alpha, char *texture_id, int blend_mode,
                    float size, float roll, float camera_shift)
 {
     WorldQuad packet;
@@ -512,9 +523,9 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
 
     rotation[3] = 0.0f;
     rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)pos,
-                            g_camera.pos[1] - *(float *)(pos + 4));
+                            g_camera.pos[1] - pos->unk_04);
     rotation[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
-                             g_camera.pos[2] - *(float *)(pos + 8));
+                             g_camera.pos[2] - pos->unk_08);
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
@@ -522,8 +533,8 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[13] = pos->unk_04 + offset[1];
+    matrix[14] = pos->unk_08 + offset[2];
     matrix[15] = 1.0f;
 
     gfx_scale_draw_packet_corners(&packet, size);

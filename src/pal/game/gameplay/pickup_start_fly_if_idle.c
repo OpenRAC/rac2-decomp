@@ -57,20 +57,7 @@ int pickup_start_fly_if_idle_pal(Moby *moby, char *target)
     return pickup_start_fly_to_target_pal(moby, target, 0.0f, 0.0f);
 }
 
-/* Resolve the player onto the surface grid and blend their height into it. */
-
-/* Regenerate the 8 by 8 mesh from four surface control points. */
-/* Takes the position of the owner's child, and lets the child's motion take it over
-   once the motion is of the right kind and is not busy. */
-/* The table of hundred objects and the three helpers it uses sit at another
-   address in every program, so they have no address of their own. */
-
 /* Walks the table of objects and lets every entry the owner owns move it. */
 void projectile_move_owner_entries(void *owner);
 
-/* Draw three shrinking, independently colored layers facing the camera. */
-/* Packet initialization has distinct boot and level catalogue identities. */
-/* Draw three shrinking, independently colored layers facing the camera. */
 /* The same as moby_follow_attached_motion: the retail holds the two copies byte for byte the same. */
-
-/* Draw three shrinking, independently colored layers facing the camera. */

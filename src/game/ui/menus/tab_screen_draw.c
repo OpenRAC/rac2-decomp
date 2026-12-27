@@ -11,13 +11,11 @@ extern void option_list_set_position(struct UiOptionList *menu, float pos_x, flo
 extern void *option_list_update(struct UiOptionList *menu, int buttons);
 extern void *widget_get_colors(struct UiWidget *widget);
 
-
 extern void tab_screen_draw_part(char *);
 
 extern void tab_screen_draw_list(char *);
 
 extern void tab_screen_draw_icons(char *);
-
 
 extern void option_list_set_rows(unsigned char *owner, float *records);
 
@@ -25,7 +23,6 @@ void option_list_draw_rows(int);
 
 void option_list_draw_rows(int param_1);
 
-/* Reads a word at +544 of the object; returns when it is zero, otherwise calls a repeated callee four times with the object and the objects at +152, +76 and +228, then one callee each with +464, the object, the object and the object. */
 /* Draws the tabbed menu when it is turned on. */
 void tab_screen_draw(UiTabScreen *self)
 {
@@ -50,15 +47,11 @@ char *small_list_menu_construct(UiSmallListMenu *self) {
     return self;
 }
 
-
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in the menu. */
 void menu_set_value(UiSmallListMenu *self, s32 value) { self->enabled = value; }
 
-
 /* Returns which entry of the list is selected. */
 extern s32 small_list_menu_get_selected(char *);
-
 
 /* Returns the index of the list's selected entry, read from the selector at +0x10. */
 s32 small_list_menu_get_selected(char *object) {
@@ -72,7 +65,6 @@ void small_list_menu_set_rows(UiSmallListMenu *owner, float *records)
     owner->rows = records;
 }
 
-
 /* Sets the selected entry of the list and moves the list to the menu position. */
 int small_list_menu_set_selected(UiSmallListMenu *object, int arg)
 {
@@ -81,7 +73,6 @@ int small_list_menu_set_selected(UiSmallListMenu *object, int arg)
     option_list_set_position(child, object->position[0], object->position[1]);
     return 0;
 }
-
 
 /* Sets up the parts of a list menu and returns it. */
 char *list_menu_construct(UiListMenu *object) {
@@ -102,20 +93,16 @@ void list_menu_set_record_table(UiListMenu *owner, float *records)
     option_list_set_rows(&owner->list, records);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the list on or off by storing a flag. */
 void list_menu_set_enabled(UiListMenu *self, s32 value) { self->enabled = value; }
 
-/* multiplies the index by 20 and adds it to a base; byte-identical across all 27 levels. */
 /* Returns the address of the selected entry in the list table. */
 s32 list_menu_get_selected_record(UiListMenu *self) { return (s32)self->rows + self->selected * 20; }
-
 
 /* Does nothing. */
 void list_menu_noop_hook(void)
 {
 }
-
 
 /* Draws the selection cursor, playing a sound if a direction button was pressed. */
 void list_menu_draw_cursor(char *object)

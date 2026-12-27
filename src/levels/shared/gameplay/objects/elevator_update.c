@@ -11,6 +11,13 @@
 extern char g_sound_state[], g_camera_eye_l02[];
 extern Cuboid *g_elevator_stop_cuboids __attribute__((sda));
 extern Cuboid *g_elevator_stop_cuboids_abs MACRO_ADDR;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ u8 unk_74;
+    /* 0x75 */ u8 pad_75[0x13];
+    /* 0x88 */ u8 *unk_88;
+} ElevatorUpdateSoundSlot;
+
 /* Runs an elevator. It moves between its stops, changes direction when the player stands on it or calls it, and plays a sound while moving. */
 void elevator_update_l02(Moby *moby) {
     LiftData *data = moby->pvars;
@@ -65,11 +72,11 @@ void elevator_update_l02(Moby *moby) {
     }
     if (math_fabs(data->velocity)>0.01f) {
         char *sound_slot=g_sound_state+data->sound*0x70;
-        if (*(char **)((u8 *)sound_slot + 0x88)!=moby || !*(unsigned char *)(sound_slot+0x74)) data->sound=PlayMobySound(0,4,moby);
+        if (((ElevatorUpdateSoundSlot *)sound_slot)->unk_88!=moby || !((ElevatorUpdateSoundSlot *)sound_slot)->unk_74) data->sound=PlayMobySound(0,4,moby);
     } else {
         if (data->sound!=-1) {
             char *sound_slot=g_sound_state+data->sound*0x70;
-            if (*(char **)((u8 *)sound_slot + 0x88)==moby && *(unsigned char *)(sound_slot+0x74)) snd_stop_voice(data->sound);
+            if (((ElevatorUpdateSoundSlot *)sound_slot)->unk_88==moby && ((ElevatorUpdateSoundSlot *)sound_slot)->unk_74) snd_stop_voice(data->sound);
         }
         data->sound=-1;
     }

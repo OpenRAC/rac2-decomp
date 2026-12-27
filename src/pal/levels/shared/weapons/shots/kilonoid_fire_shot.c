@@ -15,6 +15,14 @@
 #include "game/audio.h"
 #include "structs/weapons/kilonoid_fire_shot.h"
 #include "pvars/synthenoid.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x40];
+    /* 0x54 */ f32 unk_54;
+} KilonoidFireShotV;
+
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern float g_kilonoid_shot_float_param __attribute__((sda));
 extern float g_kilonoid_aim_yaw_degrees __attribute__((sda));
@@ -80,7 +88,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
             char *v = moby_get_target_info(obj);
 
             if (v)
-                target[2] += *(float *)(v + 0x10);
+                target[2] += ((KilonoidFireShotV *)v)->unk_10;
             else
                 target[2] += g_kilonoid_target_height_offset;
         }
@@ -124,7 +132,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
         {
             char *v = (char *)&g_weapon_table_l00[g_kilonoid_weapon_index].is_weapon;
             float f = math_random_float_range(0.0f, 0.17f);
-            float delay = 1.0f / *(float *)(v + 0x54);
+            float delay = 1.0f / ((KilonoidFireShotV *)v)->unk_54;
 
             ++state->shots;
             state->cooldown = delay + f;

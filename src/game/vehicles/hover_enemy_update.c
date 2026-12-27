@@ -30,14 +30,6 @@ extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 
-/* One of the twelve 0xA0-byte records at *g_spark_slot_pool that spark_update_targeted steps for their
-   owner: the boot counterpart of the level records effect_update_spark_slots updates. */
-
-/* The four 16-byte blocks the record carries and scales. */
-
-/* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
-   looked-up handle, the fixed fields and the two computed vectors. */
-
 /* The state block whose +0x140 holds the position the record is built around. */
 
 extern LevelPath *g_paths[];

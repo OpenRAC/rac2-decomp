@@ -4,7 +4,6 @@
 #include "structs/dma_regs.h"
 #include "core/gs/gs_regs.h"
 
-
 extern short sceGszbufaddr(short psm, short w, short h);
 
 /* rac1-decomp src/core/00122200.c: func_00122200 */
@@ -56,13 +55,6 @@ typedef struct {
 } DrawEnv1;
 
 /* rac1-decomp src/core/00122200.c: func_001222C8 */
-/* sceGsSetDefDrawEnv (libgraph.h), graph006.o: fills in a default drawing
- * environment for a psm/w/h framebuffer. zbuf1's page count reuses
- * sceGszbufaddr (the same page-count helper FRAME's own fbw comes from) on
- * the color psm/w/h, since the Z buffer is laid out right after the color
- * buffer; ztest==0 disables Z (mask writes, ZTE/ZTST forced on).
- * prmodecont/colclamp are read-modify-write: only their AC/CLAMP bit is
- * set, whatever else the caller's memory already held is left alone. */
 /* Fills in a default drawing setup for a picture of the given size and format. */
 int sceGsSetDefDrawEnv(DrawEnv1 *draw, short psm, short w, short h,
                   short ztest, short zpsm) {
@@ -109,7 +101,6 @@ int sceGsSetDefDrawEnv(DrawEnv1 *draw, short psm, short w, short h,
 }
 
 extern char gs_draw_env_dma_timeout_message[];
-
 
 /* Kicks a DMA transfer on the GIF channel (D2 at 0x1000A000), waiting
    for the channel with a timeout. Every register access is volatile. */

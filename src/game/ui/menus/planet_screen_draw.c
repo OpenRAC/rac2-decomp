@@ -26,7 +26,6 @@ extern unsigned long long option_list_construct(u8 *);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern HudRingSlot **g_radial_menu_pages[] __attribute__((sda));
 
-/* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 /* Tears down the radial menu by calling the cleanup of each of its parts in turn. */
 void planet_screen_draw(UiPlanetScreen *p)
 {
@@ -324,7 +323,6 @@ int small_grid_update(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
     return 0;
 }
 
-/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* Sets up the eight parts of a tabbed menu and returns it. */
 u8 *tab_screen_construct(UiTabScreen *self) {
     sprite_construct_l00(self);
@@ -338,11 +336,9 @@ u8 *tab_screen_construct(UiTabScreen *self) {
     return self;
 }
 
-/* stores three consecutive words; byte-identical across all 27 levels. */
 /* Stores the three entry tables used by the tabs of the menu. */
 void tab_screen_set_tables(UiTabScreen *self, void *first, void *second, void *third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
 void tab_screen_set_enabled(UiTabScreen *self, s32 value) { self->enabled = value; }
 

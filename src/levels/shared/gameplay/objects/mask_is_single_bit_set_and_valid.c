@@ -77,7 +77,6 @@ int mask_is_single_bit_set_and_valid(f32 maskValue) {
     return 0;
 }
 
-/* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. */
 void anim_start_slot(Moby *moby, int slot) {
     Moby *animState = g_music_stream_state;
@@ -147,16 +146,13 @@ f32 moby_get_class_setting_value(Moby *moby) {
 void proximity_effect_update(u8 *moby) {
     if (g_hero.vehicle_mode != HERO_AS_RATCHET) return;
     if (fast_vec_dist(g_hero.motion.pos, moby + 0x10) < 4.0f) {
-        hero_restart_in_mode(2, 0x56, moby);
+        hero_start_in_form(2, 0x56, moby);
     }
 }
 
 extern void DeleteMoby(void *);
 extern int coll_sweep_from_object(void *, void *, f32, int, f32, f32, int, int, int);
 
-/* Halves whatever the two floats say, doubles it back, rescales it by the
- * controller's rate, then hands the result to the placement call as the alpha;
- * the controller's counter also drives the byte at +0x23 (a 127/40 ramp). */
 /* Per-frame update for moby class 1427: rescales the object, fades it in with a timer, places an effect on it and removes it when the timer ends. */
 void fading_scaled_moby_update(u8 *moby) {
     Moby *obj = moby;

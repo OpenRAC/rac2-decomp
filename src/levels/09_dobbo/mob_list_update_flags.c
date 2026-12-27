@@ -57,10 +57,6 @@ extern WeaponRow g_weapon_table_l09[];
 /* Resident (boot) bodies that are placed in every level program: their addresses differ
    from level to level, so they are named by their boot catalogue name. */
 
-/* same resident body, called here with three arguments */
-
-/* Shared level-runtime bodies this file reaches: the eight-argument record
-   starter and the two-argument record stepper. */
 /* the sixteen-float record starter, called here for its live-record flag */
 
 extern LevelPath *g_paths_l09[];
@@ -519,7 +515,6 @@ void UpdateBeamLinkEmitter(Moby *object)
     counter_tick_release_sounds(object);
 }
 
-
 /* Fields shared by the beam link and its owner. */
 
 /* Spawns a beam-link moby (class 0xD09) at the given position with a random rotation, the
@@ -640,10 +635,6 @@ int ReserveDobboPairSlot(unsigned char *object, unsigned char *partner, int thir
     return 0;
 }
 
-/* Releases the first slot holding the id in either half: both halves and the
-   slot's live word are cleared, and the two handles at 0x1B36E0 and 0x1B3720
-   are given back to the shared release body. 1 when a slot was found. */
-
 /* Same release at its own place in the level, on the id byte of a slot rather
    than a live id: both halves and the slot's live word are cleared and the two
    handles are given back. */
@@ -743,11 +734,6 @@ void sub_object_ramp_channels(Moby *moby) {
         vars->strafe_side = -vars->strafe_side;
     }
 }
-
-/* Sums the floats of a sixteen-byte-strided sample block, scales the total by
-   the object's 0x38C and 0x3B0, and hands it to the shared record starter
-   together with a zero pair it fills in; the three floats it wrote then ramp
-   the object's 0x10/0x14/0x18 channels at 0.02 per frame. */
 
 /* Feeds the sub-object two measured channel ramps, then, only in state 1 and
    only while the sub-object's halfword 0x3D4 is live, stamps it 0x104 and

@@ -29,13 +29,10 @@ extern int g_ripple_surfaces_l11 __attribute__((sda)), g_ripple_surface_count_l1
 extern CollisionHit g_collision_hit_l11;
 extern WeaponRow g_weapon_table_l11[];
 
-
 extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 extern void level_start_progress_cue(void *);
 
-/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xB and the
-   list's word at +0x30 is 2 it queues level_start_progress_cue. */
 /* Goes through all the objects in the level every frame and flags or updates a few special
    kinds, such as the TV screens. */
 void moby_update_list_flags(void) {
@@ -56,7 +53,6 @@ void moby_update_list_flags(void) {
         gfx_add_draw_callback_first(level_start_progress_cue, 0);
 }
 
-
 /* Checks a movement from an object toward a point, using the vector between them. */
 int coll_check_move_to_point(Moby *moby, void *destination)
 {
@@ -66,7 +62,6 @@ int coll_check_move_to_point(Moby *moby, void *destination)
     FastVecSub(offset, destination, position);
     return coll_update_controller(moby, position, offset);
 }
-
 
 /* A Bomb Glove bomb in the air: it falls, leaves a trail and goes off when it hits something or its time is up. In water it makes a splash and sinks. */
 void bomb_glove_shot_update_l11(Moby *moby) {

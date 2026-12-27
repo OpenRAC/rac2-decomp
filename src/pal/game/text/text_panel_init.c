@@ -3,7 +3,6 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-
 /* text_panel_init_pal, the PAL copy of text_panel_init: the same C, where template us2 text_panel_init_us2. */
 
 extern int *widget_get_colors(void *);
@@ -78,6 +77,3 @@ void text_panel_init_pal(UiTextBox *panel, UiPool *pool)
     panel->timer = 0;
     *panel->fade = 0;
 }
-
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 180, then runs two callees on two sub-objects of one handle, the second with a float pair */

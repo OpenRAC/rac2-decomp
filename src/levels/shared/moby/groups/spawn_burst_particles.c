@@ -22,6 +22,13 @@ typedef struct {
     int flags, control, brightCount, largeCount, smallCount, smokeCount, enabled, shockwave;
 } EffectBurstState;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} SpawnBurstParticlesParticleState;
+
 /* Spawns a burst's particles: fixed sprites at the object, the three counted groups from the state record,
    an optional shockwave and the counted smoke group. */
 void SpawnBurstParticles(char *object, char *unused)
@@ -144,14 +151,14 @@ void SpawnBurstParticles(char *object, char *unused)
         vec_build_spherical_offset(&velocity, size, angle, spread);
         particle = SpawnSpinningSparkParticle(&position, 0.0f, 1.0f, 1.01f, sign, &velocity, state->scale * 315000.0f, 0x323232, 0);
         if (particle) {
-            char *particleState = particle->data;
+            SpawnBurstParticlesParticleState *particleState = particle->data;
             particle->blend = 0x44;
             particle->timer = math_random_int_range(40, 70);
             particle->draw_range = FloatToInt(4.0f) + 64;
-            *(float *)(particleState + 0x1C) = IntToFloat(math_random_int_range(1, 10));
-            *(int *)(particleState + 4) = 3;
-            particleState[0xA] = 127;
-            particleState[0xB] = particle->timer;
+            particleState->unk_1C = IntToFloat(math_random_int_range(1, 10));
+            particleState->unk_04 = 3;
+            ((u8 *)particleState)[0xA] = 127;
+            ((u8 *)particleState)[0xB] = particle->timer;
         }
     }
 }

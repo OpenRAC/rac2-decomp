@@ -20,7 +20,7 @@ extern void armed_enemy_spawn_held_object(char *self);
 void armed_enemy_setup_pal(Moby *self, int delay) {
     ArmedEnemyVars *state = self->pvars;
 
-    state->partner_state = 0;
+    state->fight_kind = 0;
     state->info.health = (float)state->info.max_health;
     moby_set_controller_speed_limits(PAL_ACCEL(PER_SEC_SQ(20)), 0.124000005f, PAL_ACCEL(DEG(0.2f)),
                 PAL_SPEED(PER_SEC(DEG(1440))));

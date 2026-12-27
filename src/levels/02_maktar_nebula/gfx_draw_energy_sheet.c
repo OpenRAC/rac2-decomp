@@ -36,6 +36,13 @@ typedef struct {
     /* 0x94 */ f32 unk_94;
 } GfxDrawEnergySheetVertex;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8C];
+    /* 0x94 */ f32 unk_94;
+} GfxDrawEnergySheetSliceVertex;
+
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */
 void gfx_draw_energy_sheet(Moby *actor) {
@@ -92,8 +99,8 @@ void gfx_draw_energy_sheet(Moby *actor) {
         int j;
         char *sliceVertex = (char *)&packet;
         for (j = 0; j < 4; j++, sliceVertex += 16) {
-            *(float *)(sliceVertex + 4) += step;
-            *(float *)(sliceVertex + 0x94) += step;
+            ((GfxDrawEnergySheetSliceVertex *)sliceVertex)->unk_04 += step;
+            ((GfxDrawEnergySheetSliceVertex *)sliceVertex)->unk_94 += step;
         }
         }
     }

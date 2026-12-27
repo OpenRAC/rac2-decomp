@@ -12,12 +12,6 @@ extern CollisionHit g_collision_hit_l00;
 /* Called as (vector, flag, x, y, z); declared with the flag last so the EE passes the
  * floats in f12-f14 and the flag in a1. */
 extern void hero_build_relative_point(Vec4f *, float, float, float, int);
-/* While the hero moves, casts two short rays ahead of it (along its velocity, or along
- * the direction at +0x0 when nearly still or when forced): one from a point at the mode's
- * height, one from 0.3 of it reaching 1.4 times as far.  A slope of at least 50 degrees
- * under the first ray, or collision type 8 or 12 under the second, records the hit's word
- * at +0x18 in +0x270 and removes the part of the velocity at +0xF0 that runs into the
- * flattened surface normal. */
 /* Looks ahead of the moving hero for a steep wall and removes the speed that would push into it. */
 void DeflectHeroOffSteepSurface(int force)
 {

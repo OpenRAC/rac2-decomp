@@ -2713,7 +2713,7 @@ func_00351848	mpeg_dec_get_free_regions	forwards to buffer (was VideoDecGetFreeR
 func_00351868	mpeg_dec_add_pending_bytes	forwards to buffer (was VideoDecAddPendingBytes)	
 func_00351888	mpeg_dec_reset_state	state = 0 (was VideoDecResetState)	
 func_00351890	mpeg_dec_shutdown	stops buffer, closes decoder (was VideoDecShutdown)	
-func_003518C8	mpeg_dec_set_state_running	state = 1 (was VideoDecSetStateRunning)	
+func_003518C8	mpeg_dec_abort	state = 1 (was VideoDecSetStateRunning)	
 func_003518E0	mpeg_dec_swap_state	sets state, returns old (was VideoDecSwapState)	
 func_003518F0	mpeg_dec_add_timestamp	builds transfer record (was VideoDecAddTimestamp)	
 func_00351938	mpeg_dec_get_queued_bytes	forwards to buffer (was VideoDecGetQueuedBytes)	
@@ -4048,13 +4048,13 @@ func_L00_0042B6A8	widget_delete_a	stores pointer then common init (was InitObjec
 func_L00_0042B6C8	widget_delete_b	stores pointer then common init (was InitObjectWithTableB)	
 func_L00_0042B730	hud_get_mode	returns a global (was GetLevelSavedValueB)	
 func_L00_0042BAD0	sprite_construct_l00	installs data table at +0x30 (was InitCameraObjectTableA)	
-func_L00_0042BCF8	cam_init_object_table_b	installs data table at +0x30 (was InitCameraObjectTableB)	
+func_L00_0042BCF8	bar_construct_l00	installs data table at +0x30 (was InitCameraObjectTableB)	
 func_L00_0042BFF8	icon_construct_l00	installs data table at +0x30 (was InitCameraObjectTableC)	
 func_L00_0042C290	label_construct_l00	installs data table at +0x30 (was InitCameraObjectTableD)	
-func_L00_0042C358	moby_set_field_44_a	stores word at +0x44 (was SetObjectField44A)	
-func_L00_0042C360	label_set_alignment_l00	name of the copy in the executable	
-func_L00_0042C4B8	moby_set_field_40_b	stores word at +0x40 (was SetObjectField40B)	
-func_L00_0042C608	moby_set_field_44_b	stores word at +0x44 (was SetObjectField44B)	
+func_L00_0042C358	label_set_alignment_l00	stores word at +0x44 (was SetObjectField44A)	
+func_L00_0042C360	label_set_text_l00	name of the copy in the executable	
+func_L00_0042C4B8	bar_set_max_l00	stores word at +0x40 (was SetObjectField40B)	
+func_L00_0042C608	bar_set_back_color_l00	stores word at +0x44 (was SetObjectField44B)	
 func_L00_0042C6C8	noop_callback	empty body (was NoOpCallback_L00_2)	
 func_L00_0042C6D8	ui_use_cell_l00	name of the copy in the executable	
 func_L00_0042C818	level_get_pending_value	returns stored level value (was GetLevelPendingValue)	
@@ -4621,7 +4621,7 @@ func_L02_003FBCF8	arena_pick_nearest_attackers	marks two nearest enemies as atta
 func_L02_003FC020	arena_set_current_boss	stores boss owner and plays line (was SetCurrentArenaBoss)	
 func_L02_003FC098	arena_get_camera_point	returns camera point position (was GetArenaCameraPoint)	
 func_L02_003FC0B8	arena_get_wave	returns state field (was GetArenaStateWord84)	
-func_L02_003FC0D0	arena_take_enemy_quota	decrements per-class counter (was TakeEnemyQuota)	
+func_L02_003FC0D0	arena_take_attack_turn_l02	decrements per-class counter (was TakeEnemyQuota)	
 func_L02_003FC248	moby_set_anim_type_three	thin wrapper (was SetMobyAnimTypeThree)	
 func_L02_003FC268	arena_match_active_count_a	raises or lowers active count to target (was MatchActiveCountGroupA)	
 func_L02_003FC518	arena_match_active_count_b	raises or lowers active count to target (was MatchActiveCountGroupB)	
@@ -4630,11 +4630,11 @@ func_L02_003FC9C0	actor_update_camera_override	creates helper and sets float tri
 func_L02_003FCA80	arena_cancel_challenge_menu	returns hero to entrance and idle state (was CancelChallengeMenu)	
 func_L02_003FCBF0	arena_is_wave_complete_l02	compares counts with wave table (was IsWaveComplete_L02)	
 func_L02_003FCCA0	scene_start_count_views	plays scene and increments counter (was StartSceneAndCountViews)	
-func_L02_003FCDF8	moby_compute_scaled_entry_value	scales entry value by count (was ComputeScaledEntryValue)	
-func_L02_003FCF08	moby_compute_scaled_entry_value_shifted	variant using second value (was ComputeScaledEntryValueShifted)	
+func_L02_003FCDF8	arena_get_prize	scales entry value by count (was ComputeScaledEntryValue)	
+func_L02_003FCF08	arena_get_prize_experience	variant using second value (was ComputeScaledEntryValueShifted)	
 func_L02_003FD000	arena_is_entity_far_from_hero	distance over 25 check (was IsEntityFarFromHero)	
 func_L02_003FD070	arena_run_scenery_setup	setup call on two groups (was RunSceneryGroupSetup)	
-func_L02_003FD228	arena_command_group_attacks	assigns group entities to attack (was CommandEnemyGroupAttacks)	
+func_L02_003FD228	arena_bring_crates_l02	assigns group entities to attack (was CommandEnemyGroupAttacks)	
 func_L02_003FD770	cutscene_setup_camera	sets camera modes (was SetupSceneCamera)	
 func_L02_003FD7C8	arena_check_hero_at_console	opens menu when hero at spot (was CheckHeroAtArenaConsole)	
 func_L02_003FD8B8	arena_update_challenge_menu	menu input handling (was UpdateChallengeMenu)	
@@ -6128,8 +6128,8 @@ func_L11_004417A8	arena_set_boss_owner	sets owner of boss music slot (was SetAre
 func_L11_004417E8	arena_get_center_point	position from 128-byte table entry (was GetArenaCenterPoint)	
 func_L11_00441808	arena_is_point_in_polygon	polygon point test (was IsPointInArenaPolygon)	
 func_L11_00441858	arena_get_group_index	returns state word 0xC0 (was GetArenaGroupIndex)	
-func_L11_00441868	arena_consume_waiting_fighter	decrements class counter if positive (was ConsumeWaitingFighterOfClass)	
-func_L11_00441978	arena_add_waiting_fighter	increments class counter (was AddWaitingFighterOfClass)	
+func_L11_00441868	arena_take_attack_turn_l11	decrements class counter if positive (was ConsumeWaitingFighterOfClass)	
+func_L11_00441978	arena_give_back_attack_turn_l11	increments class counter (was AddWaitingFighterOfClass)	
 func_L11_00441A58	arena_set_group_a_active_count	toggles members until count matches (was SetGroupAActiveCount)	
 func_L11_00441D08	arena_set_group_b_active_count	toggles members until count matches (was SetGroupBActiveCount)	
 func_L11_00441FB8	arena_is_target_outside	rejects targets outside arena polygons (was IsTargetOutsideArena)	
@@ -6139,8 +6139,8 @@ func_L11_004425C8	arena_reset_encounter	restarts arena state after challenge (wa
 func_L11_00442710	arena_is_wave_complete_l11	compares counters with class record (was IsWaveComplete_L11)	
 func_L11_004427B8	arena_start_challenge_result_scene	starts next scene and counts challenge (was StartChallengeResultScene)	
 func_L11_00442B60	arena_is_entity_far_in_direction	distance and direction test to guide point (was IsEntityFarAndInDirection)	
-func_L11_00442C80	arena_release_spawn_groups	same helper over two groups (was arena_run_helper_on_spawn_groups)	
-func_L11_00442E38	arena_assign_fighters_to_spawns	hands entities to spawn helper (was AssignFightersToSpawnPoints)	
+func_L11_00442C80	arena_put_away_crates	same helper over two groups (was arena_run_helper_on_spawn_groups)	
+func_L11_00442E38	arena_bring_crates_l11	hands entities to spawn helper (was AssignFightersToSpawnPoints)	
 func_L11_00443380	arena_start_intro_script	arms script bridge (was StartArenaIntroScript)	
 func_L11_004433D8	arena_update_intro_script	waits for angle then continues (was UpdateArenaIntroScript)	
 func_L11_00443940	joba_menu_draw_help_prompts	draws button help labels (was DrawJobaMenuHelpPrompts)	
@@ -7147,9 +7147,9 @@ func_L20_0044B100	homing_shot_spawn_l20	creates class 4855 (was SpawnHomingShot_
 func_L22_002A8B98	level_init_player_params	sets player params and starts subsystems (was InitLevelPlayerParameters)	
 func_L22_002A8CE0	hero_get_idle_anim_l22	picks entry from progress state (was GetShopEntryForState)	
 func_L22_002AA480	companion_update_carry_anim	companion pose follows hero hand (was UpdateCompanionCarryAnimation)	
-func_L22_002AA678	hero_update_effect_slot	fades hero effect in and out (was UpdateHeroEffectSlot)	
+func_L22_002AA678	giant_clank_update_weapons	the bombs and the shooting of Giant Clank	
 func_L22_002AAA30	hero_update	mode-specific hero update (was UpdateHeroPerFrame)	
-func_L22_002B70F8	hero_restart_in_mode	resets racer state for mode (was RestartHeroInMode)	
+func_L22_002B70F8	hero_start_in_form	gives the hero another form and moby	
 func_L22_002B7328	hero_reset_for_restart	drops items and rebinds player moby (was ResetHeroForRestart)	
 func_L22_002B7550	hero_apply_hazard_contact_l22	hero touches hazard, knockback or damage (was ApplyHazardContactToHero_L22)	
 func_L22_002B7C70	hero_update_speed_targets_l22	eases speeds to per-mode targets (was UpdateHeroSpeedTargets_L22)	
@@ -8914,10 +8914,10 @@ D_L05_001B1A90	g_ship_up_offset_scale	look->b[2] (medium)
 D_L05_001B1A94	g_ship_bank_scale	look->c (medium)	
 D_L05_001B1A98	g_ship_aim_spring_length	look->d and spring scale length (medium)	
 D_0026C550	g_cam_mode_table	table in cam moby update (medium)	
-D_L00_001ADD98	g_object_derived_table_a_l00	the same variable as D_001ADA58 (one address in every level)	
-D_L00_001ADD38	g_object_derived_table_b_l00	the same variable as D_001AD9F8 (one address in every level)	
-D_L00_001ADD78	g_object_derived_table_c_l00	the same variable as D_001ADA38 (one address in every level)	
-D_L00_001ADD58	g_hud_widget_table_l00	the same variable as D_001ADA18 (one address in every level)	
+D_L00_001ADD98	g_sprite_vtable_l00	the same variable as D_001ADA58 (one address in every level)	
+D_L00_001ADD38	g_bar_vtable_l00	the same variable as D_001AD9F8 (one address in every level)	
+D_L00_001ADD78	g_icon_vtable_l00	the same variable as D_001ADA38 (one address in every level)	
+D_L00_001ADD58	g_label_vtable_l00	the same variable as D_001ADA18 (one address in every level)	
 D_L04_001B1C98	g_cam_offset_w	neighbor of offsets (medium)	
 D_L04_001B1C8C	g_cam_offset_x	offset.f[0] (medium)	
 D_L04_001B1C90	g_cam_offset_y	offset.f[1] (medium)	
@@ -13073,7 +13073,7 @@ D_L00_001B2704	g_hud_scale_l00	the same variable as D_001B23A4 (one address in e
 D_001A904C	g_ui_alt	the same variable as D_001A8CFC (one address in every level)	
 D_L04_001B0A30	g_hud_top_scroll_pos	float accumulator (medium)	
 D_L04_001B0A28	g_hud_top_scroll_stopped	flag stops scroll (medium)	
-D_001ADA18	g_hud_widget_table	widget type pointer (medium)	
+D_001ADA18	g_label_vtable	widget type pointer (medium)	
 D_L02_001B1360	g_hud_window_a_box_height	hud coord h (medium)	
 D_L02_001B135C	g_hud_window_a_height	FontSetWindow arg (medium)	
 D_L02_001B1370	g_hud_window_a_left	FontSetWindow arg (medium)	
@@ -15240,9 +15240,9 @@ D_L04_002AF630	g_object_anim_sparks_table	frame interpolation (medium)
 D_001ADA78	g_object_base_table	object base table pointer (medium)	
 D_001AD988	g_object_cleanup_vtable_a	obj type pointer (medium)	
 D_001A93B0	g_object_default_state_words	assigned to object row pointer (medium)	
-D_001ADA58	g_object_derived_table_a	object table pointer (medium)	
-D_001AD9F8	g_object_derived_table_b	object table pointer (medium)	
-D_001ADA38	g_object_derived_table_c	object table pointer (medium)	
+D_001ADA58	g_sprite_vtable	object table pointer (medium)	
+D_001AD9F8	g_bar_vtable	object table pointer (medium)	
+D_001ADA38	g_icon_vtable	object table pointer (medium)	
 D_US2_001AE340	g_object_desc_a_eight	use in source (medium)	
 D_US2_001AE328	g_object_desc_a_five	use in source (medium)	
 D_US2_001AE348	g_object_desc_a_nine	use in source (medium)	
@@ -15755,7 +15755,7 @@ D_PAL_001B1A3C	g_pending_value	read and cleared by getter (medium)
 D_L02_001B0780	g_pickup_color_a	use in function (medium)	
 D_L02_001B0788	g_pickup_color_b	use in function (medium)	
 D_L22_001B2AB8	g_pickup_counts	three counts reset (medium)	
-D_L22_001B1920	g_pickup_entry_table	entry_table indexed (medium)	
+D_L22_001B1920	g_giant_clank_ammo	what Giant Clank can still shoot	
 D_L05_001B1780	g_pickup_first_moby	first spawned pickup, distance checked (medium)	
 D_L02_001B0778	g_pickup_init_done	use in function (medium)	
 D_L00_001A8F80	g_robot_part_ids_c_l00	the same variable as D_001A8C30 (one address in every level)	
@@ -22102,7 +22102,7 @@ func_PAL_L00_00412320	aranos_controller_update_pal	PAL version of aranos_control
 func_PAL_L00_00386100	aranos_launch_update_pal	PAL version of aranos_launch_update (func_L00_00383300; carry: changed)	
 func_PAL_L11_004460C0	arena_activate_boss_of_class_pal	PAL version of arena_activate_boss_of_class (func_L11_00440868; carry: changed)	
 func_PAL_L11_00445FE8	arena_activate_fighter_of_class_pal	PAL version of arena_activate_fighter_of_class (func_L11_00440790; carry: changed)	
-func_PAL_L11_00448690	arena_assign_fighters_to_spawns_pal	PAL version of arena_assign_fighters_to_spawns (func_L11_00442E38; carry: changed)	
+func_PAL_L11_00448690	arena_bring_crates_l11_pal	PAL version of arena_assign_fighters_to_spawns (func_L11_00442E38; carry: changed)	
 func_PAL_L02_004011D8	arena_cancel_challenge_menu_pal	PAL version of arena_cancel_challenge_menu (func_L02_003FCA80; carry: changed)	
 func_PAL_L11_0047AD70	arena_crowd_update_pal	PAL version of arena_crowd_update (func_L11_00474920; carry: changed)	
 func_PAL_L11_004459B8	arena_end_frame_pal	PAL version of arena_end_frame (func_L11_00440160; carry: changed)	
@@ -22585,7 +22585,7 @@ func_PAL_L00_002B3000	hero_record_death_pal	PAL version of hero_record_play_coun
 func_PAL_L00_0042B8D0	hero_refresh_linked_object_pal	PAL version of hero_refresh_linked_object (func_L00_004263B8; carry: changed)	
 func_PAL_L01_002B45C8	hero_refresh_speed_from_timer_pal	PAL version of hero_refresh_speed_from_timer (func_L01_002B46A0; carry: changed)	
 func_PAL_L00_002B9CD8	hero_reset_position_and_direction_pal	PAL version of hero_reset_position_and_direction (func_L00_002B9D60; carry: changed)	
-func_PAL_L22_002B6F90	hero_restart_in_mode_pal	PAL version of hero_restart_in_mode (func_L22_002B70F8; carry: changed)	
+func_PAL_L22_002B6F90	hero_start_in_form_pal	PAL version of hero_start_in_form (func_L22_002B70F8; carry: changed)	
 func_PAL_L01_002C9B28	hero_set_move_state_by_speed_pal	PAL version of hero_set_move_state_by_speed (func_L01_002C98B8; carry: changed)	
 func_PAL_L00_002B3E90	hero_set_turn_rates_pal	PAL version of hero_set_turn_rates (func_L00_002B3F68; carry: changed)	
 func_PAL_L20_002C7500	hero_slide_along_wall_pal	PAL version of hero_slide_along_wall (func_L20_002C7588; carry: changed)	
@@ -22607,7 +22607,7 @@ func_PAL_L00_002D6AD8	hero_update_camera_block_pal	PAL version of hero_update_ca
 func_PAL_L00_002D6408	hero_update_collection_progress_pal	PAL version of hero_update_collection_progress (func_L00_002D5EB8; carry: changed)	
 func_US2_L00_002D6258	hero_update_collection_progress_us2	US2 version of hero_update_collection_progress (func_L00_002D5EB8; carry: changed)	
 func_PAL_L00_002A5310	hero_update_effect_delay_timer_pal	PAL version of hero_update_effect_delay_timer (func_L00_002A5480; carry: changed)	
-func_PAL_L22_002AA488	hero_update_effect_slot_pal	PAL version of hero_update_effect_slot (func_L22_002AA678; carry: changed)	
+func_PAL_L22_002AA488	giant_clank_update_weapons_pal	PAL version of giant_clank_update_weapons (func_L22_002AA678; carry: changed)	
 func_PAL_L18_002D0AF8	hero_update_frame_input_pal	PAL version of hero_update_frame_input (func_L18_002D0C00; carry: changed)	
 func_PAL_L00_002C95C0	hero_update_height_offset_pal	PAL version of hero_update_height_offset (func_L00_002C9228; carry: changed)	
 func_PAL_L00_002A5E98	hero_update_held_object_pal	PAL version of hero_update_held_object (func_L00_002A6008; carry: changed)	
@@ -24081,7 +24081,7 @@ func_PAL_L03_003CFE58	ant_ring_update_pal	counterpart at +0x40C8 offset, random 
 func_PAL_L00_003D3478	aranos_drift_update_pal	v1.01 003CF530 offset match	
 func_PAL_L00_003D2C94	aranos_gate_update_pal	v1.01 gate_l00_update; name taken	
 func_PAL_L00_003D3A48	aranos_spark_burst_update_pal	v1.01 003CFB00 offset match	
-func_PAL_L02_00401980	arena_command_group_attacks_pal	PAL copy of arena_command_group_attacks	
+func_PAL_L02_00401980	arena_bring_crates_l02_pal	PAL copy of arena_command_group_attacks	
 func_PAL_L11_004439E4	arena_controller_update_pal	PAL copy of func_L11_0043E1A0 per header comment	
 func_US2_L11_0043F9DC	arena_controller_update_us2	v2.00 copy of func_L11_0043E1A0	
 func_US2_L02_003FFEDC	DrawMaktarChallengeHud_us2	copy of DrawMaktarChallengeHud	
@@ -25380,8 +25380,8 @@ func_PAL_L05_0039A60C	moby_place_near_camera_target_pal	copies camera target pos
 func_PAL_L02_003D13E8	moby_randomize_group_timers_pal	v1.01 moby_randomize_group_timers same body	
 func_US2_L19_0042BBF8	moby_scan_award_when_cleared_us2	counts mobies, sets flag 6, award sequence (medium)	
 func_PAL_L14_003E96D8	moby_set_child_fade_colors_pal	PAL copy of v1.01 func	
-func_PAL_L00_00431AA0	moby_set_field_40_b_pal	PAL copy of func_L00_0042C4B8	
-func_US2_L00_0042DA48	moby_set_field_40_b_us2	copy of moby_set_field_40_b	
+func_PAL_L00_00431AA0	bar_set_max_l00_pal	PAL copy of func_L00_0042C4B8	
+func_US2_L00_0042DA48	bar_set_max_l00_us2	copy of moby_set_field_40_b	
 func_PAL_L02_003D1828	moby_set_group_state_timer_pal	v1.01 moby_set_group_state_timer same body	
 func_PAL_00303578	moby_spawn_bolt_pickup_pal	copy of func_00302470	
 func_PAL_L05_0039A808	moby_spawn_directed_effect_pal	CreateMoby 0x12D8/0x1173 aimed (medium)	
@@ -26164,7 +26164,7 @@ func_PAL_L14_003E2AC0	swinging_glow_update_pal	PAL copy of func_L14_003DE9B0
 func_US2_L14_003DFE88	swinging_glow_update_us2	v2.00 copy of swinging_glow_update	
 func_PAL_L11_0041B670	swinging_linked_moby_update_pal	seven-state swing, v1.01 swinging_linked_moby_update	
 func_PAL_L03_003A7720	swingshot_node_update_pal	PAL copy of swingshot_node_update	
-func_PAL_L22_0039EBE4	swingshot_node_update_l22_pal	swingshot target state machine	
+func_PAL_L22_0039EBE4	swingshot_update_l22_pal	a copy of swingshot_update for the two levels in orbit	
 func_PAL_L00_003F0390	synthenoid_emit_exhaust_pal	PAL copy of synthenoid_emit_exhaust	
 func_PAL_L00_003EFC00	UpdateAutoTargetFire_pal	PAL copy of UpdateAutoTargetFire; spawns homing shot (medium)	
 func_PAL_L00_003D85E0	synthenoid_update_movement_pal	same as synthenoid_update_movement	
@@ -26770,3 +26770,4 @@ func_L19_00412140	draw_level_status_hud_l19	the same as in the other levels	over
 func_002B1350	moby_start_hit_reaction	the same as in the other levels	override
 func_00309718	tesla_claw_update	the same as in the other levels	override
 func_L11_00412B20	joba_subtitle_triggers_update	the same as in the other levels	override
+func_L02_003FC1B0	arena_give_back_attack_turn_l02	adds one to the attack turns of a kind (was IncrementMaktarTypeCounter)	override

@@ -4,14 +4,11 @@
 
 extern int cd_scmd_sema;
 
-
 extern char cd_scmd_client[];
-
 
 extern int cd_scmd_result;
 
 extern volatile int cd_callback_num;
-
 
 extern int cd_debug;
 
@@ -23,7 +20,6 @@ typedef struct {
     char b[8];
 } CdClock;
 
-
 typedef struct {
     short sceGsInterMode;
     short sceGsOutMode;
@@ -32,7 +28,6 @@ typedef struct {
     volatile int (*sceGsVSCfunc)(int);
     int sceGsVSCid;
 } sceGsGParam;
-
 
           /* sceGsGetGParam */
 extern int GsPutIMR();
@@ -59,7 +54,6 @@ extern char native_cd_read_submit_debug_message[];
 extern char native_cd_read_queued_debug_message[];
 extern volatile int cd_callback_num;
 extern void cd_read_end_callback();
-
 
 typedef struct {
     /* 0x00 */ s32 unk_00;
@@ -189,9 +183,6 @@ int sceCdBreak(void) {
 }
 
 /* rac1-decomp src/core/00121750.c: func_00121A80 */
-/* sceCdReadClock: S-command 0xF, RPC 1 with a 0x10-byte reply; the
-   8-byte clock after the status word is copied out uncached. Failure
-   path first, as in sceCdGetError. */
 /* Reads the clock from the CD drive into a small structure. */
 int sceCdReadClock(CdClock *clock_out) {
     int status;

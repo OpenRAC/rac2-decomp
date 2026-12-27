@@ -9,6 +9,7 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/particle_flash.h"
+#include "pal_frames.h"
 
 extern void part_spawn_explosion_burst_l16_pal(char *, char *);
 extern CameraSystem g_camera_l00;
@@ -60,8 +61,9 @@ char *part_create_flash_pal(float size, char *position, int trigger, int puff_co
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
                 CameraSystem *manager = camera - 0x140;
                 manager->shake[0].frames_max = 0;
-                *(volatile float *)((u8 *)manager + 0x160) = 0.075f;
-                *(volatile int *)((u8 *)manager + 0x168) = 33;
+                /* KEPT: volatile holds these two stores in this order. */
+                *(volatile float *)&manager->shake[0].amplitude = 0.075f;
+                *(volatile int *)&manager->shake[0].frames = PAL_FRAMES(40);
             }
             if (vars->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);

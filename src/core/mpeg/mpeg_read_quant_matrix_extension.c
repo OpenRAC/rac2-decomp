@@ -6,9 +6,7 @@
 
 extern void mpeg_wait_ipu_idle(void *);
 
-
 extern int mpeg_read_bits(void *, int);
-
 
 extern void mpeg_read_quant_matrix_extension(void *);
 
@@ -17,7 +15,6 @@ extern char chroma_intra_matrix_error_message[];
 extern char str_mpeg_load_chroma_non_intra_qm[];
 
 extern void mpeg_read_picture_display_extension(void *);
-
 
 extern void mpeg_skip_copyright_extension(void *);
 
@@ -32,8 +29,6 @@ extern void mpeg_output_picture();
 extern void mpeg_output_field_pair();
 
 extern char str_mpeg_buffer_too_small_fmt[];
-
-
 
 /* rac1-decomp src/core/00125630.c: func_001292E0 */
 /* quantMatrixExtension (libmpeg.a:mpc.o): ISO/IEC 13818-2 6.2.3.2
@@ -315,11 +310,6 @@ int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
 }
 
 /* rac1-decomp src/core/00125630.c: func_00129948 */
-/* Does the request at arg1 fit the heap described by arg0? A sized
-   request (+0xE0 non-zero) has to fit both the byte budget at +0xDC and
-   the entry budget at +0xE0; an unsized one has to fit width * height
-   against +0xE4. On a refusal, format the two figures into the message
-   at str_mpeg_buffer_too_small_fmt and report it. Returns whether it fits. */
 /* Checks that a picture fits in the decoder memory and reports an error if not. */
 int mpeg_check_picture_fits_heap(void *decoder, void *picture) {
     char buf[0x100];

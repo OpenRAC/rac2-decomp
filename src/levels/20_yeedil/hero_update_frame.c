@@ -45,10 +45,6 @@ extern float g_hero_frame_time __attribute__((nosda));
 /* The calls hero_update_frame_l20 makes. */
 extern void hero_decide_state_transition_l20(void);
 
-/* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not
-   in mode 0x6F) the arming check and the resident timestamp catch-up; then the sub-updates,
-   gated twice more by the state byte, and the hand-off of the hero's record. Same game code as
-   hero_update_frame_l18. */
 /* Runs the hero once per frame: checks for damage, updates timers and hands the hero over to the game. */
 void hero_update_frame_l20(void)
 {

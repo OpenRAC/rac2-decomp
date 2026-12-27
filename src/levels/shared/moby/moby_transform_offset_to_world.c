@@ -56,8 +56,6 @@ void trail_reset_slots(void)
     FastMemZero16(g_effect_path_node_table, 0x1C00);
 }
 
-
-
 extern float g_trail_time_step __attribute__((sda));
 extern float g_trail_u_scroll_step __attribute__((sda));
 extern float g_trail_rotation_rate __attribute__((sda));
@@ -99,10 +97,6 @@ extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
 extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,float);
 
-/* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
-   (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
-   stub_empty_variadic. */
 /* Per-frame update for the Fireboot Weapon moby: spawns trail particles at the hero while the button is held. */
 void fireboot_weapon_update(Moby *moby)
 {
@@ -158,6 +152,13 @@ extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
 extern void raise_kernel_trap(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4A];
+    /* 0x4A */ s16 unk_4A;
+    /* 0x4C */ u8 pad_4C[0x30];
+    /* 0x7C */ s32 g_moby_link_frame;
+} MobyLinksVars;
+
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within
    12 units and in line of sight (up to eight, in the moby's row of g_moby_link_table), registers
    DrawMobyLinkQuads to draw the links, and when a flagged moby of another class (not the hero's)
@@ -173,12 +174,12 @@ void UpdateMobyLinks(void)
     for (i = 1; i <= g_moby_link_index_list[0]; i++) {
         moby = &g_moby_link_moby_array[g_moby_link_index_list[i]];
         {
-            char *first = moby->pvars;
+            MobyLinksVars *first = moby->pvars;
 
-            if (*(int *)(first + 0x7C) == g_moby_link_frame)
+            if (first->g_moby_link_frame == g_moby_link_frame)
                 return;
-            *(int *)(first + 0x7C) = g_moby_link_frame;
-            *(short *)(first + 0x4A) = i - 1;
+            first->g_moby_link_frame = g_moby_link_frame;
+            first->unk_4A = i - 1;
         }
         if (i >= 11)
             raise_kernel_trap();

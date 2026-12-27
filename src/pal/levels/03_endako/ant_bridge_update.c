@@ -17,7 +17,6 @@
 /* case 0 makes the object opaque and moves it to state 1; case 1 scrolls the three
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
-/* spawns the actor and seeds its aim from the caller's vector */
 
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
@@ -124,4 +123,3 @@ void ant_bridge_update_pal(char *moby)
     }
     }
 }
-

@@ -51,7 +51,7 @@ void swaying_actor_update_pal(Moby *actor) {
         vars->info.weight = 3;
         vars->info.morph = 1;
         enemy_spawn_child_parts(actor, vars->parts, 0, 1);
-        vars->is_counted = 0;
+        vars->has_attack_turn = 0;
         actor_tear_down_pal(actor);
     }
     if (actor->in_view != 0) {

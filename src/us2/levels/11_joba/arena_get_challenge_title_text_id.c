@@ -1,25 +1,20 @@
 #include "names.h"
 /* arena_get_challenge_title_text_id_us2, the USA v2.00 copy of arena_get_challenge_title_text_id: the same C. */
 #include "common.h"
+#include "enums/text_id_us2.h"
+#include "structs/arena.h"
 #include "structs/path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "globals/path_entry_data.h"
 
-/* Consumes one positive counter selected by the measured class identifier. */
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
-/* clears the state's six-word block and its counters, then restarts the object */
 /* Finds the class entry the identifier names and hands it to that class's handler. */
 extern u8 *g_moby_group_lists_l11[];
 
 extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 
-/* Hands a target point to the first free class-0xD37 moby (state 1) in this moby's
-   group: records the caller as its owner, places it at the target facing -pi/2, sets
-   its heading toward the target from the caller and starts it; 0 when the group is
-   empty or has no free member. */
-/* Returns the state's 0x200 halfword. */
 /* The weight word (+0x20) of OTHER's state. */
 #define WEIGHT (*(f32 *)(*(u8 **)(other + 0x68) + 0x20))
 
@@ -29,8 +24,6 @@ extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
    its state's weight set to 1.0. Returns 1 when added, else 0. */
 #undef WEIGHT
 
-/* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
-/* Clears the state's 0x120 slot table once every live entry has been accepted. */
 /* hands every entry of the class list to its measured handler */
 extern u8 *g_moby_group_lists_l11[];
 
@@ -41,77 +34,42 @@ extern Moby *g_moby_pool_start_l11;
    hoisted out of the loop, as retail has it (docs/build/compiler-notes.md). */
 /* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
-/* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
-/* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
-/* Returns the state's 0xC0 word. */
-/* consumes one positive signed state counter selected by a measured class identifier and reports success */
-/* increments one signed state counter selected by a measured class identifier */
-/* Increments the state counter selected by the measured class identifier. */
-/* Each group word of the object's state names an id list in g_moby_group_lists_l11: halfwords whose low
-   15 bits index the 256-byte records of g_moby_pool_start_l11, the last one with its sign bit set. A
-   walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at g_moby_group_count_l11. */
-/* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
-   holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
-   equals the second argument. */
-/* Counts the entities of the object's group (state word 0xCC) for which moby_get_busy_flag
-   holds, then sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count
-   equals the second argument. */
-/* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
-   (1 -> 0) of the state of every entity of the four measured classes and reports its class to
-   arena_add_waiting_fighter. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that vec_distance_squared_xy puts nearest to g_hero_position, and arms
-   its halfword when arena_consume_waiting_fighter consumes the class's counter. */
-/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
-   accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
-   halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
-/* arena_reset_encounter is defined in its dedicated source unit. */
-
-/* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
-
-/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
-   0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
    arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
-/* maps the class index to its measured identifier */
 /* Returns the text number of a challenge's title. (USA v2.00 text ids) */
 s32 arena_get_challenge_title_text_id_us2(s32 index) {
 
     switch (index) {
-    case 0:
-        return 0x2dfc;
-    case 1:
-        return 0x2dfd;
-    case 2:
-        return 0x2dfe;
-    case 3:
-        return 0x2dff;
-    case 4:
-        return 0x2e00;
-    case 5:
-        return 0x2e01;
-    case 6:
-        return 0x2e02;
-    case 7:
-        return 0x2e03;
-    case 9:
-        return 0x2e06;
-    case 10:
-        return 0x2e07;
-    case 8:
-        return 0x30d9;
-    case 11:
-        return 0x30da;
-    case 12:
-        return 0x30db;
+    case JOBA_CHALLENGE_GRAVITY_BOOTS:
+        return TEXT_BATTLE_FOR_THE_GRAVITY_BOOTS;
+    case JOBA_CHALLENGE_INFILTRATOR:
+        return TEXT_CAGE_MATCH_FOR_THE_INFILTRATOR;
+    case JOBA_CHALLENGE_ARACHNOID:
+        return TEXT_ARACHNOID_BATTLE;
+    case JOBA_CHALLENGE_NO_DAMAGE:
+        return TEXT_DAMAGE_AVOIDANCE_CHALLENGE_DONT_TAKE_A_HIT;
+    case JOBA_CHALLENGE_HAZARD_CAGE:
+        return TEXT_HAZARD_CAGE_MATCH;
+    case JOBA_CHALLENGE_90_KILLS:
+        return TEXT_TIME_CHALLENGE_KILL_90_ENEMIES;
+    case JOBA_CHALLENGE_MEGAPEDE:
+        return TEXT_MEGAPEDE_BATTLE;
+    case JOBA_CHALLENGE_WRENCH_ONLY:
+        return TEXT_LIMITED_WEAPON_CHALLENGE_USE_ONLY_THE_WRENCH;
+    case JOBA_CHALLENGE_MEGAPEDE_TIMED:
+        return TEXT_TIME_CHALLENGE_KILL_MEGAPEDE;
+    case JOBA_CHALLENGE_IMPOSSIBLE:
+        return TEXT_THE_IMPOSSIBLE_CHALLENGE;
+    case JOBA_CHALLENGE_LANCER_ONLY:
+        return TEXT_TIMED_LIMITED_WEAPON_CHALLENGE;
+    case JOBA_CHALLENGE_MEGAPEDE_NO_DAMAGE:
+        return TEXT_DAMAGE_AVOIDANCE_CHALLENGE_MEGAPEDE;
+    case JOBA_CHALLENGE_100_KILLS_CAGE:
+        return TEXT_TIMED_CAGE_MATCH_CHALLENGE;
     default:
-        return 0x2dfc;
+        return TEXT_BATTLE_FOR_THE_GRAVITY_BOOTS;
     }
 }
 
 /* Claims the shared call slot for the state entry the identifier names. */
-/* Claims the shared call slot for the state entry the caller's class identifier
-   selects, unless the slot is already busy or waiting. */
-
-/* hands the state's 0x1C4 field to the shared helper, after the caller's argument */

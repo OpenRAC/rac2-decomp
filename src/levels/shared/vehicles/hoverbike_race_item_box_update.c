@@ -57,14 +57,8 @@ void hoverbike_race_item_box_update(Moby *moby) {
     }
 }
 
-
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
-/* Spawns a kind-0xABE object for an entity of kind 0xBBC: it takes the entity's 8-byte
-   word at +0x38, the given position raised by 0.2 and the entity's quadword at +0xF0 (with
-   +0xF4 replaced by the entity state's +0x284 when its +0x274 is set), and its state
-   points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
-   [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
 /* Creates a shield dome effect around the given object at the given position. */
 unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
 {
@@ -121,9 +115,6 @@ extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
 extern unsigned char *SpawnChildMoby(void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-
-/* Launcher: pick a target point near a record (nearest to the player, or a
- * random one), fire a child towards it, and retire after enough shots. */
 /* Update for a launcher: picks a target point near a record or the player and fires a shot at it, until it runs out of shots. */
 void LaunchSpawnerMobyUpdate(Moby *moby)
 {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id_pal.h"
 #include "hud_scale.h"
 #include "moby_classes.h"
@@ -25,7 +26,7 @@ extern f32 g_hud_scale_l02;
 extern ViewParams g_view_params_l02;
 extern char g_str_hud_number_format[];
 extern char g_str_hud_round_name_format[];
-extern s16 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
+extern MaktarChallenge *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 extern s32 g_hud_text_color __attribute__((sda));
 
 extern s32 g_hud_panel_d_window_height __attribute__((sda));
@@ -274,7 +275,7 @@ void DrawMaktarChallengeHud_pal(Moby *moby)
         LBL0(0x4E, g_hud_label_color_b, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         LBL0(0x4F, g_hud_label_color_a, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         }
-        sprintf(buf, g_str_hud_round_name_format, ((DrawMaktarChallengeHudVars *)data)->unk_122 + 1, *g_arena_challenge_table_2[((DrawMaktarChallengeHudVars *)data)->unk_120]);
+        sprintf(buf, g_str_hud_round_name_format, ((DrawMaktarChallengeHudVars *)data)->unk_122 + 1, g_arena_challenge_table_2[((DrawMaktarChallengeHudVars *)data)->unk_120]->wave_count);
         DRAWBUF(text_draw_window_large, &rF0);
         DRAW(text_draw_window_small, &rD0, GetLocalizedString(TEXT_ROUND));
     }

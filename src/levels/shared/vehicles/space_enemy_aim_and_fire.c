@@ -13,7 +13,6 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-
 /* The table of live objects, 0x100 bytes each. */
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 /* The sound records, 0x70 bytes each. */
@@ -27,9 +26,6 @@ extern int list_count_objects_matching_value(char *, int);
 extern void moby_set_state_value_l05(char *, int);
 extern void space_draw_exhaust_trails(char *);
 
-/* The object's update: on its first frame it sets itself up; afterwards, while its record is
-   active, it aims at the object its state names (with a chance of a sound when close), turns
-   its two vectors, may take its next step, and keeps its looping sound playing. */
 /* Runs the object each frame, aiming at its target, firing and keeping its looping sound alive. */
 void space_enemy_aim_and_fire(Moby *obj)
 {

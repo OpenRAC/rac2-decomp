@@ -33,7 +33,6 @@ extern Moby *D_L06_001B2824_1 __attribute__((sda));
 
 extern Moby *g_scene_switch_moby_l06 __attribute__((sda));
 
-
 extern Vec2f g_helper_hit_position;
 
 extern float g_pair_game_wrap_half_width __attribute__((sda));
@@ -117,7 +116,6 @@ void pair_game_wrap_coordinates(float *value_a, float *value_b)
     }
 }
 
-/* shared native body of family 32969de2c02196ef */
 /* Calls the update function of every other live object of the same kind as the main object. */
 void moby_update_same_class(void *object)
 {

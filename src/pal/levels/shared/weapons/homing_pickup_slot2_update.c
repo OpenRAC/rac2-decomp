@@ -13,7 +13,6 @@ extern void msg_box_show_text_id_pal(int, int, int);
 extern int g_glow_ring_follow_moby __attribute__((sda));
 extern void glow_ring_draw_3_l05_pal(char *);
 
-/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Flies the pickup toward the player and adds to the second counter slot when it arrives. */
 void homing_pickup_slot2_update_pal(Moby *object)
 {

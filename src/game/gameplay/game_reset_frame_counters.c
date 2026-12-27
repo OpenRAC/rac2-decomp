@@ -414,8 +414,15 @@ void mpeg_play_movie(void)
     else game_mode_end(0,0);
 }
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x148];
+    /* 0x148 */ s32 index;
+    /* 0x14C */ u8 pad_14C[0x30];
+    /* 0x17C */ s32 unk_17C;
+} MenuFlagCurrentEntryBase;
+
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
-void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } level_leave_for(LEVEL_ARANOS_TUTORIAL, 0); }
+void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = ((MenuFlagCurrentEntryBase *)base)->index; if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) ((MenuFlagCurrentEntryBase *)base)->unk_17C = 1; } level_leave_for(LEVEL_ARANOS_TUTORIAL, 0); }
 
 /* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {

@@ -575,7 +575,7 @@ s32 hero_set_move_state_l19_us2(s32 action, s32 animate) {
             g_hero.jump_height = 2.05f; g_hero.takeoff_frame = 7; g_hero.jump_capsule_bottom = PER_SEC(27);
             switch (g_hero.moby->oclass) {
             case MOBY_CLASS_RECEIVER_BOT_2: g_hero.apex_anim_frame = 32.0f; g_hero.target_anim_frame = 37.0f; g_hero.jump_land_anim_frame = 21.0f; break;
-            case 0xED4: g_hero.apex_anim_frame = 4.25f; g_hero.target_anim_frame = 8.0f; g_hero.jump_land_anim_frame = 3.5f; break;
+            case MOBY_CLASS_RECEIVER_BOT_3: g_hero.apex_anim_frame = 4.25f; g_hero.target_anim_frame = 8.0f; g_hero.jump_land_anim_frame = 3.5f; break;
             case MOBY_CLASS_RECEIVER_BOT: g_hero.apex_anim_frame = 12.0f; g_hero.target_anim_frame = 17.0f; g_hero.jump_land_anim_frame = 11.0f; break;
             }
             g_hero.jump_height_max = 2.55f; g_hero.jump_height_start = 2.05f;

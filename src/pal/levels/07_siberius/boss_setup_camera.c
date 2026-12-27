@@ -21,12 +21,6 @@ extern f32 g_boss_cam_height __attribute__((sda));
 
 extern u32 g_boss_cam_turn_speed __attribute__((sda));
 
-/* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
-   spin and the two sampled vectors. */
-/* The object up to its flag word, its state pointer and its counter. */
-
-/* Seeds the two shared field defaults, then fills the 0x450 record once. */
-
 /* Sets up the screen effect of the boss. For one variant it also creates the effect record once and fills it in. */
 void boss_setup_camera_pal(Moby *moby)
 {

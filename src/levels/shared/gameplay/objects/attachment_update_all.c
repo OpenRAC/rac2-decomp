@@ -9,7 +9,6 @@
 #include "game/animation.h"
 #include "game/hero.h"
 extern u8 g_hero_joint_eases_l24[];
-/* Measured partial layouts; original type and game roles are unknown. */
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
 void attachment_update_all(void) {
@@ -68,7 +67,7 @@ void hero_update_held_object(void) {
             }
         } else {
             p = g_hero.clank_pack_moby;
-            if (*(u8 *)(p + 0x43) != 0) {
+            if (p[67] != 0) {
                 anim_start_blended(g_hero.clank_pack_moby, 0, 0, 0x11);
             }
         }

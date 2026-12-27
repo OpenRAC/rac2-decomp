@@ -84,7 +84,6 @@ void part_spawn_joint_sparkles(Moby *obj) {
     }
 }
 
-/* Level 09 helpers. */
 /* Tells every moby of class 3415 in the object's group to raise its alert flag. */
 void dobbo_alert_path_enemies(Moby *obj) {
     s16 *list;

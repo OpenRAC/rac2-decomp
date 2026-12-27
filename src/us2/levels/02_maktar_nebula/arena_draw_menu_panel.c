@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "structs/weapon_row.h"
@@ -24,7 +25,7 @@ extern int g_arena_panel_window_left;
 extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
-extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
+extern MaktarChallenge *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 extern WeaponRow g_weapon_table_l02[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
@@ -70,9 +71,9 @@ void arena_draw_menu_panel_us2(Moby *moby) {
     FontSetWindow(box,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
     if(language_at_least_two_us2()) { title_color=g_arena_panel_title_color; text_draw_window_small(box,title_color,text,strlen(text)); }
     else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,strlen(text)); }
-    if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)]) {
         {
-            text=((char *)GetLocalizedString(TEXT_PRIZE)); unit=((char *)GetLocalizedString(TEXT_BOLTS)); value=moby_compute_scaled_entry_value(SEL);
+            text=((char *)GetLocalizedString(TEXT_PRIZE)); unit=((char *)GetLocalizedString(TEXT_BOLTS)); value=arena_get_prize(SEL);
             if(value<10000) { sprintf(buffer,g_str_arena_panel_format,text,(u64)value,unit); str=buffer; }
             else { sprintf(buffer,g_str_arena_value_format,text,(u64)value); str=buffer; }
             score_y=hud_scale_y((float)g_arena_panel_line_y); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,strlen(str));
@@ -85,7 +86,7 @@ void arena_draw_menu_panel_us2(Moby *moby) {
     }
     if(SEL!=0) { text=((char *)GetLocalizedString(TEXT_PREV)); h=0.5f; hint_y=hud_scale_y((float)g_arena_panel_hint_y); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
     for(i=SEL+1;i<14;i++) {
-        if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
+        if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i]->needs)]) continue;
         if(i>=12 && !is_challenge_mode()) continue;
         if(i==7 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         if(i==8 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;

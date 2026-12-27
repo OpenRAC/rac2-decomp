@@ -13,8 +13,15 @@ extern MenuPageItem g_level_select_rows_l22[];
 extern int * volatile g_level_select_row_lists __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_menu_state_l22;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u32 unk_30;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ s32 unk_40;
+} MenuBuildLevelRowsObj;
+
 /* Fills in the rows of a level-select menu in level order and sets the menu to the currently chosen entry. */
-int menu_build_level_rows_l22(char *obj) {
+int menu_build_level_rows_l22(MenuBuildLevelRowsObj *obj) {
     int i, entry;
     int *list;
     for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
@@ -25,11 +32,11 @@ int menu_build_level_rows_l22(char *obj) {
     }
     list = g_level_select_row_lists;
     g_level_select_rows_l22[i].text = 0;
-    *(int *)(obj + 0x40) = 0;
-    *(unsigned int *)(obj + 0x30) |= 0x8000;
+    obj->unk_40 = 0;
+    obj->unk_30 |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_level_select_row_lists[++i]) {
         if (g_menu_state_l22.selected == entry) {
-            *(int *)(obj + 0x40) = i;
+            obj->unk_40 = i;
             break;
         }
     }

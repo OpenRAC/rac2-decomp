@@ -8,9 +8,6 @@
 /* EE integer and FP argument banks retain their original order. */
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
-
-/*W23E*/
-
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. (PAL: faster approach rate) */
 void UpdateYeedilHeroCollisionCapsule_pal(void)
 {

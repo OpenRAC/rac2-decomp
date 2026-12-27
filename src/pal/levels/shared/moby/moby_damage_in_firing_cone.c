@@ -15,10 +15,6 @@
 #include "game/collision.h"
 #include "structs/collision.h"
 
-/* What return_zero_l00 returns for a moby. */
-
-/* What moby_get_target_info returns for a moby. */
-
 /* In level 04 these resolve to GetFirstMobyInGroup (GetFirstMobyInGroup), update_moby_animation_state,
    return_zero_l00, moby_copy_hero_light, refresh_moby_spatial_bounds, moby_get_target_info and STUB_printf. */
 
@@ -120,4 +116,3 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
 }
 
 extern void moby_damage_in_firing_cone_pal(Moby *, void *);
-

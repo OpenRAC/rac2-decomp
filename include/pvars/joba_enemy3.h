@@ -38,7 +38,7 @@ typedef struct JobaEnemy3Vars {
     /* 0x278 */ s32 group;
     /* 0x27C */ s32 unk_27C;
     /* 0x280 */ s16 unk_280;
-    /* 0x282 */ s16 is_dying;
+    /* 0x282 */ s16 has_attack_turn; /* the arena lets it attack now */
     /* 0x284 */ s16 state_frames;
     /* 0x286 */ s16 was_hit;
     /* 0x288 */ u8 pad_288[0x8];

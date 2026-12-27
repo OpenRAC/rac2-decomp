@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id.h"
 #include "hud_scale.h"
 #include "globals/view_params.h"
@@ -33,7 +34,7 @@ extern char g_str_wave_name_format[];
 extern s32 g_arena_wave_kill_targets_a[] SDATA(D_L11_001B14B8);
 extern s32 g_arena_wave_kill_targets_b[] SDATA(D_L11_001B14D0);
 extern s32 g_arena_wave_kill_targets_c[] SDATA(D_L11_001B14D8);
-extern s16 *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
+extern JobaChallenge *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
 extern s32 g_challenge_hud_text_color __attribute__((sda));
 
 extern s32 g_challenge_hud_f_window_flags __attribute__((sda));
@@ -203,7 +204,7 @@ void joba_hud_draw_challenge(Moby *moby)
     k2 = 1;
     /* The moby's pvars + 0x1F0 is the challenge number and + 0x1F2 the wave; challenges 5, 8, 9
        and 12 have their own timer layouts. */
-    if (arena->challenge == 5) {
+    if (arena->challenge == JOBA_CHALLENGE_90_KILLS) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         sprintf_n(buf, g_str_number_format, 0x5A - arena->challenge_frames / 60);
@@ -214,7 +215,7 @@ void joba_hud_draw_challenge(Moby *moby)
         sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_a[arena->wave] + sum - arena->enemies_left);
         DRAWBUF(text_draw_window_large, &count_window);
         DRAW(text_draw_window_small, &count_label_window, ((char *)GetLocalizedString(TEXT_ENEMIES_KILLED)));
-    } else if (arena->challenge == 9) {
+    } else if (arena->challenge == JOBA_CHALLENGE_MEGAPEDE_TIMED) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         elapsed_frames = arena->challenge_frames;
@@ -226,7 +227,7 @@ void joba_hud_draw_challenge(Moby *moby)
         boss_vars = arena->boss->pvars;
         hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
         gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_ui_l11[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
-    } else if (arena->challenge == 8) {
+    } else if (arena->challenge == JOBA_CHALLENGE_LANCER_ONLY) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         sprintf_n(buf, g_str_number_format, 0x3C - arena->challenge_frames / 60);
@@ -237,7 +238,7 @@ void joba_hud_draw_challenge(Moby *moby)
         sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_b[arena->wave] + sum - arena->enemies_left);
         DRAWBUF(text_draw_window_large, &count_window);
         DRAW(text_draw_window_small, &count_label_window, ((char *)GetLocalizedString(TEXT_ENEMIES_KILLED)));
-    } else if (arena->challenge == 0xC) {
+    } else if (arena->challenge == JOBA_CHALLENGE_100_KILLS_CAGE) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         n = 100 - arena->challenge_frames / 60;
@@ -287,10 +288,10 @@ void joba_hud_draw_challenge(Moby *moby)
             LBL(0x4E, g_challenge_label_color_b, g_challenge_label_d_x, g_challenge_label_d_y, -1.0f, g_challenge_label_scale, 0.0f, 1);
             LBL(0x4F, g_challenge_label_color_a, g_challenge_label_d_x, g_challenge_label_d_y, -1.0f, g_challenge_label_scale, 0.0f, 1);
         }
-        if (arena->challenge == 0xA) {
+        if (arena->challenge == JOBA_CHALLENGE_IMPOSSIBLE) {
             sprintf_n(buf, g_str_wave_number_format, arena->wave + 1);
         } else {
-            sprintf_n(buf, g_str_wave_name_format, arena->wave + 1, *g_arena_challenge_table_2_l11[arena->challenge]);
+            sprintf_n(buf, g_str_wave_name_format, arena->wave + 1, g_arena_challenge_table_2_l11[arena->challenge]->wave_count);
         }
         DRAWBUF(text_draw_window_large, &wave_window);
         DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(TEXT_ROUND)));

@@ -5,7 +5,6 @@
 
 extern char *g_object_particle_byte;
 
-/* Create a type-0x6D object with two vector records and a packed identifier. */
 /* PAL version of CreateType6DObject. */
 char *part_spawn_type_6d_object_pal(char *position, char *velocity, int flags, float scale)
 {

@@ -38,8 +38,8 @@ void gfx_draw_screen_wipe_l02(Moby *actor) {
     DisplayBuffers *screen;
 
     color = g_screen_wipe_band_color_start;
-    state->unk_124 -= g_screen_wipe_height_step;
-    ratio = IntToFloat(state->unk_124);
+    state->bar_y -= g_screen_wipe_height_step;
+    ratio = IntToFloat(state->bar_y);
     height = (float)g_screen_adjust_offsets.display_height;
     ratio = ratio / height;
     ratio = ratio * ratio;
@@ -54,7 +54,7 @@ void gfx_draw_screen_wipe_l02(Moby *actor) {
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.display_width, g_screen_adjust_offsets.display_height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = &g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen->display_width, (s16)state->unk_124, g_screen_wipe_fill_color, 0);
+    AppendScreenRectPacket(0, 0, screen->display_width, (s16)state->bar_y, g_screen_wipe_fill_color, 0);
     spriteId = GetEffectTextureDescriptor(0x10);
     color = g_screen_wipe_band_color_end;
     {
@@ -64,7 +64,7 @@ void gfx_draw_screen_wipe_l02(Moby *actor) {
         color |= (s32)(ratio * scale) << 24;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
-    wipeHeight = (s16)state->unk_124;
+    wipeHeight = (s16)state->bar_y;
     bandHeight = screen->display_height - wipeHeight;
     if (g_screen_wipe_max_band_height < bandHeight)
         bandHeight = g_screen_wipe_max_band_height;

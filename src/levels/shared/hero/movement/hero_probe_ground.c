@@ -23,13 +23,20 @@ extern int g_hollow_world_alt;
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} HeroProbeGroundMobyData;
+
 /* Checks the ground under the player each frame and records the surface height, slope and what it is standing on. */
 void hero_probe_ground(void) {
     Vec4 probe_bottom, probe_top, local_vector, side_top, side_bottom, side_angles, side_normal;
     s32 surface_type;
     s32 i;
     f32 side_value;
-    u8 *moby_data;
+    HeroProbeGroundMobyData *moby_data;
     Vec4 *normal;
     Hero *ground;
 
@@ -96,11 +103,11 @@ void hero_probe_ground(void) {
             g_hero.on_no_walk_moby = 1;
         }
         moby_data = moby_get_target_info(g_collision_hit_l09.moby);
-        if (moby_data != 0 && (*(u16 *)(moby_data + 0x1E) & 8)) {
+        if (moby_data != 0 && (moby_data->unk_1E & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
         moby_data = moby_get_ride(g_collision_hit_l09.moby);
-        if (moby_data != 0 && (*(int *)(moby_data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
+        if (moby_data != 0 && (moby_data->unk_3C & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l09.surface > 0) {
         qcopy(g_hero.ground_point, &g_collision_hit_l09.point);

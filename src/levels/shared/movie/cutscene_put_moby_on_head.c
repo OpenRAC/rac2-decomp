@@ -20,9 +20,6 @@ typedef struct {
     /* 0x5C */ void *unk_5C;
 } CutscenePutMobyOnHeadRecord;
 
-/* Fills a 0x40 stack block through the engine, copies its last 16 bytes into the
-   record at +0x10, hands the record's +0xC0 and then the record itself to two more
-   setters, queues one five-argument request and stamps four resident words. */
 /* Sets up a record from an object: copies its position, queues a level request and clears two fields. */
 void cutscene_put_moby_on_head(char *object, CutscenePutMobyOnHeadRecord *record)
 {

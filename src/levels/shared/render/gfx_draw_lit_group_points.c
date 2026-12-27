@@ -37,6 +37,18 @@ extern unsigned short **g_instance_groups __attribute__((sda));
 extern unsigned char *g_tie_table_l00 __attribute__((sda));
 extern unsigned char *g_tie_matrix_table_l00 __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawLitGroupPointsScratch;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawLitGroupPointsFacingBase;
+
 /* Goes through a list of lit points near the object, keeps the ones in view, and works out
    each colour from how much the point faces the camera. Then it sends them all to be drawn. */
 void gfx_draw_lit_group_points(Moby *obj)
@@ -70,8 +82,8 @@ void gfx_draw_lit_group_points(Moby *obj)
         qcopy(group_point, entry + 0x30);
         *(VecQuad *)scratch = 0;
         *(float *)scratch = vars->unk_50;
-        *(float *)(scratch + 4) = vars->unk_54;
-        *(float *)(scratch + 8) = vars->unk_58;
+        ((GfxDrawLitGroupPointsScratch *)scratch)->unk_04 = vars->unk_54;
+        ((GfxDrawLitGroupPointsScratch *)scratch)->unk_08 = vars->unk_58;
         vec_copy(offset, scratch);
         matrix_mul_vec3(offset, offset, entry);
         FastVecAdd(group_point, group_point, offset);
@@ -83,8 +95,8 @@ void gfx_draw_lit_group_points(Moby *obj)
         vec_scale_to_length(scratch, scratch, 1.0f);
         *(VecQuad *)facing_base = 0;
         *(float *)facing_base = vars->unk_40;
-        *(float *)(facing_base + 4) = vars->unk_44;
-        *(float *)(facing_base + 8) = vars->unk_48;
+        ((GfxDrawLitGroupPointsFacingBase *)facing_base)->unk_04 = vars->unk_44;
+        ((GfxDrawLitGroupPointsFacingBase *)facing_base)->unk_08 = vars->unk_48;
         vec_copy(facing, facing_base);
         matrix_mul_vec3(facing, facing, entry);
         vec_scale_to_length(facing, facing, 1.0f);

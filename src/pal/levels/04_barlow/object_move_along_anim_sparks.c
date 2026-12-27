@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "pal_frames.h"
 
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern char *SpawnSpinningSparkParticle_pal(void *, int, float, float, void *, float, int, int, float);
@@ -48,7 +49,7 @@ void object_move_along_anim_sparks_pal(Moby *moby, float *targetPos)
     FastVecScale(vel, moby->rot_rows, 0.5f);
     FastVecAdd(pos, pos, vel);
     pos[2] -= 0.2f;
-    lifetime = 50;
+    lifetime = PAL_FRAMES(60);
     for (i = 9; i >= 0; i--) {
         vec_random_direction(random_dir, PAL_SPEED(PER_SEC(0.3f)), 0.060000002f);
         sparkKind = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));

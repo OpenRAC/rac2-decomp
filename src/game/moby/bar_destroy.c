@@ -27,10 +27,10 @@
 #include "structs/ui.h"
 
 extern void widget_destroy();
-extern s8 g_object_derived_table_b[];
+extern s8 g_bar_vtable[];
 
 /* Sets the object type pointer and runs the shared base cleanup. */
 void bar_destroy(UiBar *obj) {
-    obj->base.vtable = g_object_derived_table_b;
+    obj->base.vtable = g_bar_vtable;
     widget_destroy();
 }

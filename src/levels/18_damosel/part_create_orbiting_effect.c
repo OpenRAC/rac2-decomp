@@ -36,7 +36,6 @@ extern void enemy_update_body_parts(s32);
 
 extern u8 *g_orbiting_effect_type_table;
 
-/* Fills the record with the requested fields and derived coordinates. */
 /* Creates a short-lived effect that circles a point, at a set distance and angle from it. */
 char *part_create_orbiting_effect(char *center, float radius, float angle, float angle_step, float scale_a, float scale_b, s16 frame_step,
                          char *owner, s32 type_index, char *flag)

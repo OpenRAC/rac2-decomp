@@ -43,7 +43,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 
 extern float g_camera_eye_l23[];
 
-/* builds two vectors from the sources, rotates one by the measured angle and writes the result */
 /* Works out a curve control point by turning a sideways direction by a random angle. */
 void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQuad *src2, float scale) {
     VecQuad loc[6];
@@ -80,7 +79,6 @@ void boss_part_update(int status) {
     boss_part_count_frame(status);
 }
 
-/* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
 void boss_part_count_frame(u8 *moby) {
     u16 *counter = (u16 *)(moby + 0x96);
@@ -93,7 +91,6 @@ void boss_part_count_frame(u8 *moby) {
 
 /* gfx_draw_fading_glowing_beam is defined in its dedicated source unit. */
 
-/* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
 void effect_controller_count_frame(Moby *moby) {
     u16 *counter = (u16 *)(&moby->state_time);
@@ -104,7 +101,6 @@ void effect_controller_count_frame(Moby *moby) {
     }
 }
 
-/* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
 void counter_effect_count_frame(u8 *moby) {
     u16 *counter = (u16 *)(moby + 0x96);

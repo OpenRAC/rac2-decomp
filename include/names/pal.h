@@ -1652,7 +1652,7 @@
 #define cam_set_from_trigger_model_pal                func_PAL_L00_0042FA70
 #define snd_update_emitter_proximity_pal              func_PAL_L00_00430188
 #define snd_update_emitter_box_pal                    func_PAL_L00_00430308
-#define moby_set_field_40_b_pal                       func_PAL_L00_00431AA0
+#define bar_set_max_l00_pal                           func_PAL_L00_00431AA0
 #define hud_clear_message_box_pal                     func_PAL_L00_00432FE8
 #define popup_set_box_value_l00_pal                   func_PAL_L00_00434858
 #define progressive_scan_screen_construct_l00_pal     func_PAL_L00_00436E20
@@ -1967,7 +1967,7 @@
 #define actor_update_camera_override_pal              func_PAL_L02_00401118
 #define arena_cancel_challenge_menu_pal               func_PAL_L02_004011D8
 #define scene_start_count_views_pal                   func_PAL_L02_004013F8
-#define arena_command_group_attacks_pal               func_PAL_L02_00401980
+#define arena_bring_crates_l02_pal                    func_PAL_L02_00401980
 #define cutscene_setup_camera_pal                     func_PAL_L02_00401EC8
 #define arena_update_challenge_menu_pal               func_PAL_L02_00402030
 #define pal_language_at_least_two                     func_PAL_L02_00402928
@@ -2854,7 +2854,7 @@
 #define arena_update_camera_guide_pal                 func_PAL_L11_00447C50
 #define arena_reset_encounter_pal                     func_PAL_L11_00447E20
 #define arena_start_challenge_result_scene_pal        func_PAL_L11_00448010
-#define arena_assign_fighters_to_spawns_pal           func_PAL_L11_00448690
+#define arena_bring_crates_l11_pal                    func_PAL_L11_00448690
 #define arena_start_intro_script_pal                  func_PAL_L11_00448BD8
 #define UpdateJobaClassSelectionMenu_pal              func_PAL_L11_00448CF0
 #define arena_get_challenge_title_text_id_pal         func_PAL_L11_00449550
@@ -3501,9 +3501,9 @@
 #define turret_spawn_from_group_pal                   func_PAL_L20_004508B0
 #define homing_shot_update_l20_pal                    func_PAL_L20_00450AD0
 #define homing_shot_spawn_l20_pal                     func_PAL_L20_00450D78
-#define hero_update_effect_slot_pal                   func_PAL_L22_002AA488
+#define giant_clank_update_weapons_pal                func_PAL_L22_002AA488
 #define hero_update_pal                               func_PAL_L22_002AA840
-#define hero_restart_in_mode_pal                      func_PAL_L22_002B6F90
+#define hero_start_in_form_pal                        func_PAL_L22_002B6F90
 #define hero_apply_hazard_contact_l22_pal             func_PAL_L22_002B73E8
 #define hero_update_speed_targets_l22_pal             func_PAL_L22_002B7B08
 #define hero_slide_along_walls_pal                    func_PAL_L22_002B8CB8
@@ -3517,7 +3517,7 @@
 #define bomb_glove_shot_update_l22_pal                func_PAL_L22_00392C30
 #define bomb_glove_shot_update_plain_l22_pal          func_PAL_L22_00393048
 #define lock_on_update_tether_chain_l22_pal           func_PAL_L22_00398758
-#define swingshot_node_update_l22_pal                 func_PAL_L22_0039EBE4
+#define swingshot_update_l22_pal                      func_PAL_L22_0039EBE4
 #define homing_projectile_spawn_pal                   func_PAL_L22_003A00C0
 #define homing_projectile_update_pal                  func_PAL_L22_003A0498
 #define space_ship_update_pal                         func_PAL_L22_003A0A08

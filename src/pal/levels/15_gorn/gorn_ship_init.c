@@ -29,7 +29,6 @@ extern void gorn_ship_init_pal(Moby *);
 
 extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
 extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
-/* The particle helper has a different catalogue body in PAL. */
 
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
 void gorn_ship_init_pal(Moby *moby)
@@ -137,4 +136,3 @@ void gorn_ship_init_pal(Moby *moby)
    through $gp in part_a branch delay slot and as part_a bare lui/lw elsewhere: `sda` arrays of unknown size
    give that), the base of the 64-byte records of the first walk, the base of the 32-byte records
    of the second, and the table that maps part_a motion's byte at +0x1D to part_a class. */
-

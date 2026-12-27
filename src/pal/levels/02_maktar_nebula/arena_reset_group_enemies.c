@@ -27,7 +27,7 @@ extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies_pal(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = (u32)state->crowd_list;
+    u32 index = (u32)state->fighter_group;
     u32 listAddr;
     short *idCursor;
     Moby *entity;

@@ -9,10 +9,6 @@ extern Moby *g_moby_pool_start_l20;
 extern unsigned short *g_moby_group_lists_l20[];
 extern int g_moby_group_count_l20 __attribute__((sda));
 
-/* Returns the object at state+0x238 unless moby_is_first_state or moby_get_targeted_flag rejects
-   it; then the member of the group at state+0x218 nearest to this object (within 200,
-   skipping those moby_is_state_six accepts), or 0.  The loop is the group-iteration form used
-   by group_sync_counter. */
 /* Chooses a target for the enemy. It keeps its current one if that is still good, otherwise the nearest valid object of its group within 200 units. */
 char *yeedil_boss_find_group_target(Moby *object)
 {

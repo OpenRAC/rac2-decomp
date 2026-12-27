@@ -5,7 +5,6 @@
 #include "structs/moby.h"
 #include "game/render.h"
 
-
 extern u16 g_fade_bar_height_step __attribute__((sda));
 extern s32 g_fade_bar_color_a __attribute__((sda));
 extern s32 g_fade_bar_count __attribute__((sda));
@@ -16,7 +15,6 @@ extern s32 g_fade_bar_margin __attribute__((sda));
 extern DisplayBuffers g_screen_adjust_offsets;
 extern float IntToFloat(short);
 
-/* Same body as gfx_draw_screen_wipe_l02, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
 void gfx_draw_screen_wipe_l11(Moby *moby) {
     JobaArenaVars *state = moby->pvars;

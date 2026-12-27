@@ -2,6 +2,8 @@
 #define STRUCTS_HERO_H
 
 #include "common.h"
+#include "structs/moby_anim.h"
+#include "structs/space_ship_ammo.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby_trail.h"
@@ -652,14 +654,14 @@ typedef struct Hero {
     /* 0x1864 */ struct Moby *antenna_moby;
     /* 0x1868 */ f32 glow_phase; /* of the hero's colour pulse */
     /* 0x186C */ f32 antenna_glow_size;
-    /* 0x1870 */ s32 vehicle_hp;
+    /* 0x1870 */ MobyAnimSlot *giant_clank_shoot_anim; /* played on top of his own animation while Circle is held */
     /* 0x1874 */ s32 vehicle_hud_time;
     /* 0x1878 */ s16 vehicle_hud_element; /* the HUD element with the health of giant Clank, -1: none */
     /* 0x187A */ s16 vehicle_triangle_cooldown; /* no Triangle attack until it is 0 */
-    /* 0x187C */ s32 giant_clank_high_jump; /* only zeroed */
-    /* 0x1880 */ s32 unk_1880;
-    /* 0x1884 */ s32 unk_1884;
-    /* 0x1888 */ s32 *giant_clank_weapon; /* g_pickup_entry_table: [2] and [3] are the shots left of its two weapons */
+    /* 0x187C */ s32 giant_clank_shoots;
+    /* 0x1880 */ s32 giant_clank_shoot_ends; /* the animation fades out */
+    /* 0x1884 */ s32 giant_clank_shoot_timer; /* frames to the next pair of shots */
+    /* 0x1888 */ SpaceShipAmmo *giant_clank_ammo;
     /* 0x188C */ void *giant_clank_aim; /* where the last homing shot goes */
     /* 0x1890 */ u8 pad_1890[0x10];
     /* 0x18A0 */ f32 target_pose[4]; /* where APPROACH_TARGET_POSE walks to; [3] is the yaw to stand with */

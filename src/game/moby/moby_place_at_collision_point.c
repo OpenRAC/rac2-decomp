@@ -4,13 +4,8 @@
 #include "structs/vector.h"
 #include "game/collision.h"
 
-
 extern char *g_coll_hit_moby_view;
 extern char g_coll_hit_position_view[];
-
-/* Ask the shared helper to place a1's vector at self+0x10; on success, unless the
-   level's current object is excluded (its +0xAA id is 0xFB0, or it is the object at
-   g_hero_moby), copy the resident vector there and answer 1. */
 
 /* Traces from the previous position to the moby's position and, on a hit, moves the moby to the
    hit point and returns 1. Returns 0 when nothing is hit, or when what was hit is a Thermanator

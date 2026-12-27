@@ -7,11 +7,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-
 extern s32 g_snivelak_voice_cue_count __attribute__((sda));
-
-
-
 
 extern char g_str_snivelak_voice_debug_a[] __attribute__((nosda));
 
@@ -19,11 +15,6 @@ extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 
 extern void STUB_printf(void *);
 
-
-/* Raises the handle's measured flag, rebuilds the motion record from the level's
-   pair of measured vectors and submits both halves of the sub-object. */
-/* Raises the level's one-shot flag while the counter is low, then hands the sub-object
-   its tail record. */
 /* Plays voice lines and a sound when the hero reaches certain moments of the fight. */
 void snivelak_play_voice_cues_pal(Moby *moby)
 {
@@ -47,6 +38,3 @@ void snivelak_play_voice_cues_pal(Moby *moby)
     }
     fast_dec_word_timer(&vars->voice_delay);
 }
-
-/* Two timed transitions of the same handle: the first drops the swung state once the
-   measured clock passes the level's threshold, the second raises it below the other. */

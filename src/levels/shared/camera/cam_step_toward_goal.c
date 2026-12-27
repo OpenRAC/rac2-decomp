@@ -15,15 +15,6 @@ extern float g_cam_step_scale_a __attribute__((sda));
 extern float g_cam_step_scale_b __attribute__((sda));
 extern float g_cam_step_rotation_degrees __attribute__((sda));
 
-/* Steps the object's five parameters at +0x50..+0x60 towards the state's targets through
-   two per-parameter helpers (the first target adjusted by the focus block's +0x18), then
-   steps the focus block's three floats unless the state's flag at +0x9C asks for a
-   straight 16-byte copy. When the gate word is set and the focus has an attached owner
-   (+0x44), the object's position at +0x30 is built from the owner's position and two
-   scaled rows of its basis, the owner's basis rows (+0xC0..+0xE0) are copied into the
-   object and its first and third rows are turned about the second by the tuning angle
-   (degrees); otherwise the position comes from a helper and the orientation from three
-   angles through a matrix. */
 /* Moves the camera a little each frame towards its goal values, then works out its position and facing. */
 void cam_step_toward_goal(Camera *object)
 {

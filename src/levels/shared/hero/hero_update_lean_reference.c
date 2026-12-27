@@ -18,7 +18,6 @@
 #include "structs/hero/hero_update_lean_reference.h"
 #include "structs/delayed_slot.h"
 
-
 extern char  D_L00_001B8C80_2[];
 extern CollisionHit g_collision_hit_l00;
 
@@ -152,8 +151,6 @@ void hero_steer_reference_point(void)
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
 
-/* The resident block the slot table lives in, and the two vector helpers. */
-
 /* Transform the direction into resident space and return its selected angle delta. */
 float hero_get_direction_angle_delta(void *direction, int selector)
 {
@@ -161,7 +158,6 @@ float hero_get_direction_angle_delta(void *direction, int selector)
     transform_vector(local_direction, direction, g_hero.inv_rot_matrix);
     return math_shortest_angle_delta(selector, fast_arc_tan(local_direction[0], local_direction[1]), 0.0f);
 }
-/* The resident id this forwards, and the helper it calls. */
 
 /* Forward the sound index, flags and resident object pointer; return the result. */
 int hero_play_sound(int index, int flags)
@@ -258,17 +254,23 @@ typedef struct {
     /* 0x28 */ f32 unk_28;
 } HeroProbeGroundSlopeAheadBuf;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x154];
+    /* 0x154 */ f32 unk_154;
+    /* 0x158 */ f32 unk_158;
+} HeroProbeGroundSlopeAheadView;
+
 /* Casts a 10 unit ray along what is probably the camera's view and, on a hit, stores the yaw and
    pitch from a point just ahead of and above the hero to the hit point. Returns 1 on a hit, 0
    otherwise. */
 int hero_probe_ground_slope_ahead(void)
 {
     char buf[48];
-    char *view = D_L00_001B8C80_2;
+    HeroProbeGroundSlopeAheadView *view = D_L00_001B8C80_2;
     float angle;
-    vec_build_spherical_offset(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
-    FastVecAdd(buf, buf, view + 320);
-    if (CollLine(view + 320, buf, 4, g_hero.moby, 0)) {
+    vec_build_spherical_offset(buf, 10.0f, view->unk_158, -view->unk_154);
+    FastVecAdd(buf, buf, (u8 *)view + 320);
+    if (CollLine((u8 *)view + 320, buf, 4, g_hero.moby, 0)) {
         hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         FastVecSub(buf + 32, g_collision_hit_l00.point.i, buf + 16);
         angle = fast_arc_tan(((HeroProbeGroundSlopeAheadBuf *)buf)->unk_20, ((HeroProbeGroundSlopeAheadBuf *)buf)->unk_24);

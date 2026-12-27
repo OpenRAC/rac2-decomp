@@ -101,6 +101,23 @@ It has three kinds of targets. Each has a function that finds the best one in ev
 
 If a swing node and a pull node are both in sight, the one with the lower score is used. The blue target comes last.
 
+The hook is a moby of its own (`MOBY_CLASS_SWINGSHOT_HOOK`). `swingshot_update` moves it, with six states for each kind
+of target (`enum SwingshotState` in `include/pvars/swingshot.h`):
+
+| State | What happens |
+|---|---|
+| `FLY` | The hook flies to the target. |
+| `HIT` | It is at the target. |
+| `TIGHTEN` | The rope waves less and less. When it is nearly straight the hero, or the target, starts to move. |
+| `HOLD` | The hook stays on the target until the hero is done. |
+| `LET_GO` | The hook gets its speed for the way back. |
+| `RETURN` | It flies back to the Swingshot. |
+
+- To pull, the hook flies 48 units in a second. To swing, it takes 7 frames for any distance, or 5 frames when the
+  Swingshot came out less than half a second ago (6 and 4 on PAL). It comes back with 80 units in a second.
+- The wave of the rope starts at 0.28 and the rope is tight under 0.168.
+- The hero is pulled only if the button is still held and the target is more than 3.5 away. If not, the hook comes back.
+
 ## Unknown
 
 - What the slots 4 to 6 are for.

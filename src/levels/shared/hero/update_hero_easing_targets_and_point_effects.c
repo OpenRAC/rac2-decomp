@@ -12,7 +12,6 @@
 
 extern HeroEase g_hero_joint_eases[];
 
-/* Drive articulated offsets and emit the active pair of joint effects. */
 /* Swings the hero arms and body parts as the hero moves, and makes small effects at the hands when needed. */
 void UpdateHeroEasingTargetsAndPointEffects(void)
 {

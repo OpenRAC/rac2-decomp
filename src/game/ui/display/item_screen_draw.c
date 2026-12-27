@@ -19,26 +19,6 @@ extern float g_meter_first_label_offset_y __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_x __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_y __attribute__((section(".sdata")));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern unsigned long long option_list_construct(unsigned long long);
 
 extern char *label_construct(unsigned long long);
@@ -47,11 +27,9 @@ extern void option_list_set_rows(UiOptionList *, float *records);
 
 extern int option_list_get_selected(unsigned char *);
 
-
-
 extern char *g_ui_l00 __attribute__((sda));
 
-extern void label_set_alignment_l00(char *a, int b);
+extern void label_set_text_l00(char *a, int b);
 
 extern void func_003495D8_1(char *o, int n, float a, float b, float c, float d, float e);
 
@@ -67,8 +45,6 @@ typedef struct { Vec4f rows[3]; } JammingGridGroup;
 
 typedef struct { u8 prefix[0x2c]; JammingGridGroup groups[2]; } JammingGridObject;
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern void func_00349630_2(char *, int);
 
 /* hud_get_ring_icon_alpha: owner ABI/declaration review retained. */
@@ -77,8 +53,6 @@ extern int *widget_get_colors(unsigned char *field);
 extern void F72a1dff5_FUN_00349AB8(char *p, int a);
 
 extern void F72a1dff5_FUN_00349630(char *p, int a);
-
-
 
 extern void F01bd4546_FUN_00349630(char *p, int v);
 
@@ -288,19 +262,15 @@ void option_list_set_position(UiOptionList *menu,f32 posX,f32 posY) {
  ((s32 *)menu->position)[3]=0;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the selected entry number of a menu. */
 void option_list_set_selected(UiOptionList *menu, s32 index) { menu->selected = index; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
 void option_list_set_marked_row(UiOptionList *menu, s32 value) { menu->marked_row = value; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Gives back the selected entry number of a menu. */
 s32 option_list_get_selected(u8 *menu) { return ((UiOptionList *)menu)->selected; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Gives back how many entries a menu has. */
 s32 option_list_get_count(UiOptionList *menu) { return menu->count; }
 
@@ -325,15 +295,12 @@ char *choice_list_construct(UiChoiceList *menu)
     return menu;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
 void choice_list_set_second_frame(UiChoiceList *menu, s32 value) { menu->shows_second_frame = value; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in another menu field. */
 void choice_list_set_mode(UiChoiceList *menu, s32 value) { menu->mode = value; }
 
-/* Forwards one shared global pointer plus a fixed byte offset, together with five distinct fixed offsets of the first object, into the same callee five times, reading one distinct word of the second object each call. */
 /* Loads five menu sprites from the shared sprite data, one for each given value. */
 void choice_list_set_images(UiChoiceList *menu, int *spriteIds)
 {
@@ -347,7 +314,6 @@ void choice_list_set_images(UiChoiceList *menu, int *spriteIds)
 /* Stores a value in a slot of a small table in the menu. */
 void choice_list_enable_row(u8 *menu, s32 slot, s32 value) { menu += slot * 4; *(s32 *)(menu + 0x418) = value; }
 
-/* stores the count in a field, then loops count times calling one helper on each successive 72-byte slot and passing the result to a second helper. */
 /* Sets how many icons the menu shows and prepares each icon from a list. */
 void choice_list_set_texts(UiChoiceList *menu, int count, int *iconIds)
 {
@@ -355,7 +321,7 @@ void choice_list_set_texts(UiChoiceList *menu, int count, int *iconIds)
 
     menu->count = count;
     for (i = 0; i < count; i++)
-        label_set_alignment_l00(&menu->labels[i], GetLocalizedString(iconIds[i]));
+        label_set_text_l00(&menu->labels[i], GetLocalizedString(iconIds[i]));
 }
 
 /* Gives back the object it was given. */
@@ -380,7 +346,6 @@ void direction_list_reset(UiDirectionList *menu)
     ((int *)menu)[0x150 / sizeof(int)] = 0;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
 void menu_set_field_144(UiDirectionList *menu, void *value) { menu->unk_144 = value; }
 
@@ -394,7 +359,6 @@ u8 *keyframes_construct(UiKeyframes *block) {
  return block;
 }
 
-/* Zeroes six word fields of an object, reads back the first one as a float, calls a helper twice with that float (then with 1.0f) over five float arguments, sets two more int fields, and calls a second helper with two float arguments. */
 /* Sets up a fade effect with its starting values. */
 void keyframes_init(UiKeyframes *fade)
 {
@@ -414,7 +378,6 @@ void keyframes_init(UiKeyframes *fade)
     fade->direction = 1;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a fade field. */
 void keyframes_set_target(UiKeyframes *fade, s32 value) { *(s32 *)&fade->target = value; }
 
@@ -426,7 +389,6 @@ float keyframes_restart(UiKeyframes *fade) {
     return previous;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a fade field. */
 void keyframes_set_setter(UiKeyframes *fade, s32 value) { *(s32 *)&fade->setter = value; }
 
@@ -464,7 +426,6 @@ void keyframes_set_loop(UiKeyframes *effect, unsigned int value)
   return;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the speed of a fade. */
 void keyframes_set_speed(UiKeyframes *fade, f32 speed) { fade->speed = speed; }
 
@@ -484,7 +445,6 @@ u8 *morph_construct(UiMorph *block) {
  return block;
 }
 
-/* Initialises a record of four 1.0 floats, one zero, one small constant and four zero words, then runs the same four-argument setup four times with two selector flags swept over 0 and 1. */
 /* Sets up a color effect with default values for all four combinations of its two switches. */
 void morph_init(UiMorph *effect)
 {
@@ -507,8 +467,15 @@ void morph_init(UiMorph *effect)
     func_00349A70_1(effect, 1, 1, zero, zero, zero, zero);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x68];
+    /* 0x8C */ s32 unk_8C;
+} MorphSetEffect;
+
 /* Stores a value in a slot of a small table. */
-void morph_set_target(u8 *effect, s32 slot, s32 value) { effect += slot * 4; *(s32 *)(effect + 0x20) = value; }
+void morph_set_target(u8 *effect, s32 slot, s32 value) { effect += slot * 4; ((MorphSetEffect *)effect)->unk_20 = value; }
 
 /* Store four float components in a selected row of a parameter group */
 void morph_set_cell(f32 x, f32 y, f32 z, f32 w, JammingGridObject *object, s32 row, s32 group) {
@@ -519,7 +486,7 @@ void morph_set_cell(f32 x, f32 y, f32 z, f32 w, JammingGridObject *object, s32 r
 }
 
 /* Stores a value in a slot of a small table. */
-void morph_set_color(u8 *effect, s32 slot, s32 value) { effect += slot * 4; *(s32 *)(effect + 0x8C) = value; }
+void morph_set_color(u8 *effect, s32 slot, s32 value) { effect += slot * 4; ((MorphSetEffect *)effect)->unk_8C = value; }
 
 /* Starts a fade-in or fade-out going forward, from fully off or fully on. */
 void morph_start_forward(UiMorph *fade,s32 startFull) {
@@ -537,7 +504,6 @@ void morph_start_backward(UiMorph *fade,s32 startEmpty) {
  fade->running=1;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the current amount of a fade. */
 void morph_set_speed(UiMorph *fade, f32 amount) { fade->speed = amount; }
 
@@ -564,7 +530,6 @@ char *meter_construct(UiMeter *meter)
     return meter;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in the first field of an object. */
 void meter_set_health(UiMeter *object, s32 value) { object->health = value; }
 
@@ -768,10 +733,9 @@ void meter_draw(UiMeter *meter)
 /* Sets the position of the object to the two given numbers. */
 void meter_set_position(UiMeter *object, f32 posX, f32 posY) {
     *(f32 *)object->position = posX;
-    *(f32 *)((u8 *)object->position + 0x4) = posY;
+    object->position[1] = posY;
 }
 
-/* Stores an argument at +1012; if the word at +1024 is zero it returns, else it clears +1024, sets +12 to 1 and calls one callee four times on this+468/604/740/876 with argument 1. */
 /* Stores a value, and if a pending flag is set, clears it and restarts four fades. */
 void meter_show(UiMeter *menu, int value)
 {
@@ -890,6 +854,5 @@ void hud_show_bolts(UiHud *screen, int value)
     }
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a screen field. */
 void hud_set_bolt_counter(UiHud *screen, s32 value) { *(s32 *)&screen->bolt_count = value; }

@@ -4,9 +4,6 @@
 #include "game/moby.h"
 #include "game/animation.h"
 
-
-/* Creates the attached record on demand, or updates both full aligned vectors
- * and propagates the owner's enable bit with the inverse state byte. */
 /* Creates the attached child object on demand and keeps it on the owner's position. */
 void snivelak_sync_child(Moby *owner)
 {

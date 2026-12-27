@@ -16,8 +16,6 @@
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "pal_units.h"
 
-/* The private data of the object, as far as this file uses it. */
-
 /* Interfaces as the call sites load them; ignored results stay unqualified.
  * Retail's call to path_follow_points_pal loads a1, f12 and f13 although the callee
  * never reads them, so this caller declares the arguments it really passes. */

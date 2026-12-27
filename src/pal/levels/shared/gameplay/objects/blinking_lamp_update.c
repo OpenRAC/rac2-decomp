@@ -7,9 +7,6 @@
 #include "structs/moby.h"
 #include "pvars/blinking_lamp.h"
 
-/* The private data of the object, as far as this file uses it. */
-
-
 /* Toggle the lamp and hand the new state to the colour routine. */
 void blinking_lamp_update_pal(Moby *moby) {
     BlinkingLampVars *vars = moby->pvars;

@@ -15,6 +15,13 @@ typedef struct {
     /* 0xB4 */ f32 unk_B4;
 } MobyTurnTowardDirectionParams;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x34];
+    /* 0x40 */ s32 unk_40;
+} MobyTurnTowardDirectionScratch;
+
 /* Turns the object toward a direction and returns how much it turned. */
 float moby_turn_toward_direction(Moby *moby, MobyTurnTowardDirectionParams *params, char *direction, char *extra)
 {
@@ -23,10 +30,10 @@ float moby_turn_toward_direction(Moby *moby, MobyTurnTowardDirectionParams *para
 
     vec_copy(scratch, direction);
     f = vec_get_heading_angle(moby, (float *)scratch, extra);
-    *(int *)(scratch + 0x40) = 0;
+    ((MobyTurnTowardDirectionScratch *)scratch)->unk_40 = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, f, &params->unk_B4, params->unk_14, params->unk_18, PI, 0);
     *(VecQuad *)scratch = 0;
-    *(float *)(scratch + 8) = params->unk_B4;
+    ((MobyTurnTowardDirectionScratch *)scratch)->unk_08 = params->unk_B4;
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
     return math_fabs(f) - math_fabs(params->unk_B4);

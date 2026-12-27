@@ -42,7 +42,7 @@ void security_robot_update(Moby *self)
         self->state!=18 && self->state!=17) return;
     turret_enemy_update(self);
     if (self->state==1) return;
-    if (state->alert_kind==0) {
+    if (state->fight_kind==0) {
         unsigned char phase;
         state->partner=0;
         phase=self->behavior;
@@ -81,7 +81,7 @@ void security_robot_update(Moby *self)
             }
             self->state_time=math_random_int_below(100);
         }
-        if (state->alert_kind) moby_start_anim_fast(self);
+        if (state->fight_kind) moby_start_anim_fast(self);
         if (self->command==0) {
             p=state->goal;
             if (vec_distance_squared_xy(point,p)<4.0f) self->command=1;

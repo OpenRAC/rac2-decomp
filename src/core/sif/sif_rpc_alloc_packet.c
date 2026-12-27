@@ -151,9 +151,9 @@ void sif_rpc_free_packet(void *packet) {
 /*
  * REVERTED at 20/48 (same size). Semantics are certain:
  *
- *   int rem = *(int *)(arg0 + 0x24) % *(int *)(arg0 + 0x18);
- *   *(int *)(arg0 + 0x24) = rem + 1;
- *   return *(int *)(arg0 + 0x14) + (rem << 6);
+ *   int rem = arg0[9] % arg0[6];
+ *   arg0[9] = rem + 1;
+ *   return arg0[5] + (rem << 6);
  *
  * A wrapping counter: takes the modulo of field 0x24 by field 0x18,
  * writes back rem+1, and returns field 0x14 + rem*64 (a 64-byte-stride
@@ -262,19 +262,26 @@ void sif_rpc_handle_read_data(void *rdata, void *data) {
     isceSifSendCmd(0x80000008, (int)response, 0x40, request[8], request[9], request[10]);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ void *server_data;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ void *queue;
+} SifRpcFindServerByIdQueue;
+
 /* rac1-decomp src/core/00119D88.c: func_0011B1F8 */
 /* Searches the list of servers for the one with the given id. Returns 0 if none is found. */
 void *sif_rpc_find_server_by_id(int key, void *data_table) {
-    void *queue = *(void **)((char *)data_table + 0x28);
+    SifRpcFindServerByIdQueue *queue = *(void **)((char *)data_table + 0x28);
     while (queue != 0) {
-        void *server_data = *(void **)((char *)queue + 8);
+        void *server_data = queue->server_data;
         while (server_data != 0) {
             if (*(int *)server_data == key) {
                 return server_data;
             }
             server_data = *(void **)((char *)server_data + 0x38);
         }
-        queue = *(void **)((char *)queue + 0x14);
+        queue = queue->queue;
     }
     return 0;
 }
@@ -525,8 +532,8 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
  *
  *   char *p = *(char **)arg0;
  *   if (p == 0) return 0;
- *   if (*(int *)(arg0 + 4) != *(int *)(p + 0x18)) return 0;
- *   if (*(int *)(p + 0x10) & 1) return 1;
+ *   if (arg0[1] != p[6]) return 0;
+ *   if (p[4] & 1) return 1;
  *   return 0;
  *
  * Retail keeps TWO exit blocks -- a shared `return 0` and a separate

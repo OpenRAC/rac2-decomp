@@ -16,6 +16,12 @@
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x384];
+    /* 0x384 */ f32 unk_384;
+    /* 0x388 */ f32 unk_388;
+} GuardAimPartnerHandsJointVars;
+
 extern Impact g_impact_queue_l12[];
 extern CameraSystem g_camera_l12;
 extern void InitStateDataWithPartner_pal(u8 *);
@@ -150,8 +156,8 @@ void guard_aim_partner_hands_pal(Moby *moby) {
         } else if(vars->is_blind) {
             u8 *joint_vars=vars;
             for(i=1;i>=0;i--,joint_vars+=0x80) {
-                *(float *)(joint_vars+0x384)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
-                *(float *)(joint_vars+0x388)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+                ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_384=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+                ((GuardAimPartnerHandsJointVars *)joint_vars)->unk_388=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
             }
         }
         for(i=0;i<2;i++) joint_turn_update(vars->torso,((u8 *)vars->arm_turns)+i*0x80,i+7,PAL_ACCEL(0.02f),PAL_ACCEL(0.3f));

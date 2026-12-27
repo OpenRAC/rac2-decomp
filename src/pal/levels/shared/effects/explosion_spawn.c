@@ -9,6 +9,8 @@
 #include "structs/explosion.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
+#include "pal_frames.h"
+
 extern void part_spawn_explosion_burst_2_l00_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 
@@ -29,7 +31,7 @@ char *explosion_spawn_pal(float scale, char *position, int shake_camera, int moo
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00.pos;
+        camera = (char *)g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(object->position, up, 1);
@@ -57,10 +59,10 @@ char *explosion_spawn_pal(float scale, char *position, int shake_camera, int moo
             state->flash_frames = 8;
             state->flash_step = 0.125f;
             if (fast_vec_dist(position, camera) < 48.0f && shake_camera != 0) {
-                CameraSystem *manager = camera - 0x140;
+                CameraSystem *manager = (CameraSystem *)(camera - 0x140);
                 manager->shake[0].frames_max = 0;
-                *(volatile float *)((u8 *)manager + 0x160) = 0.075f;
-                *(volatile int *)((u8 *)manager + 0x168) = 33;
+                manager->shake[0].frames = PAL_FRAMES(40);
+                manager->shake[0].amplitude = 0.075f;
             }
             if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);

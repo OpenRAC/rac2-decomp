@@ -3,7 +3,6 @@
 #include "game/text.h"
 extern UiState *g_ui;
 
-/* The renderer consumes all four FP bounds, unchanged by this setup. */
 /* Passes a screen rectangle (top, bottom, left, right) to the level object, if one is loaded. */
 void hud_draw_box_frame_us2(s32 alpha, s32 color, float top, float bottom, float left, float right) {
     s32 alpha_value;

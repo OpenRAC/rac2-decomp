@@ -38,6 +38,13 @@ extern CollisionHit g_collision_hit_l15;
 
 extern void gorn_finish_challenge_stage_us2(void *, int);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x14];
+    /* 0x014 */ s32 unk_014;
+    /* 0x018 */ u8 pad_018[0x258];
+    /* 0x270 */ s32 voice_id;
+} GornCutsceneVars;
+
 /* Gorn challenge stage 1 setup and check (USA v2.00): on the first pass starts the scene, then
    once all ships are gone it runs the camera cutscene and finishes the stage. */
 void gorn_cutscene_update_us2(Moby *moby)
@@ -52,8 +59,8 @@ void gorn_cutscene_update_us2(Moby *moby)
         u8 **list;
         int i, count;
         Moby *owner_moby = &g_moby_pool_start_l15[vars->linked_moby];
-        u8 *owner_data = owner_moby->pvars;
-        int voice_id = *(int *)(owner_data + 0x270);
+        GornCutsceneVars *owner_data = owner_moby->pvars;
+        int voice_id = owner_data->voice_id;
 
         if (voice_id != -1) {
             VoicePoolRow *entry = VOICE_ROW(voice_id);
@@ -61,8 +68,8 @@ void gorn_cutscene_update_us2(Moby *moby)
             if ((u8 *)entry->voice.moby == owner_moby && entry->voice.state != VOICE_FREE)
                 snd_stop_voice(voice_id);
         }
-        *(int *)(owner_data + 0x270) = -1;
-        *(int *)(owner_data + 0x14) = 0;
+        owner_data->voice_id = -1;
+        owner_data->unk_014 = 0;
         g_player_view_mode_l15 = 0;
         g_mission_initialized_l15 = 1;
         music_Unpause();

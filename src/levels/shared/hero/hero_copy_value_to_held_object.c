@@ -455,8 +455,6 @@ int bot_move_toward_waypoint(Moby *object, void *index, int use_extra) {
 /* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
 
-/* The position the tilt is measured from: a four-float vector in the boot's resident data. */
-
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. */
 void bot_update_head_tilt(Moby *object) {
     BotVars *state = object->pvars;
@@ -687,7 +685,6 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
     }
     return (unsigned char *)best;
 }
-
 
 /* Picks the object's target or a nearer reachable entity (type 0x972) from its eight groups,
    then copies that entity's position to a1 (height set by coll_probe_ground_height_below) and its 0xF0 vector

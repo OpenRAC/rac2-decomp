@@ -4,7 +4,6 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-
 /* prompt_bar_init_pal, the PAL copy of prompt_bar_init: the same C, where rename label_init becomes label_init_pal; swap locals *record *vel278; swap locals *rec198 *vel280. */
 
 extern int *ui_use_cell(int, int);
@@ -18,8 +17,6 @@ extern UiState *g_ui[] __attribute__((sda));
 /* The X bias lives in small data, so this file is built with -G8. */
 extern void widget_set_position(char *, float, float, float, float);
 
-/* Offsets the record position by the two resident biases and hands it to the
-   shared spawn helper with no rotation. */
 /* The table of four resident ints is reached through $gp and the resident
    pointer through the small-data unit, so this body needs -G8. */
 extern UiState *g_ui[] __attribute__((sda));

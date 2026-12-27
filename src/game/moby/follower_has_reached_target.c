@@ -53,7 +53,6 @@ extern TieClassEntry *g_tie_class_table[];
 
 extern ListOverridePair g_object_override_pairs[];
 
-/* Picks a float threshold (1.0 or 8.0) from a callee status code, compares a probed float against it, and returns a boolean that also latches a trailing probe. */
 /* Checks if the follower has reached its target (closer than 1.0, or 8.0 in state 2) and is not dying; returns 1 if so. */
 int follower_has_reached_target(Moby *owner)
 {
@@ -86,7 +85,6 @@ void gfx_reset_buffer_slot_table(void)
     }
 }
 
-/* shared native body of family 5a29d35dd7a7809a */
 /* Sends some 16-byte records to the buffer, and stores a new slot that reserves room for the records. Returns the slot number, or a negative error if there is no room. */
 int gfx_alloc_buffer_slot(void *tag, int sendCount, int recordCount, void *label)
 {
@@ -156,7 +154,6 @@ int gfx_get_buffer_slot_record_count(unsigned int block) {
     return g_gfx_buffer_slot_table[block].qwc;
 }
 
-/* shared native body of family 9328256ba62fe2c4 */
 /* Walks every terrain draw list and patches the drawing settings of each entry with the override values for its type. */
 void PatchTfragGifs(void)
 {

@@ -91,6 +91,25 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
 } UpdatePlaybackSceneLast;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ u8 unk_0C;
+    /* 0x0D */ u8 pad_0D[0x3];
+    /* 0x10 */ f32 unk_10;
+} UpdatePlaybackSceneKey;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} UpdatePlaybackScenePrevious;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} UpdatePlaybackSceneNext;
+
 /* Runs one frame of a story cutscene: moves the camera and every actor along their paths, handles skipping and fades, and ends the scene. */
 int UpdatePlaybackScene(void)
 {
@@ -187,7 +206,7 @@ int UpdatePlaybackScene(void)
             {
                 char *scan_moby;
                 for (scan_moby=g_moby_pool_end[0];*(unsigned char *)((u8 *)scan_moby + 0x20)!=255;scan_moby+=0x100) {
-                    if (!(*(unsigned char *)((u8 *)scan_moby + 0x20)&0x80) && (((Moby *)scan_moby)->oclass==MOBY_CLASS_MINE || ((Moby *)scan_moby)->oclass==MOBY_CLASS_DECOY)) ((Moby *)scan_moby)->flags&=0xFF7F;
+                    if (!(scan_moby[32]&0x80) && (((Moby *)scan_moby)->oclass==MOBY_CLASS_MINE || ((Moby *)scan_moby)->oclass==MOBY_CLASS_DECOY)) ((Moby *)scan_moby)->flags&=0xFF7F;
                 }
             }
             if (state->mode==0) {
@@ -209,12 +228,12 @@ int UpdatePlaybackScene(void)
             point[2]=coll_probe_ground_height_below(point,0,0.5f);
             {
             f32 *rotation;
-            char *key;
+            UpdatePlaybackSceneKey *key;
             int last, i;
             float angle;
             key=scene->keys+scene->tick*32;
-            last=*(unsigned char *)((u8 *)key + 0xC);
-            rotation=key+0x10;
+            last=key->unk_0C;
+            rotation=&key->unk_10;
             g_view_params.fov=rotation[3];
             UpdateViewContext();
             qcopy(g_camera.pos,key);
@@ -222,7 +241,7 @@ int UpdatePlaybackScene(void)
             FastVecAdd(g_camera.pos,g_camera.pos,point);
             angle=FastAddRotations(rotation[2],state->object->rot[2]);
             sceVu0UnitMatrix(temp);
-            pad_vib_routine_f(temp,temp,*(float *)((u8 *)key + 0x10));
+            pad_vib_routine_f(temp,temp,key->unk_10);
             pad_vib_routine_g(temp,temp,rotation[1]);
             pad_vib_routine_e(temp,temp,angle);
             g_camera.matrix[0][0]=-temp[8]; g_camera.matrix[1][0]=-temp[0]; g_camera.matrix[2][0]=temp[4];
@@ -364,11 +383,11 @@ int UpdatePlaybackScene(void)
                         UpdatePlaybackScenePoint *point=(char *)((u8 *)curve + (pathIndex) * 16);
                         {
                             char *previous=(char *)((u8 *)curve + ((pathIndex-1)) * 16);
-                            angle=fast_arc_tan(point->unk_10-*(float *)((u8 *)previous + 0x10),point->unk_14-*(float *)((u8 *)previous + 0x14));
+                            angle=fast_arc_tan(point->unk_10-((UpdatePlaybackScenePrevious *)previous)->unk_10,point->unk_14-((UpdatePlaybackScenePrevious *)previous)->unk_14);
                         }
                         {
-                            char *next=(char *)((u8 *)curve + ((pathIndex+1)) * 16);
-                            factor=fast_arc_tan(*(float *)((u8 *)next + 0x10)-point->unk_10,*(float *)((u8 *)next + 0x14)-point->unk_14);
+                            UpdatePlaybackSceneNext *next=(char *)((u8 *)curve + ((pathIndex+1)) * 16);
+                            factor=fast_arc_tan(next->unk_10-point->unk_10,next->unk_14-point->unk_14);
                         }
                         point->unk_1C=fast_subtract_rotations(angle,factor);
                         if(maximum<math_fabs(point->unk_1C)) maximum=math_fabs(point->unk_1C);
@@ -378,7 +397,7 @@ int UpdatePlaybackScene(void)
                 {
                     char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
                     char *previous=(char *)((u8 *)curve + ((curve->count-2)) * 16);
-                    angle=fast_arc_tan(((UpdatePlaybackSceneLast *)last)->unk_10-*(float *)((u8 *)previous + 0x10),((UpdatePlaybackSceneLast *)last)->unk_14-*(float *)((u8 *)previous + 0x14));
+                    angle=fast_arc_tan(((UpdatePlaybackSceneLast *)last)->unk_10-((UpdatePlaybackScenePrevious *)previous)->unk_10,((UpdatePlaybackSceneLast *)last)->unk_14-((UpdatePlaybackScenePrevious *)previous)->unk_14);
                 }
                 {
                     char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);

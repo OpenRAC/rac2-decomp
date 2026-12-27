@@ -7,8 +7,6 @@
 #include "common.h"
 #include "structs/vector.h"
 
-
-/* Same body as smasher_robot_pick_wander_point, with this function's own callees. */
 /* Picks a random resting spot near a point, a short way from the object, and stores it as the object's home spot. */
 void enemy_pick_random_home_spot(Moby *moby, Moby *target)
 {

@@ -21,7 +21,6 @@
 #include "structs/moby_blocks.h"
 #include "structs/effects/update_bouncing_blast_projectile.h"
 
-
 extern CollisionShape g_sweep_collision_shape;
 extern float g_sweep_bounce_factor __attribute__((sda));
 extern float g_sweep_radius_a __attribute__((sda));
@@ -35,8 +34,6 @@ extern Moby *g_nearby_mobys_l00[];
 extern int coll_process_hit(void *, float, int, void *, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-/* Resolve motion and contacts, select a nearby target, and apply the object's
- * impact response. The query and impact layouts reflect their measured fields. */
 /* Updates the shot with moby class 3790: it flies, bounces off walls, bends toward a nearby enemy and blows up on impact. */
 void UpdateBouncingBlastProjectile(Moby *object)
 {

@@ -5,8 +5,6 @@
 
 #include "structs/moby.h"
 
-/* One resident word, two states, and a 16-byte table entry: hands the entry to
-   moby_pulse_glow with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad: draws its glow effect once it has its data (PAL: different glow angle). */
 void glider_pad_update_pal(Moby *moby)
 {

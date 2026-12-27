@@ -28,13 +28,13 @@
 #include "structs/ui.h"
 
 
-extern s8 g_object_derived_table_c[];
+extern s8 g_icon_vtable[];
 
 /* Sets the object type pointer, releases the attached data when it is not in use and runs the shared base cleanup. */
 void icon_destroy(UiIcon *obj, s32 flags) {
     UiPool *attached;
 
-    ((s32)obj->base.vtable) = (s32)g_object_derived_table_c;
+    ((s32)obj->base.vtable) = (s32)g_icon_vtable;
     attached = ((s32)obj->base.pool);
     if ((attached != 0) && (obj->icon_is_shared == 0)) {
         pool_free_cell(attached, obj->icon);

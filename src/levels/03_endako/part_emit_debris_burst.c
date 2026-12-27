@@ -19,6 +19,12 @@ extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
 extern char g_particle_texture_table_l03[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 life;
+} PartEmitDebrisBurstVars;
+
 /* Emits twelve objects followed by the configured randomized particle burst. */
 void part_emit_debris_burst(Moby *obj)
 {
@@ -41,10 +47,10 @@ void part_emit_debris_burst(Moby *obj)
         param_a = math_random_float_range(g_debris_burst_param_a_range, D_L03_001B0600_1[1]);
         param_b = math_random_float_range(g_debris_burst_param_b_range, D_L03_001B0608_1[1]);
         spawn = cam_moby_create(obj, 2, obj->oclass, i, obj->position, obj->rot, vector, 255, param_a, param_b);
-        { char *state = spawn->pvars;
+        { PartEmitDebrisBurstVars *state = spawn->pvars;
         float life = g_debris_burst_life*(1.0f/60.0f);
-        *(float *)(state + 0x38) = g_debris_burst_state_value;
-        *(float *)(state + 0x3c) = life; }
+        state->unk_38 = g_debris_burst_state_value;
+        state->life = life; }
         i++;
     } while (i < 12);
     }

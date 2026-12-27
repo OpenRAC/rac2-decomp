@@ -5287,7 +5287,7 @@ src/levels/shared/L22_002A8B98-qcopy.c	src/levels/shared/hero/hero_reset_for_res
 src/levels/shared/L22_002A8B98-switch.c	src/levels/shared/ui/menus/shop_get_entry_for_state.c
 src/levels/shared/L22_002A8B98-timers-g8.c	src/levels/shared/hero/hero_update_timers_and_reach.c
 src/levels/shared/L22_002A8B98-update-g8.c	src/levels/shared/hero/hero_update.c
-src/levels/shared/L22_002A8B98.c	src/levels/shared/hero/hero_update_effect_slot.c
+src/levels/shared/L22_002A8B98.c	src/levels/shared/hero/giant_clank_update_weapons.c
 src/levels/shared/L22_002C9898-g8.c	src/levels/shared/hero/movement/hero_set_move_state.c
 src/levels/shared/L22_002D0C98-decider.c	src/levels/shared/hero/hero_update_actions.c
 src/levels/shared/L22_002D0C98-g8.c	src/levels/shared/particles/spawn/part_spawn_homing_trail.c
@@ -6348,7 +6348,7 @@ src/pal/levels/02_maktar_nebula/L02_00400F20-g8.c	src/pal/levels/02_maktar_nebul
 src/pal/levels/02_maktar_nebula/L02_00400F20.c	src/pal/levels/02_maktar_nebula/arena_update_group_enemies.c
 src/pal/levels/02_maktar_nebula/L02_004013F8-g8.c	src/pal/levels/02_maktar_nebula/scene_start_count_views.c
 src/pal/levels/02_maktar_nebula/L02_004013F8.c	src/pal/levels/02_maktar_nebula/scene_start_count_views_2.c
-src/pal/levels/02_maktar_nebula/L02_00401980-cc-g8.c	src/pal/levels/02_maktar_nebula/arena_command_group_attacks.c
+src/pal/levels/02_maktar_nebula/L02_00401980-cc-g8.c	src/pal/levels/02_maktar_nebula/arena_bring_crates.c
 src/pal/levels/02_maktar_nebula/L02_00401980.c	src/pal/levels/02_maktar_nebula/arena_command_group_attacks_2.c
 src/pal/levels/02_maktar_nebula/L02_00401EC8-g8.c	src/pal/levels/02_maktar_nebula/cutscene_setup_camera.c
 src/pal/levels/02_maktar_nebula/L02_00402030-g8.c	src/pal/levels/02_maktar_nebula/arena_update_challenge_menu.c
@@ -6966,7 +6966,7 @@ src/pal/levels/11_joba/L11_004479C8-g8.c	src/pal/levels/11_joba/arena_update_cam
 src/pal/levels/11_joba/L11_004479C8.c	src/pal/levels/11_joba/arena_update_fighters_inside.c
 src/pal/levels/11_joba/L11_00448010-g8.c	src/pal/levels/11_joba/arena_start_challenge_result_scene.c
 src/pal/levels/11_joba/L11_00448010.c	src/pal/levels/11_joba/arena_start_challenge_result_scene_2.c
-src/pal/levels/11_joba/L11_00448690-cc-g8.c	src/pal/levels/11_joba/arena_assign_fighters_to_spawns.c
+src/pal/levels/11_joba/L11_00448690-cc-g8.c	src/pal/levels/11_joba/arena_bring_crates.c
 src/pal/levels/11_joba/L11_00448690-g8.c	src/pal/levels/11_joba/arena_start_intro_script.c
 src/pal/levels/11_joba/L11_00448690.c	src/pal/levels/11_joba/arena_assign_fighters_to_spawns_2.c
 src/pal/levels/11_joba/L11_00448CF0-g8.c	src/pal/levels/11_joba/update_joba_class_selection_menu.c
@@ -8384,8 +8384,8 @@ src/pal/levels/shared/L00_0042FA70-cc-g8.c	src/pal/levels/shared/camera/cam_set_
 src/pal/levels/shared/L00_0042FA70.c	src/pal/levels/shared/camera/cam_set_from_trigger_model_unit.c
 src/pal/levels/shared/L00_00430188.c	src/pal/levels/shared/audio/snd_update_emitter_proximity.c
 src/pal/levels/shared/L00_00430308.c	src/pal/levels/shared/audio/snd_update_emitter_box.c
-src/pal/levels/shared/L00_00431AA0-cc.c	src/pal/levels/shared/moby/moby_set_field_40_b.c
-src/pal/levels/shared/L00_00431AA0.c	src/pal/levels/shared/moby/moby_set_field_40_b_unit.c
+src/pal/levels/shared/L00_00431AA0-cc.c	src/pal/levels/shared/ui/display/bar_set_max.c
+src/pal/levels/shared/L00_00431AA0.c	src/pal/levels/shared/ui/display/bar_set_max_unit.c
 src/pal/levels/shared/L00_00432FE8-cc-g8.c	src/pal/levels/shared/ui/menus/hud_clear_message_box.c
 src/pal/levels/shared/L00_00432FE8.c	src/pal/levels/shared/gameplay/level/level_clear_pending_pointer_unit.c
 src/pal/levels/shared/L00_00434858.c	src/pal/levels/shared/ui/menus/popup_set_box_value.c
@@ -9111,7 +9111,7 @@ src/pal/levels/shared/L19_0041A8A4.c	src/pal/levels/shared/gameplay/objects/trig
 src/pal/levels/shared/L19_00427B30-flags.c	src/pal/levels/shared/gameplay/level/level_marker_update_fading.c
 src/pal/levels/shared/L19_00427B30.c	src/pal/levels/shared/gameplay/level/level_marker_update_fading_unit.c
 src/pal/levels/shared/L22_002AA488-g8.c	src/pal/levels/shared/hero/hero_update.c
-src/pal/levels/shared/L22_002AA488.c	src/pal/levels/shared/hero/hero_update_effect_slot.c
+src/pal/levels/shared/L22_002AA488.c	src/pal/levels/shared/hero/giant_clank_update_weapons.c
 src/pal/levels/shared/L22_002B7B08-cc.c	src/pal/levels/shared/hero/hero_update_speed_targets.c
 src/pal/levels/shared/L22_002B7B08.c	src/pal/levels/shared/hero/movement/hero_slide_along_walls.c
 src/pal/levels/shared/L22_002C8740-sw.c	src/pal/levels/shared/hero/movement/hero_set_move_state_3.c
@@ -9122,7 +9122,7 @@ src/pal/levels/shared/L22_002D1020.c	src/pal/levels/shared/hero/hero_update_acti
 src/pal/levels/shared/L22_00337244.c	src/pal/levels/shared/particles/part_update_moving_fade_out_l22.c
 src/pal/levels/shared/L22_0033BBB0-g8.c	src/pal/levels/shared/particles/spawn/part_spawn_homing_trail.c
 src/pal/levels/shared/L22_0039EBE4-g8.c	src/pal/levels/shared/weapons/shots/homing_projectile_update_3.c
-src/pal/levels/shared/L22_0039EBE4-sw.c	src/pal/levels/shared/gameplay/objects/swingshot_node_update_2.c
+src/pal/levels/shared/L22_0039EBE4-sw.c	src/pal/levels/shared/gameplay/objects/swingshot_update.c
 src/pal/levels/shared/L22_0039EBE4.c	src/pal/levels/shared/gameplay/objects/swingshot_node_update_unit.c
 src/pal/levels/shared/L22_003A0A08-main-g8.c	src/pal/levels/shared/vehicles/space_ship_update.c
 src/pal/levels/shared/L22_003A4910-cc-g8.c	src/pal/levels/shared/vehicles/space_ship_init_and_update.c
@@ -10212,8 +10212,8 @@ src/us2/levels/shared/L00_004239D0.c	src/us2/levels/shared/camera/cam_follow_upd
 src/us2/levels/shared/L00_00429510-qcopy-g8.c	src/us2/levels/shared/camera/cam_follow_update_target.c
 src/us2/levels/shared/L00_00429510.c	src/us2/levels/shared/camera/cam_follow_update_target_unit.c
 src/us2/levels/shared/L00_0042B428.c	src/us2/levels/shared/camera/update_volume_aim_camera.c
-src/us2/levels/shared/L00_0042DA48-cc.c	src/us2/levels/shared/moby/moby_set_field_40_b.c
-src/us2/levels/shared/L00_0042DA48.c	src/us2/levels/shared/moby/moby_set_field_40_b_unit.c
+src/us2/levels/shared/L00_0042DA48-cc.c	src/us2/levels/shared/ui/display/bar_set_max.c
+src/us2/levels/shared/L00_0042DA48.c	src/us2/levels/shared/ui/display/bar_set_max_unit.c
 src/us2/levels/shared/L00_0042EF90-cc-g8.c	src/us2/levels/shared/ui/menus/hud_clear_message_box.c
 src/us2/levels/shared/L00_0042EF90.c	src/us2/levels/shared/gameplay/level/level_clear_pending_pointer_unit.c
 src/us2/levels/shared/L00_004307D0.c	src/us2/levels/shared/ui/menus/popup_set_box_value.c

@@ -33,6 +33,13 @@ extern int g_hero_l04_lock_flag_a_gp SDATA(D_L04_001A8FF0);
 
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} HeroProbeGroundFlags;
+
 /* Looks for the ground under the hero each frame, records its slope and type, and sets the gravity direction. */
 void Hero_ProbeGround(void)
 {
@@ -45,7 +52,7 @@ void Hero_ProbeGround(void)
     float normal[4] __attribute__((aligned(16)));
     float distance, angle, sign, scale;
     int i;
-    unsigned char *flags;
+    HeroProbeGroundFlags *flags;
 
     g_hero.ground_normal[2] = 1.0f;
     g_hero.air_frames++;
@@ -106,11 +113,11 @@ void Hero_ProbeGround(void)
             g_hero.on_no_walk_moby = 1;
         }
         flags = moby_get_target_info(hit->moby);
-        if (flags && (*(unsigned short *)(flags + 0x1E) & 8)) {
+        if (flags && (flags->unk_1E & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
         flags = moby_get_ride(hit->moby);
-        if (flags && (*(int *)(flags + 0x3C) & 8)) {
+        if (flags && (flags->unk_3C & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
     }

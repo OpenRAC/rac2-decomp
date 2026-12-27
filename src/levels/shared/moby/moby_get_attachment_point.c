@@ -42,7 +42,6 @@ extern int g_collectible_bonus_table[][3];
 
 extern char g_str_collectible_debug[];
 
-/* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Finds where a point on a moving part of an object is in the world. */
 void moby_get_attachment_point(Moby *moby, int jointIndex, char *outPoint, char *localPoint)
 {
@@ -100,7 +99,6 @@ void sweeping_scale_update(Moby *moby)
         moby->position[1] = 3000.0f;
 }
 
-/* shared native body of family 5a97ab89858c */
 /* Sets a flat picture packet to its starting values. */
 void gfx_init_quad_packet(WorldQuad *quadPacket)
 {
@@ -333,9 +331,6 @@ extern int g_str_object_group_toggle_a[];
 
 extern int g_str_object_group_toggle_b[];
 
-/* Four-id switch: wait for the resident check, flip bit 0x43 of every record the first
-   list of each of the four ids names and arm g_str_object_group_toggle_a; wait again, clear those bits
-   and arm g_str_object_group_toggle_b. */
 /* Switches a group of objects on and off in two steps, waiting for the level data each time. */
 void object_group_toggle_update(Moby *self)
 {

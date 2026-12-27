@@ -20,10 +20,12 @@ extern void vec_interpolate_cubic_2_any_2(void *out, void *a, void *b, void *c, 
 
 extern void DrawTaperedTwoLayerRibbon(void *a0, unsigned int a1, void *a2, int a3);
 
-/* Walks eight steps of a state block. Each step adds the block's two constant vectors
-   to its two moving ones, then the shared helper builds the step's own vector from the
-   four of them, scaled by the step's share of the whole. The block's two counts choose
-   the range the block is finally emitted with. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x98];
+    /* 0x98 */ s32 progress;
+    /* 0x9C */ s32 unk_9C;
+} LightningBuildAndDrawRibbonState;
+
 /* Builds a bendy lightning ribbon from eight points and draws it. The brightness depends on how far along the effect is. */
 void lightning_build_and_draw_ribbon(char *moby, char *state)
 {
@@ -50,8 +52,8 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
         i++;
     } while (i < 8);
 
-    half_duration = *(int *)(state + 0x9C) >> 1;
-    progress = *(int *)(state + 0x98);
+    half_duration = ((LightningBuildAndDrawRibbonState *)state)->unk_9C >> 1;
+    progress = ((LightningBuildAndDrawRibbonState *)state)->progress;
     if (progress >= half_duration)
         /* The count is 9 although only eight points were built above. */
         DrawTaperedTwoLayerRibbon(moby, math_random_int_range(0x40, 0x80), points, 9);
@@ -67,11 +69,6 @@ static inline WeaponRow *Class3BBB68At(int index)
     return (WeaponRow *)&g_weapon_table_l00[index].is_weapon;
 }
 
-/* Steps every record the owner holds: refreshes its start from the owner, advances the two
-   angle triples (faster while the approach timer runs), and while it has a target moves its
-   position towards it. When the approach timer expires and the target is still live, it
-   sends one hit packet (make_hit_descriptor/QueueMobyImpact) and marks the record; when the life
-   timer expires the record is released and the owner's count drops. */
 /* Updates every spark slot owned by this effect: it spins them, moves them toward the target,
    deals damage when they arrive, and frees them when their time runs out. */
 void effect_update_spark_slots(Moby *owner)

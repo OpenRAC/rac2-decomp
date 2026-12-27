@@ -32,11 +32,6 @@ extern ViewParams g_view_params;
 
 extern void gravity_offset_position(char *a, char *b, char *c, f32 d);
 
-
-
-
-
-
 typedef struct {
     u8 pad000[0x10];
     u8 at010[0x10];
@@ -59,12 +54,9 @@ extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 
 extern void vec_scale_by_direction(Moby *, float *, const float *);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern FadingTextLayouts g_fading_text_layouts_l04[];
 
 extern char g_fading_text_style[];
-
 
 extern void gravity_get_up_direction(float *a, float *b, int c);
 extern void coll_clamp_movement_vector(char *o, float *p, float *v);
@@ -328,7 +320,6 @@ void vec_scale_by_direction(Moby *moby, float *vec, const float *direction) {
     vec_set_direction_with_complement(vec, unit, along);
 }
 
-/* Keeps the float one helper returns, and when a later helper reports a ratio above 0.7 scales it by a factor with a floor, hands it to a setter through a local, then reports whether the kept value is non-zero. */
 /* Shortens a vector and then scales it again if it points mostly in the same direction as another one. Returns 1 if some length is left. */
 int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float minimum)
 {
@@ -349,6 +340,19 @@ int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float
     return 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ s32 unk_0C;
+} CollConvertPackedPointsToVectorsData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s16 unk_04;
+} CollConvertPackedPointsToVectorsEntry;
+
 /* Copies up to a limit of stored points into a list of vectors, converting them to real numbers and scaling them. Returns how many were copied. */
 int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit)
 {
@@ -359,8 +363,8 @@ int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit
     float *cursor;
     if (!data)
         return 0;
-    count = *(int *)(data + 0xC) / 8;
-    base = data + *(int *)(data + 4);
+    count = ((CollConvertPackedPointsToVectorsData *)data)->unk_0C / 8;
+    base = data + ((CollConvertPackedPointsToVectorsData *)data)->unk_04;
     scale = object->scale * (1.0f / 1024.0f);
     if (limit < count)
         count = limit;
@@ -371,8 +375,8 @@ int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit
     do {
         remaining--;
         cursor[0] = IntToFloat(*(short *)entry);
-        cursor[1] = IntToFloat(*(short *)(entry + 2));
-        cursor[2] = IntToFloat(*(short *)(entry + 4));
+        cursor[1] = IntToFloat(((CollConvertPackedPointsToVectorsEntry *)entry)->unk_02);
+        cursor[2] = IntToFloat(((CollConvertPackedPointsToVectorsEntry *)entry)->unk_04);
         entry += 8;
         FastVecScale(cursor, cursor, scale);
         cursor[3] = 1.0f;
@@ -717,8 +721,6 @@ void gfx_init_view_context(void)
     g_view_params.fog_far_value = 0.0f;
 }
 
-/* gfx_configure_projection: gfx_init_view_context for a given size and scale, with the four
-   context values from the arguments, then UpdateViewContext. */
 /* Sets up the screen size and view limits from the given values, then applies them. */
 void gfx_configure_projection(int width, int height, float scale, float fog_near, float fog_far, float fog_near_value, float fog_far_value)
 {

@@ -23,62 +23,62 @@ extern float g_ribbon_scale_approach_rate __attribute__((sda)), g_ribbon_phase_s
 void joba_update_ribbon_scale(Moby *moby)
 {
     JobaArenaVars *state = moby->pvars;
-    float previous = state->previous;
+    float previous = state->ring_scale;
     float vector[4] __attribute__((aligned(16)));
-    switch (state->crowd_mood) {
+    switch (state->ring_state) {
     case 1: {
         int i;
         LevelPath *dst;
         LevelPath *src;
-        set_identity_rotation_rows(&g_moby_pool_start_l11[state->center_moby].rest[138]);
+        set_identity_rotation_rows(&g_moby_pool_start_l11[state->ring_moby].rest[138]);
         previous=1.0f;
         dst=(unsigned char *)g_paths_l11[state->area_path];
         src=(unsigned char *)g_paths_l11[state->source_path];
         for(i=0;i<dst->count;i++) qcopy_nc(&dst->points[i],&src->points[i]);
-        g_moby_pool_start_l11[state->center_moby].flags&=0xfffe;
-        g_moby_pool_start_l11[state->center_moby].enabled=1;
-        g_moby_pool_start_l11[state->center_moby].mask=255;
-        state->previous=g_ribbon_scale_target_a;
+        g_moby_pool_start_l11[state->ring_moby].flags&=0xfffe;
+        g_moby_pool_start_l11[state->ring_moby].enabled=1;
+        g_moby_pool_start_l11[state->ring_moby].mask=255;
+        state->ring_scale=g_ribbon_scale_target_a;
         state->ribbon_level=0.5f;
-        state->crowd_mood=2;
+        state->ring_state=2;
         state->ribbon_phase=0;
         /* Initialization deliberately advances the new animation immediately. */
     }
     case 2:
-        ApproachValue(&state->previous,g_ribbon_scale_target_b,g_ribbon_scale_approach_rate);
-        if (math_fabs(state->previous-g_ribbon_scale_target_b)<0.01f) state->crowd_mood=3;
+        ApproachValue(&state->ring_scale,g_ribbon_scale_target_b,g_ribbon_scale_approach_rate);
+        if (math_fabs(state->ring_scale-g_ribbon_scale_target_b)<0.01f) state->ring_state=3;
         break;
     case 4:
-        ApproachValue(&state->previous,g_ribbon_scale_target_a,g_ribbon_scale_approach_rate);
-        if (math_fabs(state->previous-g_ribbon_scale_target_a)<0.01f) {
-            g_moby_l11_table_gp[state->center_moby].flags|=1;
-            g_moby_l11_table_gp[state->center_moby].enabled=0;
-            state->crowd_mood=0;
+        ApproachValue(&state->ring_scale,g_ribbon_scale_target_a,g_ribbon_scale_approach_rate);
+        if (math_fabs(state->ring_scale-g_ribbon_scale_target_a)<0.01f) {
+            g_moby_l11_table_gp[state->ring_moby].flags|=1;
+            g_moby_l11_table_gp[state->ring_moby].enabled=0;
+            state->ring_state=0;
         }
         break;
     case 5:
-        state->previous=g_ribbon_scale_target_a;
-        g_moby_pool_start_l11[state->center_moby].flags|=1;
-        g_moby_pool_start_l11[state->center_moby].enabled=0;
-        state->crowd_mood=0;
+        state->ring_scale=g_ribbon_scale_target_a;
+        g_moby_pool_start_l11[state->ring_moby].flags|=1;
+        g_moby_pool_start_l11[state->ring_moby].enabled=0;
+        state->ring_state=0;
         break;
     }
-    if (previous != state->previous) {
+    if (previous != state->ring_scale) {
         int i;
         LevelPath *dst;
         Vec4A *vertex;
         dst=(unsigned char *)g_paths_l11[state->area_path];
         for (i=0;i<dst->count;i++) {
             vertex=(unsigned char *)&dst->points[i];
-            FastVecSub(vector,vertex,g_moby_pool_start_l11[state->center_moby].position);
-            FastVecScale(vector,vector,state->previous/previous);
-            FastVecAdd(vertex,g_moby_pool_start_l11[state->center_moby].position,vector);
-            vertex->z=g_moby_pool_start_l11[state->center_moby].position[2];
+            FastVecSub(vector,vertex,g_moby_pool_start_l11[state->ring_moby].position);
+            FastVecScale(vector,vector,state->ring_scale/previous);
+            FastVecAdd(vertex,g_moby_pool_start_l11[state->ring_moby].position,vector);
+            vertex->z=g_moby_pool_start_l11[state->ring_moby].position[2];
         }
-        vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[138],&g_moby_pool_start_l11[state->center_moby].rest[138],state->previous);
-        vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[154],&g_moby_pool_start_l11[state->center_moby].rest[154],state->previous);
+        vec_scale_to_length(&g_moby_pool_start_l11[state->ring_moby].rest[138],&g_moby_pool_start_l11[state->ring_moby].rest[138],state->ring_scale);
+        vec_scale_to_length(&g_moby_pool_start_l11[state->ring_moby].rest[154],&g_moby_pool_start_l11[state->ring_moby].rest[154],state->ring_scale);
     }
-    if (state->crowd_mood==2) {
+    if (state->ring_state==2) {
         int i = 0;
         float *phase = &state->ribbon_phase;
         float *weight = state->weights;

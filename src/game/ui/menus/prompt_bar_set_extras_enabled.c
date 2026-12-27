@@ -6,11 +6,6 @@
 
 extern void label_draw(char *target);
 
-
-
-
-
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the extra labels of the button prompt bar on or off. */
 void prompt_bar_set_extras_enabled(UiPromptBar *bar, s32 enabled) { bar->extras_enabled = enabled; }
 
@@ -89,7 +84,6 @@ void prompt_bar_set_texts(UiPromptBar *object, unsigned int textA, unsigned int 
     label_set_text(&object->second_text, textC);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the spacing value used when the button prompt icons are placed. */
 void prompt_bar_set_spacing(UiPromptBar *bar, f32 spacing) { bar->spacing = spacing; }
 

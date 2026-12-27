@@ -24,7 +24,6 @@ extern union PacketCursor g_dma_packet_cursor_l03 __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(void *, short, short, int, int, int, short, short);
 
-
 extern int sceGsExecLoadImage(void *, int);
 
 /* Paired-strip packet emitter, 396 bytes, placed in levels/10_hrugis_cloud and
@@ -34,8 +33,6 @@ extern int sceGsExecLoadImage(void *, int);
    loads the cursor with LUI/LO and advances it through $gp, so the unit is
    compiled under the qualified small-data profile (-O2 -G8). */
 extern int *g_dma_packet_cursor_l05 __attribute__((sda));
-
-
 
 /* Paired-strip packet emitter, 396 bytes, placed in levels/19_grelbin and
    levels/3_endako.  The body writes a 16-byte GIF header into the
@@ -98,7 +95,6 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
     }
 }
 
-/* shared native body of family a6a1a427e2388f5f */
 /* Draws a plain coloured line on the screen between two points. */
 void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subpixel)
 {
@@ -135,7 +131,6 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
     g_dma_packet_cursor_l05 = (int *)((char *)g_dma_packet_cursor_l05 + 0x30);
 }
 
-/* shared native body of family 5e27257c03e3aebd */
 /* Draws a plain coloured rectangle on the screen between two corners. */
 void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color, int is_subpixel)
 {
@@ -172,7 +167,6 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
     D_L03_001B3188_1 = (int *)((char *)D_L03_001B3188_1 + 0x30);
 }
 
-/* shared native body of family 9b94f3cd1f5fac83 */
 /* Draws a plain coloured rectangle on the screen between two corners, at a chosen depth. */
 void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long color, int depth, int is_subpixel)
 {

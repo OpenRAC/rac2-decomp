@@ -38,8 +38,6 @@ void projectile_update_l20_pal(Moby *moby) {
     }
 }
 
-
-/* Spawns an object of type 0x12F2 and fills its position and its sub-record vector. */
 /* Creates a Yeedil shot at a position with a direction and a size, owned by another object. (PAL version) */
 char *projectile_spawn_l20_pal(char *owner, char *position, char *direction, float radius) {
     Projectile4850Vars *vars;

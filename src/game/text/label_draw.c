@@ -38,7 +38,6 @@ extern void text_draw_window_medium(unsigned short *layout, unsigned long style,
 extern void text_draw_window_large(unsigned short *layout, unsigned long style, unsigned char *text, int length);
 extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
 
-/* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
 /* Draws one line of text at its stored position, shifting it left by half or all of its width when it is centred or right-aligned. */
 void label_draw(UiLabel *label)
 {
@@ -92,7 +91,6 @@ void bar_set_value(UiBar *meter, int amount)
     *meter->base.scale = ((float)shown / (float)(unsigned int)meter->max) * (float)(unsigned int)meter->width;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores a number in a widget's field at offset 0x38. */
 void bar_set_unk_38(UiBar *widget, s32 value) { widget->unk_38 = value; }
 
@@ -143,7 +141,6 @@ void *ui_return_self(void *self) {
     return self;
 }
 
-/* shared native body of family 5b6bba31 */
 /* Sets up a pool that hands out fixed-size cells from a block of memory. */
 void pool_init_cells(UiPool *pool, unsigned int cellSize, void *memory, int capacity)
 {
@@ -212,11 +209,6 @@ extern char g_str_text_bracket_name[]; /* "aTxBrack" */
 extern char g_str_text_top_name[]; /* "aTxTop" */
 extern UiState *g_ui[] __attribute__((sda));
 
-/* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
-   cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
 /* Sets up a text panel that shows a message: its position, colours and border pieces. */
 void text_panel_init(UiTextBox *panel, UiPool *pool)
 {
@@ -280,14 +272,13 @@ void text_panel_init(UiTextBox *panel, UiPool *pool)
     *panel->fade = 0;
 }
 
-/* Initialises an object: two float stores through the pointer at +0, clears byte +423, stores an int at +440, calls a callee with (this+168, -1) storing its result at +468 and the address at +472, sets +432 to 1 and writes 1.0f through the pointer at +4. */
 /* Starts a message box: sets its position, how long it shows and its text buffer. */
 void msg_box_init_state(UiTextBox *box, int a1, int duration, float x, float y)
 {
     char *text = (char *)box->text;
 
     *(float *)((int)box->position) = x;
-    *(float *)((int)box->position + 4) = y;
+    box->position[1] = y;
     box->text[255] = 0;
     box->timer = duration;
     *(int *)box->lines = (int)text;
@@ -345,7 +336,6 @@ void LayoutTextBoxLines(UiTextBox *box, int unused, int duration, float x, float
     ((float *)box->fade)[0] = 1.0f;
 }
 
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
 /* Prepares a long (about six seconds) message with its text value and position on screen. */
 void msg_box_init_long(UiTextBox *screen, int textValue, int requestedDuration)
 {

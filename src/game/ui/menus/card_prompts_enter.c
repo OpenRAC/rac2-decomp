@@ -29,6 +29,13 @@ extern int g_save_menu_flags;
 extern int g_save_menu_screen;
 extern char *g_ui_l00 __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} TitlePageUpdateEntry;
+
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
 int title_page_update(void)
 {
@@ -44,10 +51,10 @@ int title_page_update(void)
     else {
         ui_update_small_list_menu(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui_l00) {
-            char *entry = (char *)small_list_menu_get_selected_record(g_ui_l00 + 0x3e430);
+            TitlePageUpdateEntry *entry = (char *)small_list_menu_get_selected_record(g_ui_l00 + 0x3e430);
             struct { short unused; short id; int value; } request;
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             if ((g_save_menu_screen == SAVE_SCREEN_ASK_FORMAT || g_save_menu_screen == SAVE_SCREEN_ASK_CREATE) && request.id == 5) {
                 g_save_menu_screen = SAVE_SCREEN_NO_SAVE_FILE;
                 g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;

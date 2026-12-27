@@ -22,6 +22,13 @@ extern Cuboid *g_cuboids_l19 __attribute__((sda));
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern float g_death_height_l19 __attribute__((sda));
 extern LevelChunks g_level_chunks_l19;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x10];
+    /* 0x2C */ s32 ratio;
+} LinkedObjectMoverVars;
+
 /* Per-frame update for a moby of class 3125. It moves a linked object along a smooth arc between two other objects until it arrives. */
 void linked_object_mover_update(Moby *moby)
 {
@@ -29,7 +36,7 @@ void linked_object_mover_update(Moby *moby)
     float end[4] __attribute__((aligned(16)));
     GrelbinLinkedObjectVars *vars = moby->pvars;
     Moby *linked_moby;
-    u8 *linked_vars;
+    LinkedObjectMoverVars *linked_vars;
     if (vars->cuboid_index_38 > 0 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_38)) {
         g_death_height_l19 = g_cuboids_l19[vars->cuboid_index_38].position[2];
     } else {
@@ -61,13 +68,13 @@ void linked_object_mover_update(Moby *moby)
                 break;
             }
             linked_moby->command = 1;
-            vars->duration = vars->ratio = *(int *)(linked_vars + 0x2C);
+            vars->duration = vars->ratio = linked_vars->ratio;
         }
         qcopy_nc(start,g_moby_pool_start_l19[vars->start_moby].position);
         start[2] += vars->start_height;
         qcopy_nc(end,g_moby_pool_start_l19[vars->end_moby].position);
         end[2] += vars->end_height;
-        *(float *)(linked_vars + 0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
+        linked_vars->unk_18 = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
         FastVecSub(end,end,start);
         {
             float ratio = (float)vars->ratio / (float)vars->duration;

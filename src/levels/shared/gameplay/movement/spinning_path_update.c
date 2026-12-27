@@ -4,8 +4,6 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* Turns the object's frame (a three-row rotation) by a small fixed angle about z, then places it from the
-   state's +0x10 block. */
 /* Per-frame update for moby class 3644: slowly turns the object and places it on its path. */
 void spinning_path_update(Moby *object)
 {

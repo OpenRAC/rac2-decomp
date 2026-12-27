@@ -5,16 +5,13 @@
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
-
 extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 extern u8 *g_moby_group_lists_l11[];
 
-/* Walks the state's class list: the count and the sum of the records of the eight
-   known classes go to the state's 0x140 and 0x144 words, the level's default to 0x148. */
 /* Counts the arena fighters of the known kinds and adds up their health at the start of a wave. */
 void arena_count_fighters(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->crowd_list;
+    s32 index = state->fighter_group;
     u16 *cursor;
     Moby *base;
     Hero *list;
@@ -37,8 +34,8 @@ void arena_count_fighters(Moby *obj) {
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED && record->state != 1) {
             s16 id = record->oclass;
 
-            if (id == MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */ || id == MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */ || id == MOBY_CLASS_FLAMETHROWER_ROBOT || id == MOBY_CLASS_DRONE ||
-                id == MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */ || id == MOBY_CLASS_FLYING_ENEMY_2 || id == MOBY_CLASS_ROTOR_GROUP_STATE || id == MOBY_CLASS_ARACHNOID) {
+            if (id == MOBY_CLASS_SECURITY_ROBOT || id == MOBY_CLASS_SMASHER_ROBOT || id == MOBY_CLASS_FLAMETHROWER_ROBOT || id == MOBY_CLASS_DRONE ||
+                id == MOBY_CLASS_JOBA_COMBAT_ACTOR || id == MOBY_CLASS_FLYING_ENEMY_2 || id == MOBY_CLASS_ROTOR_GROUP_STATE || id == MOBY_CLASS_ARACHNOID) {
                 state->enemies_left += 1;
                 state->round_energy += ((EnemyVars *)record->pvars)->info.health;
             }
@@ -56,7 +53,7 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
 /* Wakes up the first sleeping fighter of the asked kind and sends it into the arena. */
 s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->crowd_list;
+    s32 index = state->fighter_group;
     u16 *cursor;
     Moby *record;
     Moby *base;

@@ -22,9 +22,6 @@ extern void trooper_legs_init(void *),enemy_apply_stored_values_helper(void *);
 extern void TransferStateToNearestEligibleObject(void *),part_spawn_small_burst(void *,float);
 extern void FastVecScale(void *,void *,float);
 
-/* Mirrors the parent's measured 48-byte animation parameter block into its child,
- * releases detached effects and propagates the live target slot.
- */
 /* Main per-frame step for the enemy: runs its animation, passes the state on to the torso and removes everything when it dies. */
 void trooper_legs_update_frame(Moby *object)
 {

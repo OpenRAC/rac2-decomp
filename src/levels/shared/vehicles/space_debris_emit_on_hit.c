@@ -20,14 +20,20 @@ extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-/* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
-   type 1 and obj is class 0x956. Returns 1 if it spawned them. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xA];
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 pad_0C[0x5C];
+    /* 0x68 */ u8 *particle_data;
+} SpaceDebrisEmitOnHitParticle;
+
 /* Spawns flying pieces and sparks when the object is hit, and tells if a hit happened. */
 int space_debris_emit_on_hit(Moby *moby)
 {
     float spawn_position[4], base_velocity[4], deflection[4], offset_vector[4], spark_velocity[4];
     Impact *hit_record;
-    char *particle, *particle_data;
+    SpaceDebrisEmitOnHitParticle *particle;
+    char *particle_data;
     int kind_index, i, j, k, big_class;
     float spread_radius, piece_speed, spark_speed, spark_count, spark_size, scatter_speed, angle_a, angle_b;
     int full_alpha;
@@ -90,7 +96,7 @@ int space_debris_emit_on_hit(Moby *moby)
                     particle = space_debris_spawn_piece(moby, spawn_position, piece_class);
                     big_class = 0x956;
                     if (particle) {
-                        particle_data = *(char **)((u8 *)particle + 0x68);
+                        particle_data = particle->particle_data;
                         if (moby->oclass == big_class) {
                             FastVecSub(offset_vector, spawn_position, moby->position);
                             vec_scale_to_length(offset_vector, offset_vector, scatter_speed);
@@ -137,16 +143,16 @@ int space_debris_emit_on_hit(Moby *moby)
                     spin = math_random_int_range(-3, 3);
                     particle = SpawnSpinningSparkParticle(spawn_position, 0.0f, 1.0f, 1.0f, spin, spark_velocity, spark_size * 210000.0f, color, 0);
                     if (particle) {
-                        *(short *)(particle + 0xa) = 120;
-                        particle_data = particle + 0x20;
-                        particle[8] = math_random_int_below(255);
+                        particle->unk_0A = 120;
+                        particle_data = (u8 *)particle + 0x20;
+                        ((u8 *)particle)[8] = math_random_int_below(255);
                         if ((unsigned short)((u16)moby->oclass - 0x953) < 3)
-                            particle[3] = (rand() & 1) ? 0x44 : 0x48;
+                            ((u8 *)particle)[3] = (rand() & 1) ? 0x44 : 0x48;
                         else
-                            particle[3] = 0x44;
+                            ((u8 *)particle)[3] = 0x44;
                         *(int *)(particle_data + 4) = 2;
                         particle_data[0xa] = 127;
-                        particle_data[0xb] = particle[0xa];
+                        particle_data[0xb] = ((u8 *)particle)[0xa];
                     }
                 }
             }

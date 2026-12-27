@@ -184,11 +184,6 @@ typedef struct {
     /* 0x0B */ u8 unk_0B;
 } PartSpawnMuzzleSparkBurstExtra;
 
-/* Twenty rounds that spawn a particle at the second argument: each round draws a radius
-   (70000..150000) and a byte (10..127), builds a three-float direction on the stack and
-   fills the new record's short and byte fields; the level's own data address is then
-   handed to the vector routine with the third argument and a scale of 1.5, and to the
-   level-object starter with the second argument. */
 /* Throws out twenty glowing sparks from a point as a muzzle burst. */
 void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *direction)
 {
@@ -233,7 +228,6 @@ void moby_draw_attached_effect(Moby *owner)
     }
 }
 
-/* takes the float array at +104 and writes four values returned by a call with argument 255, then four float constants (-1.0, -2.25, 1.25, 2.5) at +16..+28, a descending count 255/191/127/63 into the ints at +44..+32 and 2.5/3.0 pairs at +48..+60 */
 /* Sets the starting values of a glowing effect: four random phases, fixed sizes and fading brightness steps. */
 void glow_effect_init_vars(Moby *self)
 {

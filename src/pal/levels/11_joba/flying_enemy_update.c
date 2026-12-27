@@ -52,7 +52,7 @@ void flying_enemy_update_l11_pal(Moby *moby)
     flying_enemy_hit_and_init_pal(moby);
     if (moby->state==1) return;
     if (vars->was_hit && !g_hollow_world_l11) return;
-    if (!vars->is_dying) {
+    if (!vars->has_attack_turn) {
         vars->target=0;
         if (moby->behavior==3) {
             moby_set_state(moby,JOBA_FLYER_STARTS_FIGHT,2);
@@ -92,7 +92,7 @@ void flying_enemy_update_l11_pal(Moby *moby)
             }
             moby->state_time=math_random_int_below(83);
         }
-        if (vars->is_dying) {
+        if (vars->has_attack_turn) {
             moby_set_state(moby,JOBA_FLYER_IS_PUSHED,3);
             SetAnimation(moby,2,0,8);
         }

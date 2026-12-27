@@ -61,7 +61,6 @@ extern void vehicle_update_gun_aiming_pal(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail_pal(void *);
 
-/* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Updates the Turret Spider Bot (moby class 3705): it is launched, moves along the ground, falls, and is removed when its time runs out (PAL version). */
 void UpdateTimedGroundActor_l08_pal(Moby *obj)
 {

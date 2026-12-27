@@ -17,7 +17,7 @@ extern void rotor_reset_group(u8 *);
    hands it to the object and starts it. */
 u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->crowd_list;
+    s32 index = state->fighter_group;
     u16 *cursor;
     Moby *record;
     u8 *list;

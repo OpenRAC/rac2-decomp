@@ -86,11 +86,6 @@ extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_saved_mission_flags[];
 
-/* Returns 0 while the word at 0x74 is -1 and 1 when it is 1, when the table byte of the object has
-   bit 7 set, or when IsPointInCuboid accepts one of the flagged ids of list a. Otherwise it walks
-   the groups of the flagged ids of list b: it returns 1 only when there is such a group and none
-   of its entities (state other than 0xFE and 0xFD) has bit 0 of its halfword at +0x34 clear, and
-   then drops the ids of list b whose flag is set. */
 /* Checks whether the door's open condition is met. */
 s32 door_check_open_condition(Moby *moby, u8 *heroPos)
 {
@@ -149,9 +144,6 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
     return all_clear && has_group;
 }
 
-/* The same test with the flags read the other way round: 1 while the word at 0x74 is -1, 0 when it
-   is 1 or the table byte has bit 7 set, 1 when IsPointInCuboid accepts one of the unflagged ids of
-   list a, and the group walk of door_check_open_condition over the unflagged ids of list b. */
 /* Checks whether the door's close condition is met. */
 s32 door_check_close_condition(Moby *moby, u8 *heroPos)
 {

@@ -19,17 +19,9 @@
 #include "game/render.h"
 #include "pvars/damosel_robot.h"
 
-
 extern float vec_distance_squared_xy(void *, void *);
 extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state(unsigned char *, int);
-
-/* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
-
-
-
-/* Frozen Batch A A09-cond-select-36; acknowledged claim 3dadb64036892dfb357f8b3f0f7b47fc608b60613dcd8c823ef8df1bc26f7e5b. */
-
 
 /* hero_update_frame_input */
 extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
@@ -517,6 +509,12 @@ void protopet_choose_anim_if_active(Moby *moby) {
 extern void moby_copy_saved_point_below(void *a0, void *a1);
 extern void euler_rotation_basis(char *a, char *b);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x74C];
+    /* 0x74C */ void *link;
+    /* 0x750 */ void *anchor;
+} ProtopetSetupTargetTransformsVars;
+
 /* Switches the moby to state 5 and stores link in its pvars. Given an anchor moby, it also
    places itself 0.3 units back from the anchor's saved point, snaps to the ground, faces that
    point and remembers the anchor. */
@@ -525,7 +523,7 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
     char anchor_point[16];
     unsigned short flags;
     MobyClass *info;
-    void *vars;
+    ProtopetSetupTargetTransformsVars *vars;
     void *value;
     float angle;
 
@@ -537,7 +535,7 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
     *(void **)&self->collision = value;
     moby_set_state((u8 *)self, 5, 2);
     vars = self->pvars;
-    *(void **)((char *)vars + 0x74C) = link;
+    vars->link = link;
     if (anchor != 0) {
         moby_copy_saved_point_below(anchor, anchor_point);
         vec_scale_to_length(offset, anchor->rot_rows[1], -0.3f);
@@ -547,16 +545,23 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
                            ((Moby *)anchor_point)->bsphere[1] - self->position[1]);
         self->rot[2] = angle;
         euler_rotation_basis(self->rot_rows, self->rot);
-        *(void **)((char *)vars + 0x750) = anchor;
+        vars->anchor = anchor;
         self->death_count = 0;
     }
 }
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x74];
+    /* 0x074 */ s32 unk_074;
+    /* 0x078 */ u8 pad_078[0x6F0];
+    /* 0x768 */ s16 unk_768;
+} ProtopetVars2;
 
 /* A18-void-store-16 freshly exact-verified under family reservation */
 /* Sets a flag on the object so it counts as ready. */
 void protopet_set_ready_flag(Moby *moby) {
     s32 pvars = (s32)moby->pvars;
-    *(s16 *)((char *)pvars + 0x768) = 1;
+    ((ProtopetVars2 *)pvars)->unk_768 = 1;
 }
 
 /* A18-cond-select twin of 003F8E80: two independent state gates */
@@ -601,9 +606,6 @@ static __inline__ int L18_GroupId(DamoselGroupTriggerVars *pvars, int i) {
     return *(int *)((char *)ids + off);
 }
 
-/* Walks the id list of each of the object's eight groups and, for every entity in it, calls the
-   handler of its kind (0xD5C, 0x11CC, 0xD9B, 0x11CF or 0xB69), clears the entity's word at +0x98
-   and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
 /* Wakes every member of the object's eight groups and resets them. */
 void protopet_wake_group_members(Moby *owner) {
     DamoselGroupTriggerVars *vars = owner->pvars;
@@ -631,8 +633,6 @@ void protopet_wake_group_members(Moby *owner) {
     }
     vars->mode = -1;
 }
-
-/* Slot i of the state block's eight group ids (the words at +0x60). */
 
 /* The engine's walk over a group's terminated stream of 15-bit actor indices, written as in
    the other matched walks (FOR_EACH_ID in spark_burst_on_hit_update.c). Its repeated `entry != 0` adds a
@@ -707,9 +707,6 @@ void L18_DisableModeGroups(Moby *owner, unsigned int mode)
 extern char *const D_L18_001B281C_1[] __attribute__((sda));
 extern const int D_L18_001B2838_1[] __attribute__((sda));
 
-/* Walks the id list of each of the object's eight groups like protopet_wake_group_members and, for every
-   entity in it, clears its word at +0x98 and sets bits 0, 1 and 6 of its flags at +0x34 while
-   clearing bit 12. */
 /* Resets every member of the object's eight groups and turns on their flags. */
 void protopet_reset_group_members(Moby *owner) {
     DamoselGroupTriggerVars *vars = owner->pvars;
@@ -864,13 +861,13 @@ void protopet_start_enter_anim(Moby *moby, s32 alternate) {
 /* store -1 into field 0x74 of the object at s[0x68] */
 void protopet_clear_link_minus_one(Moby *moby) {
     s32 pvars = (s32)moby->pvars;
-    *(s32 *)((char *)pvars + 0x74) = -1;
+    ((ProtopetVars2 *)pvars)->unk_074 = -1;
 }
 
 /* Clears the object's saved link value to zero. */
 void protopet_clear_link_zero(Moby *moby) {
     s32 pvars = (s32)moby->pvars;
-    *(s32 *)((char *)pvars + 0x74) = 0;
+    ((ProtopetVars2 *)pvars)->unk_074 = 0;
 }
 
 /* Sets the object to its default look with mid-grey color. */

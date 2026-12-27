@@ -16,6 +16,13 @@ typedef struct {
     /* 0x0C */ f32 unk_0C;
 } CollScatterPointsInShapesShape;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ u8 pad_04[0x4];
+    /* 0x08 */ f32 unk_08;
+} CollScatterPointsInShapesData;
+
 /* Choose collision shapes by volume and scatter points inside them.
  * Source structure follows RAC1's func_L00_0025BCF8_r in
  * overlays/shared/moby_ground_collision.c (GPL-3.0).
@@ -65,7 +72,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                             FastVecAdd(&center, &center, &random);
                             FastVecScale(&center, &center, object->scale * (1.0f / 1024.0f));
                             radius = object->scale;
-                            radius = *(float *)(data + 8) * radius * (1.0f / 1024.0f);
+                            radius = ((CollScatterPointsInShapesData *)data)->unk_08 * radius * (1.0f / 1024.0f);
                         }
                         volumes[count] = radius * (radius * 4.1887903f) * radius;
                         break;
@@ -85,10 +92,10 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                     case 4: {
                         float radius, height;
                         sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)data << 4)), object->scale * (1.0f / 1024.0f));
-                        sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale * (1.0f / 1024.0f));
+                        sceVu0ScaleVector(&random, (void *)(0x70000000 + (((CollScatterPointsInShapesData *)data)->unk_02 << 4)), object->scale * (1.0f / 1024.0f));
                         FastVecSub(&delta, &center, &random);
                         radius = FastVecLength(&delta);
-                        height = *(float *)(data + 8) * object->scale * (1.0f / 1024.0f);
+                        height = ((CollScatterPointsInShapesData *)data)->unk_08 * object->scale * (1.0f / 1024.0f);
                         volumes[count] = height * (height * (PI / 2)) * radius;
                         break;
                     }
@@ -167,7 +174,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
             float radius, negative;
             char *data = shape + 4;
             sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)data << 4)), object->scale);
-            sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale);
+            sceVu0ScaleVector(&random, (void *)(0x70000000 + (((CollScatterPointsInShapesData *)data)->unk_02 << 4)), object->scale);
             FastVecSub(&delta, &random, &center);
             value = math_random_float_range(0.0f, 1.0f);
             FastVecScale(&delta, &delta, value);

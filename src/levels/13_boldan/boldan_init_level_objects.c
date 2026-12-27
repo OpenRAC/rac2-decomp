@@ -31,8 +31,6 @@ extern s32 g_current_map_index __attribute__((sda));
 extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 
-/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xD and the
-   list's word at +0x30 is 0 or 1 it sets the 0x7C halfword of two of the list's objects. */
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones. */
 void boldan_init_level_objects(void) {
     int i;

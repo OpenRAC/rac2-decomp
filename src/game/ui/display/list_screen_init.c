@@ -8,7 +8,6 @@
 #include "structs/menu_vtable.h"
 #include "structs/circle_menu.h"
 
-
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
@@ -94,8 +93,6 @@ extern float g_circle_menu_label_offset_x __attribute__((sda));
 extern float g_circle_menu_label_offset_y;
 extern void widget_set_position(char *, float, float, float, float);
 
-/* Offsets the record position by the two resident biases and hands it to the
-   shared spawn helper with no rotation. */
 /* Moves the circle menu label to sit next to the menu centre. */
 void circle_menu_position_label(UiCircleMenu *menu)
 {
@@ -168,7 +165,6 @@ extern int g_circle_menu_icon_offset_y;
 extern float g_circle_menu_sin_scale __attribute__((sda));
 extern float g_circle_menu_self_offset_x __attribute__((sda));
 extern float g_circle_menu_self_offset_y;
-
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the

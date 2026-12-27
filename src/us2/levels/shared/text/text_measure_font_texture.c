@@ -8,15 +8,6 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-/* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
-
-
-/* Frozen Batch A A09-cond-select-36; acknowledged claim 3dadb64036892dfb357f8b3f0f7b47fc608b60613dcd8c823ef8df1bc26f7e5b. */
-
-
-/* hero_update_frame_input */
-/* ClipHeroVelocityAtWall */
-/* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
 /* hero_build_relative_point(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
 
@@ -47,7 +38,6 @@ extern s32 protopet_is_in_either_active_state(u8 *s);
 
 s32 protopet_is_near_pickup_ready(u8 *a0, u8 *a1);
 
-/* protopet_is_target_close_front */
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
    (PI / 2, (PI / 2) and even (PI / 2) all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
@@ -78,9 +68,6 @@ u8 *protopet_count_group(s32 a0, u8 *a1);
 void protopet_choose_anim_by_target(u8 *a0);
 
 extern void protopet_choose_anim_by_target(u8 *a0);
-/* Moves the object's state word, refreshes the two transform matrices through the
-   shared helpers and writes the measured distance back into the object. */
-/* A18-void-store-16 freshly exact-verified under family reservation */
 /* A18-cond-select twin of 003F8E80: two independent state gates */
 s32 protopet_is_in_either_active_state(u8 *s);
 
@@ -89,11 +76,6 @@ s32 protopet_is_in_state_substate(u8 *s);
 
 /* Slot i of the object's eight group ids (the words at +0x60). Retail rebuilds the slot address
    at every test of the walk, which is what an inline helper expanded in place does. */
-
-/* Walks the id list of each of the object's eight groups and, for every entity in it, calls the
-   handler of its kind (0xD5C, 0x11CC, 0xD9B, 0x11CF or 0xB69), clears the entity's word at +0x98
-   and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
-/* Slot i of the state block's eight group ids (the words at +0x60). */
 
 /* The engine's walk over a group's terminated stream of 15-bit actor indices, written as in
    the other matched walks (FOR_EACH_ID in spark_burst_on_hit_update.c). Its repeated `entry != 0` adds a
@@ -137,8 +119,6 @@ s32 protopet_try_use_counter(u8 *s);
 
 /* Each scan reads the current slot id again when advancing its group iterator. */
 
-/* Selects the source, secondary member and target from the owner's three group
-   lists. The first target scan prefers entries passing the flag and distance tests. */
 /* store -1 into field 0x74 of the object at s[0x68] */
 extern int fast_dec_word_timer(void *a0);
 

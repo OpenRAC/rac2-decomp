@@ -11,7 +11,6 @@
 extern float level_get_water_height_pal(void);
 extern f32 g_water_height_l01[];
 
-/* Same body as swamp_beast_spawn_bubbles, with this function's own callees. */
 void part_spawn_moving_bubbles_pal(Moby *moby)
 {
     MuckdwellerVars *state = moby->pvars;

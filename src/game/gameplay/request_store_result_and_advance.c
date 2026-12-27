@@ -41,24 +41,7 @@ extern RequestStoreResultSlot g_sound_voice_records[];
 
 extern Globals g_music_stream_state[];
 
-
-
-
 extern int color_tween(int a, int b, float f);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -81,7 +64,6 @@ extern unsigned char *g_fading_texture_indices;
 
 extern unsigned char *g_color_blend_textures;
 
-/* Stores the incoming handle into the record's first word and, for a non-negative index, into the next slot of a 112-byte-stride table, then either bumps a state short from 1 to 2 or passes three shorts and one word of a global block to a helper. */
 /* Called when a loading request gets its result. It stores the result in the request and moves the request on to its next step. */
 void request_store_result_and_advance(void *result, long request_addr)
 {
@@ -203,23 +185,30 @@ void request_store_result_once(int stream, long arg) {
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ u8 pad_12[0x6];
+    /* 0x18 */ s32 unk_18;
+} MusicRemainingTimeCallbackRequest;
+
 /* Called when a streamed file has loaded. Remembers the result and its quarter value for the file voice state. */
 void music_remaining_time_callback(int value, long address)
 {
-    char *request = (char *)(int)address;
+    MusicRemainingTimeCallbackRequest *request = (char *)(int)address;
     int result = value;
     if (request == 0)
         return;
-    *(int *)(request + 0x18) = result;
-    if (*(short *)(request + 0x10) == 0)
+    request->unk_18 = result;
+    if (request->unk_10 == 0)
         return;
     if (g_fileLoadVoiceState.state != 1)
         return;
     if (result == 0)
         return;
     g_fileLoadVoiceState.state = 2;
-    g_fileLoadVoiceState.value = *(int *)(request + 0x18);
-    g_fileLoadVoiceState.quarter = *(int *)(request + 0x18) / 4;
+    g_fileLoadVoiceState.value = request->unk_18;
+    g_fileLoadVoiceState.quarter = request->unk_18 / 4;
 }
 
 /* Clears the active flag and value of the first controller port state. */
@@ -406,8 +395,6 @@ void part_update_growing_fade(Particle *particle)
                          | ((motion->timer * 127 / 6) << 24);
 }
 
-/* blends a sub-object into a position, adds a float field, stores an interpolated value in the
-   word at +4 and scales the frame count into a byte table at +2 */
 /* Moves a particle, blends its colour over its life and steps through its texture frames. */
 void part_update_color_blend(Particle *particle)
 {
@@ -431,7 +418,6 @@ void part_update_color_blend(Particle *particle)
     particle->texture = g_color_blend_textures[((motion->life - particle->timer) * 10) / motion->life];
 }
 
-/* decays a float field by 0.04 with a saturating early-out that consults a helper and returns; otherwise adds 12000 to a second field, nudges a third by 0.0484 while it stays below 0.225, merges two 255-scaled byte lanes into a header word, hands a sub-object to two helpers and decrements a byte counter */
 /* Fades a sparkle particle out, makes it glow brighter for a moment and slows it down. */
 void part_update_sparkle(Particle *particle)
 {
@@ -578,7 +564,6 @@ void part_update_streak(Particle *particle)
         part_kill(particle);
 }
 
-/* calls a three-argument helper on the sub-objects at +16 and +32, then packs ((v[6]*v[4])/v[5])<<24 into the low 24 bits of the word at +4 and conditionally calls a second helper on +48 before a final call. */
 /* Moves a particle and fades its colour in step with its timer. Removes it when it is done. */
 void part_update_color_ramp(Particle *particle) {
     ColorRampData *motion = (ColorRampData *)particle->data;

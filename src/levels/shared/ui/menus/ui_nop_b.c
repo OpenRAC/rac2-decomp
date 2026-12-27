@@ -129,19 +129,25 @@ char *subtitles_screen_construct_l00(UiToggleScreen *object)
 }
 
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2A8];
+    /* 0x2A8 */ s32 unk_2A8;
+    /* 0x2AC */ f32 *position;
+} SubtitlesScreenUpdatePage;
+
 /* Updates a one-row options page: cross on row 0 toggles an option byte. Returns 1 when cross is
    pressed. */
-int subtitles_screen_update_l00 (char *page, int buttons)
+int subtitles_screen_update_l00 (SubtitlesScreenUpdatePage *page, int buttons)
 {
   unsigned char *option = &g_toggle_option_b;
   float *position;
   int discarded;
 
-  prompt_bar_update (page + 8);
-  position = *(float **) (page + 0x2AC);
-  func_L00_00430948_1 (page + 8, position[0], position[1]);
+  prompt_bar_update ((u8 *)page + 8);
+  position = page->position;
+  func_L00_00430948_1 ((u8 *)page + 8, position[0], position[1]);
 
-  if ((buttons & 0x40) && *(int *) (page + 0x2A8) == 0)
+  if ((buttons & 0x40) && page->unk_2A8 == 0)
     {
       discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
@@ -159,29 +165,35 @@ char *controls_screen_construct_l00(UiToggleScreen *object)
 }
 
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2A8];
+    /* 0x2A8 */ s32 unk_2A8;
+    /* 0x2AC */ f32 *position;
+} ControlsScreenUpdatePage;
+
 /* Handles input for a two-row options page: up or down moves the selection, and cross toggles
    the selected option (the first option byte or the weapon wheel). Returns 1 when cross is
    pressed. */
-int controls_screen_update_l00(char *page, int buttons)
+int controls_screen_update_l00(ControlsScreenUpdatePage *page, int buttons)
 {
-    char *prompt_bar = page + 8;
+    char *prompt_bar = (u8 *)page + 8;
     float *position;
     int row;
 
     prompt_bar_update(prompt_bar);
-    position = *(float **)(page + 0x2AC);
+    position = page->position;
     func_L00_00430948_2(prompt_bar, position[0], position[1]);
     if (buttons & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
-        row = *(int *)(page + 0x2A8);
-        *(int *)(page + 0x2A8) = (row + 1) % 2;
+        row = page->unk_2A8;
+        page->unk_2A8 = (row + 1) % 2;
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
-        row = *(int *)(page + 0x2A8);
-        *(int *)(page + 0x2A8) = (row + 1) % 2;
+        row = page->unk_2A8;
+        page->unk_2A8 = (row + 1) % 2;
     } else if (buttons & 0x40) {
         snd_play_from_global_bank(4, 0, 0);
-        switch (*(int *)(page + 0x2A8)) {
+        switch (page->unk_2A8) {
         case 0:
             g_vibration_option = g_vibration_option == 0;
             break;

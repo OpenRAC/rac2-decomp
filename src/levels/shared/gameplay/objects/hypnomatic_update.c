@@ -466,6 +466,13 @@ unsigned int moby_get_vars_state_word(Moby *moby)
    evaluates them in (the registers are the same either way). */
 extern float math_approach_target_with_direction_mode(void *out, float f12, char *in, float f13, float f14, float f15, int a2);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 turn_velocity;
+    /* 0x0C */ u8 pad_0C[0x34];
+    /* 0x40 */ s32 unk_40;
+} MobyAimAtTargetScratch;
+
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
    it, then fills the scratch area's upper half from the state block's 0xB4 float and the pair
    helper before folding the starter's result against the state's own reading of that float. One
@@ -479,16 +486,15 @@ float moby_aim_at_target(Moby *moby, MoveController *state, char *start_block, c
 
     vec_copy(scratch, start_block);
     angle = vec_get_heading_angle(moby, scratch, extra);
-    *(int *)(scratch + 0x40) = 0;
+    ((MobyAimAtTargetScratch *)scratch)->unk_40 = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, angle, (char *)&state->turn_velocity, state->turn_accel, state->turn_braking, PI, 0);
     *(VecQuad *)scratch = 0;
-    *(float *)(scratch + 8) = state->turn_velocity;
+    ((MobyAimAtTargetScratch *)scratch)->turn_velocity = state->turn_velocity;
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
     return math_fabs(angle) - math_fabs(state->turn_velocity);
 }
 
-/* shared native body of family a04928c6 */
 /* Sets a bigger sprite record to its starting values: corners twice the size and a cleared state. */
 void sprite_reset_large_record(WorldQuad *record)
 {
@@ -601,13 +607,6 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
     } while (i >= 0);
 }
 
-/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update_l09, which
-   the level 09 file already carries). In state 0, as long as the live word the sub-object
-   opens with is not -1, the record is stamped 0xFF, the shared eight-argument starter is
-   run on the sub-object's track block and the record flips to state 1. In state 1 the
-   sub-object's first float is scaled by 2*pi/21600 (a per-frame 1/100 s turn rate) and
-   folded into the record's own angle before its track block is stepped again. */
-
 /* State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the
    track at pvars+0x30 and goes to state 1. State 1: turns the moby by the pvars speed (probably
    arcminutes per frame) and steps the track. */
@@ -645,7 +644,6 @@ void moby_apply_active_effect(Moby *owner)
     }
 }
 
-/* The 0x68 context block starts with two words and a halfword that this body clears. */
 /* On the first frame, clears the moby private data and moves it to state 1. */
 void moby_init_vars_once(Moby *moby)
 {

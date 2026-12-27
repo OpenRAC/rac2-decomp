@@ -22,6 +22,13 @@ extern unsigned char *g_part_tex_flash_puffs_table_l30[];
 extern struct { char pad[0x140]; float position[4]; } g_camera_l30;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} EmitMuseumExplosionParticlesSub;
+
 /* Spawns all the particles of a museum explosion: flash, sparks, smoke, debris and a shock ring. */
 void EmitMuseumExplosionParticles(Moby *moby) {
     float particle_pos[4] __attribute__((aligned(16)));
@@ -153,13 +160,13 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         vec_build_spherical_offset(velocity,size,FastAddRotations(angle,y),x);
         particle = SpawnSpinningSparkParticle(particle_pos,0.0f,1.0f,1.01f,sign,velocity,state->scale*315000.0f,state->color|0x7F0000,0);
         if (particle) {
-            char *sub = particle->data;
+            EmitMuseumExplosionParticlesSub *sub = particle->data;
             particle->timer = math_random_int_range(40,70);
             particle->draw_range = FloatToInt(4.0f)+64;
-            *(int *)(sub+4) = 3;
-            *(float *)(sub+0x1C) = IntToFloat(math_random_int_range(1,10));
-            sub[0xA] = 64;
-            sub[0xB] = particle->timer;
+            sub->unk_04 = 3;
+            sub->unk_1C = IntToFloat(math_random_int_range(1,10));
+            ((u8 *)sub)[0xA] = 64;
+            ((u8 *)sub)[0xB] = particle->timer;
         }
     }
 }

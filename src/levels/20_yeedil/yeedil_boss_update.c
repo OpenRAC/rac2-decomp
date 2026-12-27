@@ -90,6 +90,27 @@ extern Vec4 g_zero_vector_l20 __attribute__((sda));
 /* Lane 3 of the g_yeedil_boss_vectors vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ u8 unk_74;
+    /* 0x75 */ u8 pad_75[0x13];
+    /* 0x88 */ s32 unk_88;
+} YeedilBossVars2;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ u8 unk_74;
+    /* 0x75 */ u8 pad_75[0x13];
+    /* 0x88 */ s32 unk_88;
+} YeedilBossUpdateSoundSlotCheck;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ u8 unk_74;
+    /* 0x75 */ u8 pad_75[0x13];
+    /* 0x88 */ s32 unk_88;
+} YeedilBossUpdateSoundSlotEnd;
+
 /* Runs the main Yeedil enemy each frame (moby class 4576). It walks, throws things and shoots at the hero, calls in helpers, and plays the scripted end of the fight. */
 void yeedil_boss_update(Moby *self) {
     float vecs[16] __attribute__((aligned(16)));
@@ -101,7 +122,10 @@ void yeedil_boss_update(Moby *self) {
     Moby *target;
     char *hero_pos, *side_offset, *hero_pos_near;
     Moby *iter;
-    char *side_offset_copy, *sound_slot, *sound_slot_check, *sound_slot_end;
+    YeedilBossVars2 *sound_slot;
+    YeedilBossUpdateSoundSlotCheck *sound_slot_check;
+    YeedilBossUpdateSoundSlotEnd *sound_slot_end;
+    char *side_offset_copy;
 
     if (level_mode == 2) {
         pvars = self->pvars;
@@ -152,7 +176,7 @@ void yeedil_boss_update(Moby *self) {
                 self->ray_collision = 1;
             }
             sound_slot = (char *)&g_sound_state + pvars->sound * 0x70;
-            if ((*(s32 *)((char *)sound_slot + 0x88)) != (s32)self || (*(u8 *)((char *)sound_slot + 0x74)) == 0) {
+            if ((sound_slot->unk_88) != (s32)self || (sound_slot->unk_74) == 0) {
                 pvars->sound = PlayMobySound(1, 4, self);
             }
             if ((pvars->linked_moby) != 0) {
@@ -163,8 +187,8 @@ void yeedil_boss_update(Moby *self) {
             if (yeedil_boss_update_grab(self) != 0) {
                 moby_set_state(self, YEEDIL_BOSS_JUMPS, -1);
                 sound_index = pvars->sound;
-                if (sound_index != -1 && (sound_slot_check = (char *)&g_sound_state + sound_index * 0x70, (*(s32 *)((char *)sound_slot_check + 0x88)) == (s32)self)) {
-                    if ((*(u8 *)((char *)sound_slot_check + 0x74)) != 0) {
+                if (sound_index != -1 && (sound_slot_check = (char *)&g_sound_state + sound_index * 0x70, (sound_slot_check->unk_88) == (s32)self)) {
+                    if ((sound_slot_check->unk_74) != 0) {
                         snd_stop_voice(sound_index);
                     }
                 }
@@ -607,7 +631,7 @@ void yeedil_boss_update(Moby *self) {
             sound_index_end = pvars->sound;
             if (sound_index_end != -1) {
                 sound_slot_end = (char *)&g_sound_state + sound_index_end * 0x70;
-                if ((*(s32 *)((char *)sound_slot_end + 0x88)) == (s32)self && (*(u8 *)((char *)sound_slot_end + 0x74)) != 0) {
+                if ((sound_slot_end->unk_88) == (s32)self && (sound_slot_end->unk_74) != 0) {
                     snd_stop_voice(sound_index_end);
                 }
             }

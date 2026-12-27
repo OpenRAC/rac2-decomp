@@ -79,8 +79,8 @@ void shot_moby_update(Moby *moby)
             vec_scale_to_length(temp.v, temp.v, PER_SEC(2));
             make_hit_descriptor(event.raw, moby, 0x210000, temp.v,
                           (&g_weapon_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
-            *(unsigned char *)(event.raw + 24) = 1;
-            *(unsigned char *)(event.raw + 25) = 3;
+            event.raw[24] = 1;
+            event.raw[25] = 3;
             *(short *)(event.raw + 26) = moby->oclass;
             QueueMobyImpact(target, event.raw);
             part_spawn_hit_sparks(moby->position, 10, 1);

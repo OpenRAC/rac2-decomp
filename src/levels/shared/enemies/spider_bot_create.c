@@ -14,7 +14,6 @@
    around the copy on their own side of it.  The unit is a -G8 one: the body reaches the
    level's globals through $gp. */
 
-
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_object_effect_slot;
 
@@ -31,8 +30,6 @@ typedef struct {
     /* 0x7C */ f32 unk_7C;
 } SpiderBotCreateVars;
 
-/* Looks the actor up, resets its two state fields, copies the two 16-byte vectors it was
-   given, then sets the record's vector and flags. */
 /* Creates the Turret Spider Bot (moby class 3705) at the given position with the given starting speed, and returns it. */
 char *spider_bot_create(char *position, char *velocity)
 {

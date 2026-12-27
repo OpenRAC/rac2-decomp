@@ -1649,10 +1649,10 @@
 #define g_object_type_table                           D_001AD9A8
 #define g_object_free_type_table                      D_001AD9C8
 #define g_progress_bar_context                        D_001AD9E8
-#define g_object_derived_table_b                      D_001AD9F8
-#define g_hud_widget_table                            D_001ADA18
-#define g_object_derived_table_c                      D_001ADA38
-#define g_object_derived_table_a                      D_001ADA58
+#define g_bar_vtable                                  D_001AD9F8
+#define g_label_vtable                                D_001ADA18
+#define g_icon_vtable                                 D_001ADA38
+#define g_sprite_vtable                               D_001ADA58
 #define g_object_base_table                           D_001ADA78
 #define g_movie_text_x                                D_001ADAE8
 #define g_movie_text_y                                D_001ADAEC
@@ -5966,7 +5966,7 @@
 #define mpeg_dec_add_pending_bytes                    func_00351868
 #define mpeg_dec_reset_state                          func_00351888
 #define mpeg_dec_shutdown                             func_00351890
-#define mpeg_dec_set_state_running                    func_003518C8
+#define mpeg_dec_abort                                func_003518C8
 #define mpeg_dec_swap_state                           func_003518E0
 #define mpeg_dec_add_timestamp                        func_003518F0
 #define mpeg_dec_get_queued_bytes                     func_00351938

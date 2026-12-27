@@ -28,8 +28,6 @@ extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 /* Preserve the order and widths in each EE argument register bank. */
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
-/* The sound handle indexes 0x70-byte resident records. The sound owner and
- * active byte are checked before stopping a handle that may have been reused. */
 /* Updates the boss's homing missile: it flies along a curved path, then explodes when it hits something or is shot. */
 void snivelak_missile_update(Moby *moby)
 {

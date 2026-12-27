@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 
@@ -22,7 +23,7 @@ void flag_nodes_effect_update(Moby *moby) {
             for (node = g_moby_list_head_l13[0]; node != 0; node = node->next) {
                 s16 class_id = node->oclass;
 
-                if (class_id == 0x1F4 || class_id == 0xEA3 || class_id == 0xEA4 || class_id == 0x11EB) {
+                if (class_id == MOBY_CLASS_CRATE || class_id == MOBY_CLASS_GUARD || class_id == MOBY_CLASS_GUARD_ALT || class_id == MOBY_CLASS_HOPPING_ENEMY) {
                     node->collision = 0;
                     node->flags = (node->flags | 0x41) & 0xEFFF;
                 }

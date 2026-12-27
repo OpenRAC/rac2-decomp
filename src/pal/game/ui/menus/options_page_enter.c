@@ -203,20 +203,20 @@ int menu_process_request_pal(int type, int value, int *result)
     switch (type) {
     case 3:
             g_menu_system.next = value;
-            goto done;
+            break;
     case 4:
             snd_play_from_global_bank(4, 0, 0);
             menu_clear_confirm_pending();
             g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_SAVE_PAGE) & ~SAVE_FLAG_LOAD_PAGE;
             g_menu_system.is_loading = 0;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
-            goto done;
+            break;
     case 5:
             snd_play_from_global_bank(4, 0, 0);
             g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_LOAD_PAGE) & ~SAVE_FLAG_SAVE_PAGE;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
             g_menu_system.is_loading = 1;
-            goto done;
+            break;
     case 6: {
             int index = value >> 16;
             if (index != 0) {
@@ -229,7 +229,7 @@ int menu_process_request_pal(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 7: {
             g_menu_system.action_value = value;
@@ -247,7 +247,7 @@ int menu_process_request_pal(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 10: {
             g_menu_system.return_page = g_menu_system.current;
@@ -257,7 +257,7 @@ int menu_process_request_pal(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 11: {
             g_menu_system.return_page = g_menu_system.current;
@@ -266,30 +266,30 @@ int menu_process_request_pal(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 9:
             g_language = value;
             ret = 1;
             *result = 0;
-            goto done;
+            break;
     case 2:
             snd_play_menu_sound_if_enabled(2, 0x11);
-            goto done;
+            break;
     case 12:
             snd_play_from_global_bank(4, 0, 0);
             settings_store_four(0, 0, 0, 0);
             menu_set_size_limits(0, 0);
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_QUESTION, (int)g_menu_system.current, 0);
-            goto done;
+            break;
     case 13:
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_PROGRESSIVE, (int)g_menu_system.current, 0);
     case 0:
     case 1:
     default:
-        done:
-            return ret;
+            break;
     }
+    return ret;
 }
 
 /* Processes the request stored in the selected row of a menu object (PAL). */

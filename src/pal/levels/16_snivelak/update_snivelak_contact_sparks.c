@@ -34,7 +34,6 @@ extern struct {
     char pad1[4];
     VecQuad point;
 } D_L16_001BFF40;
-/* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
 
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, int, int, void *, float, int);

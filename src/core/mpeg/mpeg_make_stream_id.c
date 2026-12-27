@@ -167,6 +167,12 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
     return ret;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ void *handlers;
+    /* 0x48 */ s32 handler_count;
+} SceMpegAddStrCallbackSys;
+
 /* rac1-decomp src/core/0012AC80.c: func_0012B008 */
 /*
  * sceMpegAddStrCallback (libmpeg.a:pack.o): key = mpeg_make_stream_id(arg1,
@@ -183,10 +189,10 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
 /* Registers a handler for one kind of movie stream and returns the previous handler. */
 int sceMpegAddStrCallback(VideoDec *mpeg, int stream_type, int stream_index, int callback, int user_data) {
     int old = 0;
-    char *sys = *(char **)((u8 *)mpeg + 0x40);
-    StrCbEnt *handlers = *(StrCbEnt **)(sys + 0x44);
+    SceMpegAddStrCallbackSys *sys = *(char **)((u8 *)mpeg + 0x40);
+    StrCbEnt *handlers = sys->handlers;
     long key = mpeg_make_stream_id(stream_type, stream_index);
-    int handler_count = *(int *)(sys + 0x48);
+    int handler_count = sys->handler_count;
     int i;
 
     for (i = 0; i < handler_count; i++) {
@@ -196,7 +202,7 @@ int sceMpegAddStrCallback(VideoDec *mpeg, int stream_type, int stream_index, int
         }
     }
     if (i < 0x40) {
-        *(int *)(sys + 0x48) = handler_count + 1;
+        sys->handler_count = handler_count + 1;
         handlers[i].key = key;
         handlers[i].data = user_data;
         handlers[i].cb = callback;

@@ -131,7 +131,6 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
     return object;
 }
 
-/* Tests the handle cached in the object and, while the handle reports itself already released, drops the next sub-handle, otherwise runs the object's destroy helper. */
 /* Per-frame update for the flare effect (moby class 3949): waits for its handle to be released, then removes the object. */
 void flare_update(Moby *object)
 {
@@ -168,7 +167,6 @@ void moby_update_empty_alt(void)
 {
 }
 
-/* Calls a helper with a referenced node and three identity bytes of the object, then copies those bytes into a linked record when a node flag bit is set and the record exists with a non-zero leading short. */
 /* Applies the slot's colour to its target, and copies it into the target's linked record when that record allows it. */
 void target_apply_slot_color(ObjectView *slot)
 {
@@ -191,10 +189,6 @@ void target_apply_slot_color(ObjectView *slot)
     record->b6 = value;
 }
 
-/* Walks the thirty records of the level's block and, for every record whose +0x18 pointer is
-   set, folds it into a sixteen-byte buffer: the record's own transform, then the scale of its
-   +0x0C word, then its first three words added to the buffer. The block's address differs
-   from level to level, so it takes a per-level name. */
 /* Updates the positions of the 30 tracked targets, then redraws the lightning arcs of this object. */
 void tracked_target_offsets_update(char *moby)
 {

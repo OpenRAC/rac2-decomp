@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "enums/level.h"
+#include "structs/moby.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -34,32 +35,35 @@ extern s32 g_teleporter_notice_ids_map17 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map20 __attribute__((sda));
 
 extern s32 g_current_map_index;
-/* Picks a per-level table from the level number and uses the moby's setting to choose the entry to apply. */
-void level_apply_table_entry(s8 *moby) {
-    s8 *vars;
-    s32 idx;
+/* The part of the teleporter's pvars that is used here. */
+typedef struct TeleporterNoticeVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 number; /* which teleporter of the level it is */
+} TeleporterNoticeVars;
 
-    vars = *(s8 **)(0x68 + moby);
-    idx = g_current_map_index;
-    idx -= 1;
-    switch (idx) {
-    case LEVEL_ARANOS_TUTORIAL:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map1)[*(s32 *)(vars + 0x10)], 1);
-        return;
-    case LEVEL_SIBERIUS:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map8)[*(s32 *)(vars + 0x10)], 1);
+/* Picks a per-level table from the level number and uses the moby's setting to choose the entry to apply. */
+void level_apply_table_entry(Moby *moby) {
+    TeleporterNoticeVars *vars;
+
+    vars = moby->pvars;
+    switch (g_current_map_index) {
+    case LEVEL_OOZLA:
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map1)[vars->number], 1);
         return;
     case LEVEL_TABORA:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map9)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map8)[vars->number], 1);
         return;
-    case LEVEL_JOBA:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map12)[*(s32 *)(vars + 0x10)], 1);
+    case LEVEL_DOBBO:
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map9)[vars->number], 1);
         return;
-    case LEVEL_SNIVELAK:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map17)[*(s32 *)(vars + 0x10)], 1);
+    case LEVEL_TODANO:
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map12)[vars->number], 1);
         return;
-    case LEVEL_GRELBIN:
-        TryClaimNotice(4, (&g_teleporter_notice_ids_map20)[*(s32 *)(vars + 0x10)], 1);
+    case LEVEL_SMOLG:
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map17)[vars->number], 1);
+        return;
+    case LEVEL_YEEDIL:
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map20)[vars->number], 1);
         return;
     default:
         return;

@@ -10,7 +10,6 @@
 
 extern u8 g_music_stream_state[];
 
-/* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. (PAL: 50 Hz timings) */
 void anim_start_slot_pal(Moby *moby, int slot) {
     Moby *animState = g_music_stream_state;

@@ -95,9 +95,6 @@ void moby_glow_all_same_class(MysticGlowAllThing *ref_moby)
 #define PRICE_A (g_price_flags[0xF] ? D_L19_0028E950[15] : D_L19_0028E950[14])
 #define PRICE_B (g_price_flags[0xF] ? D_L19_0028E950[17] : D_L19_0028E950[16])
 
-/* An interaction state machine at byte 0x20, a larger cousin of UpdateItemTraderNpc: offers two
-   purchases for the quantity at g_player_bolts[9] (states 1-2 and 4-5, each followed by a movie in
-   state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. */
 void UpdateTwoItemTraderNpc(Moby *moby)
 {

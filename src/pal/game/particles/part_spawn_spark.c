@@ -7,7 +7,6 @@
 
 extern unsigned char *g_part_tex_spark;
 
-/* The effect-record initialiser of part_spawn_spinning_particle, without the rotation argument. */
 /* Spawns a spark particle with a velocity, colour and size; PAL's version of the initialiser, without a rotation argument. */
 Particle *part_spawn_spark_pal(float life,VecQuad *position,VecQuad *velocity,int color,int value,int size,int extra,int texture,int flags,int weight)
 {

@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "globals/racer_trail_entry.h"
+#include "pvars/hoverbike_racer.h"
 
 /* racer_update_trails_pal, the PAL copy of racer_update_trails: the same C. */
 
@@ -20,7 +21,7 @@ extern void trail_update_active_entries(void *);
 /* Moves the trails left behind by the racers: drops them to the ground, ages them, adds new points and fades finished ones away (PAL). */
 void racer_update_trails_pal(void)
 {
-    float local[4] __attribute__((aligned(16)));
+    float offset[4] __attribute__((aligned(16)));
     float floor_z, impulse_scale;
     RacerTrailEntry *trail;
     float *point, *velocity;
@@ -52,8 +53,8 @@ void racer_update_trails_pal(void)
             impulse_scale = 1.0f;
             impulse_scale -= (*age - 4) * 0.01f;
             FastVecAdd(point, point, velocity);
-            FastVecScale(local, trail->impulse, impulse_scale);
-            FastVecAdd(point, point, local);
+            FastVecScale(offset, trail->impulse, impulse_scale);
+            FastVecAdd(point, point, offset);
             if (point[2] < floor_z) {
                 point[2] = floor_z;
                 trail->landed[j] = 1;
@@ -61,16 +62,16 @@ void racer_update_trails_pal(void)
             point[3] = trail->ages[0] * widthStep + 0.01f + *age * widthStep;
         }
         if (count < 8 &&
-            ((trail->owner->oclass == MOBY_CLASS_HOVERBIKE_RACE && g_race_bike_mode) ||
-             (trail->owner->oclass == MOBY_CLASS_ENEMY_HOVERBIKE && /* moby class 2861 */
-              *(int *)(trail->owner->pvars + 0x244)))) {
+            ((((Moby *)trail->owner)->oclass == MOBY_CLASS_HOVERBIKE_RACE && g_race_bike_mode) ||
+             (((Moby *)trail->owner)->oclass == MOBY_CLASS_ENEMY_HOVERBIKE &&
+              ((HoverbikeRacerVars *)((Moby *)trail->owner)->pvars)->course_mobys[2]))) {
             if (trail->ages[count - 1] < 3)
                 continue;
             point = trail->points[count];
-            matrix_mul_vec3(local, trail->origin, trail->owner->rot_rows[0]);
-            FastVecAdd(point, trail->offset, local);
+            matrix_mul_vec3(offset, trail->origin, trail->owner->rot_rows[0]);
+            FastVecAdd(point, trail->offset, offset);
             FastVecAdd(point, point, trail->impulse);
-            qcopy(trail->velocities[count], local);
+            qcopy(trail->velocities[count], offset);
             point[3] = 0.005f;
             trail->ages[count] = 0;
             trail->count++;

@@ -10,6 +10,13 @@ extern Moby *g_target_list_l00 __attribute__((nosda));
 extern char *g_moby_list_head_l00;
 extern Moby *g_moby_pool_start_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 pad_21[0x13];
+    /* 0x34 */ u16 unk_34;
+} MobyUpdateLiveMobysScan;
+
 /* Updates every live object in the table each frame. */
 void moby_update_live_mobys(void)
 {
@@ -19,9 +26,9 @@ void moby_update_live_mobys(void)
 
     g_target_list_l00 = 0;
     g_moby_list_head_l00 = 0;
-    for (scan = g_moby_pool_start_l00; *(unsigned char *)(scan + 0x20) != 255; scan += 0x100) {
-        if ((*(unsigned char *)(scan + 0x20) & 0x80) == 0 &&
-            (*(unsigned short *)(scan + 0x34) & 2) == 0) {
+    for (scan = g_moby_pool_start_l00; ((MobyUpdateLiveMobysScan *)scan)->unk_20 != 255; scan += 0x100) {
+        if ((scan[32] & 0x80) == 0 &&
+            (((MobyUpdateLiveMobysScan *)scan)->unk_34 & 2) == 0) {
             if (last != 0)
                 *(char **)(last + 0x28) = scan;
             else

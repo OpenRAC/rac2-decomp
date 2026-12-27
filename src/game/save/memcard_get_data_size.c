@@ -6,10 +6,7 @@
 
 extern void *memcpy(void *, const void *, unsigned int);
 
-
-
 extern int F2d5993bb_FUN_0029AEB0(char *p, int a1);
-
 
 extern UiState *g_ui_l00[] __attribute__((sda));
 
@@ -66,6 +63,12 @@ int save_verify_block_checksum(char *buf) {
     return result;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 rec_size;
+    /* 0x08 */ s32 unk_08;
+} SavePackRecordsRec;
+
 /* Packs all the save records into one buffer and adds the end marker and checksum. Returns the total size. */
 int save_pack_records(char *saveBuf, int slotIndex, int *records)
 {
@@ -79,15 +82,15 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
         rec = (char *)records;
         do {
             size += 8;
-            srcOffset = *(int *)rec + slotIndex * *(int *)(rec + 4);
-            *(int *)dst = *(int *)(rec + 8);
-            *(int *)(dst + 4) = *(int *)(rec + 4);
+            srcOffset = *(int *)rec + slotIndex * ((SavePackRecordsRec *)rec)->rec_size;
+            *(int *)dst = ((SavePackRecordsRec *)rec)->unk_08;
+            *(int *)(dst + 4) = ((SavePackRecordsRec *)rec)->rec_size;
             dst += 8;
-            if (*(int *)(rec + 8) == 6000)
-                FastMemSet(dst, 0, *(int *)(rec + 4));
+            if (((SavePackRecordsRec *)rec)->unk_08 == 6000)
+                FastMemSet(dst, 0, ((SavePackRecordsRec *)rec)->rec_size);
             else
-                mem_copy_aligned(dst, srcOffset, *(int *)(rec + 4));
-            recSize = *(int *)(rec + 4);
+                mem_copy_aligned(dst, srcOffset, ((SavePackRecordsRec *)rec)->rec_size);
+            recSize = ((SavePackRecordsRec *)rec)->rec_size;
             rec += 16;
             dst += recSize;
             size += recSize;
@@ -142,7 +145,6 @@ void hud_meter_show(int value) {
         meter_show(&g_ui[0]->hud.hud.meter, value);
 }
 
-/* A08-sda-offset-40 freshly exact-verified under family reservation */
 /* Stores two values in the level object, if one is loaded. */
 void level_store_value_pair(s32 first, s32 second) {
     UiState *base = g_ui_l00[0];

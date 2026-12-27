@@ -16,7 +16,7 @@
 #include "structs/held_animation_slot.h"
 extern Hero g_hero;
 
-extern unsigned char g_hero_state_target_view[];
+extern Hero g_hero_state_target_view;
 
 /* Hero held-item animation state (start_equipped_item_animation, update_hero_held_items_and_orientation). Adapted from RAC1's
  * start_equipped_item_animation and update_hero_held_items_and_orientation
@@ -121,21 +121,20 @@ void start_equipped_item_animation(void)
     }
 }
 
-/* guards a fixed data block on an enable byte, takes one of two early exits (setting a pending word and a flag, or skipping), calls two leaves with a scaled value when a byte field matches a threshold word, then clears a byte pair of the block */
 /* Stops the current held item action and resets the flags that go with it. */
 void cancel_hero_item_animation(void)
 {
-    if (g_hero_state_target_view[8888] == 0)
+    if (g_hero_state_target_view.item_anim_active == 0)
         return;
-    if (*(int *)(g_hero_state_target_view + 0xE98) != 0) {
-        *(int *)(g_hero_state_target_view + 0xEA4) = 1;
-    } else if (*(int *)(g_hero_state_target_view + 0x2294) == 0) {
-        if (*(unsigned char *)(*(int *)(g_hero_state_target_view + 0x2290) + 67) == *(int *)(g_hero_state_target_view + 0x24B0)) {
+    if (g_hero_state_target_view.held_item_anim_blend[0] != 0) {
+        g_hero_state_target_view.item_anim_fade = 1;
+    } else if (g_hero_state_target_view.state.current == 0) {
+        if (g_hero_state_target_view.moby->next_seq == g_hero_state_target_view.item_hold_anim) {
             set_hero_animation(hero_get_idle_anim(0), 0, -2.0f);
         }
     }
-    g_hero_state_target_view[8888] = 0;
-    g_hero_state_target_view[8890] = 0;
+    g_hero_state_target_view.item_anim_active = 0;
+    g_hero_state_target_view.item_anim_held = 0;
 }
 
 /* advances the held-item slots (following the item's held animation, fading the weight in, or out

@@ -5,11 +5,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-
 extern char g_effect_records[];
 
-/* Claims the first free record of the twenty-four 0xB0-byte records at g_effect_records for the
-   owner, starts it at the owner and fills it with eighteen drawn values. */
 /* Takes a free debris slot and fills it with random spin and size values so a piece of debris
    tumbles away from the owner. */
 void space_debris_init_spin(Moby *owner, char *vel, int life)

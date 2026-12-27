@@ -29,7 +29,7 @@ void moby_activate_linked(Moby *moby) {
 
     entry = (vars->linked_index << 8) + g_moby_pool_start_l16;
     if (entry != 0) {
-        entryState = *(u8 *)(entry + 0x20);
+        entryState = entry[32];
         if (entryState != 0xFE) {
             if (entryState != 0xFD)
                 return;

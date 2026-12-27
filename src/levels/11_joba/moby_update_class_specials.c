@@ -76,10 +76,10 @@ void moby_update_class_specials(s32 param) {
             case MOBY_CLASS_TESLA_BARRIER: /* Tesla Barrier */
                 fade_reduce_by_10000(moby);
                 break;
-            case 0xE20: /* moby class 3616 */
+            case MOBY_CLASS_JOBA_SHOT: /* moby class 3616 */
                 moby_disable_to_idle(moby);
                 break;
-            case 0xAE0: /* moby class 2784 */
+            case MOBY_CLASS_AMMO_PICKUP: /* moby class 2784 */
             case 0xAE1:
             case 0xAE2:
             case 0xAEC:

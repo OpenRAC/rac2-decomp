@@ -228,7 +228,7 @@ void barrier_pieces_update(Moby *obj) {
                             DeleteMoby(((ControllerPrefix *)ctl)->converted[i]);
                             rec=ctl;
                             do {
-                                if(!*(u8 *)((u8 *)rec + 0x11c) && ((ControllerPrefix *)ctl)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
+                                if(!rec[284] && ((ControllerPrefix *)ctl)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 rec+=0x50;
                             } while((int)rec<(int)((u8 *)ctl+0x1c20));
                             ((ControllerPrefix *)ctl)->converted[i]=created;
@@ -238,8 +238,8 @@ void barrier_pieces_update(Moby *obj) {
                         end=(u8 *)ctl+0x1c20;
                         active=1;
                         for(scan=ctl;(int)scan<(int)end;scan+=0x50) {
-                            if(*(u8 *)((u8 *)scan + 0x11c)==active && *(s16 *)((u8 *)scan + 0x118)==index) {
-                                *(u8 *)((u8 *)scan + 0x11c)=0;
+                            if(scan[284]==active && *(s16 *)((u8 *)scan + 0x118)==index) {
+                                scan[284]=0;
                                 *(s16 *)((u8 *)scan + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 break;
                             }

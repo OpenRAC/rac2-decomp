@@ -35,7 +35,6 @@ long widescreen_page_draw_pal(void)
   return 0;
 }
 
-/* Candidate function: FUN_002d3390 */
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 unsigned long long old_options_page_draw_pal(void)
 {

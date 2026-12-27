@@ -25,9 +25,7 @@ extern unsigned char dma_mfd_control_encodings[];
 
 extern sceDmaEnv dma_last_applied_environment;
 
-
 extern int sceDmaPause(void *);
-
 
 extern int g_mc_sema;
 
@@ -35,9 +33,7 @@ extern char g_mc_rpc_client[];
 
 extern char g_mc_rpc_result[];
 
-
 extern char g_mc_get_dir_request[];
-
 
 extern int g_mc_result_code;
 
@@ -109,7 +105,6 @@ void dma_reset_channel_state(int *channel, int input) {
     channel[0] = (channel[0] & ~0xC) | 0x105;
 }
 
-
 /* rac1-decomp src/core/00123168.c: func_00123650 */
 /*
  * sceDmaPause: DI (DIntr), force D_ENABLEW.CPND (0x10000) if
@@ -153,13 +148,6 @@ extern char mcserv_old_release_message[];
 extern char mcman_old_release_message[];
 
 /* rac1-decomp src/core/001236F0.c: func_001236F0 */
-/* sceMcInit (libmc): one-shot init. Creates the module semaphore if not yet
-   valid, resets any pending command (sceMcSync), takes the semaphore, brings up
-   the SIF RPC layer and loops binding the IOP memory-card RPC server (0x80000400)
-   until the client data's serve pointer is set, busy-waiting between binds; a
-   bind failure prints and hangs forever. Once bound, issues RPC 0xFE (a
-   handshake/version query) and validates the two version words in the reply,
-   printing and clearing serve on any failure. */
 /* Starts up the memory card library: finds the memory card server and checks its version. */
 int sceMcInit(void) {
     int sema_param[8];
@@ -204,7 +192,6 @@ int sceMcInit(void) {
     return *(int *)g_mc_rpc_result;
 }
 
-
 typedef struct {
     /* 0x00 */ s32 port;
     /* 0x04 */ s32 slot;
@@ -212,9 +199,6 @@ typedef struct {
 } SceMcOpenRequest;
 
 /* rac1-decomp src/core/001236F0.c: func_001238B0 */
-/* sceMcOpen(port, slot, fname, mode) (libmc): same RPC-wrapper shape as
-   sceMcDelete (sceMcDelete) but with the flags/mode argument stored to
-   the descriptor's +0x8 word instead of a hardcoded 0, and RPC command 2. */
 /* Opens a file on a memory card and returns a request handle, or a negative error. */
 int sceMcOpen(int port, int slot, int fname_addr, int mode) {
     char *client = g_mc_rpc_client;

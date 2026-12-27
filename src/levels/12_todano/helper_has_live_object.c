@@ -95,8 +95,6 @@ f32 slow_spinning_update(Moby *self)
     return self->rot[2] = FastAddRotations(self->rot[2], DEG(1));
 }
 
-/* --- helper_clear_states (68 B) ------------------------------------------------------ */
-
 /* Clears the state word of the object's two helper objects. */
 void helper_clear_states(Moby *moby)
 {
@@ -120,8 +118,6 @@ void helper_clear_states(Moby *moby)
    drafts/ directory. */
 
 /* ---------------------------------------------------------------------------------- */
-
-/* the two bound sub-objects of the moby this driver walks */
 
 /* Walks the moby's two sub-objects, re-arms each one's parent link and releases it. */
 void guard_reattach_helpers(Moby *guard)
@@ -171,8 +167,6 @@ void moby_reset_to_saved_position(Moby *self)
     if (self->next_seq != 8)
         anim_start_blended(self, 8, 0, 1);
 }
-
-/* --- helper_push_objects (176 B) ----------------------------------------------------- */
 
 /* Pushes each of the object's two helper objects along a little and updates their size every
    frame. */

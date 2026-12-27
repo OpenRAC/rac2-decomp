@@ -8,6 +8,7 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "structs/voice.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/ui.h"
@@ -39,16 +40,6 @@ typedef struct {
     float fov_keys[8];
     int fov_key_nodes[8];
 } PathConfig;
-typedef struct {
-    int segment;
-    int segment_progress;
-    float path_length;
-    float aim_path_length;
-    int travelled;
-    short phase;
-    short frames_left;
-} MotionPrefix;
-
 extern void math_blend_vector_sine_ease(char *, char *, char *, float);
 extern void math_blend_vec3_sine_ease(char *, char *, char *, float);
 extern int cam_compute_direction_angles(char *, char *, char *);
@@ -76,7 +67,6 @@ extern void func_L00_00427B40_1(char *p);
 
 extern char D_L00_001B8C80_1[];
 
-/* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SmallConditional52Owner {
     unsigned char unknown_00[0x7d];
     unsigned char value_7d;
@@ -99,17 +89,16 @@ extern void cam_build_basis_from_hero(char *);
 
 #define SDA_OBJ __attribute__((section(".sdata")))
 
-extern char *g_camera_defs_l00 SDA_OBJ;
+extern CameraDef *g_camera_defs_l00 SDA_OBJ;
 
-extern char g_object_derived_table_a_l00[] SDA_OBJ;
+extern char g_sprite_vtable_l00[] SDA_OBJ;
 
-extern char g_object_derived_table_b_l00[] SDA_OBJ;
+extern char g_bar_vtable_l00[] SDA_OBJ;
 
-extern char g_object_derived_table_c_l00[] SDA_OBJ;
+extern char g_icon_vtable_l00[] SDA_OBJ;
 
-extern char g_hud_widget_table_l00[] SDA_OBJ;
+extern char g_label_vtable_l00[] SDA_OBJ;
 
-/* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
 void cam_follow_run_frame(void *object)
 {
@@ -129,7 +118,6 @@ void cam_mode_noop(void)
 {
 }
 
-/* selects one of three scale factors from a flag byte in a fixed global table, builds two 16-byte stack values through two callees, then applies two transforms rooted at object+48 against two fixed global tables */
 /* Works out where the camera should look from the hero position, with a different strength for each hero mode. */
 void cam_build_aim_from_hero(Camera *camera)
 {
@@ -160,13 +148,11 @@ typedef struct {
     /* 0x18 */ s32 unk_18;
 } CamResetModeStateVars;
 
-/* clears the seven words of the sub-object at +0x70 (the last after a refresh call), then
-   clears the flag word and the identity word-16 of the table entry and the owner's +0x7E. */
 /* Clears the camera mode state and resets the camera to its starting view. */
 void cam_reset_mode_state(Camera *camera)
 {
     CamResetModeStateVars *vars = camera->state_buf;
-    char *entry;
+    VolumeCameraInfo *entry;
 
     vars->unk_00 = 0;
     vars->unk_08 = 0;
@@ -176,8 +162,8 @@ void cam_reset_mode_state(Camera *camera)
     vars->unk_14 = 0;
     vars->unk_18 = 0;
     cam_build_basis_from_hero(camera);
-    entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
-    *(short *)(entry + 0x26) = 0;
+    entry = g_camera_defs_l00[camera->def_index].info;
+    entry->left = 0;
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
@@ -203,18 +189,16 @@ void cam_aligned_start(char *camera)
     }
 }
 
-/* when the mode halfword at +0x86 is 4 or 0x51, raises the flag halfword of the table entry
-   selected by the owner's index halfword at +0x84. */
 /* Marks the camera entry as active when the hero is in one of two special modes. */
 void cam_flag_entry_for_hero_mode(void)
 {
     Camera *camera = g_camera_l00.current;
     short mode = camera->id;
-    char *entry;
+    VolumeCameraInfo *entry;
 
     if (mode == 4 || mode == 0x51) {
-        entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
-        *(short *)(entry + 0x26) = 1;
+        entry = g_camera_defs_l00[camera->def_index].info;
+        entry->left = 1;
     }
 }
 
@@ -413,7 +397,6 @@ void cam_mode_noop_b(void)
 {
 }
 
-/* Refreshes a child sub-structure through a setup helper, folds four float pairs (one measured against a fixed half-turn constant) through a shared two-float helper, and hands the resulting four-field block to a second helper. */
 /* Turns the camera angles toward their targets and rebuilds the camera matrix. */
 void cam_update_angles_to_target(Camera *camera)
 {
@@ -434,41 +417,39 @@ void cam_update_angles_to_target(Camera *camera)
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
-/* resets a sub-object reached through field +112 of its argument: two int zeros through a pointer 176 bytes in, twelve float constants (0.3/0.04/0.07/1.0/0.99) and three int zeros over offsets 40..172, then four calls (sub-object, +80, +144, the argument) and a 16-bit zero at +126 */
 /* Sets the camera blend speeds to their starting values and clears the camera state. */
 void cam_orbit_init(Camera *camera)
 {
-    char *transition = (char *)((int *)camera->state_buf) + 176;
-    float *vars;
+    OrbitCameraOrigin *origin = &((OrbitCameraState *)camera->state_buf)->origin;
+    OrbitCameraState *state;
 
-    *(int *)(transition + 0x40) = 0;
-    vars = camera->state_buf;
-    vars[40] = 0.3f;
-    vars[41] = 0.3f;
-    vars[39] = 0.0f;
-    vars[42] = 0.0f;
-    *(int *)(transition + 0x44) = 0;
-    vars[43] = 0.0f;
-    vars[18] = 0.99f;
-    vars[15] = 0.04f;
-    vars[16] = 0.04f;
-    vars[17] = 0.04f;
-    vars[10] = 0.07f;
-    vars[11] = 1.0f;
-    vars[19] = 0.04f;
-    vars[12] = 0.07f;
-    vars[13] = 1.0f;
-    vars[14] = 0.07f;
+    origin->unk_40 = 0;
+    state = camera->state_buf;
+    state->origin_stiffness = 0.3f;
+    state->origin_damping = 0.3f;
+    state->origin_snap = 0;
+    state->origin_max_speed = 0.0f;
+    origin->unk_44 = 0;
+    state->roll = 0.0f;
+    state->damping[ORBIT_VIEW_PITCH] = 0.99f;
+    state->damping[ORBIT_YAW] = 0.04f;
+    state->damping[ORBIT_PITCH] = 0.04f;
+    state->damping[ORBIT_DIST] = 0.04f;
+    state->stiffness[ORBIT_YAW] = 0.07f;
+    state->stiffness[ORBIT_PITCH] = 1.0f;
+    state->damping[ORBIT_VIEW_YAW] = 0.04f;
+    state->stiffness[ORBIT_DIST] = 0.07f;
+    state->stiffness[ORBIT_VIEW_PITCH] = 1.0f;
+    state->stiffness[ORBIT_VIEW_YAW] = 0.07f;
 
-    moby_zero_five_words((char *)vars + 0x50);
-    moby_zero_five_words(vars);
-    clear_vector_xyz((char *)vars + 0x90);
+    moby_zero_five_words(state->max_speed);
+    moby_zero_five_words(state->vel);
+    clear_vector_xyz(state->origin_vel);
     func_L00_00427B40_1(camera);
 
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
-/* Reads two floats from a data block, differences them against two globals, calls a two-float helper with the difference pair, refines the returned float through a second helper, then selects one of two small state codes and clears a flag byte according to two float thresholds. */
 /* Checks how far the hero has turned from the camera and picks the next camera state. */
 void cam_pick_state_from_hero_turn(Camera *camera)
 {
@@ -517,7 +498,6 @@ int cam_hook_return_zero_c(void) {
     return 0;
 }
 
-/* When the global identity differs from the signed owner identity at offset 0x86 and the global mode is not 6, clear the owner byte at offset 0x7D and write signed short value 3 at offset 0x7E. */
 /* Switches the camera to state 3 if the hero has changed and is not in mode 6. */
 void cam_switch_state_on_hero_change(SmallConditional52Owner *owner)
 {
@@ -530,9 +510,9 @@ void cam_switch_state_on_hero_change(SmallConditional52Owner *owner)
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern char * level_camera_defs MACRO_ADDR;
+extern CameraDef *level_camera_defs MACRO_ADDR;
 
-extern char *level_camera_defs MACRO_ADDR;
+extern CameraDef *level_camera_defs MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/vendor_00299AF0.c: func_L10_002F6E10 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a50. */
@@ -540,7 +520,7 @@ extern char *level_camera_defs MACRO_ADDR;
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: start_path_camera() */
 void cam_start_path(int index) {
     PathCameraInfo *info;
-    info = (PathCameraInfo *)((CameraDef *)level_camera_defs)[index].info;
+    info = (PathCameraInfo *)level_camera_defs[index].info;
     info->started = 1;
     info->finished = 0;
 }
@@ -552,7 +532,7 @@ extern char * level_paths[];
 /* Checks whether the hero is inside the area that triggers this camera. */
 int cam_is_hero_in_trigger(Camera *camera, char *unused)
 {
-    PathCameraInfo *entry = *(unsigned char **)(level_camera_defs + camera->def_index * 32 + 0x1C);
+    PathCameraInfo *entry = level_camera_defs[camera->def_index].info;
 
     if (entry->clip_volume >= 0) {
         if (IsPointInCuboid(g_hero.motion.pos, entry->clip_volume)) return 1;
@@ -571,37 +551,29 @@ int cam_is_hero_in_trigger(Camera *camera, char *unused)
     return 0;
 }
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x18];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-} InitPathMotionVars;
-
 /* Starts the path camera: resets its progress along the path, reads the field-of-view keys
    stored in the path points, replaces each point's fourth value with the length of the segment
    that follows it, and copies the active view matrix into the camera. Unless the settings say
    otherwise, the hero is put into move state 0x6F. */
 void InitPathMotion(Camera *camera)
 {
-    PathConfig *settings = *(PathConfig **)(g_camera_defs_l00 + camera->def_index * 32 + 0x1c);
-    MotionPrefix *follow;
-    u8 *fov_state;
+    PathConfig *settings = g_camera_defs_l00[camera->def_index].info;
+    PathCameraRun *run;
+    PathCameraZoom *zoom;
     float *fov_keys = settings->fov_keys;
     int key_count;
     float segment_length;
     Camera *view_matrix;
     settings->locked = 1;
-    follow = (MotionPrefix *)(camera->state_buf + 0x40);
-    follow->segment = 0;
-    follow->segment_progress = 0;
-    follow->path_length = 0;
-    follow->aim_path_length = 0;
-    follow->travelled = 0;
-    follow->phase = 0;
-    follow->frames_left = settings->duration;
-    fov_state = camera->state_buf + 0x58;
+    run = &((PathCameraState *)camera->state_buf)->run;
+    run->segment = 0;
+    run->segment_dist = 0;
+    run->path_length = 0;
+    run->look_path_length = 0;
+    run->dist = 0;
+    run->stage = PATH_CAMERA_START;
+    run->timer = settings->duration;
+    zoom = &((PathCameraState *)camera->state_buf)->zoom;
     {
         int i;
         for (i = 0; i < 8; i++) {
@@ -611,47 +583,50 @@ void InitPathMotion(Camera *camera)
     }
     key_count = 0;
     /* Save the current field of view (radians) so it can be restored when the path ends. */
-    *(float *)(fov_state + 0x30) = fast_arc_tan(1.0f, g_view_params_l00.fov) * 2.0f;
+    zoom->old_fov = fast_arc_tan(1.0f, g_view_params_l00.fov) * 2.0f;
     if (settings->initialized == 0 && settings->camera_path >= 0) {
         int i;
-        u8 *path = g_paths_l00[settings->camera_path];
-        for (i = 0; i < *(int *)path; i++) {
-            float weight = *(float *)(path + (i << 4) + 0x1C);
+        LevelPath *path = g_paths_l00[settings->camera_path];
+        for (i = 0; i < path->count; i++) {
+            float weight = path->points[i].w;
             if (weight > 0.0f) {
                 fov_keys[key_count] = weight;
                 if (weight > 180.0f)
-                    fov_keys[key_count] = *(float *)(fov_state + 0x30) * 57.295776f;
+                    fov_keys[key_count] = zoom->old_fov * 57.295776f;
                 settings->fov_key_nodes[key_count] = i;
                 key_count++;
             }
-            segment_length = fast_vec_dist((char *)(path + (i * 16 + 0x10)), (char *)(path + 0x10 + ((i + 1) % *(int *)path) * 16));
-            *(float *)(path + (i << 4) + 0x1C) = segment_length;
-            if (i < *(int *)path - 1)
-                follow->path_length += segment_length;
+            segment_length = fast_vec_dist(&path->points[i], &path->points[(i + 1) % path->count]);
+            path->points[i].w = segment_length;
+            if (i < path->count - 1)
+                run->path_length += segment_length;
         }
     }
     if (settings->duration > 0)
-        settings->speed = (follow->path_length / IntToFloat(settings->duration)) * 60.0f;
+        settings->speed = (run->path_length / IntToFloat(settings->duration)) * 60.0f;
     if (settings->aim_path >= 0) {
         int i;
-        u8 *path = (unsigned char *)g_paths_l00[settings->aim_path];
-        for (i = 0; i < *(int *)path; i++) {
-            int byteOffset = i * 16;
-            segment_length = fast_vec_dist((char *)(path + (byteOffset + 0x10)), (char *)(path + 0x10 + ((i + 1) % *(int *)path) * 16));
-            *(float *)(path + byteOffset + 0x1C) = segment_length;
-            if (i < *(int *)path - 1)
-                follow->aim_path_length += segment_length;
+        LevelPath *path = g_paths_l00[settings->aim_path];
+        for (i = 0; i < path->count; i++) {
+            segment_length = fast_vec_dist(&path->points[i], &path->points[(i + 1) % path->count]);
+            path->points[i].w = segment_length;
+            if (i < path->count - 1)
+                run->look_path_length += segment_length;
         }
     }
-    { u8 *vars = camera->state_buf;
-    *(float *)vars = 0.03f;
-    ((InitPathMotionVars *)vars)->unk_04 = 0.2f;
-    vec_clear_128((VecQuad *)(vars + 0x10));
+    {
+        PathCameraState *state = camera->state_buf;
+
+        state->spring[0].stiffness = 0.03f;
+        state->spring[0].damping = 0.2f;
+        vec_clear_128(state->spring[0].vel);
     }
-    { u8 *vars = camera->state_buf;
-    ((InitPathMotionVars *)vars)->unk_20 = 0.03f;
-    ((InitPathMotionVars *)vars)->unk_24 = 0.2f;
-    vec_clear_128((VecQuad *)(vars + 0x30));
+    {
+        PathCameraState *state = camera->state_buf;
+
+        state->spring[1].stiffness = 0.03f;
+        state->spring[1].damping = 0.2f;
+        vec_clear_128(state->spring[1].vel);
     }
     view_matrix = g_camera_l00.previous;
     qcopy(camera->pos, view_matrix->pos);
@@ -710,22 +685,18 @@ extern int cam_test_trigger_volumes(char *);
 
 extern void UpdateVolumeAimCamera(char *);
 
-/* Looks the owner's table entry up (index half-word at +0x84, 0x20 bytes per entry, the
-   entry's own pointer at +0x1C) and clears its flag half-word at +0x26 and its word at
-   +0x20, but only when the entry is still idle, the global gate allows it and the extra
-   check accepts the owner. */
 /* Updates the camera entry and resets it when the trigger is no longer valid. */
 int cam_update_entry_reset(Camera *camera)
 {
-    char *entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
+    VolumeCameraInfo *entry = g_camera_defs_l00[camera->def_index].info;
 
-    if (*(short *)(entry + 0x26) != 0) {
+    if (entry->left != 0) {
         return 0;
     }
     if (g_current_game_mode_l00 != GAME_MODE_PLAY) {
         if (cam_test_trigger_volumes(camera) != 0) {
-            *(short *)(entry + 0x26) = 0;
-            *(int *)(entry + 0x20) = 0;
+            entry->left = 0;
+            entry->ticks = 0;
             return 0;
         }
     }
@@ -733,7 +704,6 @@ int cam_update_entry_reset(Camera *camera)
     return 0;
 }
 
-/* Distinct empty callbacks, each independently entered from dispatch data. */
 /* Empty camera callback. */
 void cam_callback_noop_a(void) {}
 /* Empty camera callback. */
@@ -741,15 +711,13 @@ void cam_callback_noop_b(void) {}
 /* Empty camera callback. */
 void cam_callback_noop_c(void) {}
 
-/* clears the word at +0x20 and the halfword at +0x26 of the table entry selected by the
-   index argument. */
 /* Resets the camera entry so it is no longer active. */
 void cam_reset_entry(int index)
 {
-    char *entry = *(char **)(g_camera_defs_l00 + index * 0x20 + 0x1C);
+    VolumeCameraInfo *entry = g_camera_defs_l00[index].info;
 
-    *(short *)(entry + 0x26) = 0;
-    *(int *)(entry + 0x20) = 0;
+    entry->left = 0;
+    entry->ticks = 0;
 }
 
 /* The actor hook receives its owner even when this implementation returns no index. */
@@ -764,31 +732,35 @@ void cam_mode_noop_e(void)
 }
 
 extern void snd_set_reverb(void *a, int b, int c, int d, int e);
-extern char g_reverb_box_data[];
 
 /* rac1-decomp src/overlays/shared/music_box_voices.c: func_L00_0042B038 */
-/* reverb box sound update: starts or stops the sound as the listener enters or leaves the box */
-void snd_update_reverb_box(char *moby) {
+/* The echo of a place: it gets stronger from one side of the box to the other. Behind the far side it stays, behind
+ * the near side it is over. */
+void snd_update_reverb_box(SoundUpdater *box)
+{
     float local_pos[4];
     float box_pos[4];
-    unsigned char *sound_data = *(unsigned char **)(moby + 8);
-    FastVecSub(local_pos, g_reverb_box_data + 0xE9D, moby + 0x40);
+    ReverbBoxVars *vars = box->vars;
+
+    FastVecSub(local_pos, g_hero.motion.pos, box->box.position);
     local_pos[3] = 0;
-    matrix_mul_vec3(box_pos, local_pos, moby + 0x50);
+    matrix_mul_vec3(box_pos, local_pos, box->box.inverse);
     if (math_fabs(box_pos[0]) <= 1.0f && math_fabs(box_pos[1]) <= 1.0f && math_fabs(box_pos[2]) <= 1.0f) {
         float blend = (box_pos[0] + 1.0f) * 0.5f;
-        int volume = FloatToInt(IntToFloat(*(int *)(sound_data + 4)) * blend);
-        int limit = *(int *)(sound_data + 4);
-        if (!(limit < volume)) limit = volume;
-        snd_set_reverb(moby, sound_data[0], limit, sound_data[1], sound_data[2]);
-        sound_data[3] = 1;
-    } else if (sound_data[3] != 0) {
+        int depth = FloatToInt(IntToFloat(vars->depth) * blend);
+        int limit = vars->depth;
+
+        if (!(limit < depth))
+            limit = depth;
+        snd_set_reverb(box, vars->type, limit, vars->delay, vars->feedback);
+        vars->is_on = 1;
+    } else if (vars->is_on != 0) {
         if (box_pos[0] > 0.0f) {
-            snd_set_reverb(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
+            snd_set_reverb(0, vars->type, vars->depth, vars->delay, vars->feedback);
         } else {
-            snd_set_reverb(moby, 0, 0, 0, 0);
+            snd_set_reverb(box, 0, 0, 0, 0);
         }
-        sound_data[3] = 0;
+        vars->is_on = 0;
     }
 }
 
@@ -796,15 +768,15 @@ void snd_update_reverb_box(char *moby) {
 char *sprite_construct_l00(UiSprite *object)
 {
     widget_construct(object);
-    object->base.vtable = g_object_derived_table_a_l00;
+    object->base.vtable = g_sprite_vtable_l00;
     return object;
 }
 
-/* Sets up the camera object with the second camera data table. */
-char *cam_init_object_table_b(char *object)
+/* Sets up a bar widget. */
+char *bar_construct_l00(UiBar *object)
 {
     widget_construct(object);
-    *(char **)(object + 0x30) = g_object_derived_table_b_l00;
+    object->base.vtable = g_bar_vtable_l00;
     return object;
 }
 
@@ -812,7 +784,7 @@ char *cam_init_object_table_b(char *object)
 char *icon_construct_l00(UiIcon *object)
 {
     widget_construct(object);
-    object->base.vtable = g_object_derived_table_c_l00;
+    object->base.vtable = g_icon_vtable_l00;
     return object;
 }
 
@@ -820,51 +792,38 @@ char *icon_construct_l00(UiIcon *object)
 char *label_construct_l00(UiLabel *object)
 {
     widget_construct(object);
-    object->base.vtable = g_hud_widget_table_l00;
+    object->base.vtable = g_label_vtable_l00;
     return object;
 }
 
-/* Store the supplied unsigned 32-bit word at owner byte offset 0x 44. */
-/* Stores a value in the object. */
-void moby_set_field_44_a(int owner, unsigned int value)
+/* Sets where a line of text starts: 0 left, 1 centre, 2 right. */
+void label_set_alignment_l00(UiLabel *label, int alignment)
 {
-  *(unsigned int*)(owner + 0x44) = value;
-  return;
+    label->alignment = alignment;
 }
 
-/* Store the supplied unsigned 32-bit word at owner byte offset 0x 40. */
-/* Stores a value in the object. */
-void label_set_alignment_l00(int owner, unsigned int value)
+/* Sets the text of a label. */
+void label_set_text_l00(UiLabel *label, char *text)
 {
-  *(unsigned int *)(owner + 0x40) = value;
-  return;
+    label->text = text;
 }
 
-/* Store the supplied unsigned 32-bit word at owner byte offset 0x 40. */
-/* Stores a value in the object. */
-void moby_set_field_40_b(int owner, unsigned int value)
+/* Sets the value at which a bar is full. */
+void bar_set_max_l00(UiBar *bar, int max)
 {
-  *(unsigned int *)(owner + 0x40) = value;
-  return;
+    bar->max = max;
 }
 
-/* Store the supplied unsigned 32-bit word at owner byte offset 0x 44. */
-/* Stores a value in the object. */
-void moby_set_field_44_b(int owner, unsigned int value)
+/* Sets the colour of the empty part of a bar. */
+void bar_set_back_color_l00(UiBar *bar, int color)
 {
-  *(unsigned int*)(owner + 0x44) = value;
-  return;
+    bar->back_color = color;
 }
 
 /* Empty callback. */
 void noop_callback(void)
 {
 }
-
-/* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 â€” identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
 
 /* Returns the value it was given. */
 unsigned long ui_use_cell_l00(unsigned long value)

@@ -15,9 +15,6 @@ extern float g_beam_quad_offset_scale __attribute__((sda));
 extern int g_beam_quad_color_l00 __attribute__((sda));
 extern char g_sheepinator_beam_points[];
 extern CameraSystem g_camera_l00;
-/* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by g_beam_quad_offset_scale) and
-   g_sheepinator_beam_points: first with colour g_beam_quad_color_l00 and corner scale g_beam_corner_scale_main, then
-   white with corner scale g_beam_corner_scale_white. */
 /* Draws the glowing flare at the start of the Sheepinator beam. */
 void DrawTwoPassCameraQuad(char *object)
 {

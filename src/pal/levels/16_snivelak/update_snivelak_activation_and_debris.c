@@ -12,8 +12,6 @@
 #include "structs/dispatch_context.h"
 #include "pal_units.h"
 
-/* The private data of the object, as far as this file uses it. */
-
 /* UpdateSnivelakActivationAndDebris_pal, the PAL copy of UpdateSnivelakActivationAndDebris: the same C, where the frame counts and
    rates take PAL's 50 Hz values and all three timer rolls are scaled by 5/6. */
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */

@@ -169,8 +169,6 @@ void arachnoid_stop_beams(u8 *moby_arg) {
     vars->sound_index = -1;
 }
 
-/* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
-   places the linked table entity at this one's position, offset along two of its axes. */
 /* Swings a part of the object between a few angles and keeps a linked object attached in
    front of it. */
 void swinging_linked_moby_update(u8 *moby_arg) {
@@ -246,7 +244,6 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     FastVecAdd(pos, pos, side_offset);
 }
 
-/* Reports whether the helper found the measured resource and updates its timer. */
 /* Checks whether the enemy's damage source still exists and takes its damage off the
    enemy's health. */
 s32 joba_enemy_apply_source_damage(Moby *moby_arg) {

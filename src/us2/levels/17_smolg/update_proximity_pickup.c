@@ -14,17 +14,11 @@ extern CheckpointState g_level_checkpoint_l17;
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-/* A 16-byte vector: the engine's helpers take and return these, and the copies between
-   them are quadword moves. */
-
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
    the word g_moby_pool_start_l17 declared above as an int, reached here as a pointer under a second
    name. */
-/* The object's state record up to the group word and the word stored beside it. */
-/* Walks the id list of the state's group and sets the state's mode word to 0x57 for every id
-   that has an entity, stopping at the first that has none. */
 /* Claims the shared slot at state+0x720 for this object (index into the object array):
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
    nearest candidate; returns 1 once this object holds it in mode 2. grulch_release_slot

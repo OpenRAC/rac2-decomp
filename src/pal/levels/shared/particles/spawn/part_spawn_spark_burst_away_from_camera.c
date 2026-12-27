@@ -54,7 +54,7 @@ void part_spawn_spark_burst_away_from_camera_pal(char *object)
         if (particle) {
             FadingPuff *puff = (FadingPuff *)particle->data;
 
-            particle->timer = 0x32;
+            particle->timer = PAL_FRAMES(60);
             particle->blend = PARTICLE_BLENDS;
             puff->state = PUFF_FADES_IN_TO_MAX;
             puff->max_alpha = g_spark_second_alpha;

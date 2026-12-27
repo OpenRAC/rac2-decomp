@@ -21,7 +21,6 @@
 #include "game/particles.h"
 #include "globals/path_entry_entry.h"
 
-
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
  * further down this file, hence the prototypes that repeat their definition. */
 extern void endako_boss_move_along_path(u8 *entity);
@@ -41,8 +40,6 @@ extern u8 *g_moby_group_lists_l03[];
 typedef struct {
     u16 raw;
 } StreamEntry;
-
-
 
 extern LevelPath *g_paths_l03[];
 
@@ -79,7 +76,6 @@ void endako_boss_start_area_objects(Moby *entity) {
     MemcardSave(0, -1);
 }
 
-/* Runs the boss's helper steps every frame and counts up its frame timer. */
 /* ticks the entity's sub-states, feeds the 0x95 counter to the engine and
  * re-arms its 200-second timer */
 void endako_boss_update_parts(Moby *entity) {
@@ -181,10 +177,10 @@ void endako_boss_start_voice_line(Moby *entity, s32 requested) {
     if (slotIndex == vars->slot_index) return;
     slot = (u8 *)vars + slotIndex;
     row = (s32 *)((u8 *)vars + slotIndex * 4);
-    slotWord = *(u32 *)((u8 *)row + 0x3D0);
+    slotWord = row[244];
     g_music_state.queued_volume = 0;
     g_music_state.queued_secondary_track = (slotWord & 0x3FFF) + 0x7D0;
-    *(u8 *)(slot + 0x410) = 1;
+    slot[1040] = 1;
     vars->voice_delay = 0x258;
     vars->slot_index = slotIndex;
 }

@@ -63,7 +63,6 @@ void beam_extend_trail_point(Vec4f *object, int index)
     FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-/* Derives a value from half of one argument, merges a helper's low byte into a packed word, then scales an input float, doubles a second helper's result and dispatches a seven-argument spawn. */
 /* Spawns one glowing flare at a point, with a random size and brightness. */
 void beam_spawn_flare(struct Moby *owner, float *position, int color, int alpha_base, float size)
 {
@@ -111,7 +110,6 @@ void gfx_reset_draw_quad(WorldQuad *quad)
     quad->corners[3][3] = 1.0f;
 }
 
-/* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Works out where one of the weapon's attachment points is in the world. */
 void weapon_get_attachment_world_pos(Moby *moby, int joint_index, char *out, char *offset)
 {
@@ -198,7 +196,6 @@ void EmitLayeredSparks(Moby *moby)
     }
 }
 
-/* Runs one helper over the object and a stack buffer, then builds a second call from the object's field 104 sub-object - its field 24 as a float, the constants 2.0f/5.0f/0.6f and a bound data address - and stores the object into field 184 of the returned pointer when it is non-null. */
 /* Spawns the weapon effect at the muzzle and links it back to the weapon. */
 void weapon_spawn_muzzle_effect(Moby *moby)
 {
@@ -247,7 +244,6 @@ void EmitParticleTrailLayers(Moby *moby)
     }
 }
 
-/* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three direction vectors for the object from a starting direction. */
 void moby_build_axis_vectors(Moby *moby, char *direction)
 {
@@ -260,7 +256,6 @@ void moby_build_axis_vectors(Moby *moby, char *direction)
     FastVecCross(moby->rot_rows[2], other, base);
 }
 
-/* Two size-driven clear loops over one buffer: calls two helpers with a fixed id to obtain a base and an offset, clears 80 records of 112 bytes walking backwards, then clears three fields at offsets 80/84/88 of every 96-byte record up to the buffer end. */
 /* Clears all beam particles and the trail slots so none are active. */
 void beam_clear_particle_pool(char *index)
 {
@@ -310,9 +305,6 @@ void beam_effect_update_l00(char *moby)
         gfx_register_overlay_draw_callback(beam_effect_draw, this_moby);
     }
 }
-/* Dispatches on a table lookup: the object's +0x68 pointer names a short that is looked up
-   with key 0x5CB; on a miss the object takes the discard path, otherwise the two update
-   helpers run. */
 
 /* Draws the beam effect, or removes it if its particle pool is gone. */
 void beam_effect_draw(char *moby)

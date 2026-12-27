@@ -1,7 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* Adjust a non-aligned count through the integer/float conversion helpers. */
 /* Rounds a size up to the next multiple of 16. */
 int mem_align_size_16(int n)
 {

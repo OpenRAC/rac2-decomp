@@ -8,7 +8,6 @@
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-/* Same body as falling_debris_update_l03, with this function's own callees. */
 /* Moves a thrown piece: it falls, spins, and is removed when its timer runs out. */
 void falling_debris_update_l03_pal(Moby *moby) {
     FallingDebrisVars *vars = moby->pvars;

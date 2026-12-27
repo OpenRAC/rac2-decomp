@@ -16,12 +16,6 @@ extern int g_level_frame_count_l12 __attribute__((sda));
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
 extern void STUB_printf(void *, int);
 
-/* State 0 packs two colours from the byte values in words 0-3 and 4-7 into words 10 and 11
- * and counts the target ids in words 12-15 (up to four, ended by -1) into word 9; state 1,
- * once moby_count_group_not_in_state reports two or more for its group (+0x21), sets the colour (+0x78) of each
- * group member whose +0x31 flag is set; states 1 and 2 set it on the counted targets. The colour
- * comes from PulseColor with words 10 and 11 and a phase angle of g_level_frame_count_l12 modulo
- * the period in word 8. */
 /* Makes a group of lights pulse between two colours once the group is switched on. */
 void pulsing_light_group_update(Moby *obj) {
     PulsingLightGroupVars *vars = obj->pvars;

@@ -27,7 +27,6 @@ extern int g_scratch_buffer_l06 __attribute__((sda));
 
 extern int g_scratch_buffer_end_l06 __attribute__((sda));
 
-/* shared native body of family bc82131e */
 /* Writes a number as text, with a space or comma between each group of three digits. */
 void text_format_number_with_separators(char *dst, int value)
 {
@@ -38,7 +37,6 @@ void text_format_number_with_separators(char *dst, int value)
     else
         sprintf(dst, g_str_number_plain_format, value);
 }
-
 
 extern volatile int g_special_items_bought_flags[] __attribute__((sda));
 extern void shop_mark_item_owned(int);
@@ -55,12 +53,10 @@ void shop_mark_bought_special_items_owned(void)
     g_special_items_bought_flags[0] &= ~128;
 }
 
-
 extern int g_shop_preview_vendor_state[];
 
 /* Stops the shop preview and clears its two active flags. */
 void shop_clear_preview(void) { load_request_disc_read_break(); g_shop_preview_vendor_state[0x23] = 0; g_shop_preview_vendor_state[0x22] = 0; }
-
 
 typedef struct { int key; int value; } ShopClearPreviewEntry;
 extern ShopClearPreviewEntry g_lookup_key_table[];
@@ -79,7 +75,6 @@ int game_lookup_table_value_by_key(int key)
     }
     return -1;
 }
-
 
 extern int game_lookup_table_value_by_key(int);
 extern unsigned char g_game_flag_table[];

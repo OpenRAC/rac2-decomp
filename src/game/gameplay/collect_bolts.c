@@ -4,7 +4,6 @@
 #include "vector_math.h"
 #include "game/save.h"
 
-
 extern s32 g_player_bolts;
 extern s32 g_current_map_index __attribute__((sda));
 extern s32 g_bolt_pickup_enabled;
@@ -13,10 +12,6 @@ extern s32 g_level_bolt_scores[];
 
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, f32 *, f32, s32);
 
-/* Adds the score of the kill class a0 + 0xAA (1, 5, 20, 50, 100, 500 or 1000 for classes
-   0xD..0x13, 1 for any other) to the running total, and to the player's row of the table when
-   the owner's flag is set or a counted owner is below the limit pointer, then plays the sound
-   and throws two bursts of sparks from the object. */
 /* Adds the value of a collected bolt to the bolt total, plays a sound and sprays sparks. */
 void CollectBolts(Moby *obj) {
     f32 sparkDir[4];

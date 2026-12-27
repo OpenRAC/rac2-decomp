@@ -28,7 +28,6 @@ extern CameraSystem g_camera_l05;
    every level this unit is placed in, so neither name may state an address. */
 extern void screen_flash_and_glow_draw_any_3(void);
 
-
 /* Creates a stream piece (moby 0x1226) at position with the given rotation, scales its class
    size by scale and stores phase in its pvars. Returns the moby, or zero if none could be
    created. */
@@ -190,8 +189,6 @@ void vec_extrapolate_point(Vec4f *object, int index)
     FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
     FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
-
-/* Creates the 0x10E3 object and copies the caller's transforms into it. */
 
 /* Folds the object's two turn rates out of its parent's rotation into the moby, then
    rebuilds the three orientation blocks the driver reads. */

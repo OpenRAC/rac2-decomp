@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id_pal.h"
 #include "enums/progress_flag.h"
 #include "globals/player_stats.h"
@@ -81,7 +82,7 @@ void arena_draw_info_panel_pal(Moby *actor) {
     boxHeight = scaled_coord(g_text_window_coord_b_l02, scale, half, one);
     FontSetWindow(rect, boxX, boxY, g_font_window_param_a_l02, g_font_window_param_b_l02, g_font_window_flags_a_l02, boxHeight,
                   g_font_window_param_c_l02, 3);
-    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->selected_challenge == MAKTAR_CHALLENGE_ELECTROLYZER && g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] < 2) {
         text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_AN_ELECTROLYZER);
         text_draw_window_large(rect, g_text_window_large_param_l02, text, strlen(text));
     } else {
@@ -105,8 +106,8 @@ void arena_draw_info_panel_pal(Moby *actor) {
     text_draw_window_small(rect, g_text_window_small_param_l02, text, strlen(text));
 }
 
-extern char *g_arena_challenge_table_2[] __attribute__((sda));
-extern char *g_arena_challenge_table_2[2] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[2] __attribute__((sda));
 extern unsigned char g_game_flag_table[0x100];
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
@@ -136,7 +137,7 @@ void menu_select_next_usable_pal(Moby *moby) {
     if (PadPressedWithin(PAD_CROSS, 0x32, 0) != 0) {
         moby_set_state(moby, 7, -1);
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
-            if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
+            if (g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i]->needs)] == 0)
                 continue;
             if (i >= 0xC && is_challenge_mode() == 0)
                 continue;

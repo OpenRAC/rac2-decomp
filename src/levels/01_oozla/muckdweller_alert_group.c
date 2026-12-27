@@ -18,7 +18,6 @@ extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 
 extern u16 *g_moby_group_lists_l01[];
 
-/* Raises the measured flag on every record of the table the object's selector names. */
 /* Sets a flag on every Mutant Muckdweller in this object's group. */
 void muckdweller_alert_group(Moby *moby) {
     s32 moby_base;
@@ -44,14 +43,20 @@ void muckdweller_alert_group(Moby *moby) {
 
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 distance;
+} MuckdwellerFindFarthestAnchorOut;
+
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
-void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
+void muckdweller_find_farthest_anchor(Moby *moby, MuckdwellerFindFarthestAnchorOut *out) {
     s32 *index_ptr = (s32 *)(((MuckdwellerVars *)moby->pvars)->ids);
     VecQuad point;
     int count = 3;
     f32 distance;
 
-    *(f32 *)(out + 0xC) = 0.0f;
+    out->distance = 0.0f;
     while (--count >= 0) {
         s32 index = *index_ptr;
 
@@ -60,14 +65,14 @@ void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
 
             qcopy_nc(&point, (unsigned char *)&base->position[index * 32]);
             distance = vec_distance_xy(&point, g_hero.motion.pos);
-            if (*(f32 *)(out + 0xC) < distance) {
+            if (out->distance < distance) {
                 qcopy_nc(out, &point);
-                *(f32 *)(out + 0xC) = distance;
+                out->distance = distance;
             }
         }
         index_ptr++;
     }
-    *(f32 *)(out + 0x8) = coll_probe_ground_height_below(out, 0, 10.0f);
+    out->unk_08 = coll_probe_ground_height_below(out, 0, 10.0f);
 }
 
 extern f32 level_get_water_height(void);

@@ -62,7 +62,7 @@ void UpdateJobaCombatActor(Moby *actor)
     if (actor->state == JOBA_FIGHTER_IS_OFF) return;
     fighter_update_contacts(actor);
     if (actor->state == JOBA_FIGHTER_IS_OFF) return;
-    if (data->is_awake == 0) {
+    if (data->has_attack_turn == 0) {
         data->target = 0;
         if (actor->behavior == JOBA_FIGHTER_FIGHTS) moby_set_state(actor, JOBA_FIGHTER_WALKS_ABOUT, JOBA_FIGHTER_WAITS);
     }
@@ -94,7 +94,7 @@ void UpdateJobaCombatActor(Moby *actor)
             if (actor->next_seq) anim_start_blended(actor, 0, 0, 10);
             actor->state_time = math_random_int_below(100);
         }
-        if (data->is_awake) {
+        if (data->has_attack_turn) {
             actor->anim_speed = 1.0f;
             moby_set_state(actor, JOBA_FIGHTER_GESTURES, JOBA_FIGHTER_FIGHTS);
         }

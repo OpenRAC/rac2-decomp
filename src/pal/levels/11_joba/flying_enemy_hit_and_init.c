@@ -32,7 +32,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
         if(math_random_int_below(2)) angle=-angle;
         vars->angle=angle;
         if(math_random_int_below(2)==1) moby->flags|=MOBY_MIRRORED;
-        vars->is_dying=0;
+        vars->has_attack_turn=0;
         vars->reaction.state=10;
         vars->reaction.behavior=4;
         vars->reaction.height=0.65f;

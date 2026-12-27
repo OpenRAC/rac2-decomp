@@ -9,7 +9,6 @@
 #include "game/moby.h"
 #include "game/hero.h"
 
-
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -35,7 +34,6 @@ extern CameraDef *g_camera_defs_l26;
 extern s32 g_spherical_world_l26;
 
 extern s32 g_current_map_index;
-
 
 extern CameraSystem g_camera_l26;
 
@@ -69,8 +67,6 @@ extern f32 g_control_zone_angle_deg_l26 __attribute__((sda));
 
 extern f32 g_control_zone_gravity_dist_l26 __attribute__((sda));
 
-
-/* Same body as cam_update_zone_control_l23, with this function's own callees. */
 /* Controls the camera while the hero is in this area: it eases the camera distance, height and tilt
    depending on how far the hero has moved and on what the hero is doing. */
 void cam_update_zone_control_l26(Camera *camera)

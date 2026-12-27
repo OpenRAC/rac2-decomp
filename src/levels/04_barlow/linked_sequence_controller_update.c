@@ -28,6 +28,18 @@ typedef struct {
     /* 0x264 */ s32 unk_264;
 } LinkedSequenceControllerVars;
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x270];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+} LinkedSequenceControllerVars2;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x270];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+} LinkedSequenceControllerVars2_;
+
 /* Controls a sequence of linked objects: waits for them to finish, plays a camera move, then puts the player at a saved spot. */
 void linked_sequence_controller_update(Moby *moby)
 {
@@ -146,12 +158,12 @@ void linked_sequence_controller_update(Moby *moby)
             }
             part_a->collision = part_a->pclass->collision;
             {
-                char *part_b_vars = part_b->pvars;
-                *(int *)(part_b_vars + 0x270) = *(int *)(part_b_vars + 0x274);
+                LinkedSequenceControllerVars2 *part_b_vars = part_b->pvars;
+                part_b_vars->unk_270 = part_b_vars->unk_274;
             }
             {
-                char *part_a_vars = part_a->pvars;
-                *(int *)(part_a_vars + 0x270) = *(int *)(part_a_vars + 0x274);
+                LinkedSequenceControllerVars2_ *part_a_vars = part_a->pvars;
+                part_a_vars->unk_270 = part_a_vars->unk_274;
             }
             moby->state = 5;
         }

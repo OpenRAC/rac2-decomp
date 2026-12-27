@@ -110,10 +110,10 @@ int menu_label_draw_pal(MenuLabel *text_label) {
         *(int *)((u8 *)text_label + 0x4C) = 0;
     } else if (content_flags & 0x80) {
         content = ((MenuList *)g_menu_system.current->focus)->selected;
-        if (content_flags & 0x8000) {
+        if (content_flags & LABEL_BY_VIDEO_MODE) {
             variant = g_is_pal_video[0] != 0;
         }
-    } else if (content_flags & 0x100) {
+    } else if (content_flags & LABEL_OF_GRID_CELL) {
         MenuGridCell *cell;
         content = ((MenuGrid *)g_menu_system.current->focus)->selected_cell;
         cell = ((MenuGrid *)g_menu_system.current->focus)->cells + content;
@@ -126,8 +126,8 @@ int menu_label_draw_pal(MenuLabel *text_label) {
             content = -1;
             limit = 0;
         }
-    } else if (content_flags & 0x1000) {
-        MenuList *list = (MenuList *)g_menu_system.current->focus;
+    } else if (content_flags & LABEL_HELP) {
+        MenuList *list = ((MenuList *)g_menu_system.current->focus);
         content = list->selected;
         id = list->items[content].text;
         *(int *)((u8 *)text_label + 0x34) = 0xFFFF;

@@ -8,7 +8,16 @@
  * 0.020000001f and the last three emitter values take the 50 Hz scale. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+
 typedef struct { int id[16]; } ParticleIds;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x3C];
+    /* 0x7C */ f32 unk_7C;
+} LinkedEffectSpawnParticlesEntry;
+
 extern Cuboid *g_cuboids_l03 MACRO_ADDR;
 extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __attribute__((sda));
 extern float g_effect_upper_bound __attribute__((nosda)), g_effect_param_min __attribute__((nosda)), g_effect_param_max __attribute__((nosda));
@@ -24,10 +33,10 @@ void linked_effect_spawn_particles_pal(Moby *moby)
         int index = ids->id[i];
         char *base = g_cuboids_l03;
         if (index != -1) {
-            char *entry = (char *)(index * 128 + (unsigned int)base);
-            float count = g_effect_count_scale * *(float *)(entry + 0x7C);
-            qcopy(point, entry + 0x30);
-            point[3] = *(float *)(entry + 0x3C);
+            LinkedEffectSpawnParticlesEntry *entry = (char *)(index * 128 + (unsigned int)base);
+            float count = g_effect_count_scale * entry->unk_7C;
+            qcopy(point, (u8 *)entry + 0x30);
+            point[3] = entry->unk_3C;
             if (fast_bsphere_check(point, 64) == -1) count *= 0.5f;
             while (count > 0) {
                 if (count >= 1 || math_random_float_range(0, 1) < count) {

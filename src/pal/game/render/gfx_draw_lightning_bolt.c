@@ -3,10 +3,19 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ VecQuad unk_10;
+    /* 0x20 */ u8 pad_20[0x68];
+    /* 0x88 */ s32 unk_88;
+    /* 0x8C */ u8 pad_8C[0xC];
+    /* 0x98 */ s32 unk_98;
+} GfxDrawLightningBoltState;
+
 extern void gfx_draw_lightning_ribbon(void *, int, void *, int);
 
 /* Builds a 25-point curve with a little random shake and draws it as a lightning bolt (PAL build). */
-void gfx_draw_lightning_bolt_pal(char *object, char *state) {
+void gfx_draw_lightning_bolt_pal(char *object, GfxDrawLightningBoltState *state) {
     Vec4 points[25];
     Vec4 start, end, jitter;
     int i;
@@ -14,10 +23,10 @@ void gfx_draw_lightning_bolt_pal(char *object, char *state) {
     for (i = 0; i < 24; i++) {
         t = IntToFloat(i) / IntToFloat(23);
         start.q = *(VecQuad *)state;
-        end.q = *(VecQuad *)(state + 0x10);
-        FastVecAdd(&start, &start, state + 0x20);
-        FastVecAdd(&end, &end, state + 0x30);
-        vec_catmull_rom(&points[i], state + 0x20, state + 0x30, &start, &end, t);
+        end.q = *(VecQuad *)(&state->unk_10);
+        FastVecAdd(&start, &start, (u8 *)state + 0x20);
+        FastVecAdd(&end, &end, (u8 *)state + 0x30);
+        vec_catmull_rom(&points[i], (u8 *)state + 0x20, (u8 *)state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -25,7 +34,7 @@ void gfx_draw_lightning_bolt_pal(char *object, char *state) {
         vec_scale_to_length(&jitter, &jitter, 0.075f);
         FastVecAdd(&points[i], &points[i], &jitter);
     }
-    if (*(int *)(state + 0x88) >= 6)
+    if (state->unk_88 >= 6)
         gfx_draw_lightning_ribbon(object, math_random_int_range(0x40, 0x80), points, 25);
     else
         gfx_draw_lightning_ribbon(object, math_random_int_range(0, 0x40), points, 25);

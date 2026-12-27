@@ -217,12 +217,6 @@ extern u32 g_part_tex_streak;
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
 extern MobList g_level_update_mob_list;
 
-/* shared callee, named by its catalogue row (04:0031D3C8) */
-
-/* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
-   get that pointer's block (from +0xC) to moby_pulse_glow. */
-
 /* sched1 hoists the last statement of */
 
 /* Copies the caller's matrix into a local one, takes the two aim angles off
@@ -232,17 +226,6 @@ extern MobList g_level_update_mob_list;
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
 
-/* the level's pointer to the byte the record carries in its second flag byte */
-
-/* the block at +0x20 of the record of kind 0x1A: what part_update_target_following reads to keep
-   the effect on its target or on one of the target's joints */
-
-/* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
-   and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
-   g_camera_eye_l04 when JOINT is not -1. */
-
-/* Same body as part_update_stretched_streak, with this function's own callees. */
-
 /* clears the three grids of every ripple patch and sets the patch's header fields */
 
 /* Cull a water grid tile against the near and far clip volumes, then submit it.
@@ -250,10 +233,6 @@ extern MobList g_level_update_mob_list;
  * from Lombyte src/overlays/shared/gameplay/entities/002b8c08.c. */
 
 /* Build the eight cardinal and diagonal neighbor indices for each water tile. */
-
-/* Record the neighboring cells of the 16-unit grid. */
-
-/* returns the packed header's signed rounded sixteen-byte block count in word units */
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
 

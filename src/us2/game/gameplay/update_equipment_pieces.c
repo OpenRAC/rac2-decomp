@@ -17,10 +17,6 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-
-
 extern Moby *g_ship_parts[];
 extern char g_moby_sway_params[], g_moby_sway_state[];
 extern int g_current_game_mode[] __attribute__((sda));
@@ -31,7 +27,6 @@ extern char g_controller_params_a[16] __attribute__((sda)), g_controller_params_
 extern char g_controller_params_c[16] __attribute__((sda)), g_controller_params_d[16] __attribute__((sda));
 extern char g_controller_params_e[16] __attribute__((sda)), g_controller_params_f[16] __attribute__((sda));
 extern char g_controller_params_g[16] __attribute__((sda));
-
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
 void ship_update_parts_us2(Moby *object)

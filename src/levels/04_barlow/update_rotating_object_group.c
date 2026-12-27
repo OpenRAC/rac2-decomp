@@ -18,6 +18,13 @@ extern char g_str_debug_stub_message[];
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void STUB_printf(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ u8 *part_vars;
+    /* 0x6C */ u8 pad_6C[0x8C];
+    /* 0xF8 */ f32 unk_F8;
+} UpdateRotatingObjectGroupPart;
+
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
 void UpdateRotatingObjectGroup(Moby *moby_ptr)
 {
@@ -79,14 +86,14 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             for (i = 0; i < 4; i++) {
                 char *part, *part_vars;
                 part = &g_moby_pool_start_l04[vars->ids[i]];
-                part_vars = *(char **)(part + 0x68);
+                part_vars = ((UpdateRotatingObjectGroupPart *)part)->part_vars;
                 /* oldPos is a separate stack vector; subsequent accesses use part. */
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
                 vec_copy(part + 0x10, part_pos);
                 vec_copy(rot, part + 0xF0);
                 if (vars->direction)
-                    *(float *)(part + 0xF8) = FastAddRotations(moby_ptr->rot[2], 0.008726647f);
+                    ((UpdateRotatingObjectGroupPart *)part)->unk_F8 = FastAddRotations(moby_ptr->rot[2], 0.008726647f);
                 FastVecSub(delta, part + 0x10, old_pos);
                 if (vars->selected == i && vars->direction)
                     moby_ride_from_poses(part_vars + 0x20, delta, rot, part + 0xF0);
@@ -137,7 +144,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             for (i = 0; i < 4; i++) {
                 char *part, *part_vars;
                 part = &g_moby_pool_start_l04[vars->ids[i]];
-                part_vars = *(char **)(part + 0x68);
+                part_vars = ((UpdateRotatingObjectGroupPart *)part)->part_vars;
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
                 vec_copy(part + 0x10, part_pos);

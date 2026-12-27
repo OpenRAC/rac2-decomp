@@ -196,7 +196,7 @@ s32 hud_draw_race_ruler_pal(void)
     float tmp;
     s32 screen_x, screen_y, player_marker_y;
     u8 *player_path, *player_segment, *racer_slots;
-    Vec4 *m2; /* FAKEMATCH: named &m[2] declared before hp: its alter_reg slot 0x114 precedes hp's 0x124 */
+    Vec4 *m2; /* FAKEMATCH: named &m[2] declared before hp: its alter_reg slot 0x120 precedes hp's 0x124 */
     u8 *hp;
     s32 *psy, *psy2; /* FAKEMATCH: named &sy and &sy2 declared before pa, pb and arr: their slots 0x11C and 0x120 precede pa's 0x124 */
     u8 *pa, *pb, *arr;

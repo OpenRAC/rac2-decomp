@@ -52,7 +52,7 @@ typedef struct ArmedEnemyVars {
     /* 0x2EC */ s32 group;
     /* 0x2F0 */ s32 aim_target;
     /* 0x2F4 */ s16 timer;
-    /* 0x2F6 */ s16 partner_state;
+    /* 0x2F6 */ s16 fight_kind; /* 1: it has an attack turn of the arena, 2: it fights another robot */
     /* 0x2F8 */ s16 unk_2F8;
     /* 0x2FA */ s16 unk_2FA;
     /* 0x2FC */ s16 delay;

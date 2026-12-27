@@ -16,8 +16,6 @@ extern int g_level_frame_count_l12[] __attribute__((sda));
 /* 294 vertices, in strips of 21. */
 extern float g_barrier_vertex_table[][4];
 
-/* 223 quads. */
-
 /* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 
 void DrawScrollingTwoPassQuadMesh(u8 *object);

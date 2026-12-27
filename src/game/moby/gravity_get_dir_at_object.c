@@ -17,7 +17,6 @@ extern void joint_turn_update(void *, void *, int, float, float);
 
 extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
-
 extern int g_hollow_world_l00 __attribute__((sda));
 
 extern char g_spherical_world_center_l00[] __attribute__((sda));
@@ -34,7 +33,6 @@ extern u8 g_spent_platinum_bolts;
 
 extern unsigned char D_19B278[];
 
-
 /* Finds which way gravity pulls at an object's position and stores that direction. */
 void gravity_get_dir_at_object(Moby *object, float *direction, u64 mode)
 {
@@ -42,7 +40,6 @@ void gravity_get_dir_at_object(Moby *object, float *direction, u64 mode)
     return;
 }
 
-/* If the linked global word is zero, stores (second_float_field - f) into the first object's float field; otherwise runs a three-call path over a 16-byte local buffer. */
 /* Moves a position by a distance along the local gravity direction, or straight down when gravity is flat. */
 void gravity_offset_position(void *position, float *result, float *base, float distance)
 {
@@ -62,7 +59,6 @@ void gravity_offset_object_position(Moby *object, float *result, float *base, fl
     gravity_offset_position(object->position, result, base, distance);
 }
 
-/* Returns a scaled length when a global flag is set, otherwise refreshes a bound data object and forwards the raw helper result. */
 /* Gives how far a position is from the gravity centre, flipped around 100 when the other mode is on. */
 float gravity_get_center_distance(char *position)
 {
@@ -117,7 +113,6 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
     return fast_arc_tan(localVec[0], localVec[1]);
 }
 
-/* Calls one float-conversion helper on (a0 %% a1) and again on a1, then returns 2*pi times the quotient minus pi. */
 /* Turns a step number out of a total into an evenly spaced angle between minus pi and pi. */
 float math_get_even_angle(int index, int count)
 {
@@ -137,9 +132,6 @@ int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
 
-/* Stores the third argument (or 1.0f) in the object's float at 0x70, and, when the fifth argument
-   is set and that float differs from the one at 0x20, calls joint_turn_update with the object's two
-   first arguments, the fourth argument and the pair 0.03f, 0.3f. */
 /* Sets a value on an object and, if asked, starts a short smooth change when it differs from the old value. */
 void joint_turn_set_cheat_scale(void *owner, float *state, float value, int param, int startChange)
 {

@@ -11,19 +11,32 @@ extern unsigned char *g_level_sounds_l04 __attribute__((sda));
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern int snd_compute_falloff(void *, float, float, float);
 typedef struct { int sound, minTime, maxTime, timer, handle, target; float start, end; } AmbientState;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ void *ambient;
+    /* 0x0C */ f32 unk_0C;
+} SndUpdateAmbientVolumeObj;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x27C];
+    /* 0x27C */ f32 unk_27C;
+    /* 0x280 */ u8 pad_280[0x8C];
+    /* 0x30C */ f32 unk_30C;
+} SndUpdateAmbientVolumeVars;
+
 /* Updates an ambient sound inside a transformed volume, including its voice position. */
-void snd_update_ambient_volume(unsigned char *obj)
+void snd_update_ambient_volume(SndUpdateAmbientVolumeObj *obj)
 {
     float pos[4], scale[4], delta[4], extent[4];
-    AmbientState *ambient = *(AmbientState **)(obj+8);
+    AmbientState *ambient = obj->ambient;
     float outer, distance, time, edge;
     int volume, flags;
     VoicePoolRow *slot;
-    scale[2] = scale[1] = scale[0] = *(float *)(obj+0xC);
-    FastVecSub(pos,g_camera_l04.pos,obj+0x40);
+    scale[2] = scale[1] = scale[0] = obj->unk_0C;
+    FastVecSub(pos,g_camera_l04.pos,(u8 *)obj+0x40);
     pos[3] = 0;
-    matrix_mul_vec3(delta,pos,obj+0x50);
-    matrix_mul_vec3(extent,scale,obj+0x50);
+    matrix_mul_vec3(delta,pos,(u8 *)obj+0x50);
+    matrix_mul_vec3(extent,scale,(u8 *)obj+0x50);
     outer = FastVecLength(extent);
     distance = FastVecLength(delta);
     if (distance < outer) {
@@ -40,9 +53,9 @@ void snd_update_ambient_volume(unsigned char *obj)
         if(ambient->target!=-1) {
             Moby *target=&g_moby_pool_start_l04[ambient->target];
             if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE) {
-                unsigned char *vars=target->pvars;
+                SndUpdateAmbientVolumeVars *vars=target->pvars;
                 int cap;
-                time=*(float *)(vars+0x30C)+*(float *)(vars+0x27C);
+                time=vars->unk_30C+vars->unk_27C;
                 if(ambient->end*(1.0f/60.0f)<time) time=ambient->end*(1.0f/60.0f);
                 time-=ambient->start*(1.0f/60.0f);
                 if(time<0) time=0;
@@ -60,8 +73,8 @@ void snd_update_ambient_volume(unsigned char *obj)
         }
         if(ambient->handle!=-1) {
             snd_set_slot_field(ambient->handle,volume);
-            matrix_mul_vec3(pos,delta,obj+0x10);
-            FastVecAdd(pos,pos,obj+0x40);
+            matrix_mul_vec3(pos,delta,(u8 *)obj+0x10);
+            FastVecAdd(pos,pos,(u8 *)obj+0x40);
             qcopy((unsigned char *)g_sound_state.voices[ambient->handle].position.i,pos);
         }
     } else {

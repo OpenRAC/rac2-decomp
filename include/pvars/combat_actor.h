@@ -53,7 +53,7 @@ typedef struct CombatActorVars {
     /* 0x4E0 */ s32 group;
     /* 0x4E4 */ s32 aim_target;
     /* 0x4E8 */ s16 hits_left;
-    /* 0x4EA */ s16 is_counted;             /* in the counters of the arena (assumed) */
+    /* 0x4EA */ s16 has_attack_turn; /* the arena lets it attack now */
     /* 0x4EC */ s16 last_state;
     /* 0x4EE */ s16 sub_state;
     /* 0x4F0 */ s16 state_frames;

@@ -191,8 +191,6 @@ extern f32 g_spark_burst_scale __attribute__((sda));
 
 extern f32 g_spark_burst_saved_value __attribute__((sda));
 
-/* Runs the object's own 200 steps: each step advances the shared record's third
-   float, then the three angles are computed and handed to the shared passes. */
 /* Throws 200 sparks out of the object in random directions. */
 void part_spawn_spark_burst_l07(u8 *moby)
 {

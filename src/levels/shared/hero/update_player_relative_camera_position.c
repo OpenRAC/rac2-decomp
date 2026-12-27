@@ -23,12 +23,19 @@ extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_boost_timer __attribute__((sda));
 extern float g_cam_boost_zoom __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x278];
+    /* 0x278 */ s32 unk_278;
+    /* 0x27C */ u8 pad_27C[0xBC];
+    /* 0x338 */ s32 unk_338;
+} PlayerRelativeCameraPositionVars;
+
 /* Smooth a player-relative camera offset, then resolve movement collisions.
  * Debug line labels preserve the horizontal scaling division's padding. */
 void UpdatePlayerRelativeCameraPosition(Camera *obj) {
     Vec4 old, offset, negative, projection, axis, center, velocity, rotated, delta;
     Moby *entry;
-    char *state;
+    PlayerRelativeCameraPositionVars *state;
     Moby *hit;
     Vec4 *motion;
     float scale;
@@ -48,8 +55,8 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
         g_cam_boost_timer = -1;
         offset.f[2] *= 1.5f;
     } else {
-        if (g_cam_boost_timer == -1 && (*(int *)(state + 0x278) > 0 || *(int *)(state + 0x338) > 0)) g_cam_boost_timer = 90;
-        if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
+        if (g_cam_boost_timer == -1 && (state->unk_278 > 0 || state->unk_338 > 0)) g_cam_boost_timer = 90;
+        if (state->unk_278 <= 0 && state->unk_338 <= 0) g_cam_boost_timer = -1;
     }
     FastVecScale(&negative, ((Hero *)&g_hero), -1.0f);
     qcopy(&center, g_hero.motion.pos);

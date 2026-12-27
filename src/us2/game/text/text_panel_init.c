@@ -80,11 +80,11 @@ void text_panel_init_us2(UiTextBox *panel, UiPool *pool)
 /* Sets up a message box: position, duration and text width (v2.00 version of msg_box_init_state, which also stores the mode at +0x1C4). */
 void msg_box_init_state_us2(UiTextBox *box, int mode, int duration, float x, float y)
 {
-    unsigned char *text = (unsigned char *)box->text;
+    char *text = (char *)box->text;
 
     box->kind = mode;
     *(float *)((int)box->position) = x;
-    *(float *)((int)box->position + 4) = y;
+    box->position[1] = y;
     box->text[255] = 0;
     box->timer = duration;
     *(int *)box->lines = (int)text;

@@ -82,7 +82,7 @@ void part_update_decaying_effect(char *particle)
     FastVecScale(velocity, velocity, 0.975f);
     FastVecAdd(base->position, base->position, velocity);
     base->size = base->size + 14700.0f;
-    base->spin = base->spin + *(u8 *)(velocity + 0x10);
+    base->spin = base->spin + velocity[16];
     color = base->color + 0xFE000000;
     base->color = color;
     if (color < 0) {

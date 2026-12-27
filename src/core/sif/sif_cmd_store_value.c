@@ -38,7 +38,7 @@ void sif_cmd_store_value(CmdPkt *packet, void *cmd_data) {
 s32 sif_cmd_copy_value(s32 *command, s32 *client_data) {
     s32 value;
 
-    value = *(s32 *)((u8 *)command + 0x10);
-    *(s32 *)((u8 *)client_data + 0x8) = value;
+    value = command[4];
+    client_data[2] = value;
     return value;
 }

@@ -11,9 +11,6 @@
 #include "game/render.h"
 #include "globals/conversation_entry_list.h"
 
-/* Projects the object into the screen, and while its position is inside the
-   view asks the level's cursor helper to follow it. */
-
 /* Integer and float arguments take separate registers, so the interleaving below changes no
    register, only the order the caller loads them in; this is the measured order. */
 
@@ -32,7 +29,6 @@ extern ScenePlaybackState g_scene_playback_state_l04;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
-/* Same body as conversation_clear_target_on_talk, with this function's own callees. */
 void moby_reset_matching_effects(Moby *moby) {
     u32 *elem;
     s32 i;

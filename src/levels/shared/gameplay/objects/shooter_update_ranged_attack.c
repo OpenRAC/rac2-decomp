@@ -48,7 +48,7 @@ int shooter_update_ranged_attack(Moby *object)
             } else changed = 1;
         }
         break;
-    case 0xED4 /* moby class 3796 */:
+    case MOBY_CLASS_RECEIVER_BOT_3:
     case MOBY_CLASS_RECEIVER_BOT:
         if (object->command != 1) {
             Moby *target = state->aim.moby;

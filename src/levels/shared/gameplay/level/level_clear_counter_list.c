@@ -100,6 +100,13 @@ extern void refresh_moby_spatial_bounds(void *);
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_class_table_l00[];
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0xC];
+    /* 0x3C */ f32 unk_3C;
+} MobyUpdateAttachedTransformsItem;
+
 /* Moves linked objects, lights and similar items to follow an object using a list of attachment entries. */
 void moby_update_attached_transforms(Moby *parent, AttachmentEntry *entries)
 {
@@ -194,9 +201,9 @@ void moby_update_attached_transforms(Moby *parent, AttachmentEntry *entries)
             packed_height = packed_height <= 65536 ? packed_height : 65536;
             packed_height <<= 16;
             if (packed_width > 65536) packed_width = 65536;
-            *(int *)(item + 0x2C) = packed_width | packed_height;
+            ((MobyUpdateAttachedTransformsItem *)item)->unk_2C = packed_width | packed_height;
             matrix_mul_vec3(data, g_shrub_class_table_l00[(unsigned char)data[0x1A]], item);
-            scale_vector(data, data, *(float *)(item + 0x3C));
+            scale_vector(data, data, ((MobyUpdateAttachedTransformsItem *)item)->unk_3C);
             FastVecAdd(data, data, item + 0x30);
             break;
         }

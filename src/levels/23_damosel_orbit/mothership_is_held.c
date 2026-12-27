@@ -51,7 +51,6 @@ extern void mothership_release_effect_handles(char *);
 
 extern void snd_stop_both_looping(void);
 
-/* Reports whether a word of the object reached through the pointer global is set. */
 /* Says whether the boss has its "held" flag set. */
 int mothership_is_held(void) {
     return ((MothershipVars *)((Moby *)(u8 *)g_mothership_boss_moby)->pvars)->was_active != 0;
@@ -61,7 +60,6 @@ extern float g_joint_turn_speed_a __attribute__((sda));
 
 extern float g_joint_turn_speed_b __attribute__((sda));
 
-/* Relatches the two measured pairs at +0x580 and +0x584 from the two float arguments. */
 /* Turns two boss joints a little each frame, starting their effects first if needed. */
 void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
     MothershipVars *vars = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
@@ -78,7 +76,6 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-/* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
 void part_spawn_hit_sparks_l23(Moby *hitMoby) {
     union {
@@ -109,7 +106,6 @@ int mothership_is_blast_timer_running(void) {
     return 0;
 }
 
-/* One for the two measured state bytes, zero otherwise. */
 /* Says whether the boss is in one of its two attack states. */
 int mothership_is_attack_state(void) {
     unsigned char mobyState = ((Moby *)(u8 *)g_mothership_boss_moby)->state;
@@ -119,7 +115,6 @@ int mothership_is_attack_state(void) {
     return 0;
 }
 
-/* Stores one in the state at +0x68, after the measured shared call. */
 /* Marks the boss as held and plays its sound the first time. */
 void mothership_mark_held(Moby *moby) {
     MothershipVars *vars = moby->pvars;
@@ -129,7 +124,6 @@ void mothership_mark_held(Moby *moby) {
     vars->was_active = 1;
 }
 
-/* Clears the measured slot of the four state pointers and of the argument state. */
 /* Turns off the extra object flags on all the boss parts so they stop reacting. */
 void mothership_disable_part_flags(Moby *moby) {
     MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
@@ -138,10 +132,10 @@ void mothership_disable_part_flags(Moby *moby) {
 
     slot = state->held;
     if (slot != 0)
-        *(int *)((char *)slot + 0x98) = 0;
+        slot[38] = 0;
     slot = state->held_child;
     if (slot != 0)
-        *(int *)((char *)slot + 0x98) = 0;
+        slot[38] = 0;
     slot = (int *)(state->links);
     for (i = 4; i >= 0; i--) {
         if (*slot != 0)
@@ -195,7 +189,6 @@ void mothership_restart_beam_effect(Moby *moby) {
     gfx_register_final_draw_callback(mothership_apply_fade_ratio, moby);
 }
 
-/* Calls the measured shared helper with the measured ratio expression. */
 /* Passes the current fade amount to the screen effect. */
 void mothership_apply_fade_ratio(void) {
     gfx_set_clear_color_packet(g_mothership_clear_red, g_mothership_clear_green, g_mothership_clear_blue,
@@ -206,7 +199,6 @@ void mothership_apply_fade_ratio(void) {
 /* Sets the boss timer value used by the attack logic. */
 void mothership_set_timer_value(float value) { g_boss_timer_value = value; }
 
-/* Copies the measured word of every live slot into the object the argument names. */
 /* Gives all the boss parts their normal object flags back. */
 void mothership_restore_part_flags(Moby *moby) {
     MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
@@ -229,7 +221,6 @@ void mothership_restore_part_flags(Moby *moby) {
     moby->collision = moby->pclass->collision;
 }
 
-/* Releases the three measured handles of the level state. */
 /* Frees the boss effect handles when the boss fight ends. */
 void mothership_free_effect_handles(void) {
     MothershipVars *state;
@@ -353,8 +344,6 @@ extern float g_ease_time_scale __attribute__((sda));
 /* Returns the new value in $f0. Declared void, the call leaves $f0 free and the measure
  * reloaded right after it takes $f0 where retail has $f1. */
 
-/* Springs the first measure toward its target at the three scaled global rates, and latches
- * it once it is within a tenth of the target. */
 /* Eases a boss value toward its target, and stops once it is close enough. */
 void mothership_ease_value_to_target(Moby *moby) {
     MothershipVars *vars = moby->pvars;
@@ -383,7 +372,6 @@ extern void *g_mothership_beam_end_handles[8][3];
    lui/addiu pair into one register, as retail does (an incomplete or 16-byte array splits it) */
 extern void *g_mothership_effect_handles[2];
 
-/* Releases the measured handles, then every object handle of the three tables, and clears them. */
 /* Removes all the boss's effect objects and handles, and clears them. */
 void mothership_release_effect_handles(char *boss) {
     MothershipVars *vars = ((Moby *)boss)->pvars;

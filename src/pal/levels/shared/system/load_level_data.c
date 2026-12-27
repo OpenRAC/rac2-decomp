@@ -18,6 +18,7 @@
  * the second packet buffer, and each user has its own local for it, and cam_set_transition_frames takes 7.0f.
  */
 #include "common.h"
+#include "structs/level_settings.h"
 #include "moby_classes.h"
 #include "structs/path.h"
 #include "structs/point_light.h"
@@ -270,7 +271,7 @@ char *LoadLevelData_pal(int reload)
     g_fog_far_intensity_l00 = *(float *)(p + 0xC);
     g_death_height = *(float *)(p + 0x10);
     g_spherical_world_l00 = 0;
-    p += 0x14;
+    p += sizeof(LevelFogSettings);
     if (*(int *)p) {
         g_spherical_world_l00 = 1;
         g_spherical_world_center_l00 = *(float *)(p + 4);
@@ -278,30 +279,30 @@ char *LoadLevelData_pal(int reload)
         g_level_float_param_second = *(float *)(p + 0xC);
         g_level_float_param_third = 1.0f;
     }
-    start_pos = (float *)(p + 0x10);
-    p += 0x20;
-    g_hero_moby_default.unk_040 = *(int *)p;
-    g_hero_moby_default.unk_044 = *(int *)(p + 4);
-    g_hero_moby_default.unk_048 = *(int *)(p + 8);
+    start_pos = ((LevelStartSettings *)p)->ship_position;
+    p += sizeof(LevelStartSettings);
+    g_hero_moby_default.ship_path = ((LevelShipSettings *)p)->path;
+    g_hero_moby_default.ship_camera_start_cuboid = ((LevelShipSettings *)p)->camera_start_cuboid;
+    g_hero_moby_default.ship_camera_end_cuboid = ((LevelShipSettings *)p)->camera_end_cuboid;
     g_level_chunks_l00.count = 0;
-    p += 0x10;
-    if (*(int *)(p + 0xC)) {
+    p += sizeof(LevelShipSettings);
+    if (((LevelChunkPlane *)p)->count) {
         int i;
 
-        g_level_chunks_l00.count = *(int *)(p + 0xC);
+        g_level_chunks_l00.count = ((LevelChunkPlane *)p)->count;
         for (i = 0; i < g_level_chunks_l00.count; i++) {
             LevelChunks *entry = (LevelChunks *)((char *)&g_level_chunks_l00 + (i << 4));
 
-            entry->plane_points[0][0] = *(float *)p;
-            entry->plane_points[0][1] = *(float *)(p + 4);
-            entry->plane_points[0][2] = *(float *)(p + 8);
-            entry->plane_normals[0][0] = *(float *)(p + 0x10);
-            entry->plane_normals[0][1] = *(float *)(p + 0x14);
-            entry->plane_normals[0][2] = *(float *)(p + 0x18);
-            p += 0x20;
+            entry->plane_points[0][0] = ((LevelChunkPlane *)p)->point[0];
+            entry->plane_points[0][1] = ((LevelChunkPlane *)p)->point[1];
+            entry->plane_points[0][2] = ((LevelChunkPlane *)p)->point[2];
+            entry->plane_normals[0][0] = ((LevelChunkPlane *)p)->normal[0];
+            entry->plane_normals[0][1] = ((LevelChunkPlane *)p)->normal[1];
+            entry->plane_normals[0][2] = ((LevelChunkPlane *)p)->normal[2];
+            p += sizeof(LevelChunkPlane);
         }
     } else {
-        p += 0x20;
+        p += sizeof(LevelChunkPlane);
     }
     g_global_sound_count_l00 = *(int *)p;
     UpdateFog();

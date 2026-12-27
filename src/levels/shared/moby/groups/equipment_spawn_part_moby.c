@@ -2,9 +2,6 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-
-/* Arms the rung the factory returns: stamps the five flag bytes, binds the owner and the handle,
- * copies the owner's position and three matrix rows into the rung, folds the rate, then starts it. */
 /* Creates a part object of the given class next to its owner. It copies the owner's position and turn, and the mirror flag marks the second, flipped copy. */
 char *equipment_spawn_part_moby(Moby *owner, char *mirror, int kind, f32 size_scale)
 {

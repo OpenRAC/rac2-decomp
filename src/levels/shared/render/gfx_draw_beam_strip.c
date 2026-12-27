@@ -8,8 +8,6 @@
 extern void gfx_init_beam_packet(void *);
 extern CameraSystem g_camera_l05;
 
-/* The gfx_draw_glowing_strip strip with this level's own setup helper: one strip from start
-   to end, one colour, a caller texture and each end's basis taken from that end. */
 /* Draws a flat coloured strip between two points, facing the camera. */
 void gfx_draw_beam_strip_l05(Vec4 *start, Vec4 *end, unsigned int color, int texture, float width)
 {

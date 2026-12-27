@@ -45,10 +45,10 @@ void blade_ball_wake_pal(Moby *moby, int alertDelay) {
 
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
-extern void IncrementMaktarTypeCounter(void *, int);
+extern void arena_give_back_attack_turn_l02(void *, int);
 
 /* Lets go of the slot the actor holds (+0x19C) when that slot's record still names it and is live,
-   ends the state at +0x1B8 when it is 1 (IncrementMaktarTypeCounter), starts the effect pair when the actor
+   ends the state at +0x1B8 when it is 1 (arena_give_back_attack_turn_l02), starts the effect pair when the actor
    is shown (+0x31), then clears the state and the shared fields as flamethrower_robot_knock_out does. */
 void blade_ball_explode_pal(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
@@ -62,7 +62,7 @@ void blade_ball_explode_pal(Moby *moby) {
     vars->slot = -1;
     if ((s16)vars->was_hit == 1) {
         vars->was_hit = 0;
-        IncrementMaktarTypeCounter(moby->parent, moby->oclass);
+        arena_give_back_attack_turn_l02(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0.3f, 0.0f, 0, 0, 0, 0);

@@ -113,6 +113,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *moby, void *unused, float *
         FastVecAdd(velocity, velocity, drift);
         part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0xFF8F00, spin_speed, 127, 127, size * 210000.0f, vars->scale * 2100.0f, 0.00584f, 5);
     }
+
     for (puff_index_3 = 0; puff_index_3 < vars->molten_rocks; puff_index_3++) {
         float heading, angle, size, speed;
         int life, spin_speed;
@@ -135,6 +136,8 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *moby, void *unused, float *
         FastVecAdd(velocity, velocity, drift);
         part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0xFF6430, spin_speed, 127, 127, size * 210000.0f, vars->scale * 2100.0f, 0.00584f, 3);
     }
+
+    /* Trails that fly off in a cone around the front of the moby. */
     for (trail_index = 0; trail_index < vars->lines; trail_index++) {
         float roll, turn;
         speed = math_random_float_range(15.0f, 20.0f) * vars->scale * 0.020000001f;
@@ -161,6 +164,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *moby, void *unused, float *
     angle = fast_arc_tan(g_camera_l00.pos[0] - moby->position[0], g_camera_l00.pos[1] - moby->position[1]);
     for (smoke_idx = 0; smoke_idx < vars->clouds; smoke_idx++) {
         float radius, roll, turn;
+
         position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;
         spin_side = -spin_side;
         position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;

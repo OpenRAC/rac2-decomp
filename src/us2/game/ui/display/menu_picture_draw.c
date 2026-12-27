@@ -20,12 +20,10 @@
 
 /* menu_picture_draw_us2, the USA v2.00 copy of menu_picture_draw: the same C. */
 
-/* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 /* A menu page: the page the back button opens and the menu taking input. */
 /* The menu system g_menu_system: its current page, the page to open next and the flag that
  * keeps the menu from closing. */
 
-/* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 /* map_page_frame_enter: owner ABI/declaration review retained. */
 
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
@@ -34,8 +32,6 @@ typedef unsigned long long undefined8;
 extern MenuSystem g_menu_system;
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
-/* Halves the stream length while it marks the slots whose key is older than the clock and
-   (outside the mode) asks for the next block; the result picks state 1 or 3. */
 /* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
 /* Advances the loader: starts the read, then unpacks the loaded block and relocates its entries. */
 #define NOT_SDA __attribute__((section(".data")))
@@ -48,22 +44,11 @@ extern MenuSystem g_menu_system;
 /* The select sits in a `static inline short` helper so that it stays a
    branch: jump.c turns an if into movz/movn only when its arm sets a
    full register, and the inline's short return value is a subreg. */
-/* Scans the object's 24 effect slots: a slot whose entry flag is clear, whose
-   "used" byte is set, and whose table word is zero is skipped.  Slot 7 also
-   skips a live, in-range material.  The remaining slots dispatch by slot
-   number: most first test the material on the shared record, and every slot
-   that is still live is handed to the effect runner with the "run" flag. */
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
 
 extern DisplayBuffers g_screen_adjust_offsets;
 
-/* Draws the object at the screen position in g_screen_adjust_offsets, sized by the object's own width
-   and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
-   counter: with the 0x40000 flag set it is the counter itself, scaled and clamped, and
-   without it the colour is plain 0x80808080. Returns 0 when the object draws nothing. */
 /* Re-initialises a state block: clears field 68, builds two sub-records from the flag word at field 52 masked with 0x200, substitutes a default record for any that came back zero, then clears field 92, sets fields 84 and 80 to -1 and returns 0. */
-
-
 
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];
@@ -133,11 +118,7 @@ int menu_picture_draw_us2(MenuPanel *menu)
 
 /* The stream block g_disc_table seen as its two tables of five {start, length} reads,
    picked by g_language modulo 5. */
-/* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
-   states 0 to 4, or -1 when a read is refused. */
-/* The map screen's frame: the page and image being shown and the two frame textures. */
 /* The frame counter as an incomplete sda array: retail's tied absolute macro load. */
-/* Draws the textured frame around the map dialog, scrolling the inner texture. */
 /* Choice list input: close, back, row navigation and cycling the selected row's value. */
 
 undefined8 save_question_leave(int param_1);
@@ -150,5 +131,3 @@ undefined8 save_question_leave(int param_1);
 /* rac1-decomp src/game/pause.c: func_00222D70 */
 /* `in_level_movie_lists[(unsigned)g_current_map_index % 19]`; the older near-miss
    predated MACRO_ADDR. */
-
-/* Two-branch draw set-up: copies a 2-byte record from one of two tables into a 16-byte local, then issues a draw call with five float arguments (scale, per-instance angle, two constants, colour value) plus a 64-bit attribute word, a geometry handle, a fifth integer argument -1 and a local buffer. */

@@ -12,13 +12,9 @@
 #include "game/text.h"
 #include "structs/attach_slot_entry.h"
 
-extern char *cam_init_object_table_b(void *p);
+extern char *bar_construct_l00(void *p);
 
 extern char *icon_construct_l00(void *p);
-
-
-
-
 
 /* Qwen draft (branch qwen/autonomy, 56f9a59b), checked by tools/check.py */
 void text_panel_update_mode(int);
@@ -28,10 +24,7 @@ void text_panel_draw_scaled(int);
 
 extern char g_directional_lights[];
 
-
 extern char g_camera[];
-
-
 
 /* lot15 -- first CALL-BEARING body: the call family is now open. */
 extern int RotateThreadReadyQueue(s32);
@@ -64,10 +57,10 @@ unsigned char *hud_parts_construct(UiHudParts *parts)
     int i;
 
     for (i = 25, item = parts; i != -1; i--) {
-        cam_init_object_table_b(item);
+        bar_construct_l00(item);
         item += 72;
     }
-    cam_init_object_table_b(&parts->extra_bar);
+    bar_construct_l00(&parts->extra_bar);
     hud_construct(&parts->hud);
     icon_construct_l00(&parts->icon);
     text_panel_shutdown(&parts->help_box);
@@ -313,10 +306,6 @@ void hud_reset_render_state(void *owner)
     update_camera_view_matrices();
 }
 
-/* The two "slot" sub-objects of a level object: each holds an index into the
-   entry table, and the entry gives the packet the slot writes to. */
-
-
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets(char *menu)
 {
@@ -346,12 +335,18 @@ extern int g_screen_offset_x __attribute__((sda));
 extern int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
 extern char *g_dma_packet_cursor_l00[] __attribute__((sda));
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xB4];
+    /* 0xB4 */ s16 unk_B4;
+    /* 0xB6 */ s16 unk_B6;
+} GfxDrawShadowedSprite;
+
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
 {
     int *packet = g_shadowed_sprite_packet;
-    packet[8] = g_screen_offset_x + *(short *)(sprite + 0xB4);
-    packet[9] = g_screen_offset_y + *(short *)(sprite + 0xB6);
+    packet[8] = g_screen_offset_x + ((GfxDrawShadowedSprite *)sprite)->unk_B4;
+    packet[9] = g_screen_offset_y + ((GfxDrawShadowedSprite *)sprite)->unk_B6;
     FastMemCopy(g_dma_packet_cursor_l00[0], packet, 48);
     g_dma_packet_cursor_l00[0] += 48;
     tex_upload_object_textures(sprite, 1);
@@ -366,11 +361,11 @@ void mpeg_start_decoder_dma(void) {
     RotateThreadReadyQueue(1);
 }
 
-extern char *g_movie_player_state[] __attribute__((sda));
+extern MovieState *g_movie_player_state[] __attribute__((sda));
 
 /* Tells whether the movie sound buffer has filled up enough. */
 int mpeg_is_audio_buffer_full(void) {
-    return mpeg_is_audio_primed((u8 *)(g_movie_player_state[0] + 0xD9100));
+    return mpeg_is_audio_primed(&g_movie_player_state[0]->audio);
 }
 
 extern char g_str_mpeg_debug_value[];
@@ -381,11 +376,9 @@ void mpeg_set_debug_value(void *value) {
     STUB_printf(g_str_mpeg_debug_value, value);
 }
 
-extern char *g_movie_player_state[] __attribute__((sda));
-
 /* Keeps the movie sound playing if it is active. */
 void proceedAudio(void) {
-    mpeg_update_audio_if_active((int *)(g_movie_player_state[0] + 0xD9100));
+    mpeg_update_audio_if_active(&g_movie_player_state[0]->audio);
 }
 
 /* Resets the movie sound transfer and reports success. */
@@ -604,9 +597,9 @@ int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffe
     if (length < first_size)
         first_size = length;
     second_size = length - first_size;
-    mpeg_get_audio_write_pointers((s32 *)(g_movie_player_state[0] + 0xD9100), &first_address, &first_count, &second_address, &second_count);
+    mpeg_get_audio_write_pointers(&g_movie_player_state[0]->audio, &first_address, &first_count, &second_address, &second_count);
     copied = mpeg_copy_split_buffer(first_address, first_count, second_address, second_count, source, first_size, read_buffer, second_size);
-    audioDecEndPut((s32 *)(g_movie_player_state[0] + 0xD9100), copied);
+    audioDecEndPut(&g_movie_player_state[0]->audio, copied);
     return copied > 0;
 }
 

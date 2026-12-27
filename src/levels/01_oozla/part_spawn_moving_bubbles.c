@@ -8,11 +8,9 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-
 extern float level_get_water_height(void);
 extern f32 g_water_height_l01[];
 
-/* Same body as swamp_beast_spawn_bubbles, with this function's own callees. */
 /* Makes bubbles while the object moves and spawns a splash when it is fast enough. */
 void part_spawn_moving_bubbles(Moby *moby)
 {

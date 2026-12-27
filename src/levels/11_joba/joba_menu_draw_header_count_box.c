@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "pvars/joba_arena.h"
 #include "enums/text_id.h"
 #include "structs/moby.h"
@@ -70,10 +71,10 @@ void joba_menu_draw_header_count_box(Moby *moby) {
     boxH = scaled_coord(g_header_box_a_height, scale, half, one);
     FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, boxH,
                   g_header_box_window_last_arg, 3);
-    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
+    if (state->selected_challenge == JOBA_CHALLENGE_GRAVITY_BOOTS && g_game_flag_table[arena_get_challenge_flag_index(JOBA_CHALLENGE_GRAVITY_BOOTS)] < 2) {
         text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_THE_GRAVITY_BOOTS);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
-    } else if (state->selected_challenge == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
+    } else if (state->selected_challenge == JOBA_CHALLENGE_INFILTRATOR && g_game_flag_table[arena_get_challenge_flag_index(JOBA_CHALLENGE_INFILTRATOR)] < 2) {
         text = (char *)GetLocalizedString(TEXT_YOU_HAVE_EARNED_THE_INFILTRATOR);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {

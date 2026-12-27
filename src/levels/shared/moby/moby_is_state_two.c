@@ -23,8 +23,6 @@ typedef struct MobyIs2Vars {
     /* 0x04 */ f32 unk_04;
 } MobyIs2Vars;
 
-
-/* Plays one of nine resident messages, chosen by the sub-object's state word. */
 /* True while the record's state byte still says 2. */
 int moby_is_state_two(Moby *object) {
     return object->state == 2;

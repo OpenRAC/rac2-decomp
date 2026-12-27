@@ -17,7 +17,6 @@ extern CameraSystem g_camera_l11 __attribute__((nosda));
 extern u32 g_effect_quad_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
-/* Same body as gfx_draw_beam_end_flare_l02, with this function's own callees. */
 /* Draws a bright flare that always faces the camera. */
 void gfx_draw_beam_end_flare_l11(Moby *object)
 {

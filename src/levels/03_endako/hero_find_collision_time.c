@@ -176,6 +176,13 @@ void level_update_objects(void)
 
 extern u8 *g_menu_active_entries_l03;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u16 unk_10;
+    /* 0x12 */ u8 pad_12[0x12];
+    /* 0x24 */ s16 unk_24;
+} LevelCountActiveEntriesEntry;
+
 /* Counts the entries in the level list that are type 1 and not yet switched off. Returns 1 when there is no list. */
 s32 level_count_active_entries(void)
 {
@@ -187,8 +194,8 @@ s32 level_count_active_entries(void)
         return 1;
     entry = list;
     while (*(s16 *)entry != 0) {
-        if (*(s16 *)(entry + 0x24) == 1) {
-            if ((*(u16 *)(entry + 0x10) & 2) == 0)
+        if (((LevelCountActiveEntriesEntry *)entry)->unk_24 == 1) {
+            if ((((LevelCountActiveEntriesEntry *)entry)->unk_10 & 2) == 0)
                 count++;
         }
         entry += 0x28;
@@ -201,7 +208,6 @@ extern MoveController *moby_get_move_controller(char *a0);
    registers up in: int, int, float, int, float, float. */
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float f13, float f14);
 
-/* Aim the record at the shape the caller found. */
 /* Works out which way an enemy should turn toward its target, adding a sideways sway that flips direction every so often. */
 int enemy_aim_toward_target(Moby *self, float *target, char *third, float amount, float f13, float f14)
 {

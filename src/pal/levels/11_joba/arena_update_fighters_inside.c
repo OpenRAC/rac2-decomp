@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "moby_classes.h"
@@ -113,10 +114,10 @@ void arena_reset_encounter_pal(Moby *obj) {
         state->camera_guide = 0;
     }
     if (g_level_chunks_l11.current != 0) {
-        level_load_chunk_pal(0, state->request_key);
+        level_load_chunk_pal(0, state->outside_music);
     }
     vec_clear_128(buf);
-    if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
+    if (g_game_flag_table[arena_get_challenge_flag_index(JOBA_CHALLENGE_INFILTRATOR)] != 0) {
         buf[2] = 2.16f;
         hero_reset_position_and_direction_pal(g_cuboids_l11[state->exit_cuboid].position, buf, 0, 1);
     } else {
@@ -125,7 +126,7 @@ void arena_reset_encounter_pal(Moby *obj) {
     }
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers_pal(obj);
-    script_queue_keyed_request(state->request_key, state->request);
+    script_queue_keyed_request(state->outside_music, state->outside_music_value);
     g_arena_challenge_index_l11 = -1;
 
 }

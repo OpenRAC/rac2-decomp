@@ -26,33 +26,34 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "pvars/swingshot_hook.h"
 #include "structs/vector.h"
 
 
-/* Creates the Swingshot hook at the owner's grip, remembers its owner and follow distance, and returns it. */
-s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
+/* Creates the Swingshot hook at the owner's grip, remembers its owner and its speed, and returns it. */
+s32 swingshot_hook_spawn(Moby *owner, f32 speed) {
     Moby *hook;
-    s32 hook_vars;
+    SwingshotHookVars *hook_vars;
 
     hook = CreateMoby(MOBY_CLASS_SWINGSHOT_HOOK);
     if (hook != 0) {
-        hook_vars = ((s32)hook->pvars);
-        (*(f32 *)((s8 *)hook_vars + 4)) = follow_distance;
-        (*(s32 *)((s8 *)hook_vars + 0)) = owner;
+        hook_vars = hook->pvars;
+        hook_vars->speed = speed;
+        hook_vars->swingshot = owner;
         hook->update_dist = 0xFF;
         hook->draw_dist = 0xFF;
-        ((s8)hook->in_view) = 1;
+        hook->in_view = 1;
         set_moby_color(hook, 0x80, 0x80, 0x80);
         moby_transform_joint_to_world(owner, 0, hook->position);
-        (*(VecQuad *)hook->rot_rows) = (*(VecQuad *)owner->rot_rows);
-        (*(VecQuad *)hook->rot_rows[1]) = (*(VecQuad *)owner->rot_rows[1]);
-        (*(VecQuad *)hook->rot_rows[2]) = (*(VecQuad *)owner->rot_rows[2]);
+        *(VecQuad *)hook->rot_rows = *(VecQuad *)owner->rot_rows;
+        *(VecQuad *)hook->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
+        *(VecQuad *)hook->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
         if (hook->next_seq != 0) {
             anim_start_blended(hook, 0, 0, 0xA);
         }
         refresh_moby_spatial_bounds(hook);
-        ((s8)hook->state) = 0;
-        hook->flags = hook->flags | MOBY_NO_BOUNDS;
+        hook->state = 0;
+        hook->flags |= MOBY_NO_BOUNDS;
     }
     return hook;
 }

@@ -56,9 +56,6 @@ float math_lerp_float_l30(float from, float to, float blend) {
     return from * (1.0f - blend) + to * blend;
 }
 
-/* Clears the 0x1B00-byte block and lays a 24-by-24 grid of two-float cells over the table at
-   0x235560: every cell's first float comes from its row index and its second from its column,
-   both on a one-sixth step starting at -2. */
 /* Sets up the museum water surface: it clears the heights and lays out the 24 by 24 points of the water grid. */
 void museum_water_init_grid(void) {
     int i;
@@ -107,8 +104,6 @@ void museum_trigger_update(Moby *obj) {
     }
 }
 
-/* Walks the context's 27-word handle table and adopts the first live one the shared probe
-   accepts, stamping its index at +0x144 and the handle at +0x140; -1 when none is live. */
 /* Looks through the object's list of entries for the first one that is still active and remembers it. */
 int museum_find_active_exhibit_entry(Moby *obj) {
     MuseumExhibitSelectorVars *vars = obj->pvars;

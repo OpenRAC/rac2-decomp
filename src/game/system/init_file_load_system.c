@@ -5,8 +5,6 @@
 extern void STUB_printf(void *);
 extern char g_str_sound_message[];
 
-/* Resident file-load state and three streaming channel records. */
-
 /* Sets the music and file-load state to its starting values and registers the load callbacks. */
 void InitFileLoadSystem(void)
 {

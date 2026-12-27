@@ -48,7 +48,6 @@ typedef struct {
     int sound;
 } MotionState;
 
-
 extern int g_level_frame_count_l01[] __attribute__((sda));
 extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern float g_coll_ground_height_l01;
@@ -67,7 +66,6 @@ extern char g_str_number_format_thousands[];
 extern char g_str_number_format_plain[];
 
 extern int sprintf(char *dst, char *fmt, ...);
-
 
 extern WeaponRow g_weapon_table_l01[];
 
@@ -94,7 +92,6 @@ extern void ApplyHeroAxisScales(void);
 extern void coll_clear_map_bits_around_pos(void *a0);
 
 extern void UpdateHeroMobyProbedHeightBounds(void);
-
 
 extern void hero_empty_hook(int a0, int a1);
 
@@ -130,7 +127,6 @@ typedef struct {
 } SpatialTriggerSettings;
 
 extern CollisionHit g_collision_hit_l01;
-
 
 extern int g_collision_hit_count;
 
@@ -300,7 +296,7 @@ int ProbeLedgeGrab(void *position, void *unused, ProbeLedgeGrabOut *out)
         }
         height=cam_get_view_space_height(to_hit);
         if(height+g_hero.ground_distance<1.8f || height<0.5f) return 0;
-        *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
+        *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; wall_ray_end[2]=down;
         matrix_mul_vec3(wall_ray_end,wall_ray_end,&g_hero);
         found_wall=0;
         FastVecAdd(wall_ray_end,wall_ray_end,top_point);
@@ -338,7 +334,7 @@ int ProbeLedgeGrab(void *position, void *unused, ProbeLedgeGrabOut *out)
                     vec_scale_to_length(out,(char *)&g_hero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
                     FastVecAdd(out,(u8 *)out+0x10,out);
-                    out->unk_24=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
+                    out->unk_24=fast_arc_tan(*(float *)(wall_normal),wall_normal[1]);
                     out->unk_28=1;
                 }
                 return 1;
@@ -670,10 +666,16 @@ void moby_set_state_in_list(int list, int state)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ f32 unk_74;
+} MobyResetVarsDefaultsVars;
+
 /* Resets two values in a moby's private data to their starting values. */
-void moby_reset_vars_defaults(char *vars) {
-    *(int *)(vars + 0x70) = 0;
-    *(float *)(vars + 0x74) = 0.2f;
+void moby_reset_vars_defaults(MobyResetVarsDefaultsVars *vars) {
+    vars->unk_70 = 0;
+    vars->unk_74 = 0.2f;
 }
 
 /* chain of four probes on the same object; the first that reports a hit picks the code */
@@ -1014,7 +1016,6 @@ int moby_turn_to_yaw(void *moby, float value) {
     return 1;
 }
 
-/* shared native body of family d1b66aa7f0ecd20d */
 /* Writes a number as text with thousands separators, such as 1,234,567. */
 void text_format_number_separators(char *dst, int number, int idx)
 {

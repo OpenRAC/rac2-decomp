@@ -7,6 +7,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pal_frames.h"
+
 extern void part_spawn_spark_effect_pal(Vec4 *, void *, float);
 extern unsigned char *part_spawn_bubble_pal(Vec4 *, Vec4 *, float, float);
 
@@ -90,12 +92,12 @@ void EmitHeroTimedEffects_pal(void) {
         for (index = 56; index >= 0; --index) {
             firstLife = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
             secondLife = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);
-            speed = math_random_float_range(PAL_SPEED(PER_SEC(0.15f)), PAL_SPEED(PER_SEC(0.57f)));
+            speed = math_random_float_range(PER_SEC(PAL_SPEED(0.15f)), PAL_SPEED(PER_SEC(0.57f)));
             qcopy(&position, timer - 0x49E);
             firstAngle = math_random_angle();
             secondAngle = math_random_angle();
             vec_build_spherical_offset(velocity.f, speed, firstAngle, secondAngle);
-            part_spawn_scaling(&position, &velocity, color, 0x70F0, 33, firstLife, secondLife, 1);
+            part_spawn_scaling(&position, &velocity, color, 0x70F0, PAL_FRAMES(40), firstLife, secondLife, 1);
         }
         g_hero.foot_smoke_timer = math_random_int_range(2, 6);
     }

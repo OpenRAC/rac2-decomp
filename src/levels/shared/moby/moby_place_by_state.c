@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id.h"
 #include "missions.h"
 #include "enums/progress_flag.h"
@@ -29,7 +30,7 @@ extern float g_billboard_quad_param_c __attribute__((sda));
 
 extern float g_billboard_quad_size_b __attribute__((sda));
 
-extern char *g_arena_challenge_table_2[1] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[1] __attribute__((sda));
 
 extern int arena_get_challenge_save_index(int);
 
@@ -86,24 +87,18 @@ void part_spawn_fading_spark(void *owner)
     }
 }
 
-/* The kind's table gives a count; the kind's own helper gives the kind's id. */
-
-/* The byte table the count is read from, at its address in the boot's resident memory. */
-
-/* Returns an arena challenge entry's value at 0xC, multiplied by 0.3 for each count in its save
-   byte and kept between 500 and the base value; times 10 when the global byte flag is set.
-   Probably the bolt prize. */
-int moby_compute_scaled_entry_value(int entry) {
+/* The bolts for winning a challenge: 0.3 times as many for each time it was won before, but 500 at least. */
+int arena_get_prize(int entry) {
     float value;
     int i = 0;
 
-    value = IntToFloat(*(int *)(g_arena_challenge_table_2[entry] + 0xC));
+    value = IntToFloat(g_arena_challenge_table_2[entry]->prize);
     while (i < g_game_flag_table[arena_get_challenge_save_index(entry)]) {
         value *= 0.3f;
         i++;
     }
     {
-        float base_value = (float)*(int *)(g_arena_challenge_table_2[entry] + 0xC);
+        float base_value = (float)g_arena_challenge_table_2[entry]->prize;
 
         if (base_value < value)
             value = base_value;
@@ -115,19 +110,18 @@ int moby_compute_scaled_entry_value(int entry) {
     return FloatToInt(value);
 }
 
-/* Returns an arena challenge entry's value at 0x10, multiplied by 0.33333 for each count in its
-   save byte, kept between 5 and the base value, then times 32. */
-int moby_compute_scaled_entry_value_shifted(int entry) {
+/* The experience for winning a challenge: a third for each time it was won before. */
+int arena_get_prize_experience(int entry) {
     float value;
     int i = 0;
 
-    value = IntToFloat(*(int *)(g_arena_challenge_table_2[entry] + 0x10));
+    value = IntToFloat(g_arena_challenge_table_2[entry]->experience);
     while (i < g_game_flag_table[arena_get_challenge_save_index(entry)]) {
         value *= 0.33333f;
         i++;
     }
     {
-        float base_value = (float)*(int *)(g_arena_challenge_table_2[entry] + 0x10);
+        float base_value = (float)g_arena_challenge_table_2[entry]->experience;
 
         if (base_value < value)
             value = base_value;

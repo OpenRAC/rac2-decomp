@@ -15,7 +15,6 @@ extern char *sprite_construct_l00(void *p);
 
 extern char *label_construct_l00(void *p);
 
-/* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
 /* Updates a text panel each frame according to its mode, unless it is hidden. */
 void text_panel_update_mode(UiTextBox *panel)
 {
@@ -40,7 +39,6 @@ void ui_nop_d(UiTextBox *object)
 {
 }
 
-/* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 /* Sets up the eight text parts of the mission screen and returns the screen. */
 void *mission_screen_construct(UiMissionScreen *screen)
 {
@@ -100,7 +98,6 @@ int mission_screen_place_parts(UiMissionScreen *screen)
     return 0;
 }
 
-/* early-returns when a 32-bit field is zero, otherwise calls one helper four times and another three times with fixed byte offsets off the argument pointer. */
 /* Draws the seven text parts of the mission screen, if it is visible. */
 void mission_screen_draw_parts(UiMissionScreen *screen)
 {

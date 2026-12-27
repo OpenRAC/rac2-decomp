@@ -6,10 +6,8 @@
 #include "game/render.h"
 #include "game/math.h"
 
-
 extern u32 g_moby_group_lists_l15[];
 extern char *g_moby_pool_start_l15[] __attribute__((sda));
-
 
 /* Stores the second argument into the record the lookup returned. */
 void moby_set_record_callback(int id, void *value)
@@ -50,10 +48,6 @@ s32 CountActiveLinkedListObjects(char *list) {
     } while (*(s16 *)cursor++ >= 0);
     return count;
 }
-
-
-/* ResetGornStageCounters: attempt kept in drafts (148 bytes, +0x4 differs). */
-
 
 /* snd_clamp_copy_volumes: attempt kept in drafts (176 bytes, 4 instructions over). */
 extern unsigned char g_gorn_armed_data[];

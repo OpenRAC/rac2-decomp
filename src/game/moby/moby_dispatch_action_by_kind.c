@@ -2,7 +2,6 @@ typedef unsigned long long u64;
 #include "include_asm.h"
 #include "names.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
     unsigned char reserved_00[0x18];
     unsigned char enabled;
@@ -11,7 +10,6 @@ typedef struct {
     unsigned char reserved_1b[0x65];
     unsigned char payload[1];
 } SDataCallDispatchContext;
-
 
 extern int g_spherical_world;
 

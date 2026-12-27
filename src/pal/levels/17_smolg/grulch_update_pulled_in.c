@@ -6,6 +6,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} GrulchUpdatePulledInGActiveOrbL17;
+
 /* grulch_update_pulled_in_pal, the PAL copy of grulch_update_pulled_in: the same C, where rename anim_start_blended becomes anim_start_blended_pal; scale g_grulch_pull_decay. */
 
 extern u8 g_grulch_anim_index;
@@ -27,8 +33,8 @@ int grulch_update_pulled_in_pal(Moby *object) {
     if (object->next_seq != g_grulch_anim_index)
         anim_start_blended_pal(object, g_grulch_anim_index, 0, 8);
     if (g_active_orb_l17) {
-        heading = fast_arc_tan(object->position[0] - *(float *)(g_active_orb_l17 + 0x10),
-                               object->position[1] - *(float *)(g_active_orb_l17 + 0x14));
+        heading = fast_arc_tan(object->position[0] - ((GrulchUpdatePulledInGActiveOrbL17 *)g_active_orb_l17)->unk_10,
+                               object->position[1] - ((GrulchUpdatePulledInGActiveOrbL17 *)g_active_orb_l17)->unk_14);
         angle = FastAddRotations(object->rot[2],
             fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
         target = g_active_orb_l17 + 0x10;

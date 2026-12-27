@@ -22,13 +22,20 @@ extern int g_hollow_world_alt;
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} UpdateDamoselHeroGroundCollisionHitObj;
+
 /* Probes the ground under the hero each frame and records floor height, slope and surface type. */
 void UpdateDamoselHeroGroundCollision(void) {
     Vec4 probe_end, probe_start, edge_dir, side_start, side_end, side_tilt, side_normal;
     s32 flag;
     s32 i;
     f32 angle;
-    u8 *hit_obj;
+    UpdateDamoselHeroGroundCollisionHitObj *hit_obj;
     Vec4 *ground_normal;
     Hero *hero;
 
@@ -81,11 +88,11 @@ void UpdateDamoselHeroGroundCollision(void) {
             g_hero.on_no_walk_moby = 1;
         }
         hit_obj = moby_get_target_info(g_collision_hit_l18.moby);
-        if (hit_obj != 0 && (*(u16 *)(hit_obj + 0x1E) & 8)) {
+        if (hit_obj != 0 && (hit_obj->unk_1E & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
         hit_obj = moby_get_ride(g_collision_hit_l18.moby);
-        if (hit_obj != 0 && (*(int *)(hit_obj + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
+        if (hit_obj != 0 && (hit_obj->unk_3C & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l18.surface > 0) {
         qcopy(g_hero.ground_point, &g_collision_hit_l18.point);

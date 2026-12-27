@@ -8,10 +8,6 @@
 extern float g_surface_grid_noise_table[];
 extern int g_level_frame_count;
 
-
-/* Fills three columns of the 64-entry, 32-byte-stride table at g_surface_grid_noise_table from the state's
-   parameters, one column for each flag bit (0x10, 0x40, 0x20) the state's word at +0x4C has
-   clear: a sine of the wrapped phase 8 x 8 grid position, a cosine, and a sine again. */
 /* Calculates the wave noise tables that make the surface ripple over time. */
 void surface_grid_update_wave_tables(Moby *object)
 {

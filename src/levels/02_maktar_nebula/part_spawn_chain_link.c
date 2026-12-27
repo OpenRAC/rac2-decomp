@@ -11,10 +11,17 @@
 
 extern ChainLinkPalette g_particle_texture_table_l02;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u8 *prev;
+    /* 0x14 */ u8 pad_14[0xA];
+    /* 0x1E */ s16 unk_1E;
+} PartSpawnChainLinkTail;
+
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
 char *part_spawn_chain_link(VecQuad *pos, Particle *prev, int flag, float scale) {
     Particle *node = part_alloc(PARTICLE_LINKED_EFFECT);
-    char *tail;
+    PartSpawnChainLinkTail *tail;
     char *ptail;
 
     if (node != 0) {
@@ -27,23 +34,23 @@ char *part_spawn_chain_link(VecQuad *pos, Particle *prev, int flag, float scale)
         node->shape = 0;
         if (pos != 0) {
             *(VecQuad *)node->position = *pos;
-            *(short *)(tail + 0x1E) = 1;
+            tail->unk_1E = 1;
         } else {
             vec_copy(node->position, prev->position);
             node->position[2] -= 0.15f;
-            *(short *)(tail + 0x1E) = 0;
+            tail->unk_1E = 0;
         }
         if (flag == 0)
-            *(short *)(tail + 0x1E) = 0xFF;
+            tail->unk_1E = 0xFF;
         node->texture = g_particle_texture_table_l02.ids_078[0];
         if (prev != 0) {
             ptail = prev->data;
             if (node->texture == prev->texture)
                 node->texture = g_particle_texture_table_l02.ids_078[1];
-            *(char **)(tail + 0x10) = prev;
+            tail->prev = prev;
             *(char **)(ptail + 0x14) = node;
         } else {
-            *(char **)(tail + 0x10) = 0;
+            tail->prev = 0;
         }
     }
     return node;

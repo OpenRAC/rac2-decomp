@@ -29,10 +29,6 @@ int mem_copy_words_ret_zero(int *dst, int *src, unsigned int nbytes) {
 ASM_FUNC("asm/core", func_0011F8C0);
 
 /* rac1-decomp src/core/0011DBE8.c: func_0011DC50 */
-/* Reads a word through GetOsdConfigParam, rewrites its 13..15 bit field to 1,
-   pushes it back, re-reads it and restores the original. Returns whether
-   the field read back as 0. `srl` (not `sra`) at the end is the tell that
-   the scratch word is unsigned. */
 /* Tests a hardware setting by changing it, reading it back and restoring it. Returns whether the test passed. */
 int boot_test_hw_bit_field(void) {
     unsigned int saved;

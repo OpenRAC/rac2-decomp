@@ -32,6 +32,12 @@ extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern u8 g_saved_mission_flags[],g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} UpdateTaboraChaseEnemyAIHit;
+
 /* Per-frame state machine of the Spitting Dune Crawler (moby class 2502): waits for its trigger, pops up, walks and chases the hero, spits, gets hurt and dies. */
 void UpdateTaboraChaseEnemyAI(Moby *object)
 {
@@ -270,8 +276,8 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             }
             break;
         case 2:
-            {u8 *hit=(u8 *)state->hit;
-            if(hit)moby_step_at_own_position_factor(object,fast_arc_tan(*(float *)((u8 *)hit + 0x10)-object->position[0],*(float *)((u8 *)hit + 0x14)-object->position[1]));
+            {UpdateTaboraChaseEnemyAIHit *hit=(u8 *)state->hit;
+            if(hit)moby_step_at_own_position_factor(object,fast_arc_tan(hit->unk_10-object->position[0],hit->unk_14-object->position[1]));
             else moby_step_at_own_position_factor(object,fast_arc_tan(state->search_center[0]-object->position[0],state->search_center[1]-object->position[1]));}
             if(object->seq==7 && moby_get_anim_value(object)>24) {
                 crawler_spawn_spit_effect(object);

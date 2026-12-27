@@ -26,8 +26,6 @@ extern s32 g_trail_size_range_gp SDATA(D_L07_001B0E70);
 extern f32 g_trail_life_range[] MACRO_ADDR;
 extern f32 g_trail_life_range_gp SDATA(D_L07_001B0E78);
 
-/* The state block at object + 0x68; only the fields this function touches are named. */
-
 /* Updates a spark trail shot: it flies along its direction under gravity leaving particles, and on
    hitting something it turns into a growing, fading burst that is then removed (PAL: 50 Hz timings). */
 void spark_trail_shot_update_pal(Moby *object)

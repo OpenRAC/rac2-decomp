@@ -11,7 +11,6 @@
 #include "structs/moby_blocks.h"
 #include "structs/levels/enemy_handle_hit_sparks.h"
 
-
 /* enemy_handle_hit_sparks is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
    (the effect flying_enemy_init_and_update and cam_update_zone_control_l23 use). The division stays in a statement of
@@ -46,9 +45,6 @@ extern void mothership_attach_hit_effect(char *);
 
 extern Moby *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
 
-/* Updates the hit state of the object, and when its mask word still has bits set, spawns one
-   particle per set bit (at most ten, fewer the fuller the value at +0x20 is), each launched at
-   a random angle and speed, and clears the bit. */
 /* Handles hits on this object: loses health, plays hit effects, and throws out sparks as it gets more damaged. */
 void enemy_handle_hit_sparks(Moby *moby) {
     DamoselEnemyHandleVars *vars = moby->pvars;

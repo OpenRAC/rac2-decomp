@@ -36,8 +36,6 @@ typedef struct PairWord {
 
 extern PairWord g_pulsing_group_color_pair __attribute__((nosda));
 
-/* The kind's private block at +0x68 of the object and of each entity. */
-
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_level_frame_count_l12 differs from the object's word at +0x350, walks the object's group
    and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */

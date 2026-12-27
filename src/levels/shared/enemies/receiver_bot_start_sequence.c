@@ -48,7 +48,7 @@ void enemy_reset_timer_by_kind(Moby *moby) {
         case MOBY_CLASS_RECEIVER_BOT_2:
             state->state_timer = g_enemy_timer_reset_value;
             break;
-        case 0xED4 /* moby class 3796 */:
+        case MOBY_CLASS_RECEIVER_BOT_3:
             break;
         case MOBY_CLASS_RECEIVER_BOT:
             break;

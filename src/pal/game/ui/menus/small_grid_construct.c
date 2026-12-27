@@ -6,7 +6,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-
 extern char *sprite_construct_l00(u8 *);
 
 extern char *icon_construct_l00(u8 *);
@@ -15,15 +14,10 @@ extern char *label_construct_l00(u8 *);
 
 extern unsigned long long option_list_construct(u8 *);
 
-
-/* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
-
 /* quick_select_screen_add_item follows the menu types below. */
-
 
 /* a menu's table entry: ten bytes, the value a signed short at offset six */
 typedef struct {
@@ -31,8 +25,6 @@ typedef struct {
     short value;
     char reserved08[2];
 } MenuEntry;
-
-/* a menu's state: the selected entry's column and page, a flag and the entry's value */
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
@@ -97,7 +89,6 @@ int small_grid_update_pal(UiSmallGrid *self, unsigned int buttons, MenuEntry *ta
     return 0;
 }
 
-/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* Sets up the eight parts of a tabbed menu and returns it. */
 u8 *tab_screen_construct_pal(UiTabScreen *self) {
     sprite_construct_l00(self);
@@ -111,11 +102,8 @@ u8 *tab_screen_construct_pal(UiTabScreen *self) {
     return self;
 }
 
-
-/* stores three consecutive words; byte-identical across all 27 levels. */
 /* Stores the three entry tables used by the tabs of the menu. */
 void tab_screen_set_tables_pal(UiTabScreen *self, s32 first, s32 second, s32 third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
 void tab_screen_set_enabled_pal(UiTabScreen *self, s32 value) { self->enabled = value; }

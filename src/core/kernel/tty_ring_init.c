@@ -21,7 +21,7 @@
  *     char *self = (char *)&InitBlockData;
  *     InitBlockData = arg0;
  *     *(void **)(self + 0x8) = self + 0x10;
- *     *(int *)(self + 0x4) = 0;
+ *     self[1] = 0;
  *     *(void **)(self + 0xC) = self + 0x10;
  *     return self;
  * }

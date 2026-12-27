@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "structs/arena.h"
 #include "structs/path.h"
 #include "structs/cuboid.h"
 #include "units.h"
@@ -8,6 +10,10 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
+#include "pvars/joba_enemy3.h"
+#include "pvars/joba_fighter.h"
+#include "pvars/security_robot.h"
+#include "pvars/smasher_robot.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -20,12 +26,6 @@
 #include "structs/camera.h"
 
 extern LevelPath *g_paths_l11[];
-
-/* Consumes one positive counter selected by the measured class identifier. */
-typedef struct {
-    u8 prefix[0xe0];
-    s32 fielde0, fielde4, fielde8, fieldec, fieldf0, fieldf4;
-} JobaClassCounterView;
 
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
 extern u8 g_moby_script_data_2_l11[];
@@ -42,13 +42,11 @@ void arena_end_frame(Moby *obj) {
     ui_draw_help_box_l00();
 }
 
-/* clears the state's six-word block and its counters, then restarts the object */
-
 /* Clears the arena's counters and slots so a new challenge can start. */
 void arena_reset_state(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
-    s32 *word_ptr = state->kill_counts;
+    s32 *word_ptr = &state->squads[5];
     state->challenge = -1;
     state->selected_challenge = 0;
     state->wave = -1;
@@ -59,7 +57,7 @@ void arena_reset_state(Moby *obj) {
     state->spawn_slot = 0;
     state->boss = 0;
     moby_set_state(obj, 1, -1);
-    state->previous = 1.0f;
+    state->ring_scale = 1.0f;
     state->camera_guide = 0;
 }
 
@@ -75,7 +73,7 @@ extern void rotor_reset_group(u8 *);
 /* Wakes up the boss of the asked kind and counts it. */
 u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->crowd_list;
+    s32 index = state->fighter_group;
     u16 *cursor;
     Moby *record;
     u8 *list;
@@ -156,32 +154,25 @@ int arena_launch_fighter_toward_target(Moby *object, float *target)
     return 0;
 }
 
-/* Returns the state's 0x200 halfword. */
 /* Returns how many fighters of one kind the arena counted. */
 s16 arena_get_fighter_count(Moby *obj) {
     return ((JobaArenaVars *)obj->pvars)->frames;
 }
 
-/* The weight word (+0x20) of OTHER's state. */
-
-/* Adds OTHER to the group in the state's current slot (+0x120, indexed by +0x18C) when that
-   group exists and accepts it: the class of OTHER is counted (0xD98 +0x100, 0xDCF +0x104,
-   0xDF4 +0x108, 0xDF7 +0x10C, 0xDF9 +0x110 unless the group refuses it, 0xD37 +0x114) and
-   its state's weight set to 1.0. Returns 1 when added, else 0. */
 /* Adds a fighter to the current squad and counts it by kind. Returns 1 when it was added. */
 s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
 {
     JobaArenaVars *state = obj->pvars;
-    u8 *slots = state->enemy_counts;
+    u8 *slots = state->squads;
 
     if (*(u8 **)(slots + (state->spawn_slot << 2)) != 0 &&
         moby_has_free_child_slot_state2(*(u8 **)(slots + state->spawn_slot * 4)) != 0) {
         switch (other->oclass) {
-        case 0xD98 /* Joba security robot */:
+        case MOBY_CLASS_SECURITY_ROBOT:
             state->placed[0] += 1;
             ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
-        case 0xDCF /* Joba smasher robot */:
+        case MOBY_CLASS_SMASHER_ROBOT:
             state->placed[1] += 1;
             ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
@@ -193,7 +184,7 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
             state->placed[3] += 1;
             ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
-        case 0xDF9 /* Joba fighter */:
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
             if (moby_has_any_child_slot_used(*(u8 **)(slots + (state->spawn_slot << 2))) != 0)
                 return 0;
             state->placed[4] += 1;
@@ -204,20 +195,18 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
             ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         }
-        moby_attach_child_first_free_slot(*(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120), other);
+        moby_attach_child_first_free_slot(state->squads[state->spawn_slot], other);
         return 1;
     }
     return 0;
 }
-
-/* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
 
 /* Refreshes every squad slot that is in use. */
 void arena_refresh_squad_slots(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
     for (i = 0; i <= state->spawn_slot; i++) {
-        s32 *slot = (s32 *)((u8 *)state->enemy_counts + i * 4);
+        s32 *slot = (s32 *)((u8 *)state->squads + i * 4);
         if (slot[0] == 0) {
             continue;
         }
@@ -236,7 +225,7 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
     s32 i;
     s32 accepted = 1;
     for (i = 0; i <= state->spawn_slot; i++) {
-        s32 *slot = (s32 *)((u8 *)state->enemy_counts + i * 4);
+        s32 *slot = (s32 *)((u8 *)state->squads + i * 4);
         if (slot[0] == 0) {
             continue;
         }
@@ -249,7 +238,7 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
     if (accepted != 0) {
         s32 j;
         for (j = 0; j <= state->spawn_slot; j++) {
-            *(s32 *)((u8 *)state->enemy_counts + j * 4) = 0;
+            *(s32 *)((u8 *)state->squads + j * 4) = 0;
         }
         state->spawn_slot = 0;
     }
@@ -286,7 +275,7 @@ extern Moby *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda)
 /* Calls the matching handler for every fighter in the arena group. */
 void arena_run_member_handlers(Moby *obj)
 {
-    s32 index = ((JobaArenaVars *)obj->pvars)->crowd_list;
+    s32 index = ((JobaArenaVars *)obj->pvars)->fighter_group;
     u16 *cursor;
     u8 *list;
     Moby *entry;
@@ -300,10 +289,10 @@ void arena_run_member_handlers(Moby *obj)
     do {
         entry = &D_L11_001B359C_base[0][*cursor & 0x7FFF];
         switch (entry->oclass) {
-        case 0xD98 /* Joba security robot */:
+        case MOBY_CLASS_SECURITY_ROBOT:
             security_robot_deactivate(entry);
             break;
-        case 0xDCF /* Joba smasher robot */:
+        case MOBY_CLASS_SMASHER_ROBOT:
             smasher_robot_deactivate(entry);
             break;
         case MOBY_CLASS_FLAMETHROWER_ROBOT:
@@ -312,7 +301,7 @@ void arena_run_member_handlers(Moby *obj)
         case MOBY_CLASS_DRONE:
             drone_reset_to_idle(entry);
             break;
-        case 0xDF9 /* Joba fighter */:
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
             fighter_reset_to_idle(entry);
             break;
         case MOBY_CLASS_FLYING_ENEMY_2:
@@ -357,7 +346,6 @@ u8 *arena_get_center_point(Moby *object) {
     return g_cuboids_l11[state->center_cuboid].position;
 }
 
-/* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
 /* Tells whether a point is inside the arena's floor shape. */
 s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
     JobaArenaVars *state = object->pvars;
@@ -373,51 +361,47 @@ s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
     return result;
 }
 
-/* Returns the state's 0xC0 word. */
 /* Returns the number of the arena's main group. */
 s32 arena_get_group_index(Moby *obj) {
-    return ((JobaArenaVars *)obj->pvars)->crowd_list;
+    return ((JobaArenaVars *)obj->pvars)->fighter_group;
 }
 
-/* consumes one positive signed state counter selected by a measured class identifier and reports success */
-/* Uses up one waiting fighter of the asked kind. Returns 1 if there was one. */
-s32 arena_consume_waiting_fighter(Moby *object, s32 class_id) {
-    JobaClassCounterView *state = object->pvars;
+/* Takes an attack turn of this kind of fighter, so that only a few attack at the same time. Returns 1 if there was one. */
+s32 arena_take_attack_turn_l11(Moby *object, s32 class_id) {
+    JobaArenaVars *state = object->pvars;
     switch (class_id) {
-    case 0xd98 /* Joba security robot */:
-        if (state->fielde0 > 0) { state->fielde0--; return 1; }
+    case MOBY_CLASS_SECURITY_ROBOT:
+        if (state->attack_turns[0] > 0) { state->attack_turns[0]--; return 1; }
         break;
-    case 0xdcf /* Joba smasher robot */:
-        if (state->fielde4 > 0) { state->fielde4--; return 1; }
+    case MOBY_CLASS_SMASHER_ROBOT:
+        if (state->attack_turns[1] > 0) { state->attack_turns[1]--; return 1; }
         break;
     case MOBY_CLASS_FLAMETHROWER_ROBOT:
-        if (state->fielde8 > 0) { state->fielde8--; return 1; }
+        if (state->attack_turns[2] > 0) { state->attack_turns[2]--; return 1; }
         break;
     case MOBY_CLASS_DRONE:
-        if (state->fieldec > 0) { state->fieldec--; return 1; }
+        if (state->attack_turns[3] > 0) { state->attack_turns[3]--; return 1; }
         break;
-    case 0xdf9 /* Joba fighter */:
-        if (state->fieldf0 > 0) { state->fieldf0--; return 1; }
+    case MOBY_CLASS_JOBA_COMBAT_ACTOR:
+        if (state->attack_turns[4] > 0) { state->attack_turns[4]--; return 1; }
         break;
     case MOBY_CLASS_FLYING_ENEMY_2:
-        if (state->fieldf4 > 0) { state->fieldf4--; return 1; }
+        if (state->attack_turns[5] > 0) { state->attack_turns[5]--; return 1; }
         break;
     }
     return 0;
 }
 
-/* increments one signed state counter selected by a measured class identifier */
-/* Increments the state counter selected by the measured class identifier. */
-/* Adds one waiting fighter of the asked kind. */
-void arena_add_waiting_fighter(Moby *object, s32 class_id) {
-    JobaClassCounterView *state = object->pvars;
+/* Gives an attack turn of this kind of fighter back to the arena. */
+void arena_give_back_attack_turn_l11(Moby *object, s32 class_id) {
+    JobaArenaVars *state = object->pvars;
     switch (class_id) {
-        case 0xd98 /* Joba security robot */: state->fielde0++; break;
-        case 0xdcf /* Joba smasher robot */: state->fielde4++; break;
-        case MOBY_CLASS_FLAMETHROWER_ROBOT: state->fielde8++; break;
-        case MOBY_CLASS_DRONE: state->fieldec++; break;
-        case 0xdf9 /* Joba fighter */: state->fieldf0++; break;
-        case MOBY_CLASS_FLYING_ENEMY_2: state->fieldf4++; break;
+        case MOBY_CLASS_SECURITY_ROBOT: state->attack_turns[0]++; break;
+        case MOBY_CLASS_SMASHER_ROBOT: state->attack_turns[1]++; break;
+        case MOBY_CLASS_FLAMETHROWER_ROBOT: state->attack_turns[2]++; break;
+        case MOBY_CLASS_DRONE: state->attack_turns[3]++; break;
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR: state->attack_turns[4]++; break;
+        case MOBY_CLASS_FLYING_ENEMY_2: state->attack_turns[5]++; break;
     }
 }
 
@@ -428,14 +412,11 @@ void arena_add_waiting_fighter(Moby *object, s32 class_id) {
 extern s32 g_moby_group_count_l11[] __attribute__((sda));
 
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
-         (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
+    for (p = (u16 *)D_L11_001FC420[state->off]; \
+         (state->off & 0xFF) != 0xFF && state->off <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[state->off]); \
          p++)
 
-/* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
-   holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
-   equals the second argument. */
 /* Switches fighters in the first group on or off until the wanted number are active. */
 void arena_set_group_a_active_count(Moby *object, s32 count) {
     JobaArenaVars *state = object->pvars;
@@ -443,7 +424,7 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
     Moby *member;
     s32 active_count = 0;
 
-    FOR_EACH_ID(cursor, 0xC8) {
+    FOR_EACH_ID(cursor, hazard_group_a) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
@@ -451,7 +432,7 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
             active_count++;
     }
     if (active_count < count) {
-        FOR_EACH_ID(cursor, 0xC8) {
+        FOR_EACH_ID(cursor, hazard_group_a) {
             member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
@@ -463,7 +444,7 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
             }
         }
     } else if (active_count > count) {
-        FOR_EACH_ID(cursor, 0xC8) {
+        FOR_EACH_ID(cursor, hazard_group_a) {
             member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
@@ -477,9 +458,6 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
     }
 }
 
-/* Counts the entities of the object's group (state word 0xCC) for which moby_get_busy_flag
-   holds, then sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count
-   equals the second argument. */
 /* Switches fighters in the second group on or off until the wanted number are active. */
 void arena_set_group_b_active_count(Moby *object, s32 count) {
     JobaArenaVars *state = object->pvars;
@@ -487,7 +465,7 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
     Moby *member;
     s32 active_count = 0;
 
-    FOR_EACH_ID(cursor, 0xCC) {
+    FOR_EACH_ID(cursor, hazard_group_b) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
@@ -495,7 +473,7 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
             active_count++;
     }
     if (active_count < count) {
-        FOR_EACH_ID(cursor, 0xCC) {
+        FOR_EACH_ID(cursor, hazard_group_b) {
             member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
@@ -507,7 +485,7 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
             }
         }
     } else if (active_count > count) {
-        FOR_EACH_ID(cursor, 0xCC) {
+        FOR_EACH_ID(cursor, hazard_group_b) {
             member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
@@ -521,11 +499,6 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
     }
 }
 
-/* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
-   (1 -> 0) of the state of every entity of the four measured classes and reports its class to
-   arena_add_waiting_fighter. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that vec_distance_squared_xy puts nearest to g_hero_position, and arms
-   its halfword when arena_consume_waiting_fighter consumes the class's counter. */
 /* Marks the fighters nearest to the player as the next ones to attack. */
 void arena_mark_nearest_fighters_to_attack(Moby *object) {
     JobaArenaVars *state = object->pvars;
@@ -537,33 +510,33 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
     s32 i;
     s32 ready_flag;
 
-    FOR_EACH_ID(cursor, 0xC0) {
+    FOR_EACH_ID(cursor, fighter_group) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         switch (member->oclass) {
-        case 0xD98 /* Joba security robot */:
-            if (*(s16 *)(member->pvars + 0x366) == 1) {
-                *(s16 *)(member->pvars + 0x366) = 0;
-                arena_add_waiting_fighter(object, member->oclass);
+        case MOBY_CLASS_SECURITY_ROBOT:
+            if (((SecurityRobotVars *)member->pvars)->fight_kind == 1) {
+                ((SecurityRobotVars *)member->pvars)->fight_kind = 0;
+                arena_give_back_attack_turn_l11(object, member->oclass);
             }
             break;
-        case 0xDCF /* Joba smasher robot */:
-            if (*(s16 *)(member->pvars + 0x4CA) == 1) {
-                *(s16 *)(member->pvars + 0x4CA) = 0;
-                arena_add_waiting_fighter(object, member->oclass);
+        case MOBY_CLASS_SMASHER_ROBOT:
+            if (((SmasherRobotVars *)member->pvars)->has_attack_turn == 1) {
+                ((SmasherRobotVars *)member->pvars)->has_attack_turn = 0;
+                arena_give_back_attack_turn_l11(object, member->oclass);
             }
             break;
-        case 0xDF9 /* Joba fighter */:
-            if (*(s16 *)(member->pvars + 0x256) == 1) {
-                *(s16 *)(member->pvars + 0x256) = 0;
-                arena_add_waiting_fighter(object, member->oclass);
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
+            if (((JobaFighterVars *)member->pvars)->has_attack_turn == 1) {
+                ((JobaFighterVars *)member->pvars)->has_attack_turn = 0;
+                arena_give_back_attack_turn_l11(object, member->oclass);
             }
             break;
         case MOBY_CLASS_FLYING_ENEMY_2:
-            if (*(s16 *)(member->pvars + 0x282) == 1) {
-                *(s16 *)(member->pvars + 0x282) = 0;
-                arena_add_waiting_fighter(object, member->oclass);
+            if (((JobaEnemy3Vars *)member->pvars)->has_attack_turn == 1) {
+                ((JobaEnemy3Vars *)member->pvars)->has_attack_turn = 0;
+                arena_give_back_attack_turn_l11(object, member->oclass);
             }
             break;
         }
@@ -572,23 +545,23 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
     for (i = 0; i < 2; i++) {
         nearest = 0;
         best_distance = 10000.0f;
-        FOR_EACH_ID(cursor, 0xC0) {
+        FOR_EACH_ID(cursor, fighter_group) {
             member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             ready_flag = -1;
             switch (member->oclass) {
-            case 0xD98 /* Joba security robot */:
-                ready_flag = *(s16 *)(member->pvars + 0x366);
+            case MOBY_CLASS_SECURITY_ROBOT:
+                ready_flag = ((SecurityRobotVars *)member->pvars)->fight_kind;
                 break;
-            case 0xDCF /* Joba smasher robot */:
-                ready_flag = *(s16 *)(member->pvars + 0x4CA);
+            case MOBY_CLASS_SMASHER_ROBOT:
+                ready_flag = ((SmasherRobotVars *)member->pvars)->has_attack_turn;
                 break;
-            case 0xDF9 /* Joba fighter */:
-                ready_flag = *(s16 *)(member->pvars + 0x256);
+            case MOBY_CLASS_JOBA_COMBAT_ACTOR:
+                ready_flag = ((JobaFighterVars *)member->pvars)->has_attack_turn;
                 break;
             case MOBY_CLASS_FLYING_ENEMY_2:
-                ready_flag = *(s16 *)(member->pvars + 0x282);
+                ready_flag = ((JobaEnemy3Vars *)member->pvars)->has_attack_turn;
                 break;
             }
             /* Retail tests the entity again after the switch and reads its class a second time as
@@ -599,8 +572,8 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                 continue;
             if (member->state == MOBY_DELETED)
                 continue;
-            if ((s16)(u16)member->oclass != MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */ && (s16)(u16)member->oclass != MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */ &&
-                (s16)(u16)member->oclass != MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */ && (s16)(u16)member->oclass != MOBY_CLASS_FLYING_ENEMY_2)
+            if ((s16)(u16)member->oclass != MOBY_CLASS_SECURITY_ROBOT && (s16)(u16)member->oclass != MOBY_CLASS_SMASHER_ROBOT &&
+                (s16)(u16)member->oclass != MOBY_CLASS_JOBA_COMBAT_ACTOR && (s16)(u16)member->oclass != MOBY_CLASS_FLYING_ENEMY_2)
                 continue;
             if (ready_flag == 1)
                 continue;
@@ -619,21 +592,21 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
         }
         if (nearest != 0) {
             switch (nearest->oclass) {
-            case 0xD98 /* Joba security robot */:
-                if (arena_consume_waiting_fighter(object, 0xD98 /* Joba security robot */))
-                    *(s16 *)(nearest->pvars + 0x366) = 1;
+            case MOBY_CLASS_SECURITY_ROBOT:
+                if (arena_take_attack_turn_l11(object, 0xD98 /* Joba security robot */))
+                    ((SecurityRobotVars *)nearest->pvars)->fight_kind = 1;
                 break;
-            case 0xDCF /* Joba smasher robot */:
-                if (arena_consume_waiting_fighter(object, 0xDCF /* Joba smasher robot */))
-                    *(s16 *)(nearest->pvars + 0x4CA) = 1;
+            case MOBY_CLASS_SMASHER_ROBOT:
+                if (arena_take_attack_turn_l11(object, 0xDCF /* Joba smasher robot */))
+                    ((SmasherRobotVars *)nearest->pvars)->has_attack_turn = 1;
                 break;
-            case 0xDF9 /* Joba fighter */:
-                if (arena_consume_waiting_fighter(object, 0xDF9 /* Joba fighter */))
-                    *(s16 *)(nearest->pvars + 0x256) = 1;
+            case MOBY_CLASS_JOBA_COMBAT_ACTOR:
+                if (arena_take_attack_turn_l11(object, 0xDF9 /* Joba fighter */))
+                    ((JobaFighterVars *)nearest->pvars)->has_attack_turn = 1;
                 break;
             case MOBY_CLASS_FLYING_ENEMY_2:
-                if (arena_consume_waiting_fighter(object, MOBY_CLASS_FLYING_ENEMY_2))
-                    *(s16 *)(nearest->pvars + 0x282) = 1;
+                if (arena_take_attack_turn_l11(object, MOBY_CLASS_FLYING_ENEMY_2))
+                    ((JobaEnemy3Vars *)nearest->pvars)->has_attack_turn = 1;
                 break;
             }
         }
@@ -644,16 +617,13 @@ extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
 
-/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
-   accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
-   halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
 /* Lets every fighter that is inside the arena act, and checks the player too. */
 void arena_update_fighters_inside(Moby *object) {
     JobaArenaVars *state = object->pvars;
     u16 *cursor;
     Moby *member;
 
-    FOR_EACH_ID(cursor, 0xC0) {
+    FOR_EACH_ID(cursor, fighter_group) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
@@ -666,10 +636,10 @@ void arena_update_fighters_inside(Moby *object) {
         if (arena_is_target_outside(object, member, 0) == 0)
             continue;
         switch (member->oclass) {
-        case 0xD98 /* Joba security robot */:
+        case MOBY_CLASS_SECURITY_ROBOT:
             security_robot_kill(member, 0, 0);
             break;
-        case 0xDCF /* Joba smasher robot */:
+        case MOBY_CLASS_SMASHER_ROBOT:
             moby_set_anim_type_three(member, 0, -1);
             smasher_robot_deactivate(member);
             break;
@@ -681,7 +651,7 @@ void arena_update_fighters_inside(Moby *object) {
             moby_set_anim_type_three(member, 0, -1);
             drone_reset_to_idle(member);
             break;
-        case 0xDF9 /* Joba fighter */:
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
             moby_set_anim_type_three(member, 0, -1);
             part_queue_moby_for_glow(member, 0, fighter_reset_to_idle);
             break;
@@ -703,35 +673,33 @@ void arena_update_fighters_inside(Moby *object) {
 
 /* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
 
-/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
-   0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the same helper on every member of the two spawn point groups. */
-void arena_release_spawn_groups(Moby *object) {
+void arena_put_away_crates(Moby *object) {
     JobaArenaVars *state = object->pvars;
     u16 *cursor;
     u16 *first_entry;
     Moby *member;
 
-    if (state->enemy_group_b == 0xFF)
+    if (state->crate_group_b == 0xFF)
         return;
-    first_entry = (u16 *)g_moby_group_lists_l11[state->enemy_group_b];
+    first_entry = (u16 *)g_moby_group_lists_l11[state->crate_group_b];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (state->enemy_group_b & 0xFF) != 0xFF && state->enemy_group_b <= g_moby_group_count_l11[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group_b]);
+    for (cursor = first_entry; (state->crate_group_b & 0xFF) != 0xFF && state->crate_group_b <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->crate_group_b]);
          cursor++) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         moby_finish_release_child(member);
     }
-    if (state->enemy_group_a == 0xFF)
+    if (state->crate_group_a == 0xFF)
         return;
-    first_entry = (u16 *)g_moby_group_lists_l11[state->enemy_group_a];
+    first_entry = (u16 *)g_moby_group_lists_l11[state->crate_group_a];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (state->enemy_group_a & 0xFF) != 0xFF && state->enemy_group_a <= g_moby_group_count_l11[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group_a]);
+    for (cursor = first_entry; (state->crate_group_a & 0xFF) != 0xFF && state->crate_group_a <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->crate_group_a]);
          cursor++) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
@@ -743,45 +711,40 @@ void arena_release_spawn_groups(Moby *object) {
 /* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
    arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
-/* maps the class index to its measured identifier */
-
 /* Returns the text number of a challenge's title. */
 s32 arena_get_challenge_title_text_id(s32 index) {
 
     switch (index) {
-    case 0:
-        return 0x2F66;
-    case 1:
-        return 0x2F67;
-    case 2:
-        return 0x2F68;
-    case 3:
-        return 0x2F69;
-    case 4:
-        return 0x2F6A;
-    case 5:
-        return 0x2F6B;
-    case 6:
-        return 0x2F6C;
-    case 7:
-        return 0x2F6D;
-    case 9:
-        return 0x2F70;
-    case 10:
-        return 0x2F71;
-    case 8:
-        return 0x3243;
-    case 11:
-        return 0x3244;
-    case 12:
-        return 0x3245;
+    case JOBA_CHALLENGE_GRAVITY_BOOTS:
+        return TEXT_BATTLE_FOR_THE_GRAVITY_BOOTS;
+    case JOBA_CHALLENGE_INFILTRATOR:
+        return TEXT_CAGE_MATCH_FOR_THE_INFILTRATOR;
+    case JOBA_CHALLENGE_ARACHNOID:
+        return TEXT_ARACHNOID_BATTLE;
+    case JOBA_CHALLENGE_NO_DAMAGE:
+        return TEXT_DAMAGE_AVOIDANCE_CHALLENGE_DONT_TAKE_A_HIT;
+    case JOBA_CHALLENGE_HAZARD_CAGE:
+        return TEXT_HAZARD_CAGE_MATCH;
+    case JOBA_CHALLENGE_90_KILLS:
+        return TEXT_TIME_CHALLENGE_KILL_90_ENEMIES;
+    case JOBA_CHALLENGE_MEGAPEDE:
+        return TEXT_MEGAPEDE_BATTLE;
+    case JOBA_CHALLENGE_WRENCH_ONLY:
+        return TEXT_LIMITED_WEAPON_CHALLENGE_USE_ONLY_THE_WRENCH;
+    case JOBA_CHALLENGE_MEGAPEDE_TIMED:
+        return TEXT_TIME_CHALLENGE_KILL_MEGAPEDE;
+    case JOBA_CHALLENGE_IMPOSSIBLE:
+        return TEXT_THE_IMPOSSIBLE_CHALLENGE;
+    case JOBA_CHALLENGE_LANCER_ONLY:
+        return TEXT_TIMED_LIMITED_WEAPON_CHALLENGE;
+    case JOBA_CHALLENGE_MEGAPEDE_NO_DAMAGE:
+        return TEXT_DAMAGE_AVOIDANCE_CHALLENGE_MEGAPEDE;
+    case JOBA_CHALLENGE_100_KILLS_CAGE:
+        return TEXT_TIMED_CAGE_MATCH_CHALLENGE;
     default:
-        return 0x2F66;
+        return TEXT_BATTLE_FOR_THE_GRAVITY_BOOTS;
     }
 }
-
-/* Claims the shared call slot for the state entry the caller's class identifier
-   selects, unless the slot is already busy or waiting. */
 
 /* Starts a voice line for the arena. Returns 1 if the line could be started. */
 s32 arena_queue_voice_line(Moby *obj, s32 idx) {
@@ -811,7 +774,6 @@ s32 arena_queue_voice_line(Moby *obj, s32 idx) {
 fail:
     return 0;
 }
-/* hands the state's 0x1C4 field to the shared helper, after the caller's argument */
 
 /* Tells whether a point is inside the arena's inner zone. */
 int arena_is_point_in_inner_zone(Moby *object, u8 *point) {

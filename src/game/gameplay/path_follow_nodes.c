@@ -21,16 +21,9 @@ extern void snd_StopAllStreams(void);
 
 extern s32 snd_StreamSafeCheckCDIdle(s32);
 
-/* Frozen Batch A A05-store-rotation-52; acknowledged claim 43a7518b17439f6bdc9390be9d4164b47eec4bed94a72d581fdec3b883b0a554. */
-
-
-
 typedef struct { u8 b[0x50]; s16 f50; s16 f52; u8 c[0x20]; s16 f74; s16 f76; u8 d[0x20]; s16 f98; s16 f9a; } BatchA_A05_BatchA52;
 
 extern BatchA_A05_BatchA52 BatchA_A05_BatchA_D001A63A8;
-
-/* Frozen Batch A A11-sda-3store-28; acknowledged claim 9b61d4cdd097ce0a56790793fdd6c129d3f0d822e40e788cde17e6418bdea65f. */
-
 
 extern u8 BatchA_A11_D_001A63A8[];
 

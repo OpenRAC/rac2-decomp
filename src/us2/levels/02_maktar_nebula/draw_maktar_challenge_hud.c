@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id_us2.h"
 #include "hud_scale.h"
 #include "moby_classes.h"
@@ -25,7 +26,7 @@ extern f32 g_hud_scale_l02;
 extern ViewParams g_view_params_l02;
 extern char g_str_hud_number_format[];
 extern char g_str_hud_round_name_format[];
-extern s16 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
+extern MaktarChallenge *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 extern s32 g_hud_text_color __attribute__((sda));
 
 extern s32 g_hud_panel_d_window_height __attribute__((sda));
@@ -139,6 +140,12 @@ typedef struct {
     /* 0x122 */ s16 unk_122;
 } DrawMaktarChallengeHudVars;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+} DrawMaktarChallengeHudVars2;
+
 /* Draws the Maktar challenge HUD: its title, score and status boxes. */
 void DrawMaktarChallengeHud_us2(Moby *moby)
 {
@@ -151,7 +158,7 @@ void DrawMaktarChallengeHud_us2(Moby *moby)
     FontWindow rF0;
     u8 *data;
     u8 *obj;
-    u8 *pv;
+    DrawMaktarChallengeHudVars2 *pv;
     f32 save;
     s32 sum;
     s32 i;
@@ -258,12 +265,12 @@ void DrawMaktarChallengeHud_us2(Moby *moby)
             switch (((Moby *)obj)->oclass) {
             case MOBY_CLASS_CHAINBLADE:
                 pv = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(pv + 0x20) / IntToFloat(*(s16 *)(pv + 0x24)));
+                hud_draw_boss_health_bar(pv->unk_20 / IntToFloat(pv->unk_24));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 2.0f, half, k2);
                 break;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
                 pv = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(pv + 0x20) / IntToFloat(*(s16 *)(pv + 0x24)));
+                hud_draw_boss_health_bar(pv->unk_20 / IntToFloat(pv->unk_24));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 1.0f, half, 1);
                 break;
             }
@@ -273,7 +280,7 @@ void DrawMaktarChallengeHud_us2(Moby *moby)
         LBL0(0x4E, g_hud_label_color_b, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         LBL0(0x4F, g_hud_label_color_a, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         }
-        sprintf(buf, g_str_hud_round_name_format, ((DrawMaktarChallengeHudVars *)data)->unk_122 + 1, *g_arena_challenge_table_2[((DrawMaktarChallengeHudVars *)data)->unk_120]);
+        sprintf(buf, g_str_hud_round_name_format, ((DrawMaktarChallengeHudVars *)data)->unk_122 + 1, g_arena_challenge_table_2[((DrawMaktarChallengeHudVars *)data)->unk_120]->wave_count);
         DRAWBUF(text_draw_window_large, &rF0);
         DRAW(text_draw_window_small, &rD0, GetLocalizedString(TEXT_ROUND));
     }

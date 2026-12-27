@@ -12,9 +12,6 @@ static __inline__ void vzero(float *vector) {
     qzero(vector);
 }
 
-/* The same dust burst as part_spawn_dust_burst, except that a moby in state 5 hands the particles
-   part of its own motion: 0.8 of the vector at vars + 0xD0 joins their velocity and 0.4 of
-   that becomes their acceleration. */
 /* Sprays a ring of dust puffs around a point, carrying some of the creature's own motion. */
 void part_spawn_dust_burst_motion(Moby *moby, void *position, int count,
                       float speed, float rise, float maxRadius, float minRadius,

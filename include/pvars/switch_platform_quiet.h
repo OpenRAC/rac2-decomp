@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+enum QuietSwitchPlatformState {
+    QUIET_SWITCH_PLATFORM_WAITS_FOR_MISSION = 1,
+    QUIET_SWITCH_PLATFORM_SLIDES_OUT = 2,
+    QUIET_SWITCH_PLATFORM_WAITS_FOR_SWITCH = 3,
+    QUIET_SWITCH_PLATFORM_SLIDES_BACK = 4
+};
+
 /*
  * Class 4662.
  * Its update: switch_platform_quiet_update.

@@ -33,11 +33,6 @@ void hit_burst_update_l17(s32 a0);
 
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 
-/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
-
-/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
-   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
-
 /* Sets the state record up on the first update (the tuning block in field order), then
    handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits(u8 *obj);
@@ -47,13 +42,10 @@ void grulch_init_state_check_hits(u8 *obj);
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
 extern u8 g_moby_kill_counts[];
-/* Per-level object flags, 16 bytes a level. */
 
 /* Paths: a count, then 16-byte points from 0x10. */
 
 extern s32 hero_set_move_state_l13_us2(s32, s32);
-
-/* target_pad_update_us2's state record. */
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
@@ -120,8 +112,6 @@ void target_pad_update_us2(Moby *obj)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
         hero_set_move_state_l13_us2(HERO_STATE_FALL, 1);
 }
-
-/* switch_update_l17's state record. */
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block

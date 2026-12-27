@@ -826,7 +826,7 @@
 #define cam_follow_update_us2                       func_US2_L00_004239D0
 #define cam_follow_update_target_us2                func_US2_L00_00429510
 #define UpdateVolumeAimCamera_us2                   func_US2_L00_0042B428
-#define moby_set_field_40_b_us2                     func_US2_L00_0042DA48
+#define bar_set_max_l00_us2                         func_US2_L00_0042DA48
 #define hud_clear_message_box_us2                   func_US2_L00_0042EF90
 #define popup_set_box_value_l00_us2                 func_US2_L00_004307D0
 #define progressive_scan_screen_construct_l00_us2   func_US2_L00_00432D98

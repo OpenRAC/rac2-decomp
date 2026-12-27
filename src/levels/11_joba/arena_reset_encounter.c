@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "structs/moby.h"
@@ -18,17 +19,12 @@ extern u8 g_game_flag_table[];
 
 extern s32 g_arena_challenge_index_l11 __attribute__((sda));
 
-
 extern s32 arena_queue_voice_line(u8 *, s32);
 
 extern void arena_run_member_handlers(u8 *);
 
-
 extern s32 arena_get_challenge_flag_index(s32);
 
-
-/* Restarts the actor's state machine, releases the level's helper objects and hands
-   the state's slots to the two level handlers. */
 /* Puts the arena back to its starting state after a challenge ends. */
 void arena_reset_encounter(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
@@ -41,10 +37,10 @@ void arena_reset_encounter(Moby *obj) {
         state->camera_guide = 0;
     }
     if (g_level_chunks_l11.current != 0) {
-        level_load_chunk(0, state->request_key);
+        level_load_chunk(0, state->outside_music);
     }
     vec_clear_128(position);
-    if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
+    if (g_game_flag_table[arena_get_challenge_flag_index(JOBA_CHALLENGE_INFILTRATOR)] != 0) {
         position[2] = 2.16f;
         hero_reset_position_and_direction(g_cuboids_l11[state->exit_cuboid].position, position, 0, 1);
     } else {
@@ -53,7 +49,7 @@ void arena_reset_encounter(Moby *obj) {
     }
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers(obj);
-    script_queue_keyed_request(state->request_key, state->request);
+    script_queue_keyed_request(state->outside_music, state->outside_music_value);
     g_arena_challenge_index_l11 = -1;
 
 }

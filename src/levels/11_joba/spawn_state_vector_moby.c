@@ -114,7 +114,6 @@ extern void joba_draw_beam_first_stage(char *p, void *q);
 
 extern void joba_draw_beam_second_stage(char *p, void *q);
 
-/* Hands two reads of the state's quadword to the two measured stage helpers. */
 /* Each frame, runs the two follow-up effect steps for a thrown projectile. */
 void projectile_run_trail_steps(Moby *moby)
 {
@@ -175,10 +174,6 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
     state->sound = -1;
 }
 
-/* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
-   sound and moves out along its +0xE0 direction over half a turn (pi/120 a frame); when the
-   parent leaves 2 it does the same back, only while g_hero_position is more than 6 away, and at a
-   full turn returns to its saved position and waits again. */
 /* Slides a part out and back along its own direction when the parent object changes state, with a sound while it moves. */
 void sliding_part_update(Moby *moby)
 {
@@ -272,7 +267,6 @@ void enemy_count_frames_draw_glow(Moby *obj)
 /* Re-arms the measured stage guard, then clears it. */
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
-/* Same body as actor_update_loop_effect, with this function's own callees. */
 /* Keeps the enemy locked onto its target while it is awake, and drops the lock when it is not. */
 void enemy_update_target_lock(Moby *moby) {
     JobaEnemy3Vars *state = moby->pvars;
@@ -282,14 +276,14 @@ void enemy_update_target_lock(Moby *moby) {
         goto done;
     }
 
-    if (state->is_dying == 1) {
+    if (state->has_attack_turn == 1) {
         state->unk_280 =
             weapon_select_aim_target(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_take_attack_turn_l11((int)moby->parent, moby->oclass) == 0)
             goto done;
-        state->is_dying = 1;
+        state->has_attack_turn = 1;
         state->unk_280 =
             weapon_select_aim_target(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
@@ -297,7 +291,7 @@ void enemy_update_target_lock(Moby *moby) {
     return;
 
 done:
-    state->is_dying = 0;
+    state->has_attack_turn = 0;
 }
 
 /* Sets up an enemy when it appears: clears its lock, picks its look (active or resting) and starts its animation. */
@@ -307,7 +301,7 @@ void enemy_init_state(Moby *object, int mode, int active) {
     MobyClass *definition;
     int cache;
 
-    state->is_dying = 0;
+    state->has_attack_turn = 0;
     state->reaction.flags = 0;
     state->info.health = state->info.max_health;
     state->was_hit = active;
@@ -341,23 +335,22 @@ void enemy_init_state(Moby *object, int mode, int active) {
     }
 }
 
-extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
+extern void arena_give_back_attack_turn_l11(unsigned char *object, int class_id);
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-/* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 /* Puts the enemy back to rest: drops its target, plays a small puff and sound if it was visible, and resets its flags. */
 void enemy_reset_to_idle(Moby *obj)
 {
     JobaEnemy3Vars *state = obj->pvars;
 
-    if (state->is_dying == 1) {
-        arena_add_waiting_fighter(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
+    if (state->has_attack_turn == 1) {
+        arena_give_back_attack_turn_l11(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
         state->target = 0;
     } else {
         state->target = 0;
     }
-    state->is_dying = 0;
+    state->has_attack_turn = 0;
     if (obj->in_view) {
         SpawnExplosion(obj->position, 0.3f, 0, 0, 0x1E, 5, 0, 0x32, 1, 0, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, obj, 0xDF7);
@@ -404,7 +397,6 @@ void chain_creature_update_body(Moby *moby)
     func_80338398(moby, &vars->joint1_turn, 1, 1, 2.5f);
 }
 
-/* Walks the ten measured indices, clearing each record selected through 0x330. */
 /* Switches all ten body segments to a given animation unless they already play it. */
 void chain_creature_set_segments_anim(Moby *moby, int animation, int mode, int blend)
 {
@@ -420,7 +412,6 @@ void chain_creature_set_segments_anim(Moby *moby, int animation, int mode, int b
     }
 }
 
-/* Invalidates the measured slot at 0x43 of the 256-byte record indexed by 0x358. */
 /* Switches the linked end segment to a given animation unless it already plays it. */
 void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int blend)
 {
@@ -429,8 +420,6 @@ void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int ble
     if (*(unsigned char *)(record + 0x43) != animation)
         anim_start_blended(record, animation, mode, blend);
 }
-
-/* A 16-byte aligned vector, copied as one quadword. */
 
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
    from its old position plus a small downward pull, and the old position takes the point's
@@ -499,7 +488,6 @@ void LayOutVerletChain(void *object)
 
 extern f32 math_approach_target_with_direction_mode(char *a, float d, char *b, float e, float f, float g, int c);
 
-/* Builds the measured three-axis basis of the object and hands it to the three slots. */
 /* Turns the object smoothly so it faces a given direction. */
 void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float rate2, float rate3)
 {
@@ -522,7 +510,6 @@ void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float 
 
 /* Record `index` of the level's 256-byte record table. */
 #define ROTOR_RECORD(index) ((RotorObject *)(D_L11_001B359C + ((index) << 8)))
-/* The record the object's state lists at `i`, and the one it links to. */
 /* The same records for stores, with the addition ordered as retail orders it there. */
 #define STORED_RECORD(index) \
     ((RotorObject *)(((index) << 8) + D_L11_001B359C))
@@ -763,7 +750,6 @@ void chain_creature_clear_sound_flags(Moby *obj)
     MOBY_AT(g_moby_pool_start_l11, ((ChainCreatureVars *)obj->pvars)->linked_moby)->collision = 0;
 }
 
-/* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 /* Returns the next movement state: 3 when the object has a parent holding it, otherwise 4. */
 int chain_creature_pick_move_state(Moby *moby)
 {
@@ -893,6 +879,3 @@ void PlacePointWithPolarJitterFlat(float *out, VecQuad *src, float distance, flo
     out[1] += distance * FastSin(angle);
     out[2] = v[2];
 }
-
-/* Maps the measured selector onto its small index. */
-/* Maps the measured selector onto its large index. */

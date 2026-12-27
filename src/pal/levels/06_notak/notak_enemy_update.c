@@ -127,10 +127,6 @@ void actor_alert_group_and_markers(u8 *arg0);
 extern int g_moby_group_count_l06;
 
 extern void marker_draw_group(Moby *);
-/* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
-   colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
-   entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   marker_draw_group for the owner. */
 /* g_marker_corner_vec is only used for its address, taken through $gp. g_marker_tween_colors is one 8-byte
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
@@ -141,6 +137,3 @@ void marker_draw_group(Moby *self);
 
 /* The level's three turn angles, in degrees (37, 41 and 70); the step below turns them into
    radians per frame. The first one is read through $gp, the other two absolutely. */
-/* Turns the owner's three angles by the level's step, then walks the owner's eight records:
-   each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
-   scratch area func_32DE28 fills; its first vector is the one the objects are given. */

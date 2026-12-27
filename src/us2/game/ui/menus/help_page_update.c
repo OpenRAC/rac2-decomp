@@ -4,6 +4,13 @@
 #include "structs/pad.h"
 #include "game/ui.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} HelpPageUpdateData;
+
 extern UiState *g_ui;
 
 /* Menu input handler: on confirm, sends the selected tab entry as a menu action message. */
@@ -21,9 +28,9 @@ int help_page_update_us2(void)
     } else {
         ui_update_tab_screen(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
-            char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
-            message.key = *(unsigned short *)(data + 8);
-            message.value = *(int *)(data + 0xC);
+            HelpPageUpdateData *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
+            message.key = data->unk_08;
+            message.value = data->unk_0C;
             menu_start_action(&message);
         }
     }

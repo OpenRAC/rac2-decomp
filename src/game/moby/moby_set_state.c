@@ -25,8 +25,6 @@ extern void vec_build_spherical_offset(s32, f32, f32, f32);
 
 extern float Fc3394786_FUN_002A7940(void);
 
-
-
 extern f32 FastCos (f32);
 
 typedef struct family_27f9_object {
@@ -52,12 +50,9 @@ extern float FastAddRotations(float x, float y);
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-
-
 extern float FastSin(float a);
 
 extern void F5621621c_FUN_002A8E20(int v, void *rec);
-
 
 typedef struct {
     float f0;
@@ -73,9 +68,7 @@ typedef struct {
     int i32;
 } RecF5621621c;
 
-
 extern void F8cb0f4c0_FUN_002AA198(float *, float);
-
 
 extern float FastVecLength(float *local);
 
@@ -90,7 +83,6 @@ void moby_set_state(Moby *moby,s32 newState,s32 subState) {
  if(subState!=-1){moby->behavior=(u8)subState;moby->state_flags&=~MOBY_BEHAVIOR_STARTED;}
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Squares a number. */
 f32 math_square(f32 value) { return value * value; }
 
@@ -275,9 +267,6 @@ float moby_turn_toward_position(family_27f9_object *object, float *target, float
 extern unsigned short *g_moby_group_lists[];
 extern Moby *g_moby_pool_start __attribute__((sda));
 
-/* Counts the entries of the 0x7FFF-masked id list at table[index] whose class
-   byte (0x20) is not value; an entry with the high bit of the id set ends the
-   list, and value -1 counts every entry with a class byte below 0x80. */
 /* Counts the moby entries in a group list whose state differs from a given value. */
 int moby_count_group_not_in_state(int index, int value) {
     unsigned short *list;

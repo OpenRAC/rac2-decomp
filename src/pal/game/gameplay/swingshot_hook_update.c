@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swingshot.h"
 #include "pvars/swingshot_hook.h"
 #include "structs/hero.h"
 #include "moby_classes.h"
@@ -21,9 +22,9 @@ void swingshot_hook_update_pal(Moby *hook)
     hook_vars = hook->pvars;
     if (hook_vars == 0)
         return;
-    swingshot = *(unsigned char **)hook_vars;
+    swingshot = hook_vars->swingshot;
     if (swingshot == 0 || swingshot->oclass != MOBY_CLASS_SWINGSHOT || swingshot->state == MOBY_FREE ||
-        swingshot->state == MOBY_DELETED || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
+        swingshot->state == MOBY_DELETED || ((SwingshotVars *)swingshot->pvars)->hook != hook)
         goto destroy;
     if ((swingshot->flags & MOBY_HIDDEN) || g_hero.hide_item != 0)
         hook->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
@@ -38,23 +39,23 @@ void swingshot_hook_update_pal(Moby *hook)
                 hook->state = 1;
                 hook->anim_speed = 1.0f;
             }
-            goto finish;
+            break;
     case 1:
-            if ((*(unsigned char **)hook_vars)[0x20] == 2) {
+            if (hook_vars->swingshot->state == SWINGSHOT_GRAPPLE_FLY) {
                 if (hook->next_seq != 3)
                     anim_start_blended(hook, 3, 0, 8);
                 hook->state = 3;
                 hook->anim_speed = 1.0f;
-            } else if ((*(unsigned char **)hook_vars)[0x20] == 8) {
+            } else if (hook_vars->swingshot->state == SWINGSHOT_PUT_AWAY) {
                 if (hook->next_seq != 2)
                     anim_start_blended(hook, 2, 0, 8);
                 hook->state = 2;
                 hook->anim_speed = 1.0f;
             }
-            goto finish;
+            break;
     case 2:
             if (!(hook->anim_flags & MOBY_ANIM_ENDED))
-                goto finish;
+                break;
         destroy:
             DeleteMoby(hook);
             return;
@@ -64,35 +65,35 @@ void swingshot_hook_update_pal(Moby *hook)
                     anim_start_blended(hook, 4, 0, 8);
                 hook->state = 4;
             }
-            goto finish;
+            break;
     case 4:
-            if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 3) < 3) {
+            if ((unsigned int)(hook_vars->swingshot->state - SWINGSHOT_GRAPPLE_HIT) < 3) {
                 if (hook->next_seq != 5)
                     anim_start_blended(hook, 5, 0, 8);
                 hook->state = 5;
             }
-            goto finish;
+            break;
     case 5:
             if (hook->anim_flags & MOBY_ANIM_ENDED)
                 hook->anim_speed = 0.0f;
-            if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
+            if ((unsigned int)(hook_vars->swingshot->state - SWINGSHOT_GRAPPLE_LET_GO) < 2) {
                 hook->anim_speed = 1.0f;
                 if (hook->next_seq != 7)
                     anim_start_blended(hook, 7, 0, 8);
                 hook->state = 7;
             }
-            goto finish;
+            break;
     case 7:
             if (!(hook->anim_flags & MOBY_ANIM_ENDED))
-                goto finish;
+                break;
     default:
             if (hook->next_seq != 1)
                 anim_start_blended(hook, 1, 0, 8);
             hook->state = 1;
     case 6:
-        finish:
-            refresh_moby_spatial_bounds_from_basis(hook);
+            break;
     }
+    refresh_moby_spatial_bounds_from_basis(hook);
 }
 
 extern Moby *g_turret_target_moby __attribute__((sda));

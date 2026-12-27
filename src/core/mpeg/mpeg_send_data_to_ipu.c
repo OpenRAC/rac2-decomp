@@ -3,7 +3,6 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-
 /* rac1-decomp src/core/0012A2F0.c: func_0012A2F0 */
 /* _doCSC (libmpeg). Stack-size probe #2: a 32-byte local (two 16-byte
    compiler stack slots) instead of one, since a single int/4-int array
@@ -46,7 +45,6 @@ typedef struct {
 } CscRec;
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012E378 */
-/* libmpeg chunked DMA copy: arm the channel-3 callback with a progress record, start the transfer, wait for all chunks. */
 /* Sends a large block to the video chip in chunks using DMA and waits for every chunk to finish. */
 void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte_count) {
     MpegDecoder *dec = decoder;
@@ -94,7 +92,6 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
 }
 
 ASM_FUNC("asm/core", mpeg_wait_dma_chunks);
-
 
 typedef struct {
     /* 0x00 */ s64 unk_00;

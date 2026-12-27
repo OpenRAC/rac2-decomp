@@ -10,21 +10,11 @@
 
 /* moby_fire_shot_pal, the PAL copy of moby_fire_shot: the same C, where rename part_spawn_spark_shower_l00 becomes part_spawn_spark_shower_l00_pal; rename SpawnProjectile becomes SpawnProjectile_pal. */
 
-/* Reads the small counter in the shared data area and reports whether it equals two. */
-/* Clears one word of each of the thirty 0xA0-byte records that start at g_spark_slot_records,
-   then one word of each of the sixteen 0xB0-byte records at g_orbit_spark_records, walking down
-   from the last record of each table, and finally the shared flag word. */
-/* Clears the shared flag word this file's small-data area holds at 0x1AFF98. */
-/* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
-
-
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
 extern float g_moby_fire_shot_extra __attribute__((sda));
 
-
 extern void part_spawn_spark_shower_l00_pal(char *moby, char *muzzle_pos, void *a2);
-
 
 extern void *SpawnProjectile_pal(char *moby, void *muzzle_pos, char *a2, int a3, float f12, float f13, float extra);
 

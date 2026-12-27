@@ -83,8 +83,6 @@ void UpdateThreeScrollOffsets(Moby *moby)
     }
 }
 
-/* spawns the actor and seeds its aim from the caller's vector */
-
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
@@ -195,8 +193,6 @@ void ant_bridge_update(char *moby)
     }
 }
 
-/* case 0 spawns the object and points the actor at it; case 1 clears the
-   object while the state word still reads zero, and clears the word otherwise */
 /* Sets up the level's shared record when it starts and later resets all its values to unused. */
 void shared_record_reset_update(char *moby)
 {

@@ -3,6 +3,13 @@
 
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} AimAtPathCursorAndAdvancePoint;
+
 extern char g_paths_l12[];
 extern int moby_step_controller_pal(char *a, char *b, f32 c);
 
@@ -17,25 +24,25 @@ s32 AimAtPathCursorAndAdvance_pal(char *obj)
     s32 path = *(s32 *)(tbl + vars->zone * 4);
     s32 point_offset = vars->cursor << 4;
     char *source = (char *)point_offset;
-    char *point;
+    AimAtPathCursorAndAdvancePoint *point;
     int copy[4] __attribute__((aligned(16)));
     f32 dx;
     f32 dy;
     f32 angle;
-    s32 point_index;
+    s32 cursor;
 
     source += path;
     source += 0x10;
     qcopy_nc(copy, source);
     point = (char *)path + point_offset;
-    dx = *(f32 *)(point + 0x10) - moby->position[0];
-    dy = *(f32 *)(point + 0x14) - moby->position[1];
+    dx = point->unk_10 - moby->position[0];
+    dy = point->unk_14 - moby->position[1];
     angle = fast_arc_tan(dx, dy);
     if ((moby_step_controller_pal(moby, (char *)path + ((vars->cursor << 4) + 0x10), angle) & 0x8F) != 0) {
-        point_index = vars->cursor;
-        if (point_index == vars->stop_point)
+        cursor = vars->cursor;
+        if (cursor == vars->stop_point)
             return 1;
-        vars->cursor = point_index + 1;
+        vars->cursor = cursor + 1;
     }
     return 0;
 }

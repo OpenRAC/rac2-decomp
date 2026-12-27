@@ -139,6 +139,13 @@ void hero_reset_to_idle(void)
     trail_reset_slots();
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u8 unk_10;
+    /* 0x11 */ u8 pad_11[0x2];
+    /* 0x13 */ u8 unk_13;
+} AnimCopyEntryDataRow;
+
 /* walks one loaded entry of an owner's list and hands it to the vector routine when the
    tag bits are set, else to the count-driven copy, then polls and returns the caller's
    handle */
@@ -146,12 +153,12 @@ int anim_copy_entry_data(Moby *source, int row_index, int entry_index, void *des
 {
     MobyClass *owner = source->pclass;
     char **rows = owner->seqs;
-    char *row = rows[row_index];
-    int *words = (int *)(row + 0x1C);
+    AnimCopyEntryDataRow *row = rows[row_index];
+    int *words = (int *)((u8 *)row + 0x1C);
     int entry = words[entry_index];
 
     if (entry & 0xF0000000)
-        evaluate_moby_anim_pose(row + 0x1C + (*(unsigned char *)(row + 0x10) << 2) - -(*(unsigned char *)(row + 0x13) << 2), entry, dest, owner->joint_count);
+        evaluate_moby_anim_pose((u8 *)row + 0x1C + (row->unk_10 << 2) - -(row->unk_13 << 2), entry, dest, owner->joint_count);
     else
         FastMemCopy(dest, entry, (*(short *)(entry + 6) + 1) << 4);
     FlushCache(0);

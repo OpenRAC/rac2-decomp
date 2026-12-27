@@ -5,17 +5,18 @@
 #include "game/camera.h"
 #include "game/hero.h"
 
-
 extern char *SelectBestEligibleTarget(float, float, float, float, float *, int, int);
 
-/* Unless the hero state is 0x20 or a target is already active, selects the best eligible target from the
- * hero position and yaw (or, when the value at 0x24B8 exceeds 0.5, from the alternate position and yaw after
- * clearing the target and marking it active), then aims: the angle and offset to the chosen target, else the
- * saved yaw and vector. Finally passes the aim vector to a helper. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} HeroSelectAimTargetBestTarget;
+
 /* Picks the best thing in front of the hero to aim at and turns the aim toward it. */
 void hero_select_aim_target_l00(float range, float cone_angle, float pitch_limit)
 {
-    char *best_target;
+    HeroSelectAimTargetBestTarget *best_target;
     float yaw;
     float search_origin[4];
 
@@ -32,9 +33,9 @@ void hero_select_aim_target_l00(float range, float cone_angle, float pitch_limit
     }
     best_target = SelectBestEligibleTarget(range, yaw, cone_angle, pitch_limit, search_origin, -1, 0);
     if (best_target != 0 && (g_hero.melee_target == 0 || g_hero.heading_locked != 0)) {
-        g_hero.attack_target_yaw = fast_arc_tan(*(float *)(best_target + 0x10) - g_hero.motion.pos[0],
-                                    *(float *)(best_target + 0x14) - g_hero.motion.pos[1]);
-        FastVecSub(g_hero.melee_target_dir, best_target + 0x10, (&g_hero.motion));
+        g_hero.attack_target_yaw = fast_arc_tan(best_target->unk_10 - g_hero.motion.pos[0],
+                                    best_target->unk_14 - g_hero.motion.pos[1]);
+        FastVecSub(g_hero.melee_target_dir, &best_target->unk_10, (&g_hero.motion));
         g_hero.melee_target = best_target;
     } else {
         g_hero.attack_target_yaw = yaw;

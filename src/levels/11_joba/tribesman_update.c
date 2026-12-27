@@ -86,6 +86,25 @@ static inline int rider_kind(char *moby)
 
 /* The guarded animation transition is repeated throughout both state machines. */
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} TribesmanVars;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} TribesmanVars2;
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x27C];
+    /* 0x27C */ u8 *unk_27C;
+    /* 0x280 */ u8 pad_280[0x48];
+    /* 0x2C8 */ s32 unk_2C8;
+} TribesmanVars2_;
+
 /* Updates a Joba Tribesman. It follows its paths, turns to face the hero, picks fight or idle animations, reacts to its linked mount and group, and removes itself when its health object says it is done. */
 void tribesman_update_l11(Moby *moby)
 {
@@ -896,20 +915,21 @@ void tribesman_update_l11(Moby *moby)
         break;
     }
     case JOBA_TRIBESMAN_FLIES: {
-        char *node, *next;
+        TribesmanVars *node;
+    TribesmanVars2 *next;
         Moby *mount;
 
         if (pvars->route_path == -1) break;
         moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(400), PER_SEC(DEG(20)));
         node = (char *)((u8 *)g_paths_l11[pvars->route_path] + (pvars->route_point) * 16);
         mount = &g_moby_pool_start_l11[pvars->linked_moby_3];
-        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan((*(float *)((char *)node + 0x10)) - moby->position[0], (*(float *)((char *)node + 0x14)) - moby->position[1]));
+        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan((node->unk_10) - moby->position[0], (node->unk_14) - moby->position[1]));
         moby->position[0] = mount->position[0];
         moby->position[1] = mount->position[1];
         moby->position[2] = mount->position[2] + 1.5f;
         euler_rotation_basis(mount->rot_rows, moby->rot);
         next = (char *)((u8 *)g_paths_l11[pvars->route_path] + (pvars->route_point) * 16);
-        angle = fast_arc_tan((*(float *)((char *)next + 0x10)) - moby->position[0], (*(float *)((char *)next + 0x14)) - moby->position[1]);
+        angle = fast_arc_tan((next->unk_10) - moby->position[0], (next->unk_14) - moby->position[1]);
         if (FastDiffRots(moby->rot[2], angle) <= DEG(5)) {
             ++pvars->route_point;
             if (pvars->route_point > 1) pvars->route_point = 0;
@@ -980,10 +1000,10 @@ void tribesman_update_l11(Moby *moby)
             ((int)moby->collision) = 0;
             moby->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
             {
-                char *dock_state = (pvars->mount->pvars);
+                TribesmanVars2_ *dock_state = (pvars->mount->pvars);
 
-                (*(char **)((char *)dock_state + 0x27c)) = moby;
-                (*(int *)((char *)dock_state + 0x2c8)) = 0;
+                (dock_state->unk_27C) = moby;
+                (dock_state->unk_2C8) = 0;
             }
             ((char *)pvars->child_280) = CreateMoby(MOBY_CLASS_TRIBESMAN_RIDER_OBJECT);
             if (((char *)pvars->child_280) != 0) {

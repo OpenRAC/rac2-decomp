@@ -6,9 +6,6 @@
 #include "structs/vector.h"
 #include "game/render.h"
 
-/* The resident word the hero's key is read from; an array so the load keeps the
- * two-instruction `lui`/`lw` form instead of reusing the destination as the base. */
-
 /* The two resident slots this object can own; the hero's key selects the lower one.
  * Both addresses differ between the level-22 and level-23 placements, so they are
  * per-placement externals rather than level names. */

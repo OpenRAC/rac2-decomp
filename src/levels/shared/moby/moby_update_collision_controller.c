@@ -31,7 +31,6 @@ typedef struct {
     float v208, f212, f216, v220;
 } PartBillboardSpriteLocals;
 
-
 extern void part_draw_glow_sprite_flares(void *a0, unsigned int color, float f, int random, float a, int a3,
                               int a4, float one, void *a5);
 
@@ -39,10 +38,7 @@ extern void part_reset_quad_record_b_any(char *p);
 
 extern void vec_scale_four_2_any(char *p, float scale);
 
-
 extern CameraSystem g_camera_l11;
-
-
 
 /* Passes the object and two data blocks inside it (at +0x10 and +0xC0) to a shared helper. */
 int moby_update_collision_controller(Moby *moby)
@@ -183,11 +179,6 @@ void part_reset_quad_record_b(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-/* The 224-byte local record the level's camera update fills in. */
-
-/* The record's reset and its four-vector scaler: a different function in every
- * level that holds them, so each place resolves its own target. */
-
 /* The level's table of floats. */
 
 /* Fills a local record: the level's handle, the four blocks it scales, and the
@@ -225,7 +216,6 @@ void part_draw_billboard_sprite(float *position, void *color, void *alpha, int t
 /* Emits two effects at the object's position with independently sampled
  * intensities and the two colour/scale presets. */
 
-
 extern void gfx_draw_aimed_packet(void *, int, int, int, int, float, float, float);
 
 /* Draws two glow effects at the moby's position, each with a random brightness and angle and its
@@ -242,7 +232,6 @@ void part_spawn_two_glow_effects(Moby *moby)
   angle = math_random_angle();
   gfx_draw_aimed_packet(position, 0x606060, brightness, 0xB, 2, 1.0f, angle, 1.0f);
 }
-
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void part_reset_quad_record_c(WorldQuad *record)

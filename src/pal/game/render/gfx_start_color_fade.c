@@ -6,10 +6,6 @@
 #include "game/math.h"
 #include "structs/moby_blocks.h"
 
-/* gfx_start_color_fade_pal and gfx_update_color_fade_pal, the PAL copies of gfx_start_color_fade and gfx_update_color_fade:
- * the same C, where the frame counts at +0xC and +0xE are rescaled to 50 Hz. */
-
-
 /* Starts a color fade on a moby: sets the timer from the fade length, keeping the progress of a fade already running (PAL: 50 Hz frame counts). */
 void gfx_start_color_fade_pal(int owner, char *fade)
 {

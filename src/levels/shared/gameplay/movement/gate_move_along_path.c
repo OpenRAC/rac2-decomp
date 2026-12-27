@@ -8,16 +8,23 @@
 
 extern Moby *g_moby_pool_start_l02;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0xC];
+    /* 0x14 */ s32 unk_14;
+} GateMoveAlongPathController;
+
 /* Moves a gate along its path points toward the next point. Returns 0 while moving, 1 or 2 when it reaches the last point, and 3 when its controller is already finished. */
 int gate_move_along_path(Moby *object) {
     float delta[4];
     Gate2Vars *state = object->pvars;
-    char *controller = state->controller;
+    GateMoveAlongPathController *controller = state->controller;
     Moby *other = &g_moby_pool_start_l02[*(int *)state];
-    if (*(int *)(controller + 4) == 0) {
+    if (controller->unk_04 == 0) {
         if (state->path_node == *((int *)state->path) - 1) {
-            if (*(int *)(controller + 0x14)) {
-                *(int *)(controller + 4) = 1;
+            if (controller->unk_14) {
+                controller->unk_04 = 1;
                 *(int *)((state->controller) + 8) = 20;
                 object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                 other->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;

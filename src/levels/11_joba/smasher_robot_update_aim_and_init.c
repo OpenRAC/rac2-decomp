@@ -56,7 +56,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
         state->info.weight = 3;
         state->parts_angle = 0;
         enemy_spawn_child_parts(object, state->parts, 0, 1);
-        state->alert_kind = 0;
+        state->has_attack_turn = 0;
         smasher_robot_deactivate(object);
     }
     if (state->can_turn == 0 && object->state != SMASHER_IS_THROWN_OUT && !g_hollow_world_alt) {

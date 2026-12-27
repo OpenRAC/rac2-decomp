@@ -48,7 +48,6 @@ extern void func_L00_003E0020_1(char *p, float scale);
 
 extern CameraSystem g_camera_l00;
 
-/* shared native body of family a04928c6 */
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
 void gfx_init_large_sprite_packet(WorldQuad *packet)
 {
@@ -138,7 +137,6 @@ void gfx_draw_two_layer_glow_sprite(int unused, float *pos, int color, int first
     draw_world_quad(&pkt, m, 0);
 }
 
-/* shared native body of family a04928c6 */
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
 void gfx_init_large_sprite_packet_b(WorldQuad *packet)
 {
@@ -283,6 +281,12 @@ void gfx_scale_sprite_packet_corners(char *packet, float scale)
     FastVecScale(packet + 48, packet + 48, scale);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawPos;
+
 /* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int alpha, float roll, char *texture_id, int blend_flags, float offset_scale)
 {
@@ -306,9 +310,9 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(g_camera_l00.pos[0] - *(float *)pos,
-                              g_camera_l00.pos[1] - *(float *)(pos + 4));
+                              g_camera_l00.pos[1] - ((GfxDrawPos *)pos)->unk_04);
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera_l00.pos),
-                               g_camera_l00.pos[2] - *(float *)(pos + 8));
+                               g_camera_l00.pos[2] - ((GfxDrawPos *)pos)->unk_08);
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
@@ -316,13 +320,19 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)pos + off[0];
-    m[13] = *(float *)(pos + 4) + off[1];
-    m[14] = *(float *)(pos + 8) + off[2];
+    m[13] = ((GfxDrawPos *)pos)->unk_04 + off[1];
+    m[14] = ((GfxDrawPos *)pos)->unk_08 + off[2];
     m[15] = 1.0f;
 
     func_L00_003DC8A8_1(&packet, scale);
     draw_world_quad(&packet, m, 0);
 }
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} GfxDrawDirectionalSpriteDirection;
 
 /* Builds a 144-byte &packet, derives a quaternion from source floats through four float helpers, writes the last matrix row from a source point plus a computed offset, then dispatches the packet. */
 void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scale, float roll, char *texture_id, int blend_flags,
@@ -347,16 +357,16 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     packet.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
-    quat[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
+    quat[2] = fast_arc_tan(*(float *)direction, ((GfxDrawDirectionalSpriteDirection *)direction)->unk_04);
+    quat[1] = -fast_arc_tan(vec_length_xy(direction), ((GfxDrawDirectionalSpriteDirection *)direction)->unk_08);
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
     vec_scale_to_length(off, direction, 0.025f);
 
     m[12] = *(float *)pos + off[0];
-    m[13] = *(float *)(pos + 4) + off[1];
-    m[14] = *(float *)(pos + 8) + off[2];
+    m[13] = ((GfxDrawPos *)pos)->unk_04 + off[1];
+    m[14] = ((GfxDrawPos *)pos)->unk_08 + off[2];
     m[15] = 1.0f;
 
     func_L00_003DC8A8_1(&packet, scale);

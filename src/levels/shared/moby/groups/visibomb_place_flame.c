@@ -7,8 +7,6 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* A union keeps the vector field at a fixed stack offset without extending
- * the lifetime of a cast-derived pointer across the matrix helper calls. */
 /* Keeps the attached piece in place next to its parent, easing its height and copying the parent's turn. */
 void visibomb_place_flame(char *parent, char *context)
 {

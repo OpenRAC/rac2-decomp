@@ -16,6 +16,13 @@ extern u8 g_coll_hit_normal_l03[];
 extern Vec4 g_shared_trace_point MACRO_ADDR;
 extern void laser_bot_emit_beam_particles(u8 *, Vec4 *, Vec4 *, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ u8 *unk_18;
+    /* 0x1C */ u8 pad_1C[0x2C];
+    /* 0x48 */ f32 unk_48;
+} LaserBotTraceBeamCtx;
+
 /* Traces the entity's beam, applies hit damage and records its endpoints. */
 void laser_bot_trace_beam(Moby *self) {
     Vec4 from, to;
@@ -37,18 +44,18 @@ void laser_bot_trace_beam(Moby *self) {
                      &g_zero_vector_l03, (float)st->info.damage);
         if (CollLine(&from, &to, 0, self, &hit)) {
             u8 *direction = g_coll_hit_normal_l03;
-            u8 *ctx = direction - 0x40;
-            if (fast_arc_tan(vec_length_xy(direction), *(float *)(ctx + 0x48)) > DEG(80))
+            LaserBotTraceBeamCtx *ctx = direction - 0x40;
+            if (fast_arc_tan(vec_length_xy(direction), ctx->unk_48) > DEG(80))
                 enabled = 1;
             qcopy(&to, direction - 0x20);
-            if (*(u8 **)(ctx + 0x18)) {
-                Moby *obj = *(u8 **)(ctx + 0x18);
+            if (ctx->unk_18) {
+                Moby *obj = ctx->unk_18;
                 int type = obj->oclass;
                 if (type >= 0x1F4) {
                     if (type < 0x209) {
                         {
                             make_hit_descriptor(&hit, self, 0x10000, &g_zero_vector_l03, (float)st->info.damage);
-                            QueueMobyImpact(*(u8 **)(ctx + 0x18), &hit);
+                            QueueMobyImpact(ctx->unk_18, &hit);
                         }
                     }
                 }

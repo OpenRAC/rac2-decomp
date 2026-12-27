@@ -55,8 +55,6 @@ extern int g_vif1_dma_handler_id_l03 __attribute__((sda));
 
 extern int g_dma_error_handler_id_l03 __attribute__((sda));
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 typedef struct {
     u32 first[64];
     u32 second[64];
@@ -210,7 +208,6 @@ void gfx_install_dma_handlers(void)
 #define DMA_CHANNEL_VIF1 1
 #define DMA_CHANNEL_BUS_ERROR 15
 
-/* shared native body of family 349daa693c44d158 */
 /* Removes the two DMA interrupt handlers and clears their ids. */
 /* rac1-decomp src/game/render/vuchain.c: DMAC_VIF1_Disable() */
 void gfx_remove_dma_handlers(void) {
@@ -667,7 +664,6 @@ s32 slot_list_add(s32 *list, void *value) {
  return place_index;
 }
 
-/* Clear corresponding indexed words and decrement a record count */
 /* Removes one entry from the 64-entry list and resets it when it becomes empty. */
 void slot_list_remove(ExtraIndexState48 *state, int index) {
     state->first[index] = 0;
@@ -676,7 +672,6 @@ void slot_list_remove(ExtraIndexState48 *state, int index) {
         state->current = 0;
     }
 }
-
 
 extern float vec_dist_squared(char *origin, char *point);
 
@@ -760,7 +755,6 @@ float game_get_override_value(float value) {
     return result;
 }
 
-/* shared native body of family 8a42bc68419c7402 */
 /* Tells whether a value is in the list of ids (1 if found, else 0). */
 int game_is_id_in_list(int value)
 {

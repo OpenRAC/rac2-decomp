@@ -47,8 +47,8 @@ void arena_update_enemy_tally_pal(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
     u16 *group_ids;
 
-    if (state->crowd_list != 0xFF) {
-        group_ids = (u16 *)g_moby_group_lists_l02[state->crowd_list];
+    if (state->fighter_group != 0xFF) {
+        group_ids = (u16 *)g_moby_group_lists_l02[state->fighter_group];
         if (group_ids != 0) {
             u16 *idCursor = group_ids;
             Moby *entity;

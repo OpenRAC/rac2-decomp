@@ -38,9 +38,6 @@ extern void boss_start_fight_once(void);
 
 extern Moby *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
 
-/* Hit handler of the object: takes the damage of the object that hit it (unless the shield state
-   or the hit filter rejects the hit), then spawns one particle per set bit of the mask word, at
-   most ten, fewer the more of the timer is left. */
 /* Handles hits on the boss part. It takes damage, ignores some hits, and throws out small
    pieces as it loses health. */
 void boss_part_handle_hit(Moby *moby) {

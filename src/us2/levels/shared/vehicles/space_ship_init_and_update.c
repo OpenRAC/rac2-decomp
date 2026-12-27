@@ -172,8 +172,8 @@ health_done:
             g_space_ship_timer=0; moby_set_state(moby,5,0); g_pad_state.pressed=0; g_hero.move_lock_timer=20;
         } else if(g_space_ship_timer<30) {
             g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation();
-            release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);
-            g_hero.giant_clank_high_jump=0; hero_set_move_state_l22_us2(HERO_STATE_IDLE,1);
+            release_moby_animation_slot(g_hero.moby,&g_hero.giant_clank_shoot_anim);
+            g_hero.giant_clank_shoots=0; hero_set_move_state_l22_us2(HERO_STATE_IDLE,1);
         }
     } else if(g_hero.vehicle_hud_time<=0 && moby->f95!=1) {
         vars->f350=0; vars->f3E4=vars->f3E8=0.0f;

@@ -10,10 +10,6 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-
-/* Implemented in moby_find_nearest_target.c. */
-
-
 /* runs a moby's timer down and picks the dying or the revived path from what is left */
 void spawner_update_damage_timer_pal(Moby *moby, Spawner1885Vars *vars)
 {

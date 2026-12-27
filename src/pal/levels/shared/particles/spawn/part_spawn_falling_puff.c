@@ -5,12 +5,10 @@
 #include "vector_math.h"
 /* part_spawn_falling_puff_pal, the PAL copy of part_spawn_falling_puff: the same C, where scale math_random_int_range(g_puff_life_min_a, g_puff_life_max_a); scale math_random_int_range(g_puff_life_min_b, g_puff_life_max_b). */
 
-
 /* It returns the particle it spawns. Declared so, its call sets $v0, which ends the read of the
    random byte there: the argument moves then keep retail's order, and the loop's count comes
    back in $v1. */
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-
 
 /* The burst's tuning words, one declaration per word: a word retail reads through $gp is `sda`
    (its .extern comes before this function); a word it reads bare (`lui`/`lw` in the destination,
@@ -55,5 +53,3 @@ void part_spawn_falling_puff_pal(Moby *moby)
 
 /* The three float pairs the level passes on, at $gp + 0x2830, + 0x2838 and + 0x2840;
    their addresses differ from level to level, so they carry no address. */
-/* The state byte at 0x20 picks the path: 0 clears the moby list of class 1, 1 asks the
-   spawner and marks the object, 2 replaces the moby and runs the level's setup. */

@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern u32 g_small_draw_packet_cursor;
 
 extern u32 g_draw_buffer_packet_base;

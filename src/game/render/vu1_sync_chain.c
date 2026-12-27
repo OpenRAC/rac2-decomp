@@ -10,21 +10,11 @@ extern int g_dma_status_bits __attribute__((sda));
 
 extern void spin_wait(int ticks);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern u32 g_data_ref_dma_cursor;
-
-/* Measured partial layouts; original type and game roles are unknown. */
 
 extern u32 g_vif_code_dma_cursor;
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-
 extern u32 g_gs_register_dma_cursor;
-
-/* Measured partial layouts; original type and game roles are unknown. */
-
 
 extern u32 g_fixed_block_dma_cursor;
 
@@ -73,7 +63,6 @@ void VU1_addGSregister(u32 final_word, u64 value)
     *(u32 *)(g_gs_register_dma_cursor + 0x2C) = 0;
     g_gs_register_dma_cursor += 48;
 }
-
 
 /* Adds two entries to the packet list that send a fixed block of eleven 16-byte pieces of data. */
 void gfx_append_fixed_dma_block_tags(void)

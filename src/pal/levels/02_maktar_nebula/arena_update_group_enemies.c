@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "moby_classes.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
@@ -106,9 +107,9 @@ void arena_cancel_challenge_menu_pal(Moby *actor) {
         state->camera = 0;
     }
     if (g_level_chunks_l02.current != 0)
-        level_load_chunk(0, state->request_key);
+        level_load_chunk(0, state->outside_music);
     vec_clear_128(heroPos);
-    if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
+    if (g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] != 0) {
         heroPos[2] = -1.59f;
         hero_reset_position_and_direction(g_cylinders_l02[state->entry_cuboid].position, heroPos, 0, 1);
     } else {
@@ -119,6 +120,6 @@ void arena_cancel_challenge_menu_pal(Moby *actor) {
     arena_reset_group_enemies(actor);
     arena_match_active_count_a(actor, 0);
     arena_match_active_count_b(actor, 0);
-    script_queue_keyed_request(state->request_key, state->request);
+    script_queue_keyed_request(state->outside_music, state->outside_music_value);
     g_arena_challenge_index_l02 = -1;
 }

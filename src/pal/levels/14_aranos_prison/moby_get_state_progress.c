@@ -34,14 +34,6 @@ extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern int g_moby_group_count_l14 __attribute__((sda));
 
-/* The twin of lift_clamp_group_riders for the group word at +0x64: the same pass over the entities
-   of the owner's group (not the states 0xFE and 0xFD, not the class 0xA59, accepted by
-   entity_is_flag_set), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
-   offset is pulled back to -1.5 or -2.5, beyond 0.8 on the second axis to +-0.5, and the entity
-   is handed the corrected world position (entity_apply_corrected_pos). */
-/* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
-   up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
-   and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
 /* swinging_glow_update is in its -g8 unit. */
 
 extern void entity_apply_corrected_pos(char *e, void *v);
@@ -52,10 +44,6 @@ extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern int g_moby_group_count_l14 __attribute__((sda));
 
-/* For every entity of the owner's group (state word 0x68), other than the two states 0xFE and
-   0xFD, that entity_is_flag_set accepts: takes its offset from the owner in the owner's frame;
-   when that is beyond 1.0 on the first axis or 1.5 on the second it is pulled back to +-0.5 or
-   +-1.25, and the entity is handed the corrected world position (entity_apply_corrected_pos). */
 /* UpdatePrisonEnergyField is in its -g8 unit. */
 
 /* Returns how far the energy field has faded in, from 0 (off) to 1 (on), by its state and timer. (PAL: 50 Hz timings) */
@@ -108,5 +96,3 @@ void moby_clear_linked_flag(char *arg0);
 void moby_send_colors_to_linked(char *arg0);
 
 void moby_set_child_fade_colors(char *self);
-
-/* Resets the record: the four axis pairs, the flags and the packed word. */

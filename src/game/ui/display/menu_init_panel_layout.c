@@ -3,10 +3,8 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
-
 extern void weapon_menu_init_slots(void);
 
-/* authored C for independently verified level-native body */
 /* Sets up a pop-up menu panel with its size and starting values. */
 void menu_init_panel_layout(HudElement *panel) {
  weapon_menu_init_slots();
@@ -18,7 +16,6 @@ void menu_init_panel_layout(HudElement *panel) {
  panel->anim.y_offset=0;
  *(s32 *)panel->fade=0;
 }
-
 
 extern int hud_screen_position(void *, int *, int *);
 extern void hud_offset_element_for_slide(void *, int *, int *, int, int);
@@ -54,7 +51,6 @@ int hud_return_zero(void) {
     return 0;
 }
 
-
 extern HudElement g_hud_elements[];
 
 /* The retail loads this one through a lui/lw pair of its own. */
@@ -64,8 +60,6 @@ extern void hud_finish_element_setup(HudElement *);
 
 extern void weapon_menu_update_entry(void);
 
-/* Walks the records, caps their timers, moves their positions on, and lets a
-   record run its own handler. */
 /* Counts down the timers of the thirteen HUD records and runs each record's own handler when asked. */
 int hud_update_record_timers(int runHandlers)
 {

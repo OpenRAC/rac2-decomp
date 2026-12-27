@@ -97,6 +97,13 @@ extern int ui_update_list_menu(int);
 extern int list_menu_get_selected_record(unsigned char *);
 extern void menu_start_action(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} TitleOptionsPageUpdateEntry;
+
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
 int title_options_page_update(void)
 {
@@ -111,10 +118,10 @@ int title_options_page_update(void)
     else {
         ui_update_list_menu(flags);
         if ((state[0x1C4 / 4] & 0x40) && g_ui[0]) {
-            char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
+            TitleOptionsPageUpdateEntry *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }
@@ -254,20 +261,20 @@ int menu_process_request(int type, int value, int *result)
     switch (type) {
     case 3:
             g_menu_system.next = value;
-            goto done;
+            break;
     case 4:
             snd_play_from_global_bank(4, 0, 0);
             menu_clear_confirm_pending();
             g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_SAVE_PAGE) & ~SAVE_FLAG_LOAD_PAGE;
             g_menu_system.is_loading = 0;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
-            goto done;
+            break;
     case 5:
             snd_play_from_global_bank(4, 0, 0);
             g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_LOAD_PAGE) & ~SAVE_FLAG_SAVE_PAGE;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
             g_menu_system.is_loading = 1;
-            goto done;
+            break;
     case 6: {
             int index = value >> 16;
             if (index != 0) {
@@ -280,7 +287,7 @@ int menu_process_request(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 7: {
             g_menu_system.action_value = value;
@@ -298,7 +305,7 @@ int menu_process_request(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 10: {
             g_menu_system.return_page = g_menu_system.current;
@@ -308,7 +315,7 @@ int menu_process_request(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 11: {
             g_menu_system.return_page = g_menu_system.current;
@@ -317,30 +324,30 @@ int menu_process_request(int type, int value, int *result)
             ret = 1;
             snd_play_menu_sound_if_enabled(0, 0x11);
             *result = 0;
-            goto done;
+            break;
         }
     case 9:
             g_language = value;
             ret = 1;
             *result = 0;
-            goto done;
+            break;
     case 2:
             snd_play_menu_sound_if_enabled(2, 0x11);
-            goto done;
+            break;
     case 12:
             snd_play_from_global_bank(4, 0, 0);
             settings_store_four(0, 0, 0, 0);
             menu_set_size_limits(0, 0);
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_QUESTION, (int)g_menu_system.current, 0);
-            goto done;
+            break;
     case 13:
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_PROGRESSIVE, (int)g_menu_system.current, 0);
     case 0:
     case 1:
     default:
-        done:
-            return ret;
+            break;
     }
+    return ret;
 }
 
 /* Runs the request for the currently highlighted row of a menu. */
@@ -352,7 +359,13 @@ int menu_process_selected_row_request(MenuList *object, int arg, int *result)
     return menu_process_request(arg, rows[index].value, result);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s32 unk_04;
+} MenuProcessEntryRequestObject;
+
 /* Runs the request stored in one menu entry. */
-int menu_process_entry_request(char *object, int *result) {
-    return menu_process_request(*(short *)(object + 2), *(int *)(object + 4), result);
+int menu_process_entry_request(MenuProcessEntryRequestObject *object, int *result) {
+    return menu_process_request(object->unk_02, object->unk_04, result);
 }

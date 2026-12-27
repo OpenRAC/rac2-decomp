@@ -1,9 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-
-
-
 /* Sets where the three text labels sit relative to the bar position. */
 void prompt_bar_set_text_offsets_us2(UiPromptBar *bar, f32 textAX, f32 textAY, f32 textBX, f32 textBY, f32 textCX, f32 textCY) {
     bar->first_text_offset[0] = textAX;
@@ -22,7 +19,6 @@ void prompt_bar_set_texts_us2(UiPromptBar *object, unsigned int textA, unsigned 
     label_set_text(&object->second_text, textC);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the spacing value used when the button prompt icons are placed. */
 void prompt_bar_set_spacing_us2(UiPromptBar *bar, f32 spacing) { bar->spacing = spacing; }
 

@@ -1,36 +1,20 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* arena_assign_fighters_to_spawns_pal, the PAL copy of arena_assign_fighters_to_spawns: the same C. */
+/* arena_bring_crates_l11_pal, the PAL copy of arena_bring_crates_l11: the same C. */
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern u8 *g_moby_pool_start_l11[3] __attribute__((sda));
 
 extern u8 *g_moby_group_lists_l11[];
 
-/* One class record of the measured class table: six halfwords, then the two flag
-   bytes at 0x14 and 0x15.  The record is 26 bytes long. */
-typedef struct {
-    s16 half[6];
-    u8 pad0[8];
-    u8 flag14;
-    u8 flag15;
-    u8 pad1[4];
-} JobaClassRecordView;
-
-typedef struct {
-    s32 count;
-    JobaClassRecordView *records;
-} JobaClassTableView;
-
 /* The class table itself: an array of pointers to the per-class entries. */
 extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 
-/* Checks the state's six counters against the class record and reports whether the
-   class may still be used. */
 /* The group count and the entity table's base, as the walks below reach them: the count through
    $gp, the base as a bare symbol (a three-word `sda` array keeps the `lui`/`lw` pair). */
 
@@ -42,11 +26,6 @@ extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
    and that lies more than 30.0 from g_hero_position takes it. The table address is formed at each use
    (retail does), which lets GCSE hoist it ahead of the first walk. */
 /* The four angle and length constants the script reads through $gp. */
-/* arms the script bridge over the measured buffers and starts it on the shared slot */
-/* Turns the script's angle around the actor and hands the result to the level's
-   helpers when the angle is small enough. */
-/* Turns the script's angle around the actor, hands the result to the level's helpers
-   and counts the class the script's identifier names. */
 /* The group count once more, read bare (`lui`/`lw`) in these walks, under a second name: the
    scalar above is read through $gp. */
 extern s32 g_moby_group_count_l11[] __attribute__((sda));
@@ -55,13 +34,13 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (*(s32 *)((u8 *)state + off) == 0xFF) \
+    if (state->off == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[state->off]; \
     if (q == 0) \
         return; \
-    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= g_moby_group_count_l11[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
+    for (p = q; (state->off & 0xFF) != 0xFF && state->off <= g_moby_group_count_l11[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[state->off]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -71,7 +50,7 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 #define HALF(limit, off) \
     { \
         s32 n, m, i, k; \
-        if (*(s16 *)(rec + (limit)) != 0) { \
+        if (rec->limit != 0) { \
             m = 0; \
             n = 0; \
             for (k = 15; k >= 0; k--) \
@@ -88,8 +67,8 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
                 } \
             } END_IDS \
             if (n != 0) { \
-                for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
-                    FOR_EACH_ID(p, 0x17C) { \
+                for (i = 0; i < 1000 && m < rec->limit; i++) { \
+                    FOR_EACH_ID(p, teleporter_group) { \
                         e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
@@ -113,17 +92,17 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
    limit of the class record the state names (the halfword at 0x10, at 0x12 for the second
    group), hands the gathered entities, last first, to teleporter_bind_captured_object together with entities
    of the group at state word 0x17C. */
-void arena_assign_fighters_to_spawns_pal(Moby *object) {
+void arena_bring_crates_l11_pal(Moby *object) {
     JobaArenaVars *state = object->pvars;
-    JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
-    u8 *rec = (u8 *)&entry->records[state->wave];
+    JobaChallenge *entry =
+        ((JobaChallenge **)&g_arena_challenge_table_2_l11)[state->challenge];
+    JobaWave *rec = &entry->waves[state->wave];
     u8 *buf[16];
     u16 *p;
     u8 *e;
 
-    HALF(0x10, 0x178)
-    HALF(0x12, 0x174)
+    HALF(crates_b, crate_group_b)
+    HALF(crates_a, crate_group_a)
 }
 
 /* The object state's guide vector (state +0x170), allocated while the mode byte is 8 or 9:

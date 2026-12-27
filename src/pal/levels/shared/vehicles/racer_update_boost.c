@@ -29,20 +29,13 @@ extern float g_fov_tangent_l04;
 extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
-/* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
-
 
 /* Steps the record's phase at +0x1FC down by 0.1 (wrapping up by 8 once it reaches -8) and
    draws the effect with it. */
 void bike_animate_boost_flame_streak(void *arg0);
 
 extern void bike_animate_boost_flame_streak(void *);
-/* A04-table-select-76 freshly exact-verified under family reservation */
 u32 race_get_course_win_count(u8 *a0);
-
-/* A04-table-select family, incrementing form: bumps the state-selected byte */
-/* shared native body of family A04-table-select: reads the state-selected byte */
-/* A04-table-select family, incrementing form (second slot pair) */
 
 /* Sweeps the 0x800 packed 64-byte records, redrawing the four live kinds */
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
@@ -67,8 +60,6 @@ extern void racer_emit_exhaust_particles();
 /* The five floats come first and the two ints last: the floats then go to
    f12-f16 and the ints to a1 and a2, and the int argument is set up after
    the float ones, as the retail code has it. */
-/* The emitter table the object points at: the slot id at 0x644, then the
-   four rows of four heights from 0x660 on. */
 /* Walks the four rows of the emitter table: every row's height is lowered by
    the shared floor, the three threshold vectors are nudged by the row's share
    and handed to the particle scheduler, and a row that sinks too far is lifted

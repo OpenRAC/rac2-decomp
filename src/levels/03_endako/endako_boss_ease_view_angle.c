@@ -16,6 +16,13 @@ extern f32 g_endako_boss_cam_height __attribute__((sda));
 
 extern CameraSystem g_camera_l03 __attribute__((nosda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 unk_1C;
+} EndakoBossEaseViewAngleS0;
+
 /* Eases a view angle toward the boss relative to the hero while the boss is awake. */
 void endako_boss_ease_view_angle(Moby *moby) {
     EndakoBossVars *vars;
@@ -62,6 +69,6 @@ void endako_boss_ease_view_angle(Moby *moby) {
     f12 = 0.0f;
     math_approach_target_with_direction_mode(&angle_offset, f12, &vars->lean, f13, f14, f15, 0);
 
-    *(f32 *)(s0 + 0x1C) = 1.0f;
-    *(f32 *)(s0 + 0x14) = -vars->lean;
+    ((EndakoBossEaseViewAngleS0 *)s0)->unk_1C = 1.0f;
+    ((EndakoBossEaseViewAngleS0 *)s0)->unk_14 = -vars->lean;
 }

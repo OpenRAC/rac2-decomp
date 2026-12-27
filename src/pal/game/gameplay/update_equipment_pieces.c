@@ -16,8 +16,6 @@
 #include "structs/moby.h"
 #include "pal_units.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern Moby *g_ship_parts[];
 extern char g_moby_sway_params[], g_moby_sway_state[];
 extern int g_current_game_mode[] __attribute__((sda));

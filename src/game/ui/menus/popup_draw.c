@@ -19,22 +19,12 @@ extern char *sprite_construct_l00(char *object);
 
 extern char *label_construct_l00(char *object);
 
-
-
-
-
-
-
 extern char *icon_construct_l00(void *);
-
 
 extern int prompt_bar_construct(int);
 
-
-
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
-/* Lazily initialises a sub-object of the argument behind two global flags and a field, runs one guarded setup step on it, then hands it to two callees. */
 /* Draws a menu screen and its button prompt bar, then updates one more part of the screen. */
 void popup_draw(UiPopup *obj)
 {
@@ -46,7 +36,6 @@ void popup_draw(UiPopup *obj)
     sprite_draw(&obj->highlight);
 }
 
-/* calls two one-argument functions on a sequence of sub-objects of the argument (four at 8..236 stride 76, nine at 312..888 stride 72) and returns the argument */
 /* Cleans up every picture and text piece of the list screen and gives the screen back. */
 char *list_screen_construct(UiListScreen *object)
 {
@@ -163,7 +152,6 @@ void list_screen_draw(UiListScreen *object)
     label_draw(&screen->labels[8]);
 }
 
-/* walks four 76-byte records calling one function on each, then calls two more functions on later fields and returns its argument */
 /* Cleans up the four picture pieces and two other parts of the title screen and gives it back. */
 void *circle_menu_construct(UiCircleMenu *screen)
 {
@@ -223,19 +211,15 @@ void circle_menu_init(UiCircleMenu *obj, UiPool *arg)
     widget_set_scale(&obj->label, 0.7f, 0.7f, 0.0f, 0.0f);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets how wide the circle of menu entries is. */
 void circle_menu_set_radius(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
 
-/* lot6 -- measured bodies with sizes recorded in the catalogue. */
 /* Sets the display mode of one entry in the circle menu. */
 void circle_menu_set_entry_mode(u8 *menu, s32 index, s32 mode) { menu += index * 4; *(s32 *)(menu + 0x1B8) = mode; }
 
-/* writes the value if it is below the maximum; byte-identical across all 27 levels. */
 /* Selects an entry in the circle menu if the number is within the entry count. */
 void circle_menu_set_selection(UiCircleMenu *menu, s32 index) { if (index < menu->count) menu->selected = index; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the circle menu on or off. */
 void circle_menu_set_enabled(UiCircleMenu *menu, s32 enabled) { menu->enabled = enabled; }
 
@@ -255,6 +239,5 @@ int prompt_bar_construct(int bar)
 	return bar;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Turns the text labels of the button prompt bar on or off. */
 void prompt_bar_set_texts_enabled(u8 *bar, s32 enabled) { ((UiPromptBar *)bar)->texts_enabled = enabled; }

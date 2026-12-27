@@ -17,10 +17,6 @@ extern s32 g_current_map_index __attribute__((sda));
 
 extern int g_current_map_index __attribute__((sda));
 
-/* Walks the level's list of mobs like level_update_moby_list_effects_us2; when the game state is 0xD and the
-   list's word at +0x30 is 0 or 1 it sets the 0x7C halfword of two of the list's objects. */
-/* menu_build_level_rows_l13 is in ../shared/menu_build_level_rows_l13.c; v2.00/PAL also use it in Notak. */
-
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_us2(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], PER_SEC(DEG(60)));

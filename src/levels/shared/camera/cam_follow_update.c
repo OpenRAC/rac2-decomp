@@ -24,7 +24,6 @@ extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_spe
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor_l00;
 extern int coll_process_hit(void *, float, int, Moby *, int);
-/* follow_camera_set_up_spring in every level; levels 16, 22, 23 and 26 also have the q+0x20 setter moby_push_axis_to_linked_node. */
 
 /* Updates the follow camera each frame: sets its distance, height and speed to suit what the hero is doing, eases toward a locked-on target, and tracks whether something is blocking the view. */
 void cam_follow_update(CameraMoby *camera_moby)

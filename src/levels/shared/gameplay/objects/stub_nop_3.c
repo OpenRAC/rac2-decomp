@@ -44,8 +44,6 @@ static inline WeaponRow *V1306Current(void) { return (WeaponRow *)&g_weapon_tabl
 
 extern void *part_spawn_bubble(char *object, char *local, float amount, float base);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern void moby_place_part_from_direction_l00(void *owner, void *out);
 
 /* Measured partial C views; original types and object ownership are unknown. */
@@ -55,8 +53,6 @@ extern ExtraResetEntry g_extra_reset_records[100];
 extern u32 g_state_reset_words_a[139];
 
 extern void moby_place_part_from_direction_2_l00(void *owner, void *out);
-
-/* Measured partial layouts; original type and game roles are unknown. */
 
 extern u32 g_state_reset_words_b[139];
 
@@ -91,8 +87,6 @@ extern void UpdateObjectPreviewSequence(void);
 extern void part_update_all(void);
 
 extern u32 g_save_menu_flags __attribute__((sda));
-
-/* Measured partial layout; original type and game roles are unknown. */
 
 /* The level's own data: each place resolves its own value from the retail
  * bytes. The two adjacent flags stay one array so both sites keep the retail's
@@ -304,14 +298,12 @@ void state_reset_records(void)
         g_state_reset_words_a[i + 128] = 0;
 }
 
-
 /* Runs the shared reset on the state word block. */
 void state_apply_shared_reset_words_l00(void)
 {
     moby_sort_entries_by_distance(g_state_reset_words_a);
 }
 
-/* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
 void gfx_init_default_block_l00(WorldQuad *block)
 {
@@ -438,7 +430,6 @@ void state_apply_shared_reset_words_2_l00(void)
     moby_sort_entries_by_distance(g_state_reset_words_b);
 }
 
-/* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
 void gfx_init_default_block_2_l00(WorldQuad *block)
 {
@@ -472,7 +463,6 @@ void gfx_init_default_block_2_l00(WorldQuad *block)
 
 extern CollisionHit g_collision_hit_l00;
 
-
 /* Returns 1 if the current record has its ninth byte equal to 1, otherwise 0. */
 int record_is_current_byte_one(void)
 {
@@ -487,7 +477,6 @@ int record_is_current_byte_one(void)
     return result;
 }
 
-
 /* Tells if the object that the wrench touched must not count as a hit. */
 int wrench_hit_is_ignored(void)
 {
@@ -501,8 +490,6 @@ int wrench_hit_is_ignored(void)
 }
 
 extern unsigned char g_has_box_breaker __attribute__((sda));
-
-
 
 extern int moby_is_ammo(char *object);
 
@@ -569,8 +556,6 @@ next:
     }
 }
 
-/* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
- * hand the result to the setter. */
 /* Shrinks the object's vector depending on an angle, so it gets shorter when the angle is small. */
 void vec_scale_by_angle_limit(char *object)
 {
@@ -586,7 +571,6 @@ void vec_scale_by_angle_limit(char *object)
         angle * ((limit - scaled) * 0.16370222f + 0.7f));
 }
 
-/* Dispatches on a byte mode at object+32: mode 0 updates two float angles from a linked node and runs a follow-up call; mode 1 refreshes a 16-byte block and a node copy then calls a final update. */
 /* Updates this object each frame: in the first state it turns and fades, in the second it refreshes its position. */
 void turning_fading_moby_update(char *object)
 {

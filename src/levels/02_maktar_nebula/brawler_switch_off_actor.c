@@ -27,8 +27,6 @@
 
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
-/* The record of the table that the actor's state names at +0x244. */
-
 /* Switches the actor off: stops the effect that the state's slot at +0x26C indexes in the table at
    g_sound_state (0x70-byte records) when that record's owner (+0x88) is this actor and its live byte
    (+0x74) is set, clears the actor's own flags, and clears its child entity's state (the child
@@ -70,7 +68,6 @@ void brawler_set_watched_entity(Moby *actor, int watched) {
     *(int *)(actor->pvars + 0x264) = watched;
 }
 
-/* Same body as chainblade_advance_health_phase, with this function's own callees. */
 /* Moves the actor to its next damage stage the first time it runs, skipping
    stages its health has already passed. */
 void brawler_advance_damage_stage(Moby *actor) {
@@ -310,6 +307,18 @@ float path_update_progress(Moby *actor) {
 
 extern float g_path_heading_easing_scale __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} PathUpdateHeroHeadingP1;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} PathUpdateHeroHeadingP0;
+
 /* Updates the heading (float at +0x38 of the actor's state) from the path g_paths_l02[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from
    point i (the index at +0x30, one back when it is the last point) to point j (i plus the
@@ -353,11 +362,11 @@ void path_update_hero_heading(Moby *actor) {
     if (j > last)
         j = last;
     {
-        char *p0 = (char *)((u8 *)path + (i) * 16);
-        char *p1 = (char *)((u8 *)path + (j) * 16);
+        PathUpdateHeroHeadingP0 *p0 = (char *)((u8 *)path + (i) * 16);
+        PathUpdateHeroHeadingP1 *p1 = (char *)((u8 *)path + (j) * 16);
 
-        segment_angle = fast_arc_tan(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
-                           *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
+        segment_angle = fast_arc_tan(p1->unk_10 - p0->unk_10,
+                           p1->unk_14 - p0->unk_14);
     }
     hero_angle = fast_arc_tan(dir[0], dir[1]);
     hero_angle = FastAddRotations(hero_angle, PI);
@@ -441,7 +450,7 @@ void swaying_actor_update(Moby *actor) {
         vars->info.weight = 3;
         vars->info.morph = 1;
         enemy_spawn_child_parts(actor, vars->parts, 0, 1);
-        vars->is_counted = 0;
+        vars->has_attack_turn = 0;
         actor_tear_down(actor);
     }
     if (actor->in_view != 0) {
@@ -482,7 +491,7 @@ void actor_update_hit_timer(Moby *actor) {
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
-extern int arena_take_enemy_quota(Moby *, short);
+extern int arena_take_attack_turn_l02(Moby *, short);
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
@@ -496,14 +505,14 @@ void actor_update_loop_effect(Moby *actor) {
         goto done;
     }
 
-    if (state->is_counted == 1) {
+    if (state->has_attack_turn == 1) {
         state->hits_left =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
     } else {
-        if (arena_take_enemy_quota(actor->parent, actor->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_take_attack_turn_l02(actor->parent, actor->oclass) == 0)
             goto done;
-        state->is_counted = 1;
+        state->has_attack_turn = 1;
         state->hits_left =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
@@ -511,7 +520,7 @@ void actor_update_loop_effect(Moby *actor) {
     return;
 
 done:
-    state->is_counted = 0;
+    state->has_attack_turn = 0;
 }
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
@@ -545,7 +554,7 @@ void actor_revive(Moby *actor, int value) {
         short flag = state->reaction.fade.timer;
 
         state->state_frames = value;
-        state->is_counted = 0;
+        state->has_attack_turn = 0;
         if (flag != 0) {
             state->reaction.fade.timer = 0;
             set_moby_color(actor, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
@@ -557,7 +566,7 @@ void actor_revive(Moby *actor, int value) {
 
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
-extern void IncrementMaktarTypeCounter(Moby *, int);
+extern void arena_give_back_attack_turn_l02(Moby *, int);
 
 extern void *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
@@ -567,9 +576,9 @@ void actor_tear_down(Moby *actor) {
     char buffer[0x10];
     int i;
 
-    if (state->is_counted == 1)
-        IncrementMaktarTypeCounter(actor->parent, 0xB22);
-    state->is_counted = 0;
+    if (state->has_attack_turn == 1)
+        arena_give_back_attack_turn_l02(actor->parent, 0xB22);
+    state->has_attack_turn = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;

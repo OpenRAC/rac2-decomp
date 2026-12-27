@@ -37,6 +37,12 @@ void DrawObjectSpriteEffects(Moby *obj)
     DrawAndReleaseObjectParticles(obj);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 *unk_34;
+} DrawParticleGlowsE;
+
 /* Draws the glow of every particle record (100 x 0x40 bytes at g_spark_records) owned by obj:
  * the record's +0x30 angle, shifted by pi, gives a 0..1 sine level; 128 times that
  * becomes the shared intensity of two gfx_draw_facing_sprite_near_cam quads. */
@@ -47,12 +53,12 @@ void DrawParticleGlows(char *obj)
     int n;
 
     for (i = 0; i < 100; i++) {
-        char *e = g_spark_records + i * 0x40;
-        if (*(char **)(e + 0x34) == obj) {
-            s = (FastCos(*(float *)(e + 0x30) - PI) + 1.0f) * 0.5f;
+        DrawParticleGlowsE *e = g_spark_records + i * 0x40;
+        if (e->unk_34 == obj) {
+            s = (FastCos(e->unk_30 - PI) + 1.0f) * 0.5f;
             n = FloatToInt(s * 128.0f);
-            gfx_draw_facing_sprite_near_cam(e + 0x10, 0x103080, n, 0.125f, 0.0f, 0x2E, 2, 0.011f);
-            gfx_draw_facing_sprite_near_cam(e + 0x10, 0x7F7F7F, n, 0.0625f, 0.0f, 0x2E, 2, 0.011f);
+            gfx_draw_facing_sprite_near_cam((u8 *)e + 0x10, 0x103080, n, 0.125f, 0.0f, 0x2E, 2, 0.011f);
+            gfx_draw_facing_sprite_near_cam((u8 *)e + 0x10, 0x7F7F7F, n, 0.0625f, 0.0f, 0x2E, 2, 0.011f);
         }
     }
 }

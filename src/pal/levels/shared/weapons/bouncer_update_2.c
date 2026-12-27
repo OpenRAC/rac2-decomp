@@ -31,8 +31,6 @@ struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
 extern void moby_draw_attached_effect_pal(void *);
 
-/* Coordinate the multi-object interaction and its repeat/cooldown timers. */
-
 /* Updates the bouncer weapon: it aims at the locked target, plays its sounds, and fires, spending ammo, while the button is held, with a repeat delay. */
 void bouncer_update_l06_pal(Moby *object) {
     float origin[4];

@@ -13,7 +13,6 @@
 
 /* Measured prefixes with integer/float views of the same game records. */
 extern void gorn_path_mover_init(char *);
-/* ---- shared declarations ---- */
 
 /* Sets the level's four effect blocks up: the screen context first, then, when
    the level's own record says the object is idle, the four blocks of the
@@ -65,9 +64,6 @@ void gorn_part_spawn_smoke_pal(Moby *object, int joint, int unused, float radius
 
 void gorn_ship_init(char *object);
 
-/* The mover's own state decides whether the shot happens: the level's record
-   must exist and be ready, and the mover's own counter must be idle.  The two
-   shots take the slots after the counter, and the counter wraps at three. */
 /* Advance through the path points, pausing when an odd encoded action supplies
    a duration in seconds. The path has a 16-byte header and 16-byte points. */
 void gorn_path_mover_init(char *a0);

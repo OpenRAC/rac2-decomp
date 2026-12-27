@@ -12,7 +12,6 @@
 
 /* Measured prefixes with integer/float views of the same game records. */
 extern void gorn_path_mover_init(char *);
-/* ---- shared declarations ---- */
 
 /* Sets the level's four effect blocks up: the screen context first, then, when
    the level's own record says the object is idle, the four blocks of the

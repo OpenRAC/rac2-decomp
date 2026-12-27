@@ -27,7 +27,6 @@
 #include "moby_classes.h"
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
-/* Copy both complete vectors, retaining the new object's support record. */
 /* Spawns a beam object (moby class 3624) at the owner, running from the first point to the second and optionally attached to a support object. */
 u8 *beam_spawn(Moby *owner, Moby *support, void *first, void *second, float scale)
 {

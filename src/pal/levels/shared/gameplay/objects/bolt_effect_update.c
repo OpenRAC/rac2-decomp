@@ -15,7 +15,6 @@
 #include "game/collision.h"
 #include "pvars/bolt_effect.h"
 
-
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 
  /* GetEffectTex(int, int) */
@@ -34,8 +33,6 @@ typedef void (*DrawCallback_r002F2D10)(void *);
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
-/* Counts the 0x100-byte records between the two pointers whose halfword at +0xAA equals A0
-   and whose byte at +0x20 is neither 0xFE nor 0xFD. */
 /* Switches three flags of one record; -1 leaves a group alone, 0 clears it and anything
    else sets it. */
 void moby_set_visibility_flags(void *a0v, s32 a1, s32 a2, s32 a3);
@@ -47,8 +44,6 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    list whose low 15 bits select the object and whose high bit ends the walk. The list
    pointer is read under two names (the guard keeps the fresh load, the walk needs a
    callee-saved register across the call). */
-/* Splits a four-float vector: two components give an angle, 0x45AFDF66 marks an
-   already-resolved vector. */
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
 Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
@@ -121,6 +116,3 @@ destroy:
     coll_process_hit(moby->position, 1.1f, 16, moby, input);
     DeleteMoby(moby);
 }
-
-/* Keeps a child object at points 7 and 8 of obj: spawns a missing one,
- * otherwise moves it there and copies the parent's orientation. */

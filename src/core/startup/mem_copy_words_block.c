@@ -2,7 +2,6 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-
 extern void alarm_set_syscall(int, int);
 
 extern void alarm_kernel_copy(void *, void *, int);
@@ -39,17 +38,6 @@ int mem_copy_words_block(int *dst, int *src, unsigned int nbytes) {
 ASM_FUNC("asm/core", func_0011FAA8);
 
 /* rac1-decomp src/core/0011DDD0.c: func_0011DE38 */
-/*
- * Same-size near-miss (8/0xD4 bytes). Same shape as boot_init_hardware:
- * guarded by a hardware status bit at 0x10001810 (skip everything if
- * already done), two (addr,value) pokes through alarm_set_syscall, two
- * alarm_kernel_copy block copies (to a fixed load address and to
- * scratchpad at 0x82000), an interrupt disable/enable bracket, a
- * third alarm_set_syscall poke, then a 6-entry table loop where
- * alarm_get_syscall_entry reads the entry's current value back before
- * alarm_set_syscall rewrites it. All three callees are handwritten
- * syscall wrappers.
- */
 /* Sets up the system call entries and copies start-up code into memory, unless this was already done. */
 void kernel_install_entries_boot(void) {
     int *t;
@@ -76,7 +64,6 @@ void kernel_install_entries_boot(void) {
         p++;
     }
 }
-
 
 /* The object's last row. The real body of the func_0011FB8C row starts at
    0x11FB98 (see nonmatching/core/func_0011FB8C.c): a teardown that walks the

@@ -151,11 +151,5 @@ int robot_init_check_health_pal(Moby *object)
 
 void robot_destroy_child_cleanup(char *object);
 
-/* Integer and FP arguments keep their order in the separate EE banks. */
-/* Effect at an object's joint: coll_sweep_from_object at the joint and at two points along its axis,
-   three grey part_spawn_gravity_fade particles at the joint and one part_spawn_cloud particle at the near
-   point, which at random takes flags 0x48 and the 0x707070 tint. */
 /* enemy_record_position_trail (cursor bookkeeping and a 16-byte copy) is a near miss:
    nonmatching/game/func_00325A88.c */
-
-/* negates two floats read from a fixed global table, clamps each to [-1,1] into an object reached through the parameter's +104 pointer, packs the pair into a two-float stack buffer, passes it to two callees and stores the second callee's float return value at object+48 */

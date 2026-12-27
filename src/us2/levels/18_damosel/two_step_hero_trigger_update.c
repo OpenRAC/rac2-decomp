@@ -23,8 +23,6 @@ extern u8 g_has_mapper[] __attribute__((sda));
 extern u8 g_skill_points[] MACRO_ADDR;
 extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
-
-/* Fills the record with the requested fields and derived coordinates. */
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. */
 void two_step_hero_trigger_update_us2(Moby *moby) {
     TwoVars *vars;
@@ -74,4 +72,3 @@ void two_step_hero_trigger_update_us2(Moby *moby) {
     }
     return;
 }
-

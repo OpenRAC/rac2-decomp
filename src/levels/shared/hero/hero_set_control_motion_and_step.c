@@ -6,8 +6,6 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-/* Set the control motion, preserve the starting position for the step helper,
-   and return its recorded result (8 when no control is attached). */
 /* Sets the way a controlled object should move this frame and returns the result of the step. */
 int hero_set_control_motion_and_step(Moby *object, void *motion)
 {

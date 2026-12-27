@@ -6,10 +6,6 @@
 
 extern int g_spherical_world __attribute__((sda));
 
-/* Compares the object's float at 0x18 with the partner's float at 0x90 and, when the
-   object is still smaller, with the found object's float at 0x40 less half; the
-   float that is compared comes from the helper at 0x10 when the resident flag is
-   set and from the object itself otherwise. */
 /* Tells whether the object is well above the ground it is standing over. */
 int coll_is_object_well_above_ground(Moby *self, MoveController *ctl)
 {

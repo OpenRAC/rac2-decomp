@@ -242,7 +242,6 @@ void gfx_register_final_draw_callback(fn_t callback, int argument) {
     }
 }
 
-/* shared native body of family 489bf28ebf58470c */
   /* argument table        */
 
 /* Calls every callback in the short list, each with its own argument. */

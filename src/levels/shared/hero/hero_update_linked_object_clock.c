@@ -8,13 +8,9 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-/* Frozen Batch A A14-struct-2field-20; acknowledged claim 3e0e0bb01b3da304ddd50c7212de48bebcbf96d3b2d117369779044d96f69b21. */
-
 typedef struct { unsigned char pad[0x2494]; u32 a; u32 b; } BatchA_A14_S;
 
 typedef struct { short key; short val; } HeroLookupAnimEntry;
-
-/* Measured partial layouts; original type and game roles are unknown. */
 
 /* Guards three fields of a level state block, calls one helper with two stack outputs, then copies a shared float into offset 72 of two optional objects. */
 void hero_update_linked_object_clock(void)
@@ -43,7 +39,6 @@ void hero_clear_anim_flags(void) {
     ((BatchA_A14_S *)&g_hero)->b = 0;
 }
 
-/* shared native body of family c68ad20a */
 /* Looks up a key in the current table and gives back its value. Returns 1 when found, otherwise 0. */
 int hero_lookup_anim_by_key(int key, int *out)
 {
@@ -125,8 +120,6 @@ void hero_clear_queued_anim(void) {
     g_hero.queued_frame_request = 0;
 }
 
-/* The resident word published below. */
-
 /* Publishes the argument into the resident word, with 0xFFFFFFFF becoming 5. */
 void hero_set_anim_mode(int value)
 {
@@ -135,7 +128,6 @@ void hero_set_anim_mode(int value)
     g_hero.queued_frame_request = value;
 }
 
-/* shared native body of family ea34650e369e */
 /* Clears the flag bit on the hero and its attached objects, and sets other bits on them in some special cases. */
 void hero_clear_objects_flag_bit(void)
 {
@@ -208,6 +200,12 @@ void hero_and_clank_show(void) {
 
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x2A0];
+    /* 0x2A0 */ f32 unk_2A0;
+    /* 0x2A4 */ f32 unk_2A4;
+} HeroComputeAimAngleHeroState;
+
 /* Rotates the level state's aim vector: the two angles of the state's yaw and pitch
    drive two matrix builds, and the state's own vector is transformed between them. */
 float hero_compute_aim_angle(void)
@@ -218,7 +216,7 @@ float hero_compute_aim_angle(void)
     float yawRot[4];
     float aimCopy[4];
     float angle;
-    char *heroState;
+    HeroComputeAimAngleHeroState *heroState;
 
     aimVec[0] = FastCos(0.0f);
     aimVec[1] = FastSin(0.0f);
@@ -227,11 +225,11 @@ float hero_compute_aim_angle(void)
     transform_vector(aimVec, aimVec, matrix);
     heroState = &g_hero;
 
-    if (*(float *)(heroState + 0x2A0) != 0.0f || *(float *)(heroState + 0x2A4) != 0.0f) {
-        vec_copy(aimCopy, heroState + 0x2A0);
+    if (heroState->unk_2A0 != 0.0f || heroState->unk_2A4 != 0.0f) {
+        vec_copy(aimCopy, &heroState->unk_2A0);
         vec_clear_128(rollRot);
         vec_clear_128(yawRot);
-        angle = fast_arc_tan(*(float *)(heroState + 0x2A0), *(float *)(heroState + 0x2A4));
+        angle = fast_arc_tan(heroState->unk_2A0, heroState->unk_2A4);
         rollRot[2] = -angle;
         euler_to_matrix(matrix, rollRot);
         transform_vector(aimVec, aimVec, matrix);

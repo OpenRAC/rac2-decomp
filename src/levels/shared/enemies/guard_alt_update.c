@@ -34,8 +34,6 @@ extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 extern void STUB_printf(void *);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
 
-/* The per-frame update of the second level-13 guard kind, built like guard_update_l13:
-   the action states (+0x95), the animation states (+0x20), then the shared timer update. */
 /* Updates the guard moby of class 3748 (see the comment above). */
 void guard_alt_update(Moby *guard)
 {

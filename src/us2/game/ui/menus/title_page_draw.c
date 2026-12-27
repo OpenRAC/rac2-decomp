@@ -5,6 +5,13 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} TitleOptionsPageUpdateEntry;
+
 extern void SetupGifPaging(long);
 void SetupGifPaging(long);
 void DoGifPaging(void);
@@ -36,8 +43,8 @@ int title_page_enter_us2(void)
 int title_options_page_update_us2(void)
 {
     int result = 0;
-    PadState *state = &g_pad_state;
-    int flags = state->pressed_unmasked;
+    int *state = (int *)&g_pad_state;
+    int flags = state[0x1C4 / 4];
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
@@ -45,11 +52,11 @@ int title_options_page_update_us2(void)
         result = 1;
     else {
         ui_update_list_menu(flags);
-        if (((int)state->pressed_unmasked & 0x40) && g_ui[0]) {
-            char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
+        if ((state[0x1C4 / 4] & 0x40) && g_ui[0]) {
+            TitleOptionsPageUpdateEntry *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }

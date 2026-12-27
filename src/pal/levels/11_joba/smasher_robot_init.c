@@ -27,7 +27,7 @@ void smasher_robot_init_pal(Moby *object, int wait_frames, int can_turn) {
     f32 *health;
     int i;
 
-    state->alert_kind = 0;
+    state->has_attack_turn = 0;
     state->reaction.flags = 0;
     state->info.morph = 1;
     state->info.health = state->info.max_health;
@@ -70,10 +70,10 @@ void smasher_robot_init_pal(Moby *object, int wait_frames, int can_turn) {
     }
 }
 
-extern void arena_add_waiting_fighter(Moby *a0, int a1);
+extern void arena_give_back_attack_turn_l11(Moby *a0, int a1);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
-extern void arena_add_waiting_fighter(Moby *, int);
+extern void arena_give_back_attack_turn_l11(Moby *, int);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int,
                          float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, int);
@@ -85,9 +85,9 @@ void smasher_robot_deactivate_pal(Moby *object) {
     Moby **slot;
     int i;
 
-    if (state->alert_kind == 1)
-        arena_add_waiting_fighter(object->parent, MOBY_CLASS_SMASHER_ROBOT);
-    state->alert_kind = 0;
+    if (state->has_attack_turn == 1)
+        arena_give_back_attack_turn_l11(object->parent, MOBY_CLASS_SMASHER_ROBOT);
+    state->has_attack_turn = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {
         SpawnExplosion_pal(object->position, 0, 0x1E, 5, 5, 5, 0x2D, 1,

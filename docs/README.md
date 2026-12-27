@@ -39,10 +39,12 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [hero.md](game/hero.md) | How the player works: one frame, states, jumps, water, ground |
 | [hero_motion.md](game/hero_motion.md) | How the hero moves: steering, slopes, ledges, wall jumps, joints, being hit |
 | [hero_items.md](game/hero_items.md) | What the hero holds and wears: slots, choosing, the Wrench, the Swingshot |
+| [datamining.md](game/datamining.md) | Left in the game: debug messages, unused texts and numbers |
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
 | [effects.md](game/effects.md) | Particles, explosions, trails, lights |
 | [water.md](game/water.md) | Water: tiles, ripples, and how the Thermanator freezes it |
+| [arenas.md](game/arenas.md) | The arenas of Maktar and Joba: challenges, every round, and who may attack |
 | [races.md](game/races.md) | The hoverbike races: laps, prizes, weapons, and how the other racers think |
 | [movie.md](game/movie.md) | Films and cutscenes |
 | [audio.md](game/audio.md) | Sounds, music and speech: voices, volumes, the three streams |

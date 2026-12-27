@@ -143,6 +143,11 @@ void sceSifExitCmd(void) {
     sif_cmd_init_done = 0;
 }
 
+typedef struct {
+    /* 0x00 */ s32 handler;
+    /* 0x04 */ s32 handler_data;
+} SceSifAddCmdHandlerOffset;
+
 /* rac1-decomp src/core/00119D88.c: func_0011AA38 */
 /* Sets slot arg0's two words: sif_cmd_data_usr_handlers's for arg0 >= 0, sif_cmd_data_sys_handlers's
    below. In sif_cmd_remove_handler's shape: reassigning arg0 to the table is what
@@ -155,8 +160,8 @@ void sceSifAddCmdHandler(int cmd_id, int handler, int handler_data) {
         cmd_id = sif_cmd_data_usr_handlers;
     }
     offset += cmd_id;
-    *(int *)(offset + 0) = handler;
-    *(int *)(offset + 4) = handler_data;
+    ((SceSifAddCmdHandlerOffset *)offset)->handler = handler;
+    ((SceSifAddCmdHandlerOffset *)offset)->handler_data = handler_data;
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011AA68 */

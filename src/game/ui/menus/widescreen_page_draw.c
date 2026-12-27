@@ -57,6 +57,13 @@ long widescreen_page_draw(void)
 
 extern UiState *g_ui __attribute__((sda));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} OldOptionsPageUpdateEntry;
+
 /* Handles button input for a menu page and, if the preview button is pressed, sends the selected entry as a menu message. */
 int old_options_page_update(void)
 {
@@ -71,10 +78,10 @@ int old_options_page_update(void)
     else {
         ui_update_list_page(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui) {
-            char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
+            OldOptionsPageUpdateEntry *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }

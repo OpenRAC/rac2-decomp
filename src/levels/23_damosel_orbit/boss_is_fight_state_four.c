@@ -53,7 +53,6 @@ extern s32 mothership_is_blast_cooling_down(void);
 
 extern float g_trail_ribbon_phase __attribute__((sda));
 
-/* reports whether the current state object carries byte 0x20 equal to four */
 /* Says whether the current boss-fight object is in state 4. Returns 0 if there is none. */
 s32 boss_is_fight_state_four(void) {
     Moby *state = g_mothership_boss_moby;
@@ -117,7 +116,6 @@ void charged_shot_release(s32 key, s32 flag) {
     }
 }
 
-/* returns one of the two pinned words, chosen by the measured key */
 /* Gets the charged shot object that belongs to the hero or to the enemy, depending on the
    key. */
 s32 charged_shot_get_for_owner(s32 key) {
@@ -129,7 +127,6 @@ s32 charged_shot_get_for_owner(s32 key) {
     return *word;
 }
 
-/* releases both measured handles and clears them */
 /* Stops both looping sounds and marks them as not playing. */
 void snd_stop_both_looping(void) {
     s16 handle = g_effect_sound_handle_a;
@@ -145,7 +142,6 @@ void snd_stop_both_looping(void) {
     }
 }
 
-/* releases the measured handles and seeds the frame */
 /* Per-frame update of the effect controller object. It sets up on the first frame, runs
    the active effect, and stops the looping sounds when they are no longer needed. */
 void effect_controller_update(Moby *moby) {
@@ -183,7 +179,6 @@ void effect_controller_update(Moby *moby) {
     effect_controller_count_frame(moby);
 }
 
-/* refreshes the two counters around the measured callback */
 /* Per-frame update of a small effect object. It runs the effect while the boss fight is
    active and counts frames. */
 void counter_effect_update(void *moby) {
@@ -327,7 +322,6 @@ typedef struct {
     /* 0x48 */ s32 unk_48;
 } ChargedShotSpawnOrMoveVars;
 
-/* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 /* Makes sure a charged shot exists for one side, then moves it to the given spot. */
 void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
     s32 *word = &g_enemy_charged_shot_moby;
@@ -416,7 +410,6 @@ extern s32 g_trail_ribbon_halo_value __attribute__((sda));
    two arms of the second call from sharing more than the jal */
 extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, float x, float y, float z, s32 c, s32 d, s32 e);
 
-/* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */
 /* Draws the energy ribbon of a trail object, once normally and once larger as a glow. */
 void trail_draw_ribbon(Moby *moby) {
     RibbonTrailVars *vars = moby->pvars;

@@ -5,6 +5,13 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} JobaWalkAndScatterDustData;
+
 extern int moby_turn_toward_target_l01_pal(char *, float *);
 extern float g_walk_dust_scale_curve[];
 extern int moby_step_at_own_position_factor_pal(char *, float);
@@ -19,7 +26,7 @@ void joba_walk_and_scatter_dust_pal(Moby *obj, float *target)
     float frame, frameStart, scale;
     int index, i, type, next;
     short lifetime;
-    char *vars;
+    JobaWalkAndScatterDustData *data;
     Particle *particle;
 
     if (obj->seq != obj->next_seq) {
@@ -54,12 +61,12 @@ void joba_walk_and_scatter_dust_pal(Moby *obj, float *target)
             if (particle != 0) {
                 particle->timer = lifetime;
                 particle->blend = 0x44;
-                vars = particle->data;
+                data = particle->data;
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
-                *(float *)(vars + 0x1C) = IntToFloat(4);
-                *(int *)(vars + 4) = 3;
-                vars[0xA] = 0x20;
-                vars[0xB] = (particle->timer);
+                data->unk_1C = IntToFloat(4);
+                data->unk_04 = 3;
+                ((u8 *)data)[0xA] = 0x20;
+                ((u8 *)data)[0xB] = (*(char *)(&particle->timer));
             }
         }
     }

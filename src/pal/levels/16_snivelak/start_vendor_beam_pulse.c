@@ -12,6 +12,13 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "globals/camera_position_data.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ f32 unk_78;
+} StartVendorBeamPulseDefinition;
+
 typedef Vec4A Row[4];
 extern int g_current_map_index;
 extern int g_beam_lifetime_min __attribute__((sda)), g_vendor_beam_lifetime_max __attribute__((sda));
@@ -111,9 +118,9 @@ void start_vendor_beam_pulse_pal(Moby *object)
         }
     }
     if (vec_distance_xy((Vec4A *)object->position, g_camera_l16.pos) >= 4.0f) {
-        char *definition = (char *)(beam->index * 128 + (int)g_cuboids_l16);
-        beam->rotation[2] = *(float *)(definition + 0x78);
-        beam->rotation[1] = *(float *)(definition + 0x74);
+        StartVendorBeamPulseDefinition *definition = (char *)(beam->index * 128 + (int)g_cuboids_l16);
+        beam->rotation[2] = definition->unk_78;
+        beam->rotation[1] = definition->unk_74;
         beam->rotation[0] = math_random_angle();
         euler_to_matrix(transform, beam->rotation);
         qcopy(&transform[3], (Vec4A *)object->position);

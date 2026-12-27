@@ -12,6 +12,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hero/update_player_relative_camera_position.h"
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x278];
+    /* 0x278 */ s32 unk_278;
+    /* 0x27C */ u8 pad_27C[0xBC];
+    /* 0x338 */ s32 unk_338;
+} PlayerRelativeCameraPositionVars;
+
 extern CameraDef *g_camera_defs_l04;
 extern Moby *g_moby_pool_start_l04;
 extern float g_cam_offset_x __attribute__((sda));
@@ -28,7 +36,7 @@ extern CollisionHit g_collision_hit_l04;
 void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     Vec4 old, offset, negative, projection, axis, center, velocity, rotated, delta;
     Moby *entry;
-    char *state;
+    PlayerRelativeCameraPositionVars *state;
     Moby *hit;
     Vec4 *motion;
     float scale;
@@ -48,8 +56,8 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
         g_cam_boost_timer = -1;
         offset.f[2] *= 1.5f;
     } else {
-        if (g_cam_boost_timer == -1 && (*(int *)(state + 0x278) > 0 || *(int *)(state + 0x338) > 0)) g_cam_boost_timer = 75;
-        if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
+        if (g_cam_boost_timer == -1 && (state->unk_278 > 0 || state->unk_338 > 0)) g_cam_boost_timer = 75;
+        if (state->unk_278 <= 0 && state->unk_338 <= 0) g_cam_boost_timer = -1;
     }
     FastVecScale(&negative, ((Hero *)&g_hero), -1.0f);
     qcopy(&center, g_hero.motion.pos);

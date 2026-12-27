@@ -20,8 +20,6 @@ extern int g_puff_local_word1 __attribute__((nosda));
 
 extern Vec4 g_zero_vector_l02;
 
-/* The EE ABI preserves the integer and FP argument banks independently. */
-
 /* Spawns a puff of effect at the object with a random speed and count. */
 void SpawnActorPuff(void *moby_arg)
 {

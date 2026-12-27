@@ -11,7 +11,6 @@ extern float g_boss_four_glow_local_offset[4] __attribute__((sda));
 extern float g_boss_four_glow_size_b __attribute__((sda));
 extern float g_boss_four_glow_size_a __attribute__((sda));
 
-/* Emit at joint four after transforming the local offset into world space. */
 /* Draws a glow at joint 4, moved by a fixed offset in the joint's own direction. */
 void boss_draw_joint_four_glow(Moby *moby)
 {

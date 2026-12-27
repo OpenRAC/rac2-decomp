@@ -10,8 +10,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* Raises the measured flag on every record of the table the object's selector names. */
-
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */
 extern void anim_start_blended_pal(void *, s32, s32, s32);

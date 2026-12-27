@@ -7,6 +7,13 @@
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern MenuSystem g_menu_system_l00;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u16 unk_08;
+    /* 0x0A */ u8 pad_0A[0x2];
+    /* 0x0C */ s32 unk_0C;
+} InputCallbackSendRequestEntry;
+
 /* The same guarded callback update with its own setup call and pending-request reader. */
 int input_callback_send_request_l00_us2(void)
 {
@@ -32,18 +39,17 @@ return_value:
     else {
         ui_update_list_page_l00(flags);
         if (((int)state->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            char *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3F3F0);
+            InputCallbackSendRequestEntry *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3F3F0);
             struct { short unused; unsigned short id; int value; } request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 0xC);
+            request.id = entry->unk_08;
+            request.value = entry->unk_0C;
             menu_start_action(&request);
         }
     }
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Candidate function: FUN_002d3390 */
 unsigned long long setup_run_three_return_zero_2_l00_us2(void)
 {

@@ -5,7 +5,6 @@
 
 extern Moby *g_moby_list_head_l10;
 
-/* Like effect_remove_family_mobys without its first three kinds, with this function's own callees. */
 /* Removes the leftover effect and decoration objects of several classes from the object list. */
 void cloud_destroy_leftover_objects(void) {
     Moby *object = g_moby_list_head_l10;

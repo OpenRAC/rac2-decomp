@@ -10,7 +10,6 @@
 #include "game/math.h"
 #include "enums/hero_anim.h"
 
-
 extern CollisionHit g_collision_hit_l16;
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
@@ -25,7 +24,6 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l16 __attribute__((sda));
 extern u8 g_has_gravity_boots __attribute__((sda));
 
-/* Same body as hero_process_input_command, with this function's own callees. */
 /* Reads the controller command for the player and starts the attack, jump or hover state it asks for. */
 void hero_read_command_start_action(void)
 {

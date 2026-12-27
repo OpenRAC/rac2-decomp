@@ -7,8 +7,6 @@
 extern int g_child_slot_used[];
 extern int g_child_slot_light_ids[];
 
-/* The moby_spawn_aimed_effect spawn for the level-06 slots: marks slot `index` busy, records it
-   in the child's state and clears its handle. */
 /* Spawns a child moby (class 4069) in a numbered slot, aimed along a direction. */
 char *moby_spawn_child_in_slot(Moby *object, float *direction, char *position, int index, float speed)
 {

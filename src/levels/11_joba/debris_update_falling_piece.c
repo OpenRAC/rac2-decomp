@@ -101,9 +101,6 @@ typedef struct {
     f32 swingRate;
 } Piece;
 
-/* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
-   rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled
-   when the current selection record is enabled). */
 /* Creates one flying piece of debris at a position and gives it a random spin and
    lifetime. */
 Moby *debris_spawn_piece_l11(void *unused, f32 *position, f32 *motion) {

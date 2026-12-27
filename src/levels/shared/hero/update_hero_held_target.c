@@ -9,7 +9,6 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -20,8 +19,6 @@ extern UsageStat g_progress_statistics[];
 /* Typed call shape: the EE assigns the GPR and FP banks independently of this order. */
 extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, int);
 
-
-/* keeps the hero's held target (0x1450) while both low pad bits are set: clears it on an ineligible screen, beyond 30 units or on release, records a statistic when the target stops being eligible; with no target and both bits set plus either in the next pad word, picks one from the camera's view and then from the hero's */
 /* Handles the lock-on target for the hero: keeps it while the buttons are held and it is close, drops it otherwise, and looks for a new one. */
 void UpdateHeroHeldTarget(void)
 {
@@ -64,8 +61,6 @@ void UpdateHeroHeldTarget(void)
     }
 }
 
-
-/* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
 /* Switches the hero's two linked objects to the animation chosen for the current move. */
 void hero_set_linked_objects_anim(void)
 {

@@ -8,10 +8,6 @@ extern int item_list_get_selected(struct UiItemList *list);
 
 extern void item_list_reset(unsigned char *owner);
 
-/* Target: item_list_construct — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
-
 /* Returns the value it is given. */
 unsigned long item_list_construct(unsigned long value)
 {
@@ -79,12 +75,9 @@ int item_list_fill(UiItemList *owner, char *list)
     return item_list_update(owner, 0);
 }
 
-/* lot11 -- measured bodies with sizes recorded in the catalogue. */
-
 /* Sets the two spacing values of a menu list, the second being the row height. */
 void item_list_set_spacing(UiItemList *list, f32 spacing, f32 rowHeight) { list->unk_08 = spacing; list->row_height = rowHeight; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Sets the icon size of a menu list. */
 void item_list_set_icon_size(UiItemList *list, f32 iconSize) { list->icon_size = iconSize; }
 
@@ -94,10 +87,8 @@ void item_list_set_position(float **position, float x, float y) {
     (*position)[1] = y;
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Clears a state value inside a menu list. */
 void item_list_reset(u8 *list) { ((UiItemList *)list)->frames = 0; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Returns how many entries the menu list holds. */
 s32 item_list_get_count(UiItemList *list) { return list->count; }

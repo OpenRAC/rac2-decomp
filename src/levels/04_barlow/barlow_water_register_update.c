@@ -64,14 +64,10 @@ void barlow_hit_countdown_update(char *mobyArg)
     }
 }
 
-
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
 
-/* The quad between the two end points at +0x260 and +0x270: each side
-   is pulled a tenth of the way toward the level's anchor, then the four
-   corners are crossed out from the span and submitted. */
 /* Draws the red glowing beam strip between the two end points stored in the object. */
 void gfx_draw_tether_beam_red(Moby *obj, void *q)
 {
@@ -112,9 +108,6 @@ void gfx_draw_tether_beam_red(Moby *obj, void *q)
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
 
-/* The quad between the two end points at +0x260 and +0x270: each side
-   is pulled a twentieth of the way toward the level's anchor, then the four
-   corners are crossed out from the span and submitted (then drawn again as the overlay). */
 /* Draws the white beam strip between the two end points, then draws it again as an overlay. */
 void gfx_draw_tether_beam_white(Moby *obj, void *q)
 {

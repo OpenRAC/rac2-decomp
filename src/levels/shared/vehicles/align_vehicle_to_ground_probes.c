@@ -28,13 +28,6 @@ extern float g_ridden_vehicle_probe_lift_l00 __attribute__((sda));
 extern float g_spider_bot_angle_scale __attribute__((sda));
 extern float g_spider_bot_ground_lerp_rate __attribute__((sda));
 
-/* Casts the eight ground probes in a fixed order. A hit on a surface that
-   weapon_get_group accepts sets states 9/10 instead; otherwise the hit point
-   (g_coll_hit_position_l00) is kept when its normal (g_coll_hit_normal_l00) passes the slope test
-   or g_spider_bot_flag is set. Then turns the orientation matrix (+0xC0) so its
-   third row (+0xE0) follows the mean normal of the kept points and eases
-   the position (+0x10) toward their centre along g_vehicle_gravity_direction_l00. Without any
-   hit it sets state 4 and a velocity along the first row. */
 /* Tests the ground under the Turret Spider Bot, tilts it to match the slope and keeps it on the floor. If there is no ground it starts to fall. */
 void AlignVehicleToGroundProbes(Moby *object)
 {

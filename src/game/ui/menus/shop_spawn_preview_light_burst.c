@@ -23,9 +23,6 @@ extern float g_preview_burst_ribbon_value_d __attribute__((sda));
 
 extern float g_light_burst_direction[];
 
-/* Spawns six light streaks with fixed colors. Each starts 9 units along a fixed direction from
-   an origin vector and ends at a random offset from the point 3 units along it. The argument is
-   ignored. */
 /* The carrying USA preview callers supply their object in a0; retail
  * ignores that input while generating the shared effect. */
 /* Spawns a short burst of light effects using a fixed set of colours. */
@@ -80,11 +77,6 @@ extern float g_surface_box_origin_y;
 extern float g_surface_box_cell_x;
 extern float g_surface_box_cell_y;
 
-/* The three coordinates arrive scaled by 1024 and are truncated to the grid
-   the boxes are laid out in.  The walk returns the index of the first box
-   that holds the point, or -1 when none does.  The count of the boxes is read
-   again on every pass, and the record a box selects is reached through the
-   byte offset the loop carries. */
 /* Finds which surface patch box contains a point and returns its number, or -1 if none. */
 int coll_find_surface_box_at_point(float x, float y, float z) {
     int px = FloatToInt(x * 1024.0f);

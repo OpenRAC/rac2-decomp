@@ -13,6 +13,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} SwayPathUpdatePath;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} SwayPathUpdateLowPoint;
+
 extern LevelPath *g_paths_l02[];
 extern char g_zero_vector_l02[] MACRO_ADDR, g_camera_eye_l02[];
 extern void *group_find_entity_in_state(int);
@@ -28,7 +40,7 @@ extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
 void sway_path_update_pal(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
     SwayPathVars *vars = moby->pvars;
-    LevelPath *route;
+    LevelPath *path;
     float x,y,z,t;
     void *spawned;
     if ((unsigned)(moby->state-2)<3) qcopy(&old_pos,moby->position);
@@ -38,9 +50,9 @@ void sway_path_update_pal(Moby *moby) {
         if (!vars->info.max_health) { vars->info.max_health=40; vars->info.health=40.0f; }
         moby_set_state(moby,1,-1);
         vars->sound=-1;
-        route=(char *)g_paths_l02[vars->path_2];
-        vars->path=(char *)route;
-        inv=fast_vec_dist((char *)route->points,&route->points[1]);
+        path=(char *)g_paths_l02[vars->path_2];
+        vars->path=(char *)path;
+        inv=fast_vec_dist(path->points,&path->points[1]);
         inv=1.0f/inv;
         vars->braking=inv*PAL_SPEED(0.5f);
         vars->max_speed=inv*PAL_ACCEL(PER_SEC_SQ(5));
@@ -71,7 +83,7 @@ void sway_path_update_pal(Moby *moby) {
             char *path=vars->path;
             char *low_point=path+lowIndex*16;
             path+=highIndex*16;
-            z=*(float *)(path+0x10)-*(float *)(low_point+0x10);
+            z=((SwayPathUpdatePath *)path)->unk_10-((SwayPathUpdateLowPoint *)low_point)->unk_10;
         }
         {
             int highIndex=FloatToInt(y);
@@ -79,8 +91,8 @@ void sway_path_update_pal(Moby *moby) {
             char *path=vars->path;
             char *low_point=path+lowIndex*16;
             path+=highIndex*16;
-            t=*(float *)(path+0x14);
-            t=fast_arc_tan(z,t-*(float *)(low_point+0x14));
+            t=((SwayPathUpdatePath *)path)->unk_14;
+            t=fast_arc_tan(z,t-((SwayPathUpdateLowPoint *)low_point)->unk_14);
         }
         t=1.0f-FastDiffRots(t,vars->path_rotation[2]); if(t<0.1f)t=0.1f;
         math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->max_speed,vars->acceleration,t*vars->braking);

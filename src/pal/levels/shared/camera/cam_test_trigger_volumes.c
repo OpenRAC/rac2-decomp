@@ -164,10 +164,10 @@ run:
 
 #define SDA_OBJ __attribute__((section(".sdata")))
 extern CameraDef *g_camera_defs_l00 SDA_OBJ;
-extern char g_object_derived_table_a_l00[] SDA_OBJ;
-extern char g_object_derived_table_b_l00[] SDA_OBJ;
-extern char g_object_derived_table_c_l00[] SDA_OBJ;
-extern char g_hud_widget_table_l00[] SDA_OBJ;
+extern char g_sprite_vtable_l00[] SDA_OBJ;
+extern char g_bar_vtable_l00[] SDA_OBJ;
+extern char g_icon_vtable_l00[] SDA_OBJ;
+extern char g_label_vtable_l00[] SDA_OBJ;
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern void UpdateVolumeAimCamera_pal(Camera *);
 

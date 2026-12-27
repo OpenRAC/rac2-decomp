@@ -5,13 +5,8 @@
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 
-
 /* The 128-bit unit the group copy needs. */
 
-
-/* Fetches the record the caller names, then either builds a vector from the
-   object's own fields or copies the object's second vector, and hands the
-   result to the transform and the closing helper. */
 /* Works out the vector from a point on the object to a target, scaled by a factor. */
 void vec_compute_object_to_target(Moby *object, char *target, char *result, f32 scale)
 {

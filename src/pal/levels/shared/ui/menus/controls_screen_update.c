@@ -8,7 +8,7 @@ extern unsigned char g_pal_toggle_flags[] __attribute__((sda));
 /* Input handler for the toggle page: moves the selection with the d-pad and flips the selected PAL toggle flag on X. */
 int controls_screen_update_l00_pal(char *page, int buttons)
 {
-    char *prompt_bar = page + 8;
+    char *prompt_bar = (u8 *)page + 8;
     float *position;
     int row;
 

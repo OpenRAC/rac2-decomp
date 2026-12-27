@@ -7,8 +7,6 @@ extern int load_start_disc_read(int value, char *target);
 extern ScenePlaybackState g_scene_playback_state_l00;
 extern DiscTable g_disc_table;
 
-/* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
- * two helpers when the entry ahead is greater; returns 1. */
 int cutscene_start_next_chunk_pal(int index)
 {
     int next_index = index + 1;

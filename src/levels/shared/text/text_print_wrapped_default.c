@@ -227,7 +227,6 @@ void ship_item_add_ammo(int index, int step)
         g_ship_items_alt[slot].ammo = g_ship_items_alt[slot].max_ammo;
 }
 
-/* Add an argument to the stored value and clamp it into [8, 15]. */
 /* Adds to the stored value and keeps it between 8 and 15. */
 void space_add_ship_speed(float amount)
 {

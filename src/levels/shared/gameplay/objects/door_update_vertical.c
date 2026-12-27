@@ -47,8 +47,6 @@ extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_saved_mission_flags[];
 extern int g_current_map_index;
 
-/* The four measured state floats occupy one 16-byte parameter block. */
-
 /* Retail accesses: byte +0x31, halfwords +0x32/+0x34, byte +0xb0. */
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing. */

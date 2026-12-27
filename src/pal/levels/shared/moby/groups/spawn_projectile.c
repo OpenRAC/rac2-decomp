@@ -103,7 +103,6 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
     return moby;
 }
 
-/* Applies a state record to a 3D point when the record carries a live tag. */
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
 /* Per-row lists of linked mobys (eight entries and a null terminator), filled by UpdateMobyLinks. */
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v

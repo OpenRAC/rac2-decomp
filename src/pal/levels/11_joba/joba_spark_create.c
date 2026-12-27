@@ -15,7 +15,6 @@ extern float g_spark_create_speed __attribute__((sda));
 extern float g_spark_frame_time_scale __attribute__((sda));
 extern float g_spark_duration __attribute__((sda));
 
-/* Same body as projectile_spawn_l02, minus the final call; this level's own data. */
 u8 *joba_spark_create_pal(u8 *position, int owner, u8 *direction, float strength) {
     Moby *moby = CreateMoby(MOBY_CLASS_BEAM_SHOT);
     JobaBeamShotVars *vars;

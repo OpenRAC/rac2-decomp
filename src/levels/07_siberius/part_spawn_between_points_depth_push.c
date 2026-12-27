@@ -1,8 +1,5 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* part_spawn_between_points_depth_push (112 bytes): spawns a record through level_build_spawn_record (here
-   level_build_spawn_record) with two zeroed vectors whose z is +-0.4 of the z distance
-   between the two points, and returns what the spawner returns. */
 
 /* Spawns an effect between two points, pushing it forward and back along the depth axis by 40
    percent of the gap between them. */

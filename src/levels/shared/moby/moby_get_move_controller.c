@@ -5,7 +5,6 @@
 #include "globals/sound_state.h"
 #include "structs/disc_table.h"
 
-/* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* Reads a value from the object's private data. */
 MoveController *moby_get_move_controller(Moby *object)
 {

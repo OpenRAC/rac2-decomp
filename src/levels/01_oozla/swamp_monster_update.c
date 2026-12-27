@@ -86,6 +86,12 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
 } SwampMonsterVars2;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} SwampMonsterUpdateArenaRow;
+
 /* Updates the Swamp Monster II. It chases and attacks the player, can grab him and throw him, and is removed when it is defeated. */
 void swamp_monster_update(Moby *moby) {
     float scratch[20] __attribute__((aligned(16)));
@@ -139,7 +145,7 @@ void swamp_monster_update(Moby *moby) {
     SwampMonsterVars2 *held_vars;
     SwampMonsterVars *vars;
     Moby *target_moby;
-    u8 *arena_row;
+    SwampMonsterUpdateArenaRow *arena_row;
     u8 *new_held_moby;
     Moby *held_moby_ptr;
     Moby *linked_moby;
@@ -548,7 +554,7 @@ block_149:
     case 4:
         grab_anim_frame = moby_get_anim_value(moby);
         arena_row = (u8 *)((vars->patrol_index << 7) + (s32)g_cuboids_l01);
-        angle_to_arena = fast_arc_tan(*(f32 *)(arena_row + 0x30) - moby->position[0], *(f32 *)(arena_row + 0x34) - moby->position[1]);
+        angle_to_arena = fast_arc_tan(arena_row->unk_30 - moby->position[0], arena_row->unk_34 - moby->position[1]);
         angle_plus = FastAddRotations(angle_to_arena, DEG(90));
         angle_minus = fast_subtract_rotations(angle_to_arena, DEG(90));
         turn_a = FastDiffRots(moby->rot[2], angle_plus);

@@ -3,7 +3,6 @@
 #include "pvars/charging_weapon.h"
 #include "structs/moby.h"
 
-/* shared native body of family af5b3bc3a678ed5c */
 /* Sets the starting values of a new object the first time it runs. (PAL: 50 Hz values) */
 void moby_init_first_frame_pal(char *object)
 {

@@ -27,6 +27,13 @@ extern Moby *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int
 extern void SpawnRandomParticlePairs(void *,void *),part_spawn_flash_puffs(void *,void *,float),part_spawn_spark_burst_2(void *,void *);
 extern void *moby_spawn_directed(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
 extern void CalculateAimedLaunchVelocity(void *,void *,void *,float,float,float,float,void *);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0xC];
+    /* 0x20 */ f32 unk_20;
+} VehicleUpdateGunAimingOther;
+
 /* Aims the vehicle's two guns at the nearest target, or wanders them when there is none. It fires shots, charges the big shot and lets it go. */
 void vehicle_update_gun_aiming(Moby *moby)
 {
@@ -36,7 +43,7 @@ void vehicle_update_gun_aiming(Moby *moby)
     int output;
     TimedGroundActorVars *pvars=moby->pvars;
     Manipulator *effect;
-    char *other;
+    VehicleUpdateGunAimingOther *other;
     Moby *target;
     float pulse_a,pulse_b,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(moby,0,&pts[3]);
@@ -47,7 +54,7 @@ void vehicle_update_gun_aiming(Moby *moby)
             qcopy(&pts[2],target->position);
             other=moby_get_target_info(target);
             if (other) {
-                FastVecScale(&angles,target->rot_rows[2],*(float *)(other + 0x10));
+                FastVecScale(&angles,target->rot_rows[2],other->unk_10);
                 FastVecAdd(&pts[2],&angles,target->position);
             }
             FastVecSub(pvars->goal_up,&pts[2],&pts[3]);
@@ -93,7 +100,7 @@ void vehicle_update_gun_aiming(Moby *moby)
         effect=manipulator_get(pvars->second_light);
         other=manipulator_get(pvars->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
-        effect->scale.f[0]=pulse_a; *(float *)(other + 0x20)=pulse_b;
+        effect->scale.f[0]=pulse_a; other->unk_20=pulse_b;
         g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,DEG(21));
         g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,DEG(21));
         if (old_phase_a<0.0f && g_vehicle_gun_aim_phase_a>=0.0f) {

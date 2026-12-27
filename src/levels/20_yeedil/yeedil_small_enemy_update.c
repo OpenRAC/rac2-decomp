@@ -263,10 +263,6 @@ extern int g_moby_group_count_l20 __attribute__((sda));
 extern unsigned short *g_moby_group_lists_l20[];
 extern Moby *g_moby_pool_start_l20;
 
-/* Returns 0 when g_yeedil_small_group_limit or more other objects of this object's group (the
-   0x7FFF-masked id list at g_moby_group_lists_l20[obj[0x21]]) are busy (state +0x280) or are
-   closer to g_hero_position than it; 1 otherwise.  The loop is the group-iteration form used
-   by group_sync_counter. */
 /* Decides whether this enemy may start attacking. It says no if too many others in its group are already attacking or are closer to the hero. */
 int yeedil_small_enemy_can_attack(Moby *moby) {
     float hero_distance;

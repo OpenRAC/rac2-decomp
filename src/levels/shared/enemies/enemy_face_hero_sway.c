@@ -26,10 +26,6 @@ extern float g_enemy_sway_blend_divisor __attribute__((sda));
 extern float g_enemy_sway_ease_rate __attribute__((sda));
 extern float g_enemy_sway_ease_limit __attribute__((sda));
 
-
-/* Tracks a shot direction in active states and drives the two aim channels.
- * The joint transform is a complete 64-byte matrix, not one vector.
- */
 /* Turns the enemy to face the hero while it is active, and sways it gently while it is idle. */
 void enemy_face_hero_sway(Moby *object)
 {

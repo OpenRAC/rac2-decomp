@@ -70,7 +70,7 @@ void joba_boss_start_random_action_pal(Moby *moby, s32 count_delta, float accum_
     }
     if ((float)g_hero.health.hp < (float)g_player_stats * g_joba_boss_low_health_fraction) {
         id23 = 0x18;
-        if (state->unk_2D0 == 0)
+        if (state->said_lines[24] == 0)
             candidates[num_candidates++] = id23;
     }
     if (g_hero.health.hp <= 0) {

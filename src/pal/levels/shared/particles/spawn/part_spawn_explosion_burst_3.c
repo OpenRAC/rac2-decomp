@@ -86,6 +86,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
                 effect->texture = g_particle_texture_table_l16.spark_colors[0];
         }
     }
+
     for (puff_index_2 = 0; puff_index_2 < vars->silvers; puff_index_2++) {
         float heading, angle, size, speed;
         int life, spin_speed;
@@ -107,6 +108,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         velocity[2] = speed * 0.020000001f;
         part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x20FF00, spin_speed, 127, 127, size * 210000.0f, vars->scale * 2100.0f, 0.00584f, 5);
     }
+
     for (puff_index_3 = 0; puff_index_3 < vars->molten_rocks; puff_index_3++) {
         float heading, angle, size, speed;
         int life, spin_speed;
@@ -128,6 +130,8 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         velocity[2] = speed * 0.020000001f;
         part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x64FF30, spin_speed, 127, 127, size * 210000.0f, vars->scale * 2100.0f, 0.00584f, 3);
     }
+
+    /* Trails that fly off in a cone around the front of the moby. */
     for (trail_index = 0; trail_index < vars->lines; trail_index++) {
         float roll, turn;
         speed = math_random_float_range(15.0f, 20.0f) * vars->scale * 0.020000001f;
@@ -148,16 +152,20 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
     }
     SpawnExplosionEffects_pal(moby, g_zero_vector_l16, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, vars->scale * 20.0f);
     spin_side = 1;
-    angle = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0], g_camera_l16.pos[1] - moby->position[1]);
+    angle = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0],
+                              g_camera_l16.pos[1] - moby->position[1]);
+
+    /* Slow glows, to the side where the camera is. */
     for (glow_index = 0; glow_index < vars->clouds; glow_index++) {
         float radius, roll, turn;
+
         position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;
         spin_side = -spin_side;
         position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;
         position[2] = moby->position[2] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;
-        radius = math_random_float_range(0.020000001f, 0.040000003f) * vars->scale;
-        roll = math_random_signed_float_range(0.0f, 1.3962636f);
-        turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707965f));
+        radius = math_random_float_range(PAL_SPEED(1.0f) * PER_SECOND, PAL_SPEED(2.0f) * PER_SECOND) * vars->scale;
+        roll = math_random_signed_float_range(PAL_SPEED(0.0f), DEGREES_80);
+        turn = FastAddRotations(angle, math_random_signed_float_range(PAL_SPEED(0.0f), DEGREES_90));
         vec_build_spherical_offset(velocity, radius, turn, roll);
         {
             u8 *effect = SpawnSpinningSparkParticle_pal(position, 0.0f, 1.0f, spin_side, velocity, 0x7F20FF60, 0, 1.01f, vars->scale * 315000.0f);

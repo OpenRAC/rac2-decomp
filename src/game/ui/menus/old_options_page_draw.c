@@ -48,8 +48,6 @@ extern void SetupGifPaging(long param_1);
 
 extern char F7cb419c1_D_001F2840[];
 
-
-/* Candidate function: FUN_002d3390 */
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 unsigned long long old_options_page_draw(void)
 {

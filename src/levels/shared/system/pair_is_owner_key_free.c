@@ -14,7 +14,6 @@ typedef struct {
 
 extern u8 g_owner_key_table[];
 
-/* shared native body of family 954231c412 */
 /* Returns 1 when no slot in the key table already holds this key and owner pair, otherwise 0. */
 int pair_is_owner_key_free(struct Moby *key, void *owner)
 {

@@ -35,20 +35,15 @@ extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern char g_level_record_source[];
 
-
 extern void level_init_record_table();
-
 
 extern void path_set_link_blocked_flag();
 
-
 extern void moby_forward_transform_to_handler();
-
 
 extern void gfx_draw_flipbook_billboard();
 
 extern int g_fading_quad_texture __attribute__((sda));
-
 
 extern void coll_reset_box_record(char *a);
 
@@ -291,7 +286,6 @@ int group_is_linked_to_owner(Moby *self) {
     return 1;
 }
 
-
 /* 1 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, is more than 1.5 away from it along the float at +0x18; else 0. */
 int group_is_misaligned(Moby *self) {
@@ -410,7 +404,6 @@ typedef struct {
     float dir[4];
 } FadingQuadsFrame;
 
-/* The caller supplies an unused scale in F12; the body replaces it before use. */
 /* Builds two ribbon-like quads at the object with random fading colours and draws them. */
 void gfx_draw_fading_quads(Moby *moby, float *target, float unused_scale, int color_base, int fade_a, int fade_b) {
     FadingQuadsFrame frame;
@@ -539,7 +532,6 @@ extern s32 g_flash_red_max __attribute__((sda));
 extern s32 g_flash_spawn_param_int __attribute__((sda));
 extern float g_flash_spawn_param_float __attribute__((sda));
 extern Vec4 g_zero_vector_l14 MACRO_ADDR;
-
 
 /* Spawns a flash particle: jitters the position at random within the object's scaled radius, blends a
    random opaque colour toward the record's colour (rec+0x84) by the object's fade factor, and spawns it

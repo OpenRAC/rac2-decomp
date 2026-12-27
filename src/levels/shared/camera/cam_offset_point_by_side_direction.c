@@ -50,7 +50,6 @@ extern Hero g_hero_state_record;
 
 extern int g_current_game_mode_l00 __attribute__((sda));
 
-/* Dispatches on one byte of a fixed global table: when it is zero it copies a 16-byte block from the second argument to the first and then accumulates two table-derived floats, each scaled by the third argument, into the first two words of that block; when it is 1 or 2 it builds a 16-byte vector from two table-derived values and a zero, fills two 64-byte matrices through helper routines, composes them into a vector and passes that vector with the two pointers to a closing routine. */
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
 void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
 {
@@ -81,7 +80,6 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
     }
 }
 
-/* Reads a byte state from a global root; when zero it copies a 16-byte vector and adds a float to its third element, otherwise (state 1 or 2) it builds a 4x4 matrix from a global object and transforms a vector by it. */
 /* Offsets a point by the given amount along the view height direction, turned by the current view mode. */
 void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
 {
@@ -107,7 +105,6 @@ void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
     FastVecAdd(out, in, offset);
 }
 
-/* switches on a state byte in a shared table: copies 16 bytes and clears the third word, or computes a dot product that scales a vector and subtracts it into the destination */
 /* Flattens a vector against the current view mode, removing the part that points along the view direction. */
 void cam_project_vector_onto_view_plane(char *dst, char *src)
 {
@@ -135,7 +132,6 @@ void cam_project_vector_onto_view_plane(char *dst, char *src)
     }
 }
 
-/* Reads one byte and one pointer from a shared global; returns a callee float when the byte is zero, returns 0.0f when the byte is outside 0..2, otherwise fills three stack locals through three callees and returns the last callee float. */
 /* Returns the length of a vector after turning it into the current view mode space. */
 float cam_get_view_space_vector_length(char *vec)
 {
@@ -194,7 +190,6 @@ void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
     transform_vector(dst, dst, hero_base);
 }
 
-/* reads a mode byte from a global block; when zero it forwards the arguments to one helper, otherwise it range-checks the byte and drives two helpers with the object and block pointers */
 /* Sets a vector to a given length in view space, then turns it back to world space. */
 void cam_set_view_space_vector_length(char *vec, void *source, float length)
 {
@@ -217,7 +212,6 @@ void cam_set_view_space_vector_length(char *vec, void *source, float length)
     transform_vector(vec, vec, hero_base);
 }
 
-/* Flag-gated record update: copies 16 bytes src->dst and scales dst+8 by k when a byte flag is zero, otherwise runs two helper calls with DATA0+64 and DATA0 offsets and scales the same field between them. */
 /* Scales the height part of a vector in view space, then turns it back to world space. */
 void cam_scale_view_space_height(float *dst, char *src, float k)
 {
@@ -238,7 +232,6 @@ void cam_scale_view_space_height(float *dst, char *src, float k)
     transform_vector(dst, dst, hero_base);
 }
 
-/* dispatches on one byte of a global table with a three-case switch: case 0 scales two floats of the destination by the incoming scale, cases 1 and 2 first run a helper over the destination with a table at +64, scale the same two floats and then run a second helper with the destination as both source and destination */
 /* Scales the sideways parts of a vector in view space, then turns it back to world space. */
 void cam_scale_view_space_sideways(float *dst, void *src, float scale)
 {
@@ -291,11 +284,6 @@ int weapon_spend_ammo(int slot_index, int cost)
     return 1;
 }
 
-/* Return the complete supplied unsigned-long 64-bit value unchanged. */
-/* Target: FUN_003427B0 — identity function returning its first argument */
-/* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
-/* Compiled with: -O2 -G0 -ffunction-sections */
-
 /* Returns its argument unchanged. */
 unsigned long math_return_argument_2_l00(unsigned long param_1)
 {
@@ -337,16 +325,16 @@ extern s32 hero_set_move_state_l00(int, int);
 /* Stores a target, a mode and a time on the hero, and starts hero state 98 unless the hero is already in states 98 to 100. */
 void hero_start_target_state(VecQuad *vec, int mode, float time)
 {
-    char *hero_base = (&g_hero_state_record)->target_pose;
+    char *hero = (char *)g_hero_state_record.target_pose;
     int hero_state;
 
-    *(VecQuad *)hero_base = *vec;
-    /* rebase the copy destination (base + 0x18A0) back to the record base */
-    hero_base -= 0x18A0;
-    hero_state = *(int *)(hero_base + 0x2294);
-    *(int *)(hero_base + 0x18B0) = mode;
-    *(float *)(hero_base + 0x18AC) = time;
-    if ((unsigned)(hero_state - 98) >= 3)
+    *(VecQuad *)hero = *vec;
+    /* from target_pose (0x18A0) back to the start of the hero */
+    hero -= 0x18A0;
+    hero_state = ((Hero *)hero)->state.current;
+    ((Hero *)hero)->target_pose_quick = mode;
+    ((Hero *)hero)->target_pose[3] = time;
+    if ((unsigned)(hero_state - HERO_STATE_APPROACH_TARGET_POSE) >= 3)
         hero_set_move_state_l00(HERO_STATE_APPROACH_TARGET_POSE, 2);
 }
 

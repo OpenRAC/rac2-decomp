@@ -15,6 +15,13 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ f32 unk_78;
+} LightningBeamBuildFrame;
+
 extern int g_lightning_beam_low_value __attribute__((sda)),g_lightning_beam_high_value __attribute__((sda));
 extern float g_lightning_beam_radius __attribute__((sda)),g_lightning_beam_jitter_speed __attribute__((sda)),g_lightning_beam_delta_w __attribute__((sda));
 extern int g_lightning_beam_head_color __attribute__((sda)),g_lightning_beam_tip_color __attribute__((sda)),g_lightning_beam_start_index __attribute__((sda)),g_lightning_beam_end_index __attribute__((sda));
@@ -31,7 +38,7 @@ void lightning_beam_build_pal(Moby *moby) {
     Vec4 matrix[4];
 
     float length;
-    int duration;
+    int low, high, duration;
     int i = 0, j = 0, k = 0, branch = 0;
 
     moby->position[3] = 1.0f;
@@ -106,9 +113,9 @@ void lightning_beam_build_pal(Moby *moby) {
     if (vec_distance_xy(moby->position, g_camera_l13.pos) >= 4.0f) {
         int color;
         int l;
-        char *frame=(char *)((beam->idx<<7)+(int)g_cuboids_l13);
-        beam->rotation[2]=*(float *)(frame+0x78);
-        beam->rotation[1]=*(float *)(frame+0x74);
+        LightningBeamBuildFrame *frame=(char *)((beam->idx<<7)+(int)g_cuboids_l13);
+        beam->rotation[2]=frame->unk_78;
+        beam->rotation[1]=frame->unk_74;
         beam->rotation[1]+=math_random_signed_float_range(0.0f,30.0f)*DEG(1);
         beam->rotation[0]=math_random_angle();
         euler_to_matrix(matrix,beam->rotation);

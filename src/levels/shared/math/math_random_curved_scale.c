@@ -65,7 +65,6 @@ extern unsigned int g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern void moby_switch(Moby *entity, int enabled);
 
-/* Walk the 16-bit stream the table entry points at; a negative word ends it. */
 /* Switches every moby of a group on or off. */
 void moby_switch_group(int groupId, int enabled) {
     short *entry;
@@ -78,7 +77,6 @@ void moby_switch_group(int groupId, int enabled) {
     }
 }
 
-/* Pack the three words the callee fills in behind a marker bit. */
 /* Packs three numbers describing an object into one handle number. */
 int moby_pack_handle(char *object) {
     int w0;
@@ -94,7 +92,6 @@ int moby_pack_handle(char *object) {
 extern Cuboid *g_cuboids_l02 __attribute__((section(".sdata")));
 extern void part_start_record_effect_by_level_kind(char *arg0, char *arg1, int arg2);
 
-/* Index -1 means "no record". */
 /* Starts an effect for a record by its index, and does nothing if the index is empty. */
 void part_start_record_effect_by_index(int index, int param) {
     Cuboid *record;
@@ -134,7 +131,6 @@ void moby_build_forward_vector(char *object, float *outVec, float length) {
 
 extern float vec_get_heading_angle(char *arg0, float *arg1, char *transform);
 
-/* Copy the incoming 16-byte record to a local, hand both to the two calls. */
 /* Checks how far the object would move from the given position and returns a clamped result. */
 float moby_measure_step_angle(char *object, VecQuad *input, char *transform) {
     VecQuad localCopy = *input;

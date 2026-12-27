@@ -22,8 +22,6 @@ typedef struct {
     char pad3C[4];
 } RingEntry;
 
-/* The ring bookkeeping at object +0x68. */
-
 /* Append two vectors to the 35-entry ring and replace the entry's effect handle. */
 void AppendVectorRingEntry(Moby *self, VecQuad *first, VecQuad *second, int value)
 {

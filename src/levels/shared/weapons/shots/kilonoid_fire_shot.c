@@ -37,6 +37,13 @@ extern char *moby_get_or_find_target(float *,char *,int,float,float,float,float,
 extern char *moby_get_target_info(char *);
 extern char *bouncing_explosive_spawn(char *,float *,float *,int,float);
 extern void *homing_shot_spawn_l00(float *,char *,char *);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x40];
+    /* 0x54 */ f32 unk_54;
+} KilonoidFireShotV;
+
 /* Per-frame fire step: on its cooldown and frame slot, looks for a target (skipping some
  * classes), aims, spawns two particles, fires one of two shot kinds (the first while charges
  * remain) and restarts the cooldown from the weapon table's rate at +0x54. */
@@ -81,7 +88,7 @@ void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
             char *v = moby_get_target_info(obj);
 
             if (v)
-                target[2] += *(float *)(v + 0x10);
+                target[2] += ((KilonoidFireShotV *)v)->unk_10;
             else
                 target[2] += g_kilonoid_target_height_offset;
         }
@@ -125,7 +132,7 @@ void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
         {
             char *v = (char *)&g_weapon_table_l00[g_kilonoid_weapon_index].is_weapon;
             float f = math_random_float_range(0.0f, 0.17f);
-            float delay = 1.0f / *(float *)(v + 0x54);
+            float delay = 1.0f / ((KilonoidFireShotV *)v)->unk_54;
 
             ++state->shots;
             state->cooldown = delay + f;

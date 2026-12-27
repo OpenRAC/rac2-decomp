@@ -20,7 +20,6 @@ extern void *memset(void *, int, int);
 extern void level_run_update(void);
 extern int math_get_float_bit(int, float);
 
-
 extern ShipPathEntry *g_ship_path_table[];
 
 extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
@@ -139,8 +138,6 @@ void WalkPathUpdate(Moby *moby) {
     ship->goal_angle = moby_measure_step_angle(moby, point, 0);
 }
 
-/* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
- * returns 1 when no segment of the walk hits anything. Points over 50 units apart fail. */
 /* Checks that nothing blocks the straight way between two points. */
 int WalkPathIsClear(Moby *moby, VecQuad *from, VecQuad *to) {
     struct { VecQuad end, step, previous, next, cursor, scaled; } points;
@@ -438,8 +435,6 @@ void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, 
 extern float g_planet_radius __attribute__((sda));
 extern void lane_find_nearest_point(void *, void *, void *, int);
 
-/* Builds the sub-object's three local matrices around its fixed offset and
- * hands the result to the placement helper. */
 /* Works out a point just ahead of the ship and finds the nearest lane point to it, to aim at. */
 void lane_find_point_ahead_of_ship(Moby *moby) {
     char ahead[16];

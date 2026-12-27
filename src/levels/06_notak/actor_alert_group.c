@@ -210,7 +210,6 @@ extern Moby *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda
 extern int g_moby_group_count_l06;
 extern int g_level_frame_count_l06;
 
-
 typedef struct {
     int a;
     int b;
@@ -316,9 +315,6 @@ extern float g_ring_spin_speed_z;
 
 extern void moby_init_between_points(u8 *, void *, void *);
 
-/* Turns the owner's three angles by the level's step, then walks the owner's eight records:
-   each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
-   scratch area euler_rotation_basis fills; its first vector is the one the objects are given. */
 /* Spins a ring of eight objects around the owner by turning its three angles each frame. */
 void object_ring_spin_update(Moby *moby)
 {

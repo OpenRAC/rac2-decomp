@@ -18,6 +18,18 @@ extern void *group_find_entity_in_state(int);
 extern void actor_reset_pose_register_child(void *,void *);
 extern void sway_apply_wobble(char *),part_spawn_spark_bursts(char *,void *);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} SwayPathUpdatePath;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+} SwayPathUpdateLowPoint;
+
 /* Moves a swaying object along a preset path, drops a spawned item at the end, then lets the object fall apart and disappear. Update handler of moby class 2934. */
 void sway_path_update(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
@@ -65,7 +77,7 @@ void sway_path_update(Moby *moby) {
             char *path=vars->path;
             char *low_point=path+lowIndex*16;
             path+=highIndex*16;
-            z=*(float *)((u8 *)path+0x10)-*(float *)(low_point+0x10);
+            z=((SwayPathUpdatePath *)path)->unk_10-((SwayPathUpdateLowPoint *)low_point)->unk_10;
         }
         {
             int highIndex=FloatToInt(y);
@@ -73,8 +85,8 @@ void sway_path_update(Moby *moby) {
             char *path=vars->path;
             char *low_point=path+lowIndex*16;
             path+=highIndex*16;
-            t=*(float *)(path+0x14);
-            t=fast_arc_tan(z,t-*(float *)(low_point+0x14));
+            t=((SwayPathUpdatePath *)path)->unk_14;
+            t=fast_arc_tan(z,t-((SwayPathUpdateLowPoint *)low_point)->unk_14);
         }
         t=1.0f-FastDiffRots(t,vars->path_rotation[2]); if(t<0.1f)t=0.1f;
         math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->max_speed,vars->acceleration,t*vars->braking);

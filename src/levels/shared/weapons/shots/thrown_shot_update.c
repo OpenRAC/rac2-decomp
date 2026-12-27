@@ -77,8 +77,8 @@ void thrown_shot_update(Moby *self)
             vec_scale_to_length(scratch.v, scratch.v, PER_SEC(2));
             make_hit_descriptor(message.raw, self, 0x210000, scratch.v,
                           (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
-            *(unsigned char *)(message.raw + 24) = 1;
-            *(unsigned char *)(message.raw + 25) = 3;
+            message.raw[24] = 1;
+            message.raw[25] = 3;
             *(short *)(message.raw + 26) = self->oclass;
             QueueMobyImpact(hit_object, message.raw);
             part_spawn_hit_sparks(self->position, 10, 1);

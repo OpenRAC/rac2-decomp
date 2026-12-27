@@ -5,11 +5,6 @@
 #include "game/collision.h"
 #include "game/hero.h"
 
-/* Builds a 16-byte probe at a stack local from the shared block and its +0x80 matrix,
-   raises the third word by 0.5f, calls the level's float selector with that same 0.5f and
-   stores its answer back into the third word, then compares the block's +0x88 against the
-   probe: when the difference is not greater than 0.3f the level's own setter runs and the
-   probe is copied over the block's +0x80. */
 /* Checks that a probe point ahead of the hero has about the same height as the hero. If so it starts a move and stores the point. */
 void hero_try_start_probe_move(void)
 {

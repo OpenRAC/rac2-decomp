@@ -5,6 +5,7 @@
 
 #include "pvars/record.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* Two-state gate on the record's byte 0x20. In state 0, as long as the live
    word the sub-object opens with is not -1, the record is stamped 0xFF, the
@@ -24,7 +25,7 @@ void turn_record_update_l09_pal(unsigned char *moby) {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), vars->tie_group,
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, ((Vec2i *)vars)->y, vars->tie_group,
                           -1, 7, 0);
         vars->unk_C5A = 1;
         self->state = 1;

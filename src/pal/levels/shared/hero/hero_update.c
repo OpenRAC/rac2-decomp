@@ -16,7 +16,7 @@
 #include "game/animation.h"
 #include "structs/moby.h"
 
-extern void hero_update_effect_slot_pal(void);
+extern void giant_clank_update_weapons_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
@@ -113,7 +113,7 @@ void hero_update_pal(void) {
             if (hero->attack_record_frames < 10000) ++hero->attack_record_frames;
             UpdateHeroGlowAndExtraManipulators_pal();
             companion_update_carry_anim();
-            hero_update_effect_slot_pal();
+            giant_clank_update_weapons_pal();
             if ((((Moby *)(*(char * *)&hero->moby))->flags ^ 1) & 1) {
                 moby_transform_joint_to_world(hero->moby, 6, vec);
                 qcopy(pos + 0x1F90, vec);

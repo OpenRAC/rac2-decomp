@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
+extern void arena_give_back_attack_turn_l11(unsigned char *object, int class_id);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
@@ -14,13 +14,13 @@ void enemy_reset_to_idle_pal(Moby *obj)
 {
     JobaEnemy3Vars *state = obj->pvars;
 
-    if (state->is_dying == 1) {
-        arena_add_waiting_fighter(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
+    if (state->has_attack_turn == 1) {
+        arena_give_back_attack_turn_l11(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
         state->target = 0;
     } else {
         state->target = 0;
     }
-    state->is_dying = 0;
+    state->has_attack_turn = 0;
     if (obj->in_view) {
         SpawnExplosion(obj->position, 0, 0, 0x1E, 5, 0, 0x32, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, obj, 0xDF7);

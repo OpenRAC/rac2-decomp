@@ -14,7 +14,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer(char *, char *);
 extern int flock_count_members_find_free(void *, void *);
@@ -25,9 +24,6 @@ extern CameraSystem g_camera_l06;
 extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern char *flock_create_member(void *, void *, void *, int, int);
 extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, float, void *, void *, void *);
-
-/* regions[] holds indices into the 0x80-byte region table at g_cuboids_l06,
- * -1 for an empty slot. */
 
 /* Select a spawn point, launch a child and retire the spawner when destroyed. */
 void SpawnerMobyUpdate(Moby *moby)

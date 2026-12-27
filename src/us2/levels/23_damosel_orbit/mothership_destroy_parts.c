@@ -3,6 +3,8 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "structs/hit_info.h"
+
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_boss_part_age_counter __attribute__((sda));
 extern u8 g_game_flag_table[];
@@ -12,8 +14,8 @@ extern u8 g_game_flag_table[];
  * 0xA1 displacements; written as g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 void mothership_destroy_parts_us2(void) {
-    char **p = (char **)(*(char **)(g_mothership_boss_moby + 0x68) + 0x358);
-    unsigned char *flags;
+    char **p = (char **)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x358);
+    u8 *flags;
     int i;
 
     for (i = 4; i >= 0; i--) {
@@ -29,7 +31,7 @@ void mothership_destroy_parts_us2(void) {
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
-    flags = (unsigned char *)&g_game_flag_table;
+    flags = g_game_flag_table;
     g_boss_part_age_counter = 1;
     flags[PROGRESS_MOTHERSHIP_REWARD] = 1;
     flags[PROGRESS_MOTHERSHIP_DEFEATED] = 1;

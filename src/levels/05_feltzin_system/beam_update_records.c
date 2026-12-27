@@ -83,6 +83,13 @@ void beam_update_records(char *obj)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x14];
+    /* 0x1C */ f32 unk_1C;
+} BeamFireBurstData;
+
 /* Once the record has a target and the state+0x268 countdown is clear: casts a ray over five
    times the offset to the target (shaking the camera on a 0xFBF hit), emits three random particles from
    the object's origin and restarts the countdown at 4. */
@@ -127,7 +134,7 @@ void beam_fire_burst(Moby *object)
                                            kind, velocity, 0x5A182, 1);
             __builtin_memcpy(colors, g_beam_burst_colors, 8);
             if (particle) {
-                char *data = particle->data;
+                BeamFireBurstData *data = particle->data;
                 {
                     int index = rand() % 2;
                     particle->blend = colors[index * 4];
@@ -136,11 +143,11 @@ void beam_fire_burst(Moby *object)
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
                 {
                     float value = IntToFloat(5);
-                    *(int *)(data + 4) = 3;
-                    *(float *)(data + 0x1C) = value;
+                    data->unk_04 = 3;
+                    data->unk_1C = value;
                 }
-                data[0xA] = math_random_int_range(0x40, 0x80);
-                data[0xB] = (particle->timer);
+                ((u8 *)data)[0xA] = math_random_int_range(0x40, 0x80);
+                ((u8 *)data)[0xB] = (particle->timer);
             }
         }
     }

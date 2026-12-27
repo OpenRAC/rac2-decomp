@@ -5,9 +5,6 @@
 #include "game/ui.h"
 #include "game/render.h"
 
-
-/* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-
 /* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } QuickScreenWeaponWord;
@@ -60,21 +57,11 @@ void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *menu)
     DrawItemGrid(descriptor);
 }
 
-
 /* quick_select_screen_add_item follows the menu types below. */
 
-
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
-
 
 /* Moves the selection of a menu's table: the buttons 0x1000 and 0x4000 move the page,
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-/* Moves the selection of a menu grid and keeps the selected entry's value at
-   0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
-   count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
-   step down is stored, read back and stored again after the wrap test. */
-/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-/* stores three consecutive words; byte-identical across all 27 levels. */
-/* Measured target: byte-identical across all 27 levels. */

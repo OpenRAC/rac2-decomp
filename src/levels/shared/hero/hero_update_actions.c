@@ -2442,9 +2442,9 @@ void hero_update_actions(void) {
             break;
         }
         if ((PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) && (player_slot_has_object(g_hero.moby) == 0)) {
-            if (g_hero.giant_clank_weapon[3] != 0) {
+            if (g_hero.giant_clank_ammo->second_ammo != 0) {
                 hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK, 1);
-                g_hero.giant_clank_weapon[3]--;
+                g_hero.giant_clank_ammo->second_ammo--;
             }
             break;
         }
@@ -2465,7 +2465,7 @@ void hero_update_actions(void) {
         FLD(g_hero_joint_eases_l22, f32, 0x1334) = 0.015f;
         FLD(g_hero_joint_eases_l22, f32, 0x1338) = 0.3f;
         FLD(g_hero_joint_eases_l22, f32, 0x12F4) = DEG(40);
-        if (g_hero.giant_clank_high_jump != 0) {
+        if (g_hero.giant_clank_shoots != 0) {
             FLD(g_hero_joint_eases_l22, f32, 0x1504) = DEG(30);
             FLD(g_hero_joint_eases_l22, f32, 0x15B4) = DEG(30);
         }
@@ -2620,9 +2620,9 @@ void hero_update_actions(void) {
             break;
         }
         if (PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) {
-            if (g_hero.giant_clank_weapon[3] != 0) {
+            if (g_hero.giant_clank_ammo->second_ammo != 0) {
                 hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK, 1);
-                g_hero.giant_clank_weapon[3]--;
+                g_hero.giant_clank_ammo->second_ammo--;
             }
             break;
         }

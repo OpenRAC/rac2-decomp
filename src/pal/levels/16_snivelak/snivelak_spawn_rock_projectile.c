@@ -34,13 +34,13 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
         if (aimed) {
             vec_copy(object->position, g_camera_eye_l16.f);
             object->position[2] += 20.0f;
-            angle = FastAddRotations(fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]), (PI / 2));
+            angle = FastAddRotations(fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]), PI / 2);
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
             position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
             FastVecAdd(position, position, moby->position);
             position[2] = state->initial_height + g_snivelak_rock_spawn_height;
-            vec_copy(motion + 0x10, position);
+            vec_copy((u8 *)motion + 0x10, position);
             FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = ((s32)(FloatToInt(g_snivelak_rock_flight_time * 1.2f)) * 5 + 2) / 6;
@@ -59,7 +59,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
             transform_vector(target, target, &g_cuboids_l16[scatterState->beam_index]);
             vec_copy(object->position, position);
-            vec_copy(motion + 0x10, target);
+            vec_copy((u8 *)motion + 0x10, target);
             FastVecSub(motion, target, position);
             FastVecScale(motion, motion, PAL_SPEED(PER_SEC_SQ(6)));
             *(int *)(motion + 0x30) = 500;

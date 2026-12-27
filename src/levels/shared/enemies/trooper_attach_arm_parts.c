@@ -18,7 +18,6 @@ typedef struct {
     f32 field2E8;
 } NativeAngleState __attribute__((aligned(16)));
 
-/* validate varstorso classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
 /* Attaches the two arm parts to the torso and copies the on or off state to them. */
 void trooper_attach_arm_parts(Moby *object)
 {
@@ -57,7 +56,6 @@ s32 path_toggle_handle_cache(Moby *moby)
     return 1;
 }
 
-/* computes a local target direction and stores bounded horizontal and vertical angles through the original math helpers */
 /* Turns the object to face its target, with limits on how far it can turn left, right, up and down. */
 void moby_turn_toward_target_limited(Moby *owner) {
     f32 direction[4] __attribute__((aligned(16)));

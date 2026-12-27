@@ -7,8 +7,6 @@
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-
-/* Sets the object's state to 4, then copies the 16-byte vector at A1 into its state at +0xB0. */
 /* Makes the platform piece start falling, pushed with the given speed. */
 void platform_start_fall(Moby *self, char *velocity) {
     char *state = self->pvars;

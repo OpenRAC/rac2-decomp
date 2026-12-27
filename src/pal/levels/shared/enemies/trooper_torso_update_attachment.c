@@ -9,6 +9,13 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "pvars/trooper.h"
+
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x384];
+    /* 0x384 */ f32 unk_384;
+    /* 0x388 */ f32 unk_388;
+} TrooperTorsoUpdateAttachmentPart;
+
 extern void guard_spray_flame_sprites_l09_pal(char *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
 
@@ -50,12 +57,12 @@ void trooper_torso_update_attachment_pal(Moby *object)
                 moby_transform_joint_to_world(data->torso,i,point);
                 FastVecSub(point,data->aim.position,point);
                 angle=vec_length_xy(point);
-                *(float *)(part + 0x384)=-fast_arc_tan(angle,point[2]);
+                ((TrooperTorsoUpdateAttachmentPart *)part)->unk_384=-fast_arc_tan(angle,point[2]);
                 angle=fast_arc_tan(point[0],point[1]);
-                *(float *)(part + 0x388)=fast_subtract_rotations(angle,data->torso->rot[2]);
+                ((TrooperTorsoUpdateAttachmentPart *)part)->unk_388=fast_subtract_rotations(angle,data->torso->rot[2]);
                 if (i) {
-                    if (*(float *)(part + 0x388) > DEG(5))
-                        *(float *)(part + 0x388) = 0.087266475f;
+                    if (((TrooperTorsoUpdateAttachmentPart *)part)->unk_388 > DEG(5))
+                        ((TrooperTorsoUpdateAttachmentPart *)part)->unk_388 = 0.087266475f;
                 } else {
                     if (data->arm_turns[0].goal[2] < -DEG(5))
                         data->arm_turns[0].goal[2] = -DEG(5);
@@ -65,8 +72,8 @@ void trooper_torso_update_attachment_pal(Moby *object)
     } else if (data->is_blind) {
         char *part=data;
         for(i=1;i>=0;i--,part+=0x80) {
-            *(float *)(part + 0x384)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
-            *(float *)(part + 0x388)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+            ((TrooperTorsoUpdateAttachmentPart *)part)->unk_384=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+            ((TrooperTorsoUpdateAttachmentPart *)part)->unk_388=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
         }
     }
     for(i=0;i<2;i++)

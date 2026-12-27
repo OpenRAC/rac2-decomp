@@ -86,7 +86,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
     switch (phase) {
     case 0:
             swamp_beast_init_state_pal(object);
-            goto phase_done;
+            break;
 
     case 1:
             switch (object->state) {
@@ -139,19 +139,19 @@ void mutant_swamp_beast_update_pal(Moby *object)
                     moby_set_state(object,3,1);
                 }
             }
-            goto phase_done;
+            break;
 
     case 2:
-            if (object->seq!=3) goto phase_done;
+            if (object->seq!=3) break;
             frame=moby_get_anim_value(object);
-            if (!(frame>5.0f)) goto phase_done;
+            if (!(frame>5.0f)) break;
             FastVecAdd(object->position,object->position,state->last_step);
             angle=fast_arc_tan(STATE_FLOAT(0x2E0)-object->position[0],STATE_FLOAT(0x2E4)-object->position[1]);
             MobySpringTurn(object,angle,STATE_FLOAT(0x124)*10.0f,STATE_FLOAT(0x134)*10.0f,STATE_FLOAT(0x12C)*10.0f,
                           &state->move.turn_velocity);
             STATE_FLOAT(0x2F8)-=PAL_ACCEL(0.005f);
-            if (!(STATE_FLOAT(0x2F8)<0.0f)) goto phase_done;
-            if (!(math_fabs(object->position[2]-STATE_FLOAT(0x2E8)) < -STATE_FLOAT(0x2F8))) goto phase_done;
+            if (!(STATE_FLOAT(0x2F8)<0.0f)) break;
+            if (!(math_fabs(object->position[2]-STATE_FLOAT(0x2E8)) < -STATE_FLOAT(0x2F8))) break;
             object->collision=object->pclass->collision;
             STATE_UINT(0x14C)=STATE_UINT(0x30C);
             qcopy(state->home, object->position);
@@ -312,7 +312,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
                     }
                 }
             }
-            goto phase_done;
+            break;
 
     case 4:
             if (STATE_POINTER(0x240)) {
@@ -332,7 +332,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
                         g_collision_hit_l01.moby==g_hero.moby) state->touches_hero=1;
                 }
             }
-            if (!(frame>30.0f) && (object->seq==10 || object->next_seq==10)) goto phase_done;
+            if (!(frame>30.0f) && (object->seq==10 || object->next_seq==10)) break;
             if (state->touches_hero) {
                 STATE_INT(0x334)=PAL_FRAMES(100);
                 if (object->next_seq!=11) anim_start_blended_pal(object,11,0,math_random_int_range(25,30));
@@ -346,7 +346,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
             STATE_UINT(0x398)=STATE_UINT(0x394);
             STATE_FLOAT(0x39C)=STATE_FLOAT(0x388);
             moby_set_state(object,1,SWAMP_BEAST_IS_ON_LAND);
-            goto phase_done;
+            break;
 
     case 5:
             flags=moby_update_hit_reaction(object,(DispatchContext *)&state->reaction.fade.timer);
@@ -369,7 +369,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
                     else moby_set_state(object,1,SWAMP_BEAST_IS_ON_LAND);
                 }
             }
-            goto phase_done;
+            break;
 
     case 6:
     case 7:
@@ -381,35 +381,35 @@ void mutant_swamp_beast_update_pal(Moby *object)
             part_queue_moby_for_glow(object,0,0);
 
     default:
-        phase_done:
-            if ((unsigned int)(object->behavior-3)<2) {
-                local.target=0;
-                ((float *)&local.target)[2]=object->rot[2];
-                local.delta=local.target;
-                euler_to_matrix(local.rotation,&local.delta);
-                matrix_from_basis_rows(local.inverse,local.rotation);
-                matrix_from_basis_rows(local.object_inverse,object->rot_rows);
-                {
-                    VecQuad *v;
-                    u8 *target = STATE_POINTER(0x198);
-
-                    if (target && !level_has_pending_inner_flag(target)) {
-                        v = &local.target;
-                        qcopy(v, g_monster_vector_template);
-                    } else
-                        vec_scale_to_length(&local.target,state->move.ground_normal,1.0f);
-                    v = &local.target;
-                    matrix_mul_vec3(v,v,local.inverse);
-                }
-                yaw=fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[0]);
-                pitch=-fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[1]);
-                if (yaw>DEG(40)) yaw=DEG(40);
-                else if (yaw<-DEG(40)) yaw=-DEG(40);
-                if (pitch>DEG(40)) pitch=DEG(40);
-                else if (pitch<-DEG(40)) pitch=-DEG(40);
-                math_approach_target_with_direction_mode(&object->rot[1],yaw,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->pitch_velocity,0);
-                math_approach_target_with_direction_mode(object->rot,pitch,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->yaw_velocity,0);
-            }
-            swamp_beast_update_timers_pal(object);
+            break;
     }
+    if ((unsigned int)(object->behavior-3)<2) {
+        local.target=0;
+        ((float *)&local.target)[2]=object->rot[2];
+        local.delta=local.target;
+        euler_to_matrix(local.rotation,&local.delta);
+        matrix_from_basis_rows(local.inverse,local.rotation);
+        matrix_from_basis_rows(local.object_inverse,object->rot_rows);
+        {
+            VecQuad *v;
+            u8 *target = STATE_POINTER(0x198);
+
+            if (target && !level_has_pending_inner_flag(target)) {
+                v = &local.target;
+                qcopy(v, g_monster_vector_template);
+            } else
+                vec_scale_to_length(&local.target,state->move.ground_normal,1.0f);
+            v = &local.target;
+            matrix_mul_vec3(v,v,local.inverse);
+        }
+        yaw=fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[0]);
+        pitch=-fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[1]);
+        if (yaw>DEG(40)) yaw=DEG(40);
+        else if (yaw<-DEG(40)) yaw=-DEG(40);
+        if (pitch>DEG(40)) pitch=DEG(40);
+        else if (pitch<-DEG(40)) pitch=-DEG(40);
+        math_approach_target_with_direction_mode(&object->rot[1],yaw,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->pitch_velocity,0);
+        math_approach_target_with_direction_mode(object->rot,pitch,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->yaw_velocity,0);
+    }
+    swamp_beast_update_timers_pal(object);
 }

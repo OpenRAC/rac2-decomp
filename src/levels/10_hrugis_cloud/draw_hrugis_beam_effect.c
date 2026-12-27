@@ -11,13 +11,11 @@
 /* A textured quad as gfx_init_quad_packet_state sets it up and draw_world_quad draws it. */
 
 /* The instance data of the beam moby. */
-/* The moby, as far as DrawHrugisBeamEffect reads it: one 0x100-byte moby table entry. */
 
 /* The moby table. Read as [0] of an incomplete sda array, for the absolute lui/lw
    load (docs/build/compiler-notes.md). */
 extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
-
 
 /* Draws the beam from the moby to a joint of its target moby: two scrolling layers (each
    frame one of two textures at random) and a wider glow, each a quad either side of the

@@ -23,6 +23,13 @@ extern int g_hollow_world_l01;
 /* The EE integer and FP argument banks keep their own order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 pad_20[0x1C];
+    /* 0x3C */ s32 unk_3C;
+} UpdateOozlaHeroGroundContactsInfo;
+
 /* Probe the ground under the hero: surface type and height, slope, gravity direction and side tilts. */
 void UpdateOozlaHeroGroundContacts(void)
 {
@@ -36,7 +43,7 @@ void UpdateOozlaHeroGroundContacts(void)
     s32 side;
     f32 angle;
     f32 sign;
-    u8 *info;
+    UpdateOozlaHeroGroundContactsInfo *info;
     s32 alongGravity;
     f32 height;
 
@@ -93,10 +100,10 @@ void UpdateOozlaHeroGroundContacts(void)
         if (moby_is_in_special_class_range(g_collision_hit_l01.moby))
             g_hero.on_no_walk_moby = 1;
         info = moby_get_target_info(g_collision_hit_l01.moby);
-        if (info != 0 && (*(u16 *)(info + 0x1E) & 8))
+        if (info != 0 && (info->unk_1E & 8))
             g_hero.on_no_walk_moby = 1;
         info = moby_get_ride(g_collision_hit_l01.moby);
-        if (info != 0 && (*(int *)(info + 0x3C) & 8))
+        if (info != 0 && (info->unk_3C & 8))
             g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l01.surface > 0) {

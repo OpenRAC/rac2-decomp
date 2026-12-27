@@ -14,10 +14,6 @@ extern int g_deaths_by_level[];
 /* The spawners return the new object, or 0. */
 extern int g_burst_initialized_flag __attribute__((sda));
 
-/* Drops a reward after the four-way roll, or while the manager latch is clear.
-   Unavailable kinds fall back to another drop. A nonzero bonus independently
-   adds a second roll, with its per-level chance in 100 capped at 11.
-   Known callers also pass a third argument, unused by this body. */
 /* Randomly picks and drops a reward when something is destroyed, with an extra chance of a
    bonus drop. */
 void space_drop_random_reward(char *object, int bonus, int unused)

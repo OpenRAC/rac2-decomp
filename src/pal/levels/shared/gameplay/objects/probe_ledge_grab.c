@@ -14,8 +14,6 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 
-extern CollisionHit g_collision_hit_l01;
-
 typedef struct {
     /* 0x00 */ u8 pad_00[0x24];
     /* 0x24 */ f32 unk_24;
@@ -24,6 +22,8 @@ typedef struct {
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ void *unk_38;
 } ProbeLedgeGrabOut;
+
+extern CollisionHit g_collision_hit_l01;
 
 /* The ledge probe of hero_find_ledge_grab without its vehicle == 1 branch. */
 int ProbeLedgeGrab_pal(void *position, void *unused, ProbeLedgeGrabOut *out)
@@ -97,7 +97,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, ProbeLedgeGrabOut *out)
         }
         height=cam_get_view_space_height(to_hit);
         if(height+g_hero.ground_distance<1.8f || height<0.5f) return 0;
-        *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
+        *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; wall_ray_end[2]=down;
         matrix_mul_vec3(wall_ray_end,wall_ray_end,&g_hero);
         found_wall=0;
         FastVecAdd(wall_ray_end,wall_ray_end,top_point);
@@ -135,7 +135,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, ProbeLedgeGrabOut *out)
                     vec_scale_to_length(out,(char *)&g_hero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
                     FastVecAdd(out,(u8 *)out+0x10,out);
-                    out->unk_24=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
+                    out->unk_24=fast_arc_tan(*(float *)(wall_normal),wall_normal[1]);
                     out->unk_28=1;
                 }
                 return 1;

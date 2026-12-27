@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id.h"
 #include "hud_scale.h"
 #include "game/text.h"
@@ -53,7 +54,7 @@ extern float g_hud_scale_l11;
 extern char g_str_count_line_format[],g_str_challenge_label_format[];
 extern unsigned char g_item_slot_to_record[],g_game_flag_table[];
 extern WeaponRow g_weapon_table_l11[];
-extern int *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
+extern JobaChallenge *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
 #define TABLE D_L11_001B14F8
 #define SEL (*(short *)(state+0x1e8))
 extern int g_hud_coord_mode;
@@ -75,11 +76,11 @@ void joba_menu_draw_selection_panel(Moby *moby) {
     window_height=hud_scale_y((float)g_selection_panel_height);
     FontSetWindow(window,window_x,window_y,g_selection_panel_window_arg_a,g_selection_panel_window_arg_b,g_selection_panel_window_arg_d,window_height,g_selection_panel_window_arg_c,3);
     header_color=g_selection_panel_header_color; text_draw_window_large(window,header_color,text,strlen(text));
-    if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(0)]) {
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(JOBA_CHALLENGE_GRAVITY_BOOTS)]) {
         if (SEL != one || g_game_flag_table[arena_get_challenge_flag_index(one)]) {
             {
                 do {
-                    text=((char *)GetLocalizedString(TEXT_PRIZE)); unit=((char *)GetLocalizedString(TEXT_BOLTS)); value=moby_compute_scaled_entry_value(SEL);
+                    text=((char *)GetLocalizedString(TEXT_PRIZE)); unit=((char *)GetLocalizedString(TEXT_BOLTS)); value=arena_get_prize(SEL);
                     if(value<10000) { sprintf(buffer,g_str_count_line_format,text,value,unit); line_text=buffer; goto draw1; }
                     sprintf(buffer,g_str_challenge_label_format,text,value);
                 } while(0);
@@ -98,7 +99,7 @@ void joba_menu_draw_selection_panel(Moby *moby) {
     /* Looks for any later challenge that can be picked, to decide whether to show the next hint. */
     for(i=SEL+1;i<13;i++) {
         half=0.5f;
-        if(!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
+        if(!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i]->needs)]) continue;
         if(i>=11 && !is_challenge_mode()) continue;
         if(i==8 && !(&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         next_hint_text=((char *)GetLocalizedString(TEXT_NEXT)); next_hint_y=hud_scale_y((float)g_selection_panel_next_hint_y); next_hint_color=g_selection_panel_next_hint_color; text_draw_small(g_selection_panel_next_hint_x,next_hint_y,next_hint_color,next_hint_text,strlen(next_hint_text)); break;

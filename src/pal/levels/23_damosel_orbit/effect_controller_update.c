@@ -32,10 +32,6 @@ extern s32 mothership_is_blast_cooling_down(void);
 
 extern float g_trail_ribbon_phase __attribute__((sda));
 
-/* releases the handle of the slot chosen by the key, then the object the slot holds */
-/* returns one of the two pinned words, chosen by the measured key */
-/* releases both measured handles and clears them */
-/* releases the measured handles and seeds the frame */
 /* Per-frame update of the effect controller object. It sets up on the first frame, runs
    the active effect, and stops the looping sounds when they are no longer needed. */
 void effect_controller_update_pal(Moby *moby) {
@@ -73,10 +69,4 @@ void effect_controller_update_pal(Moby *moby) {
     effect_controller_count_frame(moby);
 }
 
-/* publishes the boot stamp once, seeding the shared state first */
-/* the three words at 0x1B17B0 are copied to the stack; the entries picked by the timing tests are chosen by a helper */
-
-/* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* level words written as bare symbols through $at: each sized past the $gp limit */
-
-/* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */

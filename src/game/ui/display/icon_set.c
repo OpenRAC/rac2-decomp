@@ -12,12 +12,12 @@ void icon_set(UiIcon *obj,s32 x,s32 y) {
 s32 icon_get_id(UiIcon *obj) { return (s32)*(f32 *)obj->icon; }
 
 extern void *widget_construct(void *);
-extern char g_hud_widget_table[] __attribute__((sda));
+extern char g_label_vtable[] __attribute__((sda));
 
 /* Starts building a UI element and sets its type pointer. */
 char *label_construct(UiLabel *obj) {
     widget_construct(&obj->base);
-    obj->base.vtable = g_hud_widget_table;
+    obj->base.vtable = g_label_vtable;
     return obj;
 }
 
@@ -37,12 +37,12 @@ void label_init(UiLabel *obj)
     obj->alignment = 1;
 }
 
-extern char g_hud_widget_table[] __attribute__((sda));
+extern char g_label_vtable[] __attribute__((sda));
 extern void widget_destroy(void *);
 
 /* Sets the element type pointer and runs the shared base cleanup. */
 void label_destroy(UiLabel *obj) {
-    obj->base.vtable = g_hud_widget_table;
+    obj->base.vtable = g_label_vtable;
     widget_destroy(&obj->base);
 }
 

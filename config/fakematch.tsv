@@ -63,7 +63,7 @@ src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	cal
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	dead store, overwritten next: its &step_value, the first, gives step_value its frame slot (0x100) ahead of sy and sy2
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	fz
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	index precomputed outside the group
-src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &m[2] declared before hp: its alter_reg slot 0x114 precedes hp's 0x124
+src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &m[2] declared before hp: its alter_reg slot 0x120 precedes hp's 0x124
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &sy and &sy2 declared before pa, pb and arr: their slots 0x11C and 0x120 precede pa's 0x124
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	per-iteration ruler half, hoisted by loop.c; reload_cse makes it retail's mov.s f23,f20 (gcse would otherwise copy-propagate the 0.5 register into the ruler)
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once &m[2], see decl

@@ -11,11 +11,9 @@ typedef struct {
     int unk_08;      /* 0x08 */
 } GsGParam;
 
-
 extern void WaitVblankStartIntc(void);
 
 extern long wait_vblank_csr(void);
-
 
 extern char gs_load_image_dma_timeout_message[];
 
@@ -97,36 +95,36 @@ int sceGsExecLoadImage(GsLoadImage *src, void *dst) {
     return 0;
 }
 
-
 extern int kernel_process_queue_entry(int);
 extern int RemoveIntcHandler(int, int);
 extern int AddIntcHandler(int, void *, int);
 extern void kernel_process_queue_entry_b(int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 prev_handler;
+    /* 0x0C */ s32 handler_id;
+} GsSyncState;
+
 /* rac1-decomp src/core/00123168.c: func_00123168 */
-/* sceGsSyncVCallback: install (or, called with arg0 == 0, uninstall) the
-   V-sync handler at offset 8/0xC of the GParam block, under
-   DisableIntc/EnableIntc of INTC 2 (VBLANK start) around the
-   AddIntcHandler/RemoveIntcHandler syscalls. Returns the previous
-   handler. */
 /* Sets or removes the handler that runs on each screen refresh and returns the old one. */
 int sceGsSyncVCallback(void *handler) {
-    char *g_param = (char *)gfx_get_data_block_address();
+    GsSyncState *g_param = (char *)gfx_get_data_block_address();
     int intc_line = 2;
-    int prev_handler = *(int *)(g_param + 8);
+    int prev_handler = g_param->prev_handler;
 
     if (handler == 0) {
         kernel_process_queue_entry(intc_line);
-        RemoveIntcHandler(intc_line, *(int *)(g_param + 0xC));
-        *(int *)(g_param + 0xC) = 0;
-        *(int *)(g_param + 8) = 0;
+        RemoveIntcHandler(intc_line, g_param->handler_id);
+        g_param->handler_id = 0;
+        g_param->prev_handler = 0;
     } else {
         if (prev_handler != 0) {
             kernel_process_queue_entry(intc_line);
-            RemoveIntcHandler(intc_line, *(int *)(g_param + 0xC));
+            RemoveIntcHandler(intc_line, g_param->handler_id);
         }
-        *(int *)(g_param + 8) = (int)handler;
-        *(int *)(g_param + 0xC) = AddIntcHandler(intc_line, handler, -1);
+        g_param->prev_handler = (int)handler;
+        g_param->handler_id = AddIntcHandler(intc_line, handler, -1);
         kernel_process_queue_entry_b(intc_line);
     }
     return prev_handler;

@@ -9,15 +9,11 @@
 #include "globals/moby_entry.h"
 #include "pvars/move_to_pose.h"
 
-
 extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern Cuboid *g_cuboids_l01 MACRO_ADDR;
 extern unsigned char g_has_gravity_boots[];
 extern unsigned char g_has_box_breaker[];
 
-/* Eases into its table pose once its command byte is set, its linked moby is
-   missing or dying (state 0xFE/0xFD), g_has_gravity_boots is clear or g_has_box_breaker set;
-   then sets bit 2 of its flags. */
 /* Moves the object smoothly to a set position and angle when triggered, then keeps it there. */
 void move_to_pose_update(Moby *moby)
 {

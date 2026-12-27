@@ -14,7 +14,6 @@ extern void msg_box_show_text_id_pal(int, int, int);
 extern int g_target_object __attribute__((sda));
 extern void glow_ring_draw_l05_pal(char *);
 
-/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Pulls an L05 ring towards the target, collects it when it gets within half a unit, and otherwise spins it and draws the glow. */
 void glow_ring_update_l05_pal(Moby *object)
 {

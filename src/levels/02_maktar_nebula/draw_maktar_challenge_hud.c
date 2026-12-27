@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/text_id.h"
 #include "hud_scale.h"
 #include "globals/view_params.h"
@@ -29,7 +30,7 @@ extern f32 g_hud_scale_l02;
 extern ViewParams g_view_params_l02;
 extern char g_str_hud_number_format[];
 extern char g_str_hud_round_name_format[];
-extern s16 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
+extern MaktarChallenge *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 extern s32 g_hud_text_color __attribute__((sda));
 
 extern s32 g_hud_panel_d_window_height __attribute__((sda));
@@ -205,7 +206,7 @@ void DrawMaktarChallengeHud(Moby *moby)
         sprintf(buf, g_str_hud_number_format, 15 * arena->wave + sum - arena->alive_count);
         DRAWBUF(text_draw_window_large, &score_window);
         DRAW(text_draw_window_small, &score_label_window, GetLocalizedString(TEXT_ENEMIES_KILLED));
-    } else if (arena->challenge == 5) {
+    } else if (arena->challenge == MAKTAR_CHALLENGE_60_KILLS) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         sprintf_n(buf, g_str_hud_number_format, 0x3C - arena->challenge_frames / 60);
@@ -216,7 +217,7 @@ void DrawMaktarChallengeHud(Moby *moby)
         sprintf(buf, g_str_hud_number_format, 15 * arena->wave + sum - arena->alive_count);
         DRAWBUF(text_draw_window_large, &score_window);
         DRAW(text_draw_window_small, &score_label_window, GetLocalizedString(TEXT_ENEMIES_KILLED));
-    } else if (arena->challenge == 0xC) {
+    } else if (arena->challenge == MAKTAR_CHALLENGE_DODGE_CHAINBLADE) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         n = 120 - arena->challenge_frames / 60;
@@ -251,7 +252,7 @@ void DrawMaktarChallengeHud(Moby *moby)
         LBL0(0x4E, g_hud_label_color_b, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         LBL0(0x4F, g_hud_label_color_a, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         }
-        sprintf(buf, g_str_hud_round_name_format, arena->wave + 1, *g_arena_challenge_table_2[arena->challenge]);
+        sprintf(buf, g_str_hud_round_name_format, arena->wave + 1, g_arena_challenge_table_2[arena->challenge]->wave_count);
         DRAWBUF(text_draw_window_large, &round_window);
         DRAW(text_draw_window_small, &round_label_window, GetLocalizedString(TEXT_ROUND));
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id_pal.h"
+#include "structs/arena.h"
 /* arena_get_challenge_name_text_pal, the PAL copy of arena_get_challenge_name_text: the same C, where 0x2F48 becomes 0xe6d;
    0x2F49 becomes 0xe6e; 0x2F4A becomes 0xe6f; 0x2F4B becomes 0xe70; 0x2F4C becomes 0xe71; 0x2F4D
    becomes 0xe72; 0x2F4E becomes 0xe73; 0x2F4F becomes 0xe74; 0x2F6E becomes 0xe93; 0x2F50 becomes
@@ -11,35 +13,35 @@
    order); any other value gives 0xe6d. */
 s32 arena_get_challenge_name_text_pal(u32 challenge) {
     switch (challenge) {
-    case 0:
-        return 0xe6d;
-    case 2:
-        return 0xe6e;
-    case 4:
-        return 0xe6f;
-    case 9:
-        return 0xe70;
-    case 6:
-        return 0xe71;
-    case 3:
-        return 0xe72;
-    case 1:
-        return 0xe73;
-    case 5:
-        return 0xe74;
-    case 7:
-        return 0xe93;
-    case 10:
-        return 0xe75;
-    case 11:
-        return 0xe76;
-    case 8:
-        return 0x1409;
-    case 12:
-        return 0x140a;
-    case 13:
-        return 0x140b;
+    case MAKTAR_CHALLENGE_ELECTROLYZER:
+        return TEXT_BATTLE_FOR_THE_ELECTROLYZER;
+    case MAKTAR_CHALLENGE_CHAINBLADE:
+        return TEXT_CHAINBLADE_CHALLENGE;
+    case MAKTAR_CHALLENGE_BRAWLER:
+        return TEXT_BATTLE_THE_B2_BRAWLER;
+    case MAKTAR_CHALLENGE_TAG_TEAM:
+        return TEXT_TAG_TEAM_BATTLE_CHAINBLADE_AND_B2_BRAWLER;
+    case MAKTAR_CHALLENGE_MEGA:
+        return TEXT_MEGA_CHALLENGE;
+    case MAKTAR_CHALLENGE_30_KILLS:
+        return TEXT_TIME_CHALLENGE_KILL_30_ENEMIES;
+    case MAKTAR_CHALLENGE_HAZARD:
+        return TEXT_HAZARD_CHALLENGE;
+    case MAKTAR_CHALLENGE_60_KILLS:
+        return TEXT_TIME_CHALLENGE_KILL_60_ENEMIES;
+    case MAKTAR_CHALLENGE_LANCER_ONLY:
+        return TEXT_LIMITED_WEAPON_CHALLENGE_USE_ONLY_300_HEAVY_LANCER_SHOTS;
+    case MAKTAR_CHALLENGE_ENDURANCE:
+        return TEXT_ENDURANCE_CHALLENGE;
+    case MAKTAR_CHALLENGE_ULTIMATE:
+        return TEXT_ULTIMATE_CHALLENGE;
+    case MAKTAR_CHALLENGE_MINI_NUKE_ONLY:
+        return TEXT_LIMITED_WEAPON_CHALLENGE_KILL_ALL_ENEMIES_WITH_8_MINI_NUKE_SHOTS;
+    case MAKTAR_CHALLENGE_DODGE_CHAINBLADE:
+        return TEXT_TIMED_AVOIDANCE_CHALLENGE;
+    case MAKTAR_CHALLENGE_WRENCH_EXPERT:
+        return TEXT_WRENCH_EXPERT_CHALLENGE;
     default:
-        return 0xe6d;
+        return TEXT_BATTLE_FOR_THE_ELECTROLYZER;
     }
 }

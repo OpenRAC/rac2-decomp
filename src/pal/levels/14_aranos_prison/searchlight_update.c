@@ -17,11 +17,6 @@
 #include "game/render.h"
 #include "structs/prison_light.h"
 
-
-
-/* The light object: state byte, an update flag, the visibility flags, its state block,
-   a frame counter and a word cleared when it shuts down. */
-
 /* Its state block: the beam level, the done flag and the sound slot. */
 
 extern int g_level_frame_count_l14;

@@ -36,7 +36,6 @@ extern char g_str_museum_look_debug[];
 
 extern void STUB_printf(const char *, ...);
 
-
 extern float g_museum_water_offset;
 extern int g_current_map_index;
 extern float g_museum_water_ripple_timer __attribute__((sda));
@@ -100,11 +99,6 @@ void museum_water_update(Moby *object) {
     }
 }
 
-/* Steps one record: with the state byte clear it copies the record's own angle into the
-   state block, and once the state index reaches thirteen it redraws the record with a fresh
-   random duration, a timer sample and the state block's new bit mask. With the state byte
-   set it folds the shared angle words into the record and the state block instead, and
-   counts the frame in the record's halfword at 0x96. */
 /* Updates a museum object (moby class 4942) that picks a random look out of thirteen, turns a little each frame and counts frames. */
 void museum_random_look_update(Moby *object) {
     MuseumRandomLookVars *state = object->pvars;

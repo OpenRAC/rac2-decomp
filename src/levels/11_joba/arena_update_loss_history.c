@@ -29,8 +29,8 @@ void arena_update_loss_history(Moby *object)
     u8 *counts;
     u8 *energies;
     u8 *motions;
-    if (state->crowd_list == 255) return;
-    groupList = (short *)g_moby_group_lists_l11[state->crowd_list];
+    if (state->fighter_group == 255) return;
+    groupList = (short *)g_moby_group_lists_l11[state->fighter_group];
     if (groupList == 0) return;
     list = groupList;
     if (object->state == 9 && object->command == 0) return;
@@ -41,11 +41,11 @@ void arena_update_loss_history(Moby *object)
         member = (unsigned char *)&members->bsphere[((*list & 0x7fff)) * 64];
         if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->state != 1) {
             kind = member->oclass;
-            if (kind == MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */) {
+            if (kind == MOBY_CLASS_SECURITY_ROBOT) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */) {
+            } else if (kind == MOBY_CLASS_SMASHER_ROBOT) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
@@ -57,7 +57,7 @@ void arena_update_loss_history(Moby *object)
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */) {
+            } else if (kind == MOBY_CLASS_JOBA_COMBAT_ACTOR) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;

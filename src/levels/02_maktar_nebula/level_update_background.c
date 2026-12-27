@@ -94,7 +94,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     do {
         entity = &g_moby_pool_start_l02[*entry & 0x7FFF];
         if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
-            entity->behavior == 6 && ((ArmedEnemyVars *)entity->pvars)->partner_state == 1)
+            entity->behavior == 6 && ((ArmedEnemyVars *)entity->pvars)->fight_kind == 1)
             return 1;
     } while (*(short *)entry++ >= 0);
     return 0;
@@ -104,7 +104,7 @@ extern int g_moby_group_count_l02 __attribute__((sda));
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
-extern int arena_take_enemy_quota(Moby *, short);
+extern int arena_take_attack_turn_l02(Moby *, short);
 
 
 /* Pairs the actor with a partner: keeps the one it already has (state +0x2E0, mode +0x2F6),
@@ -122,20 +122,20 @@ void armed_enemy_find_partner(Moby *self) {
     float nearestDist;
 
     if (self->state < 4) {
-        state->partner_state = 0;
+        state->fight_kind = 0;
         state->partner = 0;
         return;
     }
-    if (state->partner_state == 1) {
+    if (state->fight_kind == 1) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
-    } else if (arena_take_enemy_quota(self->parent, self->oclass) != MOBY_CLASS_RATCHET) {
-        state->partner_state = 1;
+    } else if (arena_take_attack_turn_l02(self->parent, self->oclass) != 0) {
+        state->fight_kind = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
-    } else if (state->partner_state == 2 && state->partner != 0) {
+    } else if (state->fight_kind == 2 && state->partner != 0) {
         ArmedEnemyVars *partnerState;
 
         partner = state->partner;
@@ -143,7 +143,7 @@ void armed_enemy_find_partner(Moby *self) {
         if (partner->state != MOBY_FREE) {
             if (partner->state != MOBY_DELETED) {
                 if (partner->behavior != 0) {
-                    if (partner->behavior != 1 && partnerState->partner_state == 2 &&
+                    if (partner->behavior != 1 && partnerState->fight_kind == 2 &&
                         partnerState->partner == self) {
                         state->unk_2FA = 2;
                         partnerState->unk_2FA = 2;
@@ -153,7 +153,7 @@ void armed_enemy_find_partner(Moby *self) {
             }
         }
         state->partner = 0;
-        state->partner_state = 0;
+        state->fight_kind = 0;
     } else {
         nearestDist = 1000.0f;
         nearestEntity = 0;
@@ -169,7 +169,7 @@ void armed_enemy_find_partner(Moby *self) {
             if (entity->state != MOBY_FREE) {
                 if (entity->state != MOBY_DELETED && entity != (unsigned char *)self && entity->state >= 3 &&
                     entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
-                    ((ArmedEnemyVars *)entity->pvars)->partner_state == 0) {
+                    ((ArmedEnemyVars *)entity->pvars)->fight_kind == 0) {
                     if (vec_distance_xy(self->position, entity->position) < nearestDist) {
                         nearestEntity = entity;
                         nearestDist = vec_distance_xy(self->position, entity->position);
@@ -181,14 +181,14 @@ void armed_enemy_find_partner(Moby *self) {
             ArmedEnemyVars *bestState;
 
             state->partner = nearestEntity;
-            state->partner_state = 2;
+            state->fight_kind = 2;
             state->unk_2FA = 2;
             bestState = nearestEntity->pvars;
-            bestState->partner_state = 2;
+            bestState->fight_kind = 2;
             bestState->partner = self;
             bestState->unk_2FA = 2;
         } else {
-            state->partner_state = 0;
+            state->fight_kind = 0;
         }
     }
 }

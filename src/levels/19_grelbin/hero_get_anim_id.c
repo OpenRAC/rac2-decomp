@@ -6,8 +6,6 @@
    hero_update_speed_targets.c do not share. */
 extern WeaponRow g_weapon_table_l19[];
 
-/* the hero's animation id for its current state: 13 in state 4, the 0xE0-byte table entry's
-   value for the selected slot when enabled and idle, 81 in mode 1, else 0 */
 /* Chooses which animation the hero should play right now. */
 int hero_get_anim_id(int enabled)
 {

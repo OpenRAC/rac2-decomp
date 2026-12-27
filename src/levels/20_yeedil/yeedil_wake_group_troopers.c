@@ -7,8 +7,6 @@ extern int g_moby_group_count_l20 __attribute__((sda));
 extern Moby *g_moby_pool_start_l20;
 extern unsigned short *g_moby_group_lists_l20[];
 
-/* For each entity of the object's group that has class 0xD0F and whose state has bit 0 set and
-   word 0x420 equal to 1, sets the state byte to 2 and clears bit 1 of the entity's flags. */
 /* Wakes up the troopers of this group that were waiting, switching them to their next state. */
 void yeedil_wake_group_troopers(Moby *moby) {
     unsigned short *q;

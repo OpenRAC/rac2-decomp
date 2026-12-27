@@ -28,51 +28,26 @@ extern char *part_create_explosion(char *, char *, char *, int, int, int, int, i
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 /* Measured partial C views; original types and object ownership are unknown. */
-
-/* Measured partial layouts; original type and game roles are unknown. */
-
-/* Level object-update walk: one pass over the object list the game exposes at
- * g_moby_list_head_l00, with a per-class dispatch. */
 
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
  * its value is read from the retail bytes at every place. */
 
-/* Measured partial layout; original type and game roles are unknown. */
 /* The level's own data: each place resolves its own value from the retail
  * bytes. The two adjacent flags stay one array so both sites keep the retail's
  * in-place absolute load, which the sda attribute selects. */
 
-/* Keep the pool entry nearest to the fixed origin: the count is re-read every
- * pass, so the loop bound stays live in memory. */
 /* 16-slot object table searched for the first entry the name resolver accepts.
  * The `sda` attribute (SYMBOL_REF_FLAG) suppresses gcc's HIGH/LO_SUM split: its
  * `lui`/`addiu` pair is one RTL insn, so the address stays in the single
  * callee-saved register that retail uses instead of taking an extra one. */
-/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
-/* Clear the selected word in 100 records, reset 136 state words, and set the three trailing state words. */
-/* shared native body of family a04928c6 */
-/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
 /* Reset two 64-word banks, eight trailing words, and three state words. The original game role is unknown. */
-/* shared native body of family a04928c6 */
 
-
-
-/* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
- * compared with the limit (2.7, or 10.0 when g_has_box_breaker is set); a node of kind
- * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
- * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
-
-/* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
- * hand the result to the setter. */
-/* Dispatches on a byte mode at object+32: mode 0 updates two float angles from a linked node and runs a follow-up call; mode 1 refreshes a 16-byte block and a node copy then calls a final update. */
 /* Makes a big explosion with sparks, smoke and glow at the object, and shakes the camera more when the player is close (PAL: 50 Hz timings). */
 void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
 {

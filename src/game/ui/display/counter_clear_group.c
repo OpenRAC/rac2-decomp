@@ -3,8 +3,6 @@
 #include "structs/gs_packet.h"
 #include "game/render.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 extern u32 g_counter_group_word_00;
 
 extern u32 g_counter_group_word_01;

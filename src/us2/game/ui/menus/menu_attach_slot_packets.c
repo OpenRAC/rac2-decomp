@@ -6,20 +6,13 @@
 #include "game/render.h"
 #include "structs/attach_slot_entry.h"
 
-
 /* Qwen draft (branch qwen/autonomy, 56f9a59b), checked by tools/check.py */
 void text_panel_update_mode(int);
 
 /* Qwen draft (branch qwen/autonomy, 576906e6), checked by tools/check.py */
 void text_panel_draw_scaled(int);
 
-
 /* The retail caller passes an owner to both setup helpers; these bodies use resident state. */
-/* The two "slot" sub-objects of a level object: each holds an index into the
-   entry table, and the entry gives the packet the slot writes to. */
-
-
-
 
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets_us2(char *menu)
@@ -48,8 +41,4 @@ void menu_attach_slot_packets_us2(char *menu)
 
 extern char *g_movie_player_state[] __attribute__((sda));
 
-
 extern char *g_movie_player_state[] __attribute__((sda));
-
-
-/* A19-sda-scalar-store-16 freshly exact-verified under family reservation */

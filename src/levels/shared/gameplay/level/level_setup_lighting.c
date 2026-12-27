@@ -38,9 +38,6 @@ extern f32 g_fog_far_value __attribute__((sda));
 extern u32 g_fog_color __attribute__((sda));
 extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
 
-/* Sets the level's lighting values: the light direction comes from the angle
-   fast_arc_tan gives for the table's two floats, scaled by 1/sqrt(3). Stores
-   its three arguments in the level's pointer table. */
 /* Sets up the level lighting: one sun direction and its colours. */
 void level_setup_lighting(void *first, void *second, void *third) {
     f32 angle;

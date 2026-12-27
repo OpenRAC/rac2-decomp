@@ -23,10 +23,6 @@
 
    /* the level-22 word g_charge_voice_other */
 
-/* Drops the resident slot the argument's record selects: the slot word is released and stamped
- * -1, and the object the slot holds is torn down when its id is 0x5F3 and it has not started
- * (the two resident words it owns are cleared first, and its stored index is released when it is
- * not -1). An object with any other id only clears the slot. */
 /* sway_start_pal sets up the motion that sway_update_decaying runs: the heading of the
  * object's variables is a coin toss of +/- pi/2 added to the angle of the vector from the
  * object to a level point (after vec_transform_by_object_or_given), the phase step is a rate in degrees per
@@ -55,21 +51,11 @@ void sway_start_pal(Moby *moby) {
  * $gp; the scale factor it multiplies is at a different address in the other program that
  * carries the function, so it takes a per-program name.
  */
-/* Scales the controller of the object: when the controller is idle its position is copied to
- * the object, otherwise the controller's values are scaled and written back.
- */
 
 /* The resident object the point is derived from, the word that picks one of two threshold
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of
    lists and the base of the 32-byte records each one indexes (read bare: `lui`/`lw` in one
    register). */
-/* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
-   point gravity_get_up_direction derives from g_camera_position_l22 (FastVecDot measures it), and off when it
-   moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_game_mode_l22 == 4. Only a change does
-   anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
-   +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
-   bits (a list index below zero means no list). */
 /* gfx_draw_pulsing_ring: draws a pulsing ring around an object.  The 290-vertex
  * mesh is scaled, transformed by a basis built from the object's axis and
  * written to the shared vertex buffer as three strips; then 32 quads are drawn

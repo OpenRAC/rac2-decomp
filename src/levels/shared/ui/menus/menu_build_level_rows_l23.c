@@ -11,8 +11,15 @@ extern MenuPageItem g_menu_init_entries_l23[];
 extern int * volatile g_menu_select_list __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_menu_state_l23;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ u32 unk_30;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ s32 unk_40;
+} MenuBuildLevelRowsObj2_2_;
+
 /* Fills the menu entry table from the list of item ids, then finds which entry is currently selected and stores its index in the menu object. */
-int menu_build_level_rows_l23(char *obj) {
+int menu_build_level_rows_l23(MenuBuildLevelRowsObj2_2_ *obj) {
     int i, current;
     int *select_list;
     for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
@@ -23,11 +30,11 @@ int menu_build_level_rows_l23(char *obj) {
     }
     select_list = g_menu_select_list;
     g_menu_init_entries_l23[i].text = 0;
-    *(int *)(obj + 0x40) = 0;
-    *(unsigned int *)(obj + 0x30) |= 0x8000;
+    obj->unk_40 = 0;
+    obj->unk_30 |= 0x8000;
     for (i = 0, current = select_list[0]; current; current = g_menu_select_list[++i]) {
         if (g_menu_state_l23.selected == current) {
-            *(int *)(obj + 0x40) = i;
+            obj->unk_40 = i;
             break;
         }
     }

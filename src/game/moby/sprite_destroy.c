@@ -28,13 +28,13 @@
 #include "structs/ui.h"
 
 
-extern s8 g_object_derived_table_a[];
+extern s8 g_sprite_vtable[];
 
 /* Sets the object type pointer, releases the attached data when each part is not in use and runs the shared base cleanup. */
 void sprite_destroy(UiSprite *obj, s32 flags) {
     UiPool *attached;
 
-    ((s32)obj->base.vtable) = (s32)g_object_derived_table_a;
+    ((s32)obj->base.vtable) = (s32)g_sprite_vtable;
     attached = ((s32)obj->base.pool);
     if (attached != 0) {
         if (obj->unk_34_is_shared == 0) {

@@ -19,7 +19,6 @@ extern void dobbo_set_linked_state(s32 a0, u8 a1);
 
 extern void part_spawn_spark_burst_l00_pal(char *a0, float *a1, float *a2, int a3, int a4, float f12, float f13, float f14, float f15, float f16);
 
-/* Level 09 helpers. */
 /* dobbo_update_large_release_record reads small data through $gp, so it is defined in
    dobbo_start_fast_move_anim.c. */
 

@@ -17,10 +17,8 @@
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
 
-/* The engine's particle and light helpers, called with the level's own copies. */
 /* The level's own float, reached through $gp. */
 /* Two more of the level's floats, at +0x2C10 and +0x2C14 from $gp. */
-/* What the engine builds a particle from: two words, then two floats. */
 /* The stream table itself is `lui $v0,0x20 ; addiu $v0,$v0,-0x4A60` (absolute). */
 /* Picks the entity's next behaviour.  A global word chooses it when it is not
  * negative; else the state's own counters do, each one running down as it is
@@ -70,9 +68,6 @@ void boss_choose_next_behaviour_pal(Moby *moby) {
     }
 }
 
-/* Walks the entity's stream, storing 1 at +0x2D6 of every record whose halfword
- * at +0xAA is 0xFFC.  Twin of swamp_beast_alert_group (same file layout, level 1). */
-/* Same walk as sweeper_bot_mark_stream after seeding two state halfwords. */
 /* Sets the entity's two blend channels up, then fires two particles: the engine builds
  * each one from the state's direction, a random count and a colour, and the caller fills
  * the record's own fields in.  The two blocks fill the FIRST particle's header again, and

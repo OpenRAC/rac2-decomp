@@ -24,13 +24,6 @@ extern ScenePlayedBits g_scene_played_bits;
 
 extern u8 g_moby_animation_state_pool_l03[];
 
-
-
-
-
-
-
-
 extern void *g_moby_blend_slots_l00[16];
 
 extern u32 g_moby_blend_slot_ages_l00[16];
@@ -44,7 +37,6 @@ typedef struct {
     unsigned char reserved01[11];
     int target;
 } Row16b5;
-
 
 typedef struct {
     short first;
@@ -190,6 +182,12 @@ void moby_get_anim_entry_count(Moby *object, int *count, int *value)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x6];
+    /* 0x06 */ s16 last_joint;
+    /* 0x08 */ s64 unk_08;
+} MobyGetJointMidpointJointPair;
+
 /* Works out the midpoint position between two joints of a moby, in world space, and its radius. */
 void moby_get_joint_midpoint(
     Moby *moby, unsigned int pair_index, unsigned char *out)
@@ -201,20 +199,20 @@ void moby_get_joint_midpoint(
     short last_joint;
 
     moby_class = moby->pclass;
-    joint_pair = moby_class + ((unsigned int)*(unsigned char *)(moby_class + 0x2C) << 4);
+    joint_pair = moby_class + ((unsigned int)moby_class[44] << 4);
     joint_pair = joint_pair + ((pair_index << 4) + 64);
-    last_joint = *(short *)(joint_pair + 6);
+    last_joint = ((MobyGetJointMidpointJointPair *)joint_pair)->last_joint;
     if (last_joint < *(short *)(joint_pair + 0xE))
         last_joint = *(short *)(joint_pair + 0xE);
     if (last_joint >= 0)
         compute_moby_joint_matrices(moby, last_joint + 1, (unsigned char *)0x80000000);
     vec_fast_helper_e(point_a, *(long long *)(joint_pair));
-    vec_fast_helper_e(point_b, *(long long *)(joint_pair + 8));
+    vec_fast_helper_e(point_b, ((MobyGetJointMidpointJointPair *)joint_pair)->unk_08);
     *(float *)(point_a + 0xC) = 1.0f;
     *(float *)(point_b + 0xC) = 1.0f;
     if (last_joint >= 0) {
         transform_vector(point_a, point_a, (unsigned char *)
-            (((unsigned int)*(short *)(joint_pair + 6) << 6) + 0x70000000));
+            (((unsigned int)((MobyGetJointMidpointJointPair *)joint_pair)->last_joint << 6) + 0x70000000));
         transform_vector(point_b, point_b, (unsigned char *)
             (((unsigned int)*(short *)(joint_pair + 0xE) << 6) + 0x70000000));
     }
@@ -338,7 +336,6 @@ void moby_transform_point_list(Moby *moby, int n, char *p3, char *points)
     }
 }
 
-/* shared native body of family b52b2850e37f2b40 */
 void PatchMobyGifs(void)
 {
     int *selected;

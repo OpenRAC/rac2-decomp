@@ -5,7 +5,6 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-
 extern char *sprite_construct_l00(u8 *);
 
 extern char *icon_construct_l00(u8 *);
@@ -17,7 +16,6 @@ extern unsigned long item_list_construct_l00(u8 *);
 /* Measured partial C views; original types and object ownership are unknown. */
 
 extern int item_list_fill(u8 *owner, const u8 *table);
-
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 u8 *item_list_screen_construct(UiItemListScreen *menu) {
@@ -97,7 +95,6 @@ void item_list_screen_fill(UiItemListScreen *menu, const u8 *table)
     item_list_fill(&menu->list, table);
 }
 
-
 /* Returns the id of the entry selected in the menu's list. */
 int item_list_screen_get_selected(UiItemListScreen *owner)
 {
@@ -110,11 +107,9 @@ void item_list_screen_reset(UiItemListScreen *owner)
     item_list_reset(&owner->list);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Stores an extra value in the menu. */
 void item_list_screen_set_extra_value(UiItemListScreen *menu, void *value) { menu->extra_value = value; }
 
-/* Measured target: byte-identical across all 27 levels. */
 /* Returns the extra value stored in the menu. */
 s32 item_list_screen_get_extra_value(UiItemListScreen *menu) { return menu->extra_value; }
 

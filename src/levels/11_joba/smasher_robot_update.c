@@ -41,7 +41,7 @@ void smasher_robot_update(Moby *object)
     smasher_robot_update_aim_and_init(object);
     if (object->state == 1) return;
     if (state->can_turn && !g_hollow_world_alt) return;
-    if (state->alert_kind == 0) {
+    if (state->has_attack_turn == 0) {
         state->target_moby = 0;
         if (object->behavior == 4) {
             moby_set_state(object, 4, 2);
@@ -81,7 +81,7 @@ void smasher_robot_update(Moby *object)
             }
             object->state_time = math_random_int_below(100);
         }
-        if (state->alert_kind) {
+        if (state->has_attack_turn) {
             moby_set_state(object,SMASHER_PAUSES,4);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended(object,1,0,10);

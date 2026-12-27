@@ -11,28 +11,13 @@
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
  /* screen size: [1] = height */
 
-/* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
 void menu_set_word_40_us2(UiBar *a0, s32 a1) { a0->max = a1; }
 
-/* Measured target: byte-identical across all 27 levels. */
-/* shared native body of family 5b6bba31 */
 /* a bump/free-list allocator. `p` (the parameter, moved to `$a1`) is a six-word */
  /* memset */
  /* "aTxBrack" */
  /* "aTxTop" */
-/* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
-   cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
-/* Initialises an object: two float stores through the pointer at +0, clears byte +423, stores an int at +440, calls a callee with (this+168, -1) storing its result at +468 and the address at +472, sets +432 to 1 and writes 1.0f through the pointer at +4. */
-/* Sets the box's text up: position, duration, then splits the text at each 1 byte into the line
-   table, measuring every line with text_measure_width_small and keeping the widest in maxWidth. */
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
-/* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
-   font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
-   padded backing rectangle and frame behind it and lays the text out again on top. */
 /* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params
    set to 0.62 (restored afterwards), the two sprites at +0x220C go at the left and right
    ends and the four of +0x2210 at the corners, inset by 16; the last argument is computed

@@ -31,13 +31,21 @@ extern int enemy_walk_toward_target_l04(u8 *, void *, float, float, float, float
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void enemy_tick_timers_blend(char *);
 
+typedef struct {
+    /* 0x000 */ u8 pad_000[0x20];
+    /* 0x020 */ f32 unk_020;
+    /* 0x024 */ u8 pad_024[0x280];
+    /* 0x2A4 */ s32 unk_2A4;
+} TribesmanUpdateOther;
+
 /* Updates the beast's rider mode, route following and close-range action states. */
 /* Per-frame update for the Tribesman (moby class 4088). */
 void tribesman_update_l04(Moby *object)
 {
     Vec4 offset, target, lateral;
     BarlowTribesmanVars *state;
-    u8 *other, *route;
+    TribesmanUpdateOther *other;
+    u8 *route;
     Moby *entity;
     Moby *linked;
     u16 *ids;
@@ -452,11 +460,11 @@ void tribesman_update_l04(Moby *object)
                 u16 *list = g_moby_group_lists_l04[object->group];
                 do {
                     other = *(u8 **)((u8 *)g_moby_pool_start_l04 + ((*list & 0x7FFF) << 8) + 0x68);
-                    if (*(int *)(other + 0x2A4) == 0) {
+                    if (other->unk_2A4 == 0) {
                         firstDistance = vec_distance_xy(object->position, state->aim.moby->position);
                         lastDistance = vec_distance_xy(object->position, state->aim.moby->position);
-                        if (firstDistance < lastDistance && *(float *)(other + 0x20) > 0.0f) {
-                            *(int *)(other + 0x2A4) = 1; state->leads_attack = 0;
+                        if (firstDistance < lastDistance && other->unk_020 > 0.0f) {
+                            other->unk_2A4 = 1; state->leads_attack = 0;
                             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
                             moby_set_state(object, BARLOW_TRIBESMAN_TAUNTS, BARLOW_TRIBESMAN_WARNS);
                         }

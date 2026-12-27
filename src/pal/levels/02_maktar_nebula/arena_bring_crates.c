@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/progress_flag.h"
 #include "structs/pad.h"
 #include "pvars/maktar_nebula_arena.h"
@@ -8,7 +9,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* arena_command_group_attacks_pal, the PAL copy of arena_command_group_attacks: the same C. */
+/* arena_bring_crates_l02_pal, the PAL copy of arena_bring_crates_l02: the same C. */
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
@@ -19,10 +20,10 @@
 
    The flag is a plain extern int: the assembler decides each access at its use, a gp-relative one
    inside a delay slot and the absolute lui/lw pair elsewhere, as retail has them. */
-extern char *g_arena_challenge_table_2[] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[] __attribute__((sda));
 
 /* Whether the pair of table entries the object names still agree with its own four words. */
-extern char *g_arena_challenge_table_2[2] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[2] __attribute__((sda));
 extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern u32 g_moby_group_lists_l02[];
@@ -31,13 +32,13 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (*(s32 *)((u8 *)state + off) == 0xFF) \
+    if (state->off == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]; \
+    { u16 *q = (u16 *)D_L02_001FC060[state->off]; \
     if (q == 0) \
         return; \
-    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L02_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]); \
+    for (p = q; (state->off & 0xFF) != 0xFF && state->off <= D_L02_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[state->off]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -46,7 +47,7 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
 #define HALF(limit, off) \
     { \
         s32 n, m, i, k; \
-        if (*(s16 *)(rec + (limit)) != 0) { \
+        if (rec->limit != 0) { \
             m = 0; \
             n = 0; \
             for (k = 15; k >= 0; k--) \
@@ -63,8 +64,8 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
                 } \
             } END_IDS \
             if (n != 0) { \
-                for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
-                    FOR_EACH_ID(p, 0xCC) { \
+                for (i = 0; i < 1000 && m < rec->limit; i++) { \
+                    FOR_EACH_ID(p, teleporter_group) { \
                         e = (char *)D_L02_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
@@ -86,16 +87,15 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
 /* Tells the arena fighters to attack: for each of two groups of entities, collects those that can
    still fight and hands them out one at a time to idle attackers, until the challenge record's
    limit of attackers is reached (PAL copy). */
-void arena_command_group_attacks_pal(Moby *moby) {
+void arena_bring_crates_l02_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    char *rec = *(char **)(g_arena_challenge_table_2[state->challenge] + 4)
-                + state->wave * 0x14;
+    MaktarWave *rec = g_arena_challenge_table_2[state->challenge]->waves + state->wave;
     char *buf[16];
     u16 *p;
     char *e;
 
-    HALF(0xC, 0xC8)
-    HALF(0xE, 0xC4)
+    HALF(crates_b, crate_group_b)
+    HALF(crates_a, crate_group_a)
 }
 
 /* Fills the slot of the list at +0xA8 that the counter at +0xD8 names. It goes on when that slot is
@@ -107,13 +107,13 @@ void arena_command_group_attacks_pal(Moby *moby) {
 extern unsigned char g_game_flag_table[0x100];
 
 /* g_experience_points, written as the second word of an 8-byte object: cc1 then counts the store as two
-   instructions and keeps it out of moby_compute_scaled_entry_value's delay slot, and the assembler gives the
+   instructions and keeps it out of arena_get_prize's delay slot, and the assembler gives the
    absolute `lui $at ; sw`. */
 extern int arena_get_challenge_save_index(int);
 
 extern int arena_start_announcer_message(char *, int);
 
-/* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
+/* With a1 == 0 and no count yet for arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
    two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of

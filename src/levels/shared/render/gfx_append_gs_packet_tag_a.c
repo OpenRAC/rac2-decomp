@@ -1,14 +1,8 @@
 #include "common.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-
 extern u32 g_tag_a_dma_packet_cursor;
 
 extern u8 g_tag_a_gs_packet_data[];
-
-/* Measured partial layouts; original type and game roles are unknown. */
-
 
 extern u32 g_tag_b_dma_packet_cursor;
 

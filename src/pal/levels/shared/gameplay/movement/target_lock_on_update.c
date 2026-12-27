@@ -19,7 +19,6 @@
 #include "globals/target_lock_aim_angles.h"
 #include "structs/gameplay/target_lock_on_update.h"
 
-
 extern TargetLockAimAngles g_target_lock_aim_angles;
 extern HeroEase g_hero_joint_eases[];
 extern CameraSystem g_camera_l00;
@@ -100,7 +99,7 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
                 Moby *hit=g_collision_hit_l00.moby;
                 if (hit && hit->state!=MOBY_FREE && hit->state!=MOBY_DELETED && hit->oclass==MOBY_CLASS_RECEIVER_BOT) {
                     entry=hit->pvars;
-                    if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
+                    if ((entry[945]&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
                         candidate=g_collision_hit_l00.moby;
                 }
             }

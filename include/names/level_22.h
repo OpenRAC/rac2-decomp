@@ -250,7 +250,7 @@
 #define g_ride_cam_angle_deg                         D_L22_001B186C
 #define g_ride_cam_gravity_dist                      D_L22_001B1870
 #define g_space_ship_ammo_table                      D_L22_001B1910
-#define g_pickup_entry_table                         D_L22_001B1920
+#define g_giant_clank_ammo                           D_L22_001B1920
 #define g_homing_projectile_aim                      D_L22_001B1930
 #define g_camera_defs_l22                            D_L22_001B1AC4
 #define g_hero_reach_timer_left                      D_L22_001B1B60
@@ -345,9 +345,9 @@
 #define level_init_player_params                     func_L22_002A8B98
 #define hero_get_idle_anim_l22                       func_L22_002A8CE0
 #define companion_update_carry_anim                  func_L22_002AA480
-#define hero_update_effect_slot                      func_L22_002AA678
+#define giant_clank_update_weapons                   func_L22_002AA678
 #define hero_update                                  func_L22_002AAA30
-#define hero_restart_in_mode                         func_L22_002B70F8
+#define hero_start_in_form                           func_L22_002B70F8
 #define hero_reset_for_restart                       func_L22_002B7328
 #define hero_apply_hazard_contact_l22                func_L22_002B7550
 #define hero_update_speed_targets_l22                func_L22_002B7C70

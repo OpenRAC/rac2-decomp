@@ -18,7 +18,6 @@ extern int weapon_select_aim_target(char *, int, float, float, void *, int);
 extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
 extern CameraSystem g_camera_l07;
-/* The sound slots, 0x70 bytes each. */
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
    +0x30 last, as retail's store schedule requires). Then: within 24 units of g_camera_eye_l07 while

@@ -4,6 +4,12 @@
 #include "game/render.h"
 #include "structs/disc_table.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s16 unk_0C;
+} LoadPackSingleTextureHdr;
+
 extern DiscTable g_disc_table;
 extern char *g_load_base_pointer;
 extern int g_vram_clut_first[] __attribute__((sda));
@@ -25,7 +31,7 @@ void LoadPackSingleTexture_pal(int index)
 {
     long packet[12] __attribute__((aligned(16)));
     char *base;
-    char *hdr;
+    LoadPackSingleTextureHdr *hdr;
     int width, log;
     char *clut;
 
@@ -39,11 +45,11 @@ void LoadPackSingleTexture_pal(int index)
     FlushCache(0);
     sceGsExecLoadImage(packet, clut);
     gfx_wait_paths_idle(0, 0);
-    log = log2dim(*(int *)(hdr + 8));
-    width = *(int *)(hdr + 8) >> 6;
+    log = log2dim(hdr->unk_08);
+    width = hdr->unk_08 >> 6;
     if (width < 1)
         width = 1;
-    sceGsSetDefLoadImage(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 0xC));
+    sceGsSetDefLoadImage(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(&hdr->unk_08), hdr->unk_0C);
     FlushCache(0);
     sceGsExecLoadImage(packet, base + 0x430);
     gfx_wait_paths_idle(0, 0);

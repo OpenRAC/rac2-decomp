@@ -18,9 +18,6 @@
 
 extern RecordedMobyClasses g_recorded_moby_classes;
 
-/* Adds the object's key to the level's list when it is not already there: the count at +0x100
- * bounds a linear search over the words at +0, and an absent key is appended at the count
- * before the count is bumped. */
 /* Remembers this object in the level list so it is only added once. */
 void level_list_add_key(Moby *object)
 {
@@ -39,11 +36,6 @@ void level_list_add_key(Moby *object)
     }
 }
 
-/* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
- * object to state 1, state 1 walks the sixty-four entries of the table at +0x68 in two
- * halves of thirty-two, and any other state does nothing.  g_hero_position is the pointer the
- * entry test hands to IsPointInCuboid, and the map selection block g_hero sits 0x80
- * before it. */
 /* Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. */
 void trigger_list_check_hero(Moby *moby)
 {
@@ -199,10 +191,6 @@ void enemy_update_explode(Moby *moby)
 /* The level's entity table: 0x100 bytes an entry. */
 extern Moby *g_moby_pool_start_l13 __attribute__((section(".sdata")));
 
-/* Compares the choice (0, 1 or 2) at +0x2CC of the object's state with its opponent's:
- * the entity the state names at +0x2C8 decides the opponent by its kind at +0xAA (0xEA3
- * reads the partner state's +0x2CC, 0xEA4 its +0x2C4; any other kind is a draw). Returns
- * 2 for a draw, 1 when the object's choice wins (0 over 1, 1 over 2, 2 over 0), else 0. */
 /* Plays rock-paper-scissors for two creatures and says who wins: 2 is a draw, 1 means this one wins, 0 means it loses. */
 int rps_judge(Moby *object)
 {

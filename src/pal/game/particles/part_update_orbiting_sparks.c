@@ -8,6 +8,12 @@
 #include "game/render.h"
 #include "game/hero.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 *unk_24;
+} PartUpdateOrbitingSparksSparkPos;
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawObjectSpriteEffectsVars {
     /* 0x00 */ u8 pad_00[0x44];
@@ -28,12 +34,12 @@ void part_update_orbiting_sparks_pal(Moby *owner)
     char *spark_base = (char *)table_addr;
     ThrownBurstVars *vars = owner->pvars;
     do {
-        if (*(char **)(spark_pos + 0x24) == owner) {
+        if (((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_24 == owner) {
             matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
             vec_scale_to_length((float *)spark_aux, (float *)spark_pos, 1.0f);
             FastVecAdd(spark_pos, spark_pos, owner->position);
-            *(float *)(spark_pos + 0x20) += 0.75398237f;
-            if (*(float *)(spark_pos + 0x20) >= (2 * PI)) {
+            ((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_20 += 0.75398237f;
+            if (((PartUpdateOrbitingSparksSparkPos *)spark_pos)->unk_20 >= 2 * PI) {
                 *(int *)(spark_pos + 0x24) = 0;
                 --vars->player;
             }

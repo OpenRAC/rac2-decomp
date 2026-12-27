@@ -1,11 +1,6 @@
 #include "common.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-
-
 extern u8 g_draw_list_packet_a[];
-
 
 extern u8 g_draw_list_packet_b[];
 
@@ -42,7 +37,6 @@ void gfx_append_draw_list_packet_c(void)
     *(u32 *)(g_dma_packet_cursor + 0xC) = 0x50000003;
     g_dma_packet_cursor += 16;
 }
-
 
 typedef struct {
     u32 field00, field04;

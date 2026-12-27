@@ -368,8 +368,8 @@ void mothership_update_pal(Moby *moby) {
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();
-            release_moby_animation_slot(g_hero.moby, (&g_hero.vehicle_hp));
-            g_hero.giant_clank_high_jump = 0;
+            release_moby_animation_slot(g_hero.moby, (&g_hero.giant_clank_shoot_anim));
+            g_hero.giant_clank_shoots = 0;
             hero_set_move_state_l22_pal(HERO_STATE_IDLE, 1);
         }
     }

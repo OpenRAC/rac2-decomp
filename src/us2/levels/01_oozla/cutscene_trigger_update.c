@@ -35,16 +35,6 @@ extern u32 g_frame_counter __attribute__((sda));
 extern void msg_box_show_short_text_id_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 
-/* Frees the object at 0xD8 of the object at 0x68 and clears its 0xDC flag. */
-/* Releases the sub-objects at 0xC0, 0xBC, 0xC4 and 0x26, first bumping the counter at 0x96. */
-
-/* While the owner's kind (+0x95) is 6, serves the two entities whose ids lie at +0xA0 and +0xA4. */
-/* Sends the timer string and steps the 0x2E/0x28/0x2A state fields of the owner. */
-
-/* Seeds the state block (random timers, the saved position, its mode bytes), lets the table
-   entry it names inherit the object's float at +0x18, then starts either the flagged (0xAC)
-   or the plain animation. */
-/* Releases the three sub-objects at 0xBC, 0xB4 and 0x26, first bumping the counter at 0x96. */
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
    because g_moby_pool_start_l01 is declared above with its pointer type. */

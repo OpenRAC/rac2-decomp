@@ -29,8 +29,6 @@
 #include "globals/request_queue_data.h"
 #include "globals/camera_position_data.h"
 
-/* Measured partial view of the boss's private record, through offset 0x36f. */
-
 /* The same work area holds a bone matrix or two temporary vectors in disjoint states. */
 typedef union {
     float bone[16];

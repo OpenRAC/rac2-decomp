@@ -6,6 +6,7 @@
  * rac1-decomp's include/structs/voice.h with the changes of RAC2: more voices, more banks of sounds and a fade. */
 
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/vector.h"
 
 struct Moby;
@@ -107,8 +108,17 @@ typedef struct SoundUpdater {
     void (*update)(struct SoundUpdater *); /* 0x04 */
     void *vars; /* 0x08 each kind has its own */
     f32 reach; /* 0x0C from the middle of the box: how far away one hears it (about: along the diagonal) */
-    u8 box[0x80]; /* 0x10 */
+    Cuboid box; /* 0x10 */
 } SoundUpdater;
+
+/* SoundUpdater.vars of a box with an echo (snd_update_reverb_box) */
+typedef struct ReverbBoxVars {
+    u8 type; /* 0x00 */
+    u8 delay; /* 0x01 */
+    u8 feedback; /* 0x02 */
+    u8 is_on; /* 0x03 the hero is in the box */
+    s32 depth; /* 0x04 */
+} ReverbBoxVars;
 
 /* The volume groups of the sound driver: index of SoundVoices.group_volume. */
 enum VolumeGroup {

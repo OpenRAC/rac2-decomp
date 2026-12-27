@@ -23,16 +23,12 @@ typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
    pinned profile does at -G8 (see docs/build/compiler-notes.md). */
-/* Per-frame update of the player's gadget table: it walks the records of one table
-   entry, scales each record's pair of floats and asks the slot manager to refresh
-   them, then folds the two level globals into the table's offset. */
 
 /* gfx_draw_quad_sphere_large and gfx_draw_quad_sphere_small: two 64-face quad renderers. Each builds a textured
    packet from the level's $gp tuning words, scales a diagonal matrix by the object's size, and
    per face takes four corners and UVs from the face table, transforms them through the matrix,
    the object's basis (0xC0) and position (0x10) plus an offset, and draws the quad. */
 
-/* One 0x30-byte joint of the chain vaporizer_set_chain_joint_offset lays out. */
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
    rates come from level tuning values, then vaporizer_set_chain_joint_offset lays out its offset and
    the entry's joint count advances. The record offset is computed once and added to the

@@ -13,7 +13,7 @@ extern u16 g_arena_tally_reload_time __attribute__((sda));
 void arena_start_enemy_tally(Moby *object)
 {
     MaktarNebulaArenaVars *state = object->pvars;
-    u32 index = state->crowd_list;
+    u32 index = state->fighter_group;
     u32 entry;
     short *cursor;
     Moby *table;

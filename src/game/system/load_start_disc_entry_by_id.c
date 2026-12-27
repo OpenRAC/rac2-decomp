@@ -56,7 +56,6 @@ extern int g_current_map_index_small __attribute__((sda));
 
 extern MapOverlay g_map_overlay_state;
 
-
 /* Substitute the first percent selector in a record's localized text. */
 extern MapOverlay g_map_overlay_state_l00;
 
@@ -98,12 +97,18 @@ typedef struct {
     char pad54[0xC];
 } TexDesc;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+} LoadTextureFileP;
+
 /* Loads a 256-colour texture file p (width at +8, height at +0xC, CLUT at +0x20,
    pixels after it): the CLUT and the pixels take the next VRAM space, the texture
    is queued in the 64-entry upload table and its GS TEX0 value is returned.  The
    TEX0 value is written with RAC1's mixed signed/unsigned grouping loaders.c:
    the casts stop fold's tree flattening, which keeps retail's term order. */
-long load_texture_file(char *p)
+long load_texture_file(LoadTextureFileP *p)
 {
     TexDesc t;
     int w;
@@ -112,11 +117,11 @@ long load_texture_file(char *p)
     int addr;
     long reg;
 
-    t.clut = p + 0x20;
+    t.clut = (u8 *)p + 0x20;
     t.clutSize = 0x400;
-    t.tw = log2dim(*(int *)(p + 8));
-    t.th = log2dim(*(int *)(p + 0xC));
-    t.pix = p + 0x20 + t.clutSize;
+    t.tw = log2dim(p->unk_08);
+    t.th = log2dim(p->unk_0C);
+    t.pix = (u8 *)p + 0x20 + t.clutSize;
     addr = g_vram_cursor[0];
     cbp = addr >> 8;
     addr += 0x400;
@@ -175,7 +180,6 @@ u32 save_test_flag_bit(s32 index) {
     return previous;
 }
 
-/* shared native body of family 9306cc1f965a5c85 */
 /* Finds the first used map slot out of five that is still unassigned, scanning forward or backward. */
 int map_find_free_slot(int reverse)
 {
@@ -275,7 +279,6 @@ int PickNextMap(void)
     return -1;
 }
 
-/* shared native body of family 490e2c59eb9d7105 */
 /* Looks up a map's position in the 28-entry level table, or -1 if it is not there. */
 int map_find_table_index(int mapId)
 {

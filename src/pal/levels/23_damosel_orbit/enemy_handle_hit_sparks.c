@@ -10,7 +10,6 @@
 #include "structs/moby_blocks.h"
 #include "structs/levels/enemy_handle_hit_sparks.h"
 
-
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern Moby *g_mothership_boss_moby __attribute__((sda));
@@ -24,9 +23,6 @@ extern void mothership_attach_hit_effect(char *);
 extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void moby_fade_out_update_pal(void);
 
-/* Updates the hit state of the object, and when its mask word still has bits set, spawns one
-   particle per set bit (at most ten, fewer the fuller the value at +0x20 is), each launched at
-   a random angle and speed, and clears the bit. */
 /* Handles hits on the mothership: counts the damage, spawns hit sparks and flies off pieces by their mask. (PAL) */
 void enemy_handle_hit_sparks_pal(Moby *moby) {
     DamoselEnemyHandleVars *vars = moby->pvars;

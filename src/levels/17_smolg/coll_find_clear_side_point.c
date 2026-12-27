@@ -112,9 +112,6 @@ typedef struct {
     /* 0x0C */ s32 unk_0C;
 } PartUpdateFadingExtra;
 
-/* divides two sub-object measurements taken through the float accessor, scales the ratio by a fixed
-   2*pi-scale constant, folds the result through two helpers and packs a colour byte into the object's
-   high word */
 /* Fades a particle's colour over its lifetime and removes the particle when its time is up. */
 void part_update_fading(Particle *particle)
 {
@@ -411,8 +408,6 @@ void bomb_glove_shot_update_plain_l17(Moby *obj) {
 /* flashing_update is defined in platform_update_bob_sway.c: the -G8 profile of that
    unit is what makes its register allocation come out right. */
 
-/* runs seven two-stage transforms over a record reached from an id in the sub-object; the id -1
-   aborts, and the last id is echoed into the shared resident word */
 /* Moves a seven-point path so it follows the platform (turned and shifted to match it) and
    remembers that path in the player data. */
 void platform_attach_path_to_lift(Moby *moby)
@@ -445,8 +440,6 @@ void platform_attach_path_to_lift(Moby *moby)
     g_hero.path_constrain_pending = vars->path_ref_D0;
 }
 
-/* raises the state word to 0x920 and runs a three-argument setup, or, when it is already 0x929,
-   re-runs the 0x71B0 activation if the object is still unmarked */
 /* Starts a ride platform: a class 0x920 one in its first state moves on to state 1, and a class
    0x929 one in its first state runs its own set-up. */
 void ride_platform_start(Moby *moby)
@@ -464,7 +457,6 @@ void ride_platform_start(Moby *moby)
     }
 }
 
-/* true for the sub-state 0x922 when the object's stage byte sits in the 2..6 window */
 /* Returns 1 while a class 0x922 platform is in one of its states 2 to 6, which is while it is
    carrying the player along. */
 int ride_platform_is_carrying(Moby *moby)
@@ -474,8 +466,6 @@ int ride_platform_is_carrying(Moby *moby)
     return moby->state - 2U < 5;
 }
 
-/* true when the level's shared record names the given sub-state; the shared word at
-   0x34E closes the answer when the record is not the level's own */
 /* Returns 1 when the given object is the one the player is standing on or attached to. */
 int hero_is_on_moby_l17(int moby)
 {
@@ -493,7 +483,6 @@ zero:
     return 0;
 }
 
-/* twin of platform_attach_path_to_lift on the 0x128 sub-object id and its own table */
 /* Same as platform_attach_path_to_lift, but for the second path of the platform. */
 void platform_attach_path_to_transform(Moby *moby)
 {
@@ -531,7 +520,6 @@ void platform_set_path_index(Moby *moby, int path_index)
     *(int *)(moby->pvars + 0xA4) = path_index;
 }
 
-/* true when the sub-object word at 0xBC holds the value two */
 /* Returns 1 when the platform's second path is in its waiting stage (stage 2). */
 int platform_is_waiting(Moby *moby)
 {

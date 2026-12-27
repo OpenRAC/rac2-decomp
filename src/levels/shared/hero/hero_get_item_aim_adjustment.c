@@ -18,13 +18,12 @@ int hero_get_item_aim_adjustment(int kind, float *out)
     case 89:
     case 102:
     case 103:
-        yes:
             return 1;
     case 28:
     case 29:
     case 31:
             if (g_hero.anim_frame > 25.0f) *out = -DEG(75);
-            goto yes;
+            return 1;
     default:
             return 0;
     }

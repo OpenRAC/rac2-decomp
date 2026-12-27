@@ -96,7 +96,7 @@ void target_lock_on_update(Moby *object,AimState *state)
                 Moby *hit=g_collision_hit_l00.moby;
                 if (hit && hit->state!=MOBY_FREE && hit->state!=MOBY_DELETED && hit->oclass==MOBY_CLASS_RECEIVER_BOT) {
                     entry=hit->pvars;
-                    if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
+                    if ((entry[945]&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
                         candidate=g_collision_hit_l00.moby;
                 }
             }

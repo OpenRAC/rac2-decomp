@@ -55,7 +55,7 @@ void combat_actor_update_pal(Moby *object) {
     swaying_actor_update_pal(object);
     phase = object->state;
     if (phase == 1 || phase == MOBY_FREE || phase == MOBY_DELETED) return;
-    if (state->is_counted == 0) {
+    if (state->has_attack_turn == 0) {
         state->aim_moby = 0;
         if (object->behavior == COMBAT_ACTOR_FIGHTS) {
             moby_set_state(object, 4, COMBAT_ACTOR_WANDERS);
@@ -95,7 +95,7 @@ void combat_actor_update_pal(Moby *object) {
             }
             object->state_time = math_random_int_below(83);
         }
-        if (state->is_counted != 0) {
+        if (state->has_attack_turn != 0) {
             moby_set_state(object, COMBAT_ACTOR_PAUSES, COMBAT_ACTOR_FIGHTS);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);

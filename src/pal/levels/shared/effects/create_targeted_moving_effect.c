@@ -11,6 +11,14 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/render.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0xA];
+    /* 0x1E */ u16 unk_1E;
+} CreateTargetedMovingEffectData;
+
 extern struct E2Player { char p[0x760]; float v[4]; char p2[0x1500-0x770]; int flag; char p3[0x24ec-0x1504]; short mode; } g_moving_effect_hero_state NOT_SDA;
 extern unsigned char g_moving_effect_weapon_id NOT_SDA;
 extern struct E2Weapon { char p[0x50]; float speed; char p2[224-0x54]; } g_moving_effect_weapon_table[] NOT_SDA;
@@ -26,7 +34,7 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, Moby *target, floa
     float point[4], offset[4];
     Moby *object = CreateMoby(MOBY_CLASS_HOMING_MISSILE);
     HomingMissileVars *vars;
-    char *data;
+    CreateTargetedMovingEffectData *data;
     float speed, lifetime;
     int valid, count;
     if (object) {
@@ -46,7 +54,7 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, Moby *target, floa
             data = moby_get_target_info(target);
             if (data) {
                 gravity_get_up_direction(target->position, offset, 1);
-                FastVecScale(offset, offset, *(float *)(data + 0x10));
+                FastVecScale(offset, offset, data->unk_10);
                 FastVecAdd(point, point, offset);
             }
             FastVecSub(vars->velocity, point, pos);
@@ -65,10 +73,10 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, Moby *target, floa
         vars->timer_step = 1.0f / IntToFloat(vars->timer);
         object->scale = object->pclass->scale * 6.0f;
         object->state = 0;
-        vars->target = (char *)target;
+        vars->target = target;
         if (target) {
             data = moby_get_target_info(target);
-            if (data) *(unsigned short *)(data + 0x1e) |= 0x80;
+            if (data) data->unk_1E |= 0x80;
         }
         vars->unk_40 = 1.0f;
         vars->roll_speed = math_random_float_range(0.0f, 0.06981318f);

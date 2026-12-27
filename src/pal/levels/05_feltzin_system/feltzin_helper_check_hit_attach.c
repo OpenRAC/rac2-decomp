@@ -13,8 +13,6 @@ extern void hero_apply_damage_pal(float value);
 extern CollisionHit g_collision_hit_l05;
 extern CameraSystem g_camera_l05;
 
-/* Builds the sub-record's three planes and blends them onto the object's transform. */
-
 /* Blends the sub-record into the object's transform once three guards clear. */
 void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
 {

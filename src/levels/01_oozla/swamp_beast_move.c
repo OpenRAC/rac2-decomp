@@ -11,7 +11,6 @@ extern void swamp_beast_clear_collected_marks(char **, int *);
 
 extern void moby_follow_attached_target(void *);
 
-
 /* Doubles the two speeds while the object list is not empty, runs the two helpers
    and clamps the 0x1B8 rate to an eighth; the speeds are put back afterwards.
    The clamp needs -ffast-math (the retail's min.s): it is in a file of its own
@@ -46,7 +45,6 @@ void swamp_beast_move(Moby *object, void *input) {
     }
 }
 
-/* The same as swamp_beast_move, with the extra helper call the object asks for. */
 /* Same as the function above but uses a different move helper and returns its result. */
 int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
     OozlaSwampBeastVars *vars = object->pvars;

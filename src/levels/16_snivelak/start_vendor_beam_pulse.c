@@ -29,6 +29,12 @@ static inline void flipCoin(int *heads)
         *heads = 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ f32 unk_78;
+} StartVendorBeamPulseDefinition;
+
 /* Builds a new random lightning beam with branches and spawns sparks along it. */
 void start_vendor_beam_pulse(Moby *object)
 {
@@ -106,9 +112,9 @@ void start_vendor_beam_pulse(Moby *object)
         }
     }
     if (vec_distance_xy((Vec4A *)object->position, g_camera_l16.pos) >= 4.0f) {
-        char *definition = (char *)(beam->index * 128 + (int)g_cuboids_l16);
-        beam->rotation[2] = *(float *)(definition + 0x78);
-        beam->rotation[1] = *(float *)(definition + 0x74);
+        StartVendorBeamPulseDefinition *definition = (char *)(beam->index * 128 + (int)g_cuboids_l16);
+        beam->rotation[2] = definition->unk_78;
+        beam->rotation[1] = definition->unk_74;
         beam->rotation[0] = math_random_angle();
         euler_to_matrix(transform, beam->rotation);
         qcopy(&transform[3], (Vec4A *)object->position);

@@ -136,11 +136,6 @@ extern float level_get_water_height(void);
 extern void part_spawn_water_splash(void *, int, int, int);
 extern void part_spawn_burst_l01(void *);
 
-/* The moby's vars (+0x68). */
-
-/* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
-   A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
-   counters before it is deleted; any other one is recorded by level_record_moby_collected. */
 /* Updates a moby that bursts open, with several modes. It makes sparkles, bursts into particles when it is hit and is removed after it is counted. */
 void bursting_pod_update(Moby *moby)
 {

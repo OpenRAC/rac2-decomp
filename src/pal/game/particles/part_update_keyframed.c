@@ -18,7 +18,6 @@ extern int rand(void);
 /* Qwen draft (branch qwen/autonomy, c8b09022), checked by tools/check.py */
 void part_kill(void *);
 
-
 extern int func_00282978_9(char *p);
 
 extern void func_002B9180_13(char *self);
@@ -51,7 +50,6 @@ extern unsigned char *g_part_tex_drifting;
 
 void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
 
-/* Tests the halfword at offset 10 through a helper; on zero it stores a scaled int at offset 4 and a 210000.0f-scaled interpolation of two floats at offset 12, otherwise calls a second helper. */
 /* Move a particle while tweening its size and alpha, then apply gravity. */
 extern int coll_process_hit(float, void *, int, int, int);
 
@@ -70,9 +68,6 @@ extern int coll_process_hit(float, void *, int, int, int);
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: func_002C2FD8 */
 /* spawns particle type 0x3B from a position, colour index and flags */
 
-/* Creates a particle at POS moving by VEL; in mode 1 it also keeps its offset from the
-   resident view origin. */
-/* advances three floats of a sub-object by a resident offset triple, calls a three-pointer update, subtracts the offsets back out, rejects the result when any coordinate leaves the 2.0..1021.0 band, and otherwise rescales a 24-bit handle by the ratio of two helper lookups over a signed halfword index */
 /* Advances a spark, stops it on collision, and decays its RGBA channels. */
 /* Updates an attached spark and emits children; mode 1 orbits its owner.
  * The interleaved prototype preserves each EE argument register bank. */
@@ -138,12 +133,6 @@ void part_update_keyframed_pal(Particle *particle)
     if (FastDecTimer(&particle->timer))
         part_kill(particle);
 }
-
-/* Follows a sound emitter's moby: fades its volume byte (the top byte of +4) up by 4
-   toward the target while the moby is visible and active, else down by 4 to zero,
-   then places the emitter at the moby (or at its joint, pulled 0.4 of the way toward
-   the camera). A dead or dying moby (state 0xFE/0xFD) or none lets the emitter finish
-   and frees it. */
 
 /* Follows the particle's target (or one of its joints): the alpha fades towards the limit
    while the target is shown and out otherwise; a missing or dying target fades the particle

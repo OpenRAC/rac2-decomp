@@ -30,13 +30,19 @@ extern void part_spawn_masked_debris(char *, int, float *, float, float, float, 
 
 void chain_creature_update_damage(char *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+} UpdateRotorGroupStateP;
+
 /* Runs the chain creature through its states: following its path, firing at the hero, and bursting apart when it dies. */
 void UpdateRotorGroupState(Moby *obj)
 {
     ChainCreatureVars *vars=obj->pvars;
     float target[4], pos[4], direction[4], velocity[4], random[4];
     int i, count;
-    char *p;
+    UpdateRotorGroupStateP *p;
     chain_creature_update_damage(obj);
     qcopy(target,vars->aim.position);
     vec_distance_xy(obj->position,target);
@@ -58,8 +64,8 @@ void UpdateRotorGroupState(Moby *obj)
             if (obj->next_seq!=0) anim_start_blended(obj,0,0,10);
             chain_creature_choose_path(obj);
             p=(void *)vars->path;
-            qcopy(obj->position,p+0x10);
-            obj->rot[2]=fast_arc_tan(*(float *)(p+0x20)-obj->position[0],*(float *)(p+0x24)-obj->position[1]);
+            qcopy(obj->position,(u8 *)p+0x10);
+            obj->rot[2]=fast_arc_tan(p->unk_20-obj->position[0],p->unk_24-obj->position[1]);
             euler_rotation_basis(obj->rot_rows,obj->rot);
             LayOutVerletChain(obj);
         } else if (chain_creature_follow_path(obj)==1) moby_set_state(obj,3,-1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/progress_flag.h"
 #include "pal_frames.h"
 #include "structs/pad.h"
@@ -21,14 +22,11 @@
 
    The flag is a plain extern int: the assembler decides each access at its use, a gp-relative one
    inside a delay slot and the absolute lui/lw pair elsewhere, as retail has them. */
-extern char *g_arena_challenge_table_2[] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[] __attribute__((sda));
 
 /* Whether the pair of table entries the object names still agree with its own four words. */
-extern char *g_arena_challenge_table_2[2] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[2] __attribute__((sda));
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
-/* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
-   others in m), then, up to 1000 passes over group 0xCC while m is below the record's limit,
-   hand one collected entity at a time to teleporter_bind_captured_object with an entity of 0xCC. */
 /* Fills the slot of the list at +0xA8 that the counter at +0xD8 names. It goes on when that slot is
    empty, or when moby_has_free_child_slot_state2 returns 0 for the entity in it and the counter is below the
    table record's limit (byte +0x12 less one: the counter is then stepped). The entity group the
@@ -38,13 +36,13 @@ extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern unsigned char g_game_flag_table[0x100];
 
 /* g_experience_points, written as the second word of an 8-byte object: cc1 then counts the store as two
-   instructions and keeps it out of moby_compute_scaled_entry_value's delay slot, and the assembler gives the
+   instructions and keeps it out of arena_get_prize's delay slot, and the assembler gives the
    absolute `lui $at ; sw`. */
 extern int arena_get_challenge_save_index(int);
 
 extern int arena_start_announcer_message(char *, int);
 
-/* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
+/* With a1 == 0 and no count yet for arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
    two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
@@ -154,12 +152,12 @@ void actor_pick_idle_message_pal(Moby *moby, s32 countStep, float floatStep, flo
     }
     if ((float)g_hero.health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
-        if (state->unk_216 == 0)
+        if (state->said_lines[35] == 0)
             list[candidateCount++] = id23;
     }
     if (g_hero.health.hp <= 0) {
         id24 = 0x24;
-        if (state->unk_218 == 0)
+        if (state->said_lines[36] == 0)
             list[candidateCount++] = id24;
     }
     if (candidateCount != 0) {

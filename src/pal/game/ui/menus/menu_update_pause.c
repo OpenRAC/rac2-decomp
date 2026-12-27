@@ -10,21 +10,6 @@
 #include "structs/memcard.h"
 #include "structs/hero.h"
 
-/* Frozen Batch A A15-struct-pad-20; acknowledged claim 6d4515f9ca5619f8d02349c6c2ad116dc989f5a4c317c4d31105f9a9271aa080. */
-
-/* Frozen Batch A A10-twin-base-32; acknowledged claim b588059f8808a6607867ee41ec367b24cfb85d2f4cc33273a4392842e34233d5. */
-
-/*
- * Disassembled at 0x002cd220
- * Signature: int FUN_002cd220(void)
- * Behavior:
- *   - Saves RA on stack
- *   - Calls SetupGifPaging(0)
- *   - Calls ui_draw_choice_list()
- *   - Calls DoGifPaging()
- *   - Restores RA from stack
- *   - Returns 0
- */
 /*
  * Function: helpdesk_page_draw
  *
@@ -47,10 +32,6 @@
 
 extern MenuSystem g_menu_system;
 
-/* Uploads the saved screen image back to VRAM in 0x4000-byte strips (0x600 bytes per
-   line of the current height), from the start buffer or, when a0 is set, ending at
-   0x3FB000, after setting the restore mode (2 with a0, else 1) and bumping the frame
-   counter. */
 /* The menu entries are 0x50 apart; g_next_level holds the selection and g_level_is_over
  * whether it is enabled. Both scalars and the enable flags are small data: the
  * -G0 compiler addresses them absolutely, and $gp-relative only in delay slots. */

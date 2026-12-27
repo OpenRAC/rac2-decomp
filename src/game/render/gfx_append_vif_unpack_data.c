@@ -6,8 +6,6 @@
    for a bare small-data symbol. VU1_syncChain.c is -G8 and would load it through $gp too. */
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 
-/* FastMemCopy is a quadword copy: (destination, source, byte count). */
-
 /* Appends a four-word packet header to the buffer at g_dma_packet_cursor (a tag with the quadword count,
    a zero word, a fixed word, and a word built from a0 and the count), then copies count
    quadwords from source behind it and advances the buffer. */

@@ -55,11 +55,6 @@ char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
     return object;
 }
 
-/* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
-   o + 0x17C set up by sprite_set_image just before f[10] takes it. */
-/* quick_select_screen_add_item follows the menu types below. */
-
-
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
 extern void quick_select_screen_add_item(MenuState *, D001fce0 *, int);
@@ -74,10 +69,3 @@ void quick_select_screen_add_item(MenuState *self, D001fce0 *table, int columns)
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-/* Moves the selection of a menu grid and keeps the selected entry's value at
-   0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
-   count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
-   step down is stored, read back and stored again after the wrap test. */
-/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-/* stores three consecutive words; byte-identical across all 27 levels. */
-/* Measured target: byte-identical across all 27 levels. */

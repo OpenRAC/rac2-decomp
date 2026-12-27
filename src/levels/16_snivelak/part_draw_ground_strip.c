@@ -41,7 +41,6 @@ typedef struct {
     float dir[4];
 } frame;
 
-/* The caller supplies an unused scale in F12; the body replaces it before use. */
 /* Draws two fading, randomly tinted strips of ground effect around a hit point. */
 void part_draw_ground_strip(Moby *moby, float *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
     frame fr;

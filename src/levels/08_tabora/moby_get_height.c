@@ -12,7 +12,6 @@
 #include "game/hero.h"
 #include "game/render.h"
 
-
 extern char *g_moby_pool_start_l08 __attribute__((sda));
 
 /* Tuning words read by SpawnParticlesAndDrawGlowRings. */
@@ -54,7 +53,6 @@ int moby_is_linked_switched_on(int moby_index) {
     return 0;
 }
 
-
 extern char g_water_spawn_table_zero[];
 extern char g_water_spawn_table_one[];
 extern char g_water_spawn_table_two[];
@@ -66,10 +64,6 @@ extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
 
-/* Runs the shared spawn routines for the object, unless the level's player (the entity at
-   g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
-   is the state's +0x10 plus an entry of g_water_spawn_counts picked by +0x18 (1 when -1); state
-   0 sets the object up first and then shares state 1's step, state 2 has its own. */
 /* Water object: runs the shared spawn routines that make the water splash and ripple effects. */
 void water_update(Moby *owner)
 {

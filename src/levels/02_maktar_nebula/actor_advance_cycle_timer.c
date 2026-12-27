@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/arena.h"
 #include "enums/progress_flag.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -109,11 +110,11 @@ void cutscene_setup_camera(char *moby) {
     cam_set_pose_rotation(g_cutscene_camera_rotation_l02);
 }
 
-extern char *g_arena_challenge_table_2[] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[] __attribute__((sda));
 
 /* Whether the pair of table entries the object names still agree with its own four words. */
 
-extern char *g_arena_challenge_table_2[2] __attribute__((sda));
+extern MaktarChallenge *g_arena_challenge_table_2[2] __attribute__((sda));
 extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern u32 g_moby_group_lists_l02[];
@@ -122,13 +123,13 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (*(s32 *)((u8 *)state + off) == 0xFF) \
+    if (state->off == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]; \
+    { u16 *q = (u16 *)D_L02_001FC060[state->off]; \
     if (q == 0) \
         return; \
-    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L02_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]); \
+    for (p = q; (state->off & 0xFF) != 0xFF && state->off <= D_L02_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[state->off]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -137,7 +138,7 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
 #define HALF(limit, off) \
     { \
         s32 n, m, i, k; \
-        if (*(s16 *)(rec + (limit)) != 0) { \
+        if (rec->limit != 0) { \
             m = 0; \
             n = 0; \
             for (k = 15; k >= 0; k--) \
@@ -154,8 +155,8 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
                 } \
             } END_IDS \
             if (n != 0) { \
-                for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
-                    FOR_EACH_ID(p, 0xCC) { \
+                for (i = 0; i < 1000 && m < rec->limit; i++) { \
+                    FOR_EACH_ID(p, teleporter_group) { \
                         e = (char *)D_L02_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
@@ -174,31 +175,24 @@ extern f32 g_cutscene_camera_angle __attribute__((sda));
         } \
     }
 
-/* Tells nearby enemies from two groups to attack, a few at a time. */
-void arena_command_group_attacks(Moby *moby) {
+/* Brings new crates into the arena through the teleporters until there are enough of both kinds. */
+void arena_bring_crates_l02(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    char *rec = *(char **)(g_arena_challenge_table_2[state->challenge] + 4)
-                + state->wave * 0x14;
+    MaktarWave *rec = g_arena_challenge_table_2[state->challenge]->waves + state->wave;
     char *buf[16];
     u16 *p;
     char *e;
 
-    HALF(0xC, 0xC8)
-    HALF(0xE, 0xC4)
+    HALF(crates_b, crate_group_b)
+    HALF(crates_a, crate_group_a)
 }
 
 extern s32 arena_is_entity_far_from_hero(char *);
 
-/* Fills the slot of the list at +0xA8 that the counter at +0xD8 names. It goes on when that slot is
-   empty, or when moby_has_free_child_slot_state2 returns 0 for the entity in it and the counter is below the
-   table record's limit (byte +0x12 less one: the counter is then stepped). The entity group the
-   object names (+0x44) is walked: the first entity for which arena_is_entity_far_from_hero and
-   moby_has_free_child_slot_state2 both return non-zero goes into the slot; if the slot is still empty, the
-   first one with moby_has_free_child_slot_state2 non-zero that is more than 30.0 away from g_hero_position. */
 /* Picks a nearby entity for this actor to watch and stores it in a free slot. */
 void actor_pick_watched_entity(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    char *rec = *(char **)(g_arena_challenge_table_2[state->challenge] + 4) + state->wave * 0x14;
+    MaktarWave *rec = g_arena_challenge_table_2[state->challenge]->waves + state->wave;
     char *at = (char *)state + state->spawn_slot * 4;
     char *slot = *(char **)(at + 0xA8);
     s32 go = 0;
@@ -208,7 +202,7 @@ void actor_pick_watched_entity(Moby *moby) {
 
     if (slot != 0) {
         if (moby_has_free_child_slot_state2(slot) == 0) {
-            if (state->spawn_slot < *(u8 *)(rec + 0x12) - 1) {
+            if (state->spawn_slot < rec->max_squads - 1) {
                 go = 1;
                 state->spawn_slot += 1;
             }
@@ -230,7 +224,7 @@ void actor_pick_watched_entity(Moby *moby) {
         if (entity == 0)
             break;
         if (arena_is_entity_far_from_hero(entity) != 0 && moby_has_free_child_slot_state2(entity) != 0) {
-            char **list = (char **)state->slots;
+            char **list = (char **)state->squads;
             char **cur = list + state->spawn_slot;
 
             *cur = entity;
@@ -238,7 +232,7 @@ void actor_pick_watched_entity(Moby *moby) {
         }
     }
     {
-        char **list = (char **)state->slots;
+        char **list = (char **)state->squads;
         char **cur = list + state->spawn_slot;
 
         if (*cur != 0)
@@ -252,7 +246,7 @@ void actor_pick_watched_entity(Moby *moby) {
         if (entity == 0)
             break;
         if (moby_has_free_child_slot_state2(entity) != 0 && vec_distance_xy(entity->position, g_hero.motion.pos) > 30.0f) {
-            char **list = (char **)state->slots;
+            char **list = (char **)state->squads;
             char **cur = list + state->spawn_slot;
 
             *cur = entity;
@@ -264,7 +258,7 @@ void actor_pick_watched_entity(Moby *moby) {
 extern unsigned char g_game_flag_table[0x100];
 
 /* g_experience_points, written as the second word of an 8-byte object: cc1 then counts the store as two
-   instructions and keeps it out of moby_compute_scaled_entry_value's delay slot, and the assembler gives the
+   instructions and keeps it out of arena_get_prize's delay slot, and the assembler gives the
    absolute `lui $at ; sw`. */
 extern int g_challenge_score_words[2];
 
@@ -274,7 +268,7 @@ extern int arena_get_challenge_save_index(int);
 
 extern int arena_start_announcer_message(char *, int);
 
-/* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
+/* With a1 == 0 and no count yet for arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
    two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
@@ -286,7 +280,7 @@ void scene_start_count_views(Moby *moby, int sceneKind) {
     int savedWord;
     int score;
 
-    if (sceneKind == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
+    if (sceneKind == MAKTAR_CHALLENGE_ELECTROLYZER && g_game_flag_table[arena_get_challenge_save_index(MAKTAR_CHALLENGE_ELECTROLYZER)] == 0) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
         give_item(ITEM_ELECTROLYZER);
@@ -304,8 +298,8 @@ void scene_start_count_views(Moby *moby, int sceneKind) {
             arena_start_announcer_message(moby, math_random_int_below(5) + 2);
             break;
         }
-        g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(sceneKind);
-        score = moby_compute_scaled_entry_value(sceneKind);
+        g_challenge_score_words[1] = g_challenge_score_words[1] + arena_get_prize_experience(sceneKind);
+        score = arena_get_prize(sceneKind);
         *(int *)&state->score = score;
         g_player_bolts = g_player_bolts + score;
         ui_show_meter_l00(0x168);
@@ -328,11 +322,6 @@ extern u32 g_spark_burst_b_color;
 extern u32 g_spark_burst_c_color;
 extern s32 g_level_frame_count_l02;
 
-/* Two passes, over the two 16-byte vectors at g_spark_burst_vectors in turn.  Each combines the vector
-   with the object's vectors at +0xC0 and +0x10 (matrix_mul_vec3, FastVecAdd) into v0, builds v1
-   as a vector whose z is -math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max) / 60, combines it with
-   A1, and hands v0 and v1 twice to part_spawn_scaling with colour words and a pick of math_random_int_range:
-   first with one of two sets chosen by bit 0 of g_level_frame_count_l02, then with a third set. */
 /* Draws two bursts of sparks around the object. */
 void part_spawn_spark_bursts(Moby *moby, char *offsetVec) {
     float worldPos[4];
@@ -364,19 +353,24 @@ void part_spawn_spark_bursts(Moby *moby, char *offsetVec) {
 extern float g_actor_health_fraction_scale __attribute__((sda));
 extern s32 arena_start_announcer_message(char *, s32);
 
-/* Picks the message to ask for after the entity the object is attending to (state word 0xD0),
-   for its kinds 0x9F8 and 0xA44: while g_request_enabled_flag is not positive, one of two at random (0x10 or
-   0x11, 0x16 or 0x17), dropped when the state's flag for it is set; then 0x12 (0x18) when the
-   entity's float at +0x20 is below its half-word at +0x24 scaled by g_actor_health_fraction_scale, unless the
-   state's half-word at 0x1F4 (0x200) is set, and 0x13 (0x19) when that float is not above zero,
-   unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to arena_start_announcer_message. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+} ActorPickWatchedMessageVars;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+} ActorPickWatchedMessageVars2;
+
 /* Chooses which message the actor says about the entity it is watching (Chainblade or Brawler Legs). */
 void actor_pick_watched_message(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
     Moby *target = state->boss;
-    char *chainbladeVars;
-    char *brawlerVars;
-    char *flagAddr;
+    ActorPickWatchedMessageVars *chainbladeVars;
+    ActorPickWatchedMessageVars2 *brawlerVars;
     s32 msg;
 
     if (target == 0)
@@ -387,16 +381,15 @@ void actor_pick_watched_message(Moby *moby) {
         chainbladeVars = target->pvars;
         if ((float)g_hero.health.hp <= 0.0f) {
             msg = math_random_int_below(2) + 0x10;
-            flagAddr = (char *)state + msg * 2;
-            if (*(s16 *)(flagAddr + 0x1D0) != 0)
+            if (state->said_lines[msg] != 0)
                 msg = -1;
         }
-        if (state->unk_1F4 == 0) {
-            if (*(float *)(chainbladeVars + 0x20) < (float)*(s16 *)(chainbladeVars + 0x24) * g_actor_health_fraction_scale)
+        if (state->said_lines[18] == 0) {
+            if (chainbladeVars->unk_20 < (float)chainbladeVars->unk_24 * g_actor_health_fraction_scale)
                 msg = 0x12;
         }
-        if (state->unk_1F6 == 0) {
-            if (*(float *)(chainbladeVars + 0x20) <= 0.0f)
+        if (state->said_lines[19] == 0) {
+            if (chainbladeVars->unk_20 <= 0.0f)
                 msg = 0x13;
         }
         break;
@@ -404,16 +397,15 @@ void actor_pick_watched_message(Moby *moby) {
         brawlerVars = target->pvars;
         if ((float)g_hero.health.hp <= 0.0f) {
             msg = math_random_int_below(2) + 0x16;
-            flagAddr = (char *)state + msg * 2;
-            if (*(s16 *)(flagAddr + 0x1D0) != 0)
+            if (state->said_lines[msg] != 0)
                 msg = -1;
         }
-        if (state->unk_200 == 0) {
-            if (*(float *)(brawlerVars + 0x20) < (float)*(s16 *)(brawlerVars + 0x24) * g_actor_health_fraction_scale)
+        if (state->said_lines[24] == 0) {
+            if (brawlerVars->unk_20 < (float)brawlerVars->unk_24 * g_actor_health_fraction_scale)
                 msg = 0x18;
         }
-        if (state->unk_202 == 0) {
-            if (*(float *)(brawlerVars + 0x20) <= 0.0f)
+        if (state->said_lines[25] == 0) {
+            if (brawlerVars->unk_20 <= 0.0f)
                 msg = 0x19;
         }
         break;
@@ -449,7 +441,7 @@ void menu_select_next_usable(Moby *moby) {
     if (PadPressedWithin(PAD_CROSS, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
-            if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
+            if (g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i]->needs)] == 0)
                 continue;
             if (i >= 0xC && is_challenge_mode() == 0)
                 continue;
@@ -553,12 +545,12 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
     }
     if ((float)g_hero.health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
-        if (state->unk_216 == 0)
+        if (state->said_lines[35] == 0)
             list[candidateCount++] = id23;
     }
     if (g_hero.health.hp <= 0) {
         id24 = 0x24;
-        if (state->unk_218 == 0)
+        if (state->said_lines[36] == 0)
             list[candidateCount++] = id24;
     }
     if (candidateCount != 0) {

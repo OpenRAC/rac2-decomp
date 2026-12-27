@@ -33,14 +33,6 @@ extern int D_001A7390_sda __attribute__((sda));
 extern void hero_reset_mode_flags_any(void);
 extern void hero_update_state_decider_any(void);
 
-/* One frame of level 18's hero update. Three openers run, then the hero block
-   gates a block of work: the state byte has to be 4, the level's own counter has
-   to be clear, the hero has to be idle and its state word must not be 0x6F. Inside
-   that, a helper may arm the hero (the state word is cleared and a message is
-   sent), then the frame counter and a byte global gate a second block that keeps
-   a timestamp in step with the resident one. The closing half always runs: the
-   sub-updates are gated twice more by the state byte, and the last of them hands
-   the hero's record to a helper. */
 /* Runs one frame of the player update for this level. */
 void hero_update_frame_l18(void)
 {

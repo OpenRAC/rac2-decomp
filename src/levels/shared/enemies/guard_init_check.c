@@ -27,7 +27,6 @@ extern void vec_clamp_length(void *vector, float max_length);
 extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
-
 /* The state getter has identical copies whose placement differs between levels. */
 extern WalkPath *moby_get_vars_state_word_any_2(char *);
 
@@ -169,6 +168,12 @@ void moby_follow_platform(Moby *object, MoveController *state)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 ground_moby;
+    /* 0x1C */ s32 ground_shape;
+} MobyProbeGroundRecord;
+
 /* Looks at the ground below an object and records how high it is and what it is standing on. */
 void moby_probe_ground(Moby *object, MoveController *state)
 {
@@ -177,7 +182,7 @@ void moby_probe_ground(Moby *object, MoveController *state)
     float bottom[4];
     float height;
     char *hit;
-    char *record;
+    MobyProbeGroundRecord *record;
 
     gravity_get_up_direction(object->position, up, 1);
     vec_scale_to_length(top, up, state->max_step_up + 0.1f);
@@ -189,8 +194,8 @@ void moby_probe_ground(Moby *object, MoveController *state)
         height = gravity_get_center_distance(hit);
         record = hit - 0x20;
         state->ground_height = height;
-        *(int *)&state->ground_moby = *(int *)(record + 0x18);
-        state->ground_shape = *(int *)(record + 0x1C);
+        *(int *)&state->ground_moby = record->ground_moby;
+        state->ground_shape = record->ground_shape;
         vec_scale_to_length(state->ground_normal, hit + 0x20, 1.0f);
     } else {
         state->ground_height = 0.0f;
@@ -317,7 +322,6 @@ void guard_update_hit_timer(Moby *object)
     joint_turn_set_cheat_scale(object, &vars->head_turn, 1, 1, 2.5f);
 }
 
-
 /* The per-entity state: the index at 0x2C0, the kind at 0x2C4 and the partner kind at 0x2CC. */
 
 extern u16 *g_moby_group_lists_l13[];
@@ -354,9 +358,6 @@ void guard_alert_nearby(Moby *object)
     }
 }
 
-/* Compares the kind at +0x2C4 of the object's state with the kind the pointed-at entity's
-   state carries (+0x2CC for a 0xEA3 entity, +0x2C4 for a 0xEA4 one): 1 when the second is the
-   successor of the first in 0,1,2, 0 when it is the predecessor, and 2 otherwise. */
 /* Decides who wins a rock-paper-scissors round: 1 if this one wins, 0 if it loses, 2 for a draw. */
 s32 rps_judge_round(Moby *object)
 {
@@ -489,8 +490,6 @@ void guard_alt_update_hit_timer(Moby *object)
     joint_turn_set_cheat_scale(object, &vars->head_turn, 4, 1, 2.5f);
 }
 
-/* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, tested one
-   by one as in guard_alert_nearby. */
 /* Tells the nearby rock-paper-scissors creatures in the same group that this one was hit. */
 void guard_alt_alert_nearby(Moby *object)
 {

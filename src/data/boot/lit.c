@@ -1919,19 +1919,19 @@ s32 g_progress_bar_context DATA_SECTION(D_001AD9E8) = {
 #include "data_inc/D_001AD9E8.inc"
 };
 
-char g_object_derived_table_b[32] DATA_SECTION(D_001AD9F8) = {
+char D_001AD9F8[32] DATA_SECTION(D_001AD9F8) = {
 #include "data_inc/D_001AD9F8.inc"
 };
 
-char g_hud_widget_table[32] DATA_SECTION(D_001ADA18) = {
+char D_001ADA18[32] DATA_SECTION(D_001ADA18) = {
 #include "data_inc/D_001ADA18.inc"
 };
 
-char g_object_derived_table_c[32] DATA_SECTION(D_001ADA38) = {
+char D_001ADA38[32] DATA_SECTION(D_001ADA38) = {
 #include "data_inc/D_001ADA38.inc"
 };
 
-char g_object_derived_table_a[32] DATA_SECTION(D_001ADA58) = {
+char D_001ADA58[32] DATA_SECTION(D_001ADA58) = {
 #include "data_inc/D_001ADA58.inc"
 };
 

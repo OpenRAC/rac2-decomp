@@ -46,7 +46,7 @@ typedef struct JobaFighterVars {
     /* 0x24C */ s32 unk_24C;
     /* 0x250 */ Moby *aim_target;
     /* 0x254 */ s16 unk_254;
-    /* 0x256 */ s16 is_awake;
+    /* 0x256 */ s16 has_attack_turn; /* the arena lets it attack now */
     /* 0x258 */ s16 idle_delay;
     /* 0x25A */ u8 pad_25A[0x6];
 } JobaFighterVars;

@@ -3,7 +3,6 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 
-/* clamps a caller-supplied terminator value (-1 meaning unset) to 180, then runs two callees on two sub-objects of one handle, the second with a float pair */
 /* Prepares a short (about three seconds) message with its text value and position on screen. */
 void msg_box_init_short(UiTextBox *screen, int textValue, int requestedDuration)
 {

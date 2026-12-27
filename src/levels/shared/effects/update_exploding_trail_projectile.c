@@ -33,8 +33,6 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
 } UpdateExplodingTrailProjectileEntry;
 
-/* Moves a projectile, applies its explosion hit to nearby objects, and updates
- * its persistent trail record while active. */
 /* Updates the shot with moby class 3755: it flies forward leaving a spark trail, and when it blows up it hurts enemies nearby. */
 void UpdateExplodingTrailProjectile(Moby *arg)
 {

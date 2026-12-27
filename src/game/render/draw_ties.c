@@ -15,8 +15,6 @@ extern void allocate_tie_texture_vram(void);
 extern void emit_tie_draw_packets(void);
 extern void emit_tie_lod_morph_packets(void);
 
-/* Starts the display list for the level, moves the resident chain cursor and
-   appends the 0x20-byte packet at g_level_render_pass_packet. */
 /* Draws one frame of the level: sets up the render state, runs each render pass in order, then adds the frame's final packet. */
 void DrawTies(void)
 {

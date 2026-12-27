@@ -145,7 +145,6 @@ extern FadingTextStyle g_fading_text_style_l00;
 extern int g_screen_width MACRO_ADDR;
 extern int text_find_level_by_key(int);
 
-/* The layout constructor initializes all twelve halfwords consumed by FontPrint. */
 /* Draws one line of caption text with a dark bar and a shadow behind it. */
 void text_draw_caption_line(int row, float alpha)
 {
@@ -231,7 +230,6 @@ s32 text_find_level_by_key(s32 key)
 extern int fast_dec_word_timer(void *);
 extern char g_fading_text_timer[];
 
-/* Thin forwarder: hands one global to the shared handler. */
 /* Passes a global object to a shared handler. */
 void level_forward_to_shared_handler(void) {
     fast_dec_word_timer(g_fading_text_timer);

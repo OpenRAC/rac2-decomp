@@ -39,10 +39,8 @@ void popup_set_box_value_us2(UiPopup *owner, int value)
     prompt_bar_set_texts_enabled(&owner->prompts, value);
 }
 
-/* Measured target: byte-identical across all 27 levels. */
 void popup_set_row_us2(UiPopup *popup, s32 row) { popup->row = row; }
 
-/* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 /* Sets the pop-up's three texts and resets its scale, then clears its flag. */
 void popup_init_texts_hidden_us2(UiPopup *popup)
 {

@@ -30,7 +30,6 @@ typedef struct {
 /* 223 quads. */
 extern Corner g_barrier_corner_table[][4];
 
-/* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 /* Draws the water-like mesh twice with scrolling texture. */
 void DrawScrollingTwoPassQuadMesh(Moby *object)
 {

@@ -62,10 +62,3 @@ void joba_enemy_apply_damage_pal(u8 *moby_arg) {
     }
     vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 0, 0, 200.0f, 200.0f);
 }
-
-/* Arms the object's two state records through two callbacks and the class setup, then, when
-   the twin record is clear, starts the 0x2A0 animation. */
-
-
-/* Places the measured point on the state's three vertices, then walks them: each one gets
-   its angle to the shared origin and the class call its identifier names. */

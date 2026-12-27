@@ -28,8 +28,6 @@ extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
 
-/* Coordinate the multi-object interaction and its repeat/cooldown timers. */
-
 /* Bouncer weapon update: aims, fires on button press while ammo lasts, and manages the reload timer and fire sound (v2.00). */
 void bouncer_update_l06_us2(Moby *object) {
     float origin[4];

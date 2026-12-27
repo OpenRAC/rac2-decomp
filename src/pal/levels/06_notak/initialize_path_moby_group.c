@@ -76,5 +76,3 @@ void initialize_path_moby_group_pal(int group)
         last = moby;
     } while ((short)*entry++ >= 0);
 }
-
-/* Advance a moving object's path and keep its spacing from the next object. */

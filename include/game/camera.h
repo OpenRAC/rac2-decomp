@@ -82,7 +82,7 @@ extern void cam_compute_push_out(struct Camera *camera, void *result, void *poin
     float push_amount, float blend);
 extern float cam_compute_signed_angle_to_point(struct Camera *moby, float distance);
 extern void cam_follow_compute_position(struct Camera *camera, void *height_part);
-extern int cam_follow_constrain_distance(char *object, void *input, int constrained, int preserve);
+extern int cam_follow_constrain_distance(struct Camera *camera, void *input, int constrained, int preserve);
 extern void *cam_follow_create(u8 *target);
 extern void cam_follow_get_ease_speeds(char *obj, float *out1, float *out2);
 extern void *cam_follow_probe_collision(char *object);

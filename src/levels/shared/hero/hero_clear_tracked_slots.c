@@ -55,7 +55,7 @@ void hero_stop_slot_sounds(void) {
                 *slot_ptr = none;
                 goto L_inc;
             }
-            is_active = *(u8 *)(entry + 0x74);
+            is_active = entry[116];
         } else {
             if (slot_index == none) {
                 *slot_ptr = none;
@@ -67,7 +67,7 @@ void hero_stop_slot_sounds(void) {
                 *slot_ptr = none;
                 goto L_inc;
             }
-            is_active = *(u8 *)(entry + 0x74);
+            is_active = entry[116];
         }
         if (is_active == 0) {
             *slot_ptr = none;

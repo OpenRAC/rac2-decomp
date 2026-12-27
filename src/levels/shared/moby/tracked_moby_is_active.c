@@ -109,9 +109,6 @@ extern float g_projectile_speed_min SDATA(ref_L00_003DBF50_13);
 extern float g_projectile_speed_max SDATA(ref_L00_003DBF50_14);
 extern int part_alloc_effect_slot_any(char *, float, float, float, int);
 
-/* Spawns moby class 0xB2E at pos for parent and sets its state up (the three shared buffers
- * on first use), hands dir to the target record at g_hero + 0xBF8 when there is one,
- * and passes dir with a random spread and a random speed through vec_scale_to_length. */
 /* Creates a small projectile for the parent, aimed with a little random spread. */
 char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
 {

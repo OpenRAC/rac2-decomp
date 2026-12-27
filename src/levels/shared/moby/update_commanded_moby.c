@@ -201,7 +201,7 @@ void UpdateCommandedMoby(Moby *object)
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, BOT_FOLLOWS, BOT_FOLLOWS_HERO);
             if (object->next_seq == 2) return;
-            anim_start_blended(object, 2, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x50) + 0x10))), 10);
+            anim_start_blended(object, 2, math_random_int_below((object->pclass->seqs[2]->nframes)), 10);
         } else {
             moby_set_state(object, BOT_WAITS, BOT_FOLLOWS_HERO);
             if (object->next_seq == 0) return;
@@ -214,7 +214,7 @@ void UpdateCommandedMoby(Moby *object)
         if (vars->work_place) {
             moby_set_state(object, BOT_CHASES_ENEMY, BOT_ATTACKS);
             if (object->next_seq != 3)
-                anim_start_blended(object, 3, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x54) + 0x10))), 10);
+                anim_start_blended(object, 3, math_random_int_below((object->pclass->seqs[3]->nframes)), 10);
         } else {
             moby_set_state(object, BOT_LOOKS_FOR_ENEMY, BOT_ATTACKS);
             if (object->next_seq != 0)

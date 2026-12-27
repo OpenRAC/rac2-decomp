@@ -9,8 +9,6 @@
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
 extern float g_billboard_corners_l18[4][4];
 
-/* Draws a quad facing DIRECTION at POSITION, then redraws it textured, with the caller's four
-   UV pairs or, without them, the projected corners pushed apart by SPREAD; UVs clamp to [0, 1]. */
 /* Draws a flat shiny quad facing a direction, first plain and then textured, for a lens flare. */
 void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, float **customUV,
                        float size, float spread, float distance)
